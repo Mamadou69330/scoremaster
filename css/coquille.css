@@ -1,0 +1,244 @@
+/* ScoreMaster – coquille (accueil, onglets, feuille, message). Les écrans du socle sont dans socle.css. Variante B « Table de nuit », bleu nuit de l'icône.
+   Sombre ou clair selon le réglage de l'iPhone. Contrastes vérifiés par calcul (textes > 4,5:1). */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/bricolage-grotesque-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/instrument-sans-latin-wdth-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+  --fond: #0B1F45;
+  --surface: #142C5A;
+  --filet: #27467F;
+  --texte: #F2EEE4;
+  --second: #AAB8D4;
+  --plein: #F2EEE4;          /* boutons pleins : ronds d'outils, bouton principal */
+  --sur-plein: #0B1F45;
+  --bord-tuile: rgba(242, 238, 228, 0.14);
+  --voile: rgba(3, 10, 26, 0.62);
+  --ivoire: #F2EEE4;
+  --titre: 'Bricolage Grotesque', system-ui, sans-serif;
+  --texte-police: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --haut: env(safe-area-inset-top, 0px);
+  --bas: env(safe-area-inset-bottom, 0px);
+  --h-entete: calc(var(--haut) + 68px);
+  --h-onglets: calc(var(--bas) + 60px);
+  --largeur: 520px;
+  --bord: max(0px, calc(50% - var(--largeur) / 2));
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --fond: #F2EEE4;
+    --surface: #FFFFFF;
+    --filet: #D9D3C5;
+    --texte: #0F2A57;
+    --second: #4C5A78;
+    --plein: #0F2A57;
+    --sur-plein: #F2EEE4;
+    --bord-tuile: rgba(15, 42, 87, 0.12);
+    --voile: rgba(15, 42, 87, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--fond); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--texte-police);
+  font-size: 16px;
+  line-height: 1.4;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+input { font: inherit; }
+[hidden] { display: none !important; }
+.hors-ecran { position: absolute; left: -9999px; }
+button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.picto { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+.app { max-width: var(--largeur); margin: 0 auto; }
+
+/* —— Recherche, fixe en haut —— */
+.entete {
+  position: sticky; top: 0; z-index: 20;
+  padding: calc(var(--haut) + 10px) 16px 12px;
+  background: var(--fond);
+}
+.recherche {
+  display: flex; align-items: center; gap: 8px;
+  height: 46px; padding: 0 8px 0 14px;
+  border-radius: 23px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--filet);
+}
+.recherche:focus-within { box-shadow: inset 0 0 0 2px var(--texte); }
+.recherche svg { flex: none; stroke: var(--second); }
+.recherche input {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; outline: 0; background: transparent;
+  font-size: 17px; color: var(--texte);
+  -webkit-appearance: none; appearance: none;
+}
+.recherche input::placeholder { color: var(--second); opacity: 1; }
+.effacer { flex: none; width: 44px; height: 44px; margin-right: -6px; display: flex; align-items: center; justify-content: center; border-radius: 22px; }
+
+/* —— Onglet Jeux —— */
+.vue-jeux {
+  display: flex; flex-direction: column; gap: 24px;
+  padding: 6px 28px calc(var(--h-onglets) + 28px) 16px;
+  min-height: calc(100dvh - var(--h-entete));
+}
+.outils { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.outil { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; transition: transform 0.12s ease; }
+.outil:active { transform: scale(0.94); }
+.outil .rond { width: 58px; height: 58px; border-radius: 29px; background: var(--plein); display: flex; align-items: center; justify-content: center; }
+.outil .rond svg { stroke: var(--sur-plein); }
+.outil .nom { font-size: 11.5px; line-height: 14px; font-weight: 500; text-align: center; }
+
+.groupe { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: calc(var(--h-entete) + 6px); }
+.groupe h2 { margin: 0; font-family: var(--titre); font-weight: 700; line-height: 1; font-size: 20px; }
+.groupe .lettre { display: flex; align-items: center; gap: 12px; }
+.groupe .lettre h2 { font-size: 30px; }
+.groupe .lettre::after { content: ''; flex: 1; height: 1px; background: var(--filet); }
+.grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+.tuile {
+  position: relative; min-width: 0; height: 150px;
+  display: flex; flex-direction: column;
+  border-radius: 12px; overflow: hidden;
+  background: var(--c, #4A4038);
+  box-shadow: inset 0 0 0 1px var(--bord-tuile);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: transform 0.12s ease;
+}
+.tuile:active, .tuile.appui { transform: scale(0.96); }
+.tuile .visuel { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.tuile .visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tuile .visuel svg { stroke: var(--ivoire); }
+.tuile .bandeau { display: flex; align-items: center; min-height: 46px; padding: 6px 8px; background: rgba(10, 14, 24, 0.55); }
+.tuile .bandeau span {
+  font-size: 12px; line-height: 15px; font-weight: 600; color: var(--ivoire);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* Nom trop long pour deux lignes : même corps, lettres plus étroites (posé par ajusterNoms dans app.js). */
+.tuile .bandeau span.serre { font-stretch: 87%; }
+.tuile .bandeau span.tres-serre { font-stretch: 75%; }
+.tuile .bandeau span.mini { font-size: 11px; line-height: 14px; }
+/* Partie en cours : panneau lumineux « On air », lueur qui pulse doucement. */
+.en-cours {
+  position: absolute; top: 8px; left: 8px;
+  padding: 2px 7px 1px; border-radius: 4px;
+  background: #C81E1E; color: #FFFFFF;
+  font-size: 10.5px; line-height: 15px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 0 0 1.5px #FF8A80, 0 0 10px 2px rgba(255, 64, 64, 0.65);
+  animation: lueur 2.6s ease-in-out infinite;
+}
+@keyframes lueur {
+  0%, 100% { box-shadow: 0 0 0 1.5px #FF8A80, 0 0 7px 1px rgba(255, 64, 64, 0.45); }
+  50% { box-shadow: 0 0 0 1.5px #FF8A80, 0 0 14px 4px rgba(255, 64, 64, 0.85); }
+}
+
+.vide { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 24px; }
+.vide p { margin: 0; overflow-wrap: anywhere; }
+.bouton-plein { height: 44px; padding: 0 20px; border-radius: 22px; background: var(--plein); color: var(--sur-plein); font-size: 15px; font-weight: 600; }
+
+/* —— Index # A–Z, bord droit —— */
+.index {
+  position: fixed; z-index: 15;
+  right: calc(var(--bord) + 2px);
+  top: var(--h-entete); bottom: var(--h-onglets);
+  width: 24px;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: center;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.index button { flex: 0 1 17px; min-height: 0; font-size: 10.5px; line-height: 1; font-weight: 600; text-align: center; color: var(--second); display: flex; align-items: center; justify-content: center; }
+.index button.sans-jeu { opacity: 0.45; }
+.index button.vise { color: var(--texte); }
+.repere {
+  position: fixed; z-index: 16; right: calc(var(--bord) + 36px);
+  width: 56px; height: 56px; border-radius: 28px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--plein); color: var(--sur-plein);
+  font-family: var(--titre); font-size: 28px; font-weight: 700; line-height: 1;
+  pointer-events: none; transform: translateY(-50%);
+}
+
+/* —— Lignes de réglage et interrupteurs —— */
+.ligne-reglage { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 10px 14px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.ligne-reglage .libelle { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ligne-reglage .libelle small { font-size: 13px; color: var(--second); }
+.bascule { flex: none; width: 52px; height: 32px; border-radius: 16px; background: var(--filet); position: relative; transition: background 0.15s ease; }
+.bascule::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s ease; }
+.bascule[aria-checked="true"] { background: #2A9D5C; }
+.bascule[aria-checked="true"]::after { transform: translateX(20px); }
+
+/* —— Barre d'onglets, fixe en bas —— */
+.onglets {
+  position: fixed; z-index: 30; left: var(--bord); right: var(--bord); bottom: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px 8px calc(var(--bas) + 6px);
+  background: var(--surface);
+  box-shadow: 0 -1px 0 var(--filet);
+}
+.onglets button { height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--second); font-size: 11px; font-weight: 500; }
+.onglets svg { fill: none; stroke: currentColor; }
+.onglets button[aria-current="page"] { color: var(--texte); font-weight: 700; }
+.onglets button[aria-current="page"] svg.plein { fill: currentColor; }
+
+/* —— Menu d'appui long : feuille en bas d'écran —— */
+.voile { position: fixed; inset: 0; z-index: 40; background: var(--voile); display: flex; align-items: flex-end; justify-content: center; animation: voile 0.18s ease; }
+.feuille {
+  width: 100%; max-width: var(--largeur);
+  padding: 10px 12px calc(var(--bas) + 14px);
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -1px 0 var(--filet);
+  animation: feuille 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.feuille:focus { outline: none; }
+.feuille .poignee { width: 36px; height: 4px; border-radius: 2px; background: var(--filet); margin: 0 auto 10px; }
+.feuille h2 { margin: 0; padding: 4px 8px 10px; font-family: var(--titre); font-size: 20px; line-height: 1.15; font-weight: 700; }
+.feuille .action { width: 100%; min-height: 52px; padding: 6px 8px; display: flex; align-items: center; gap: 14px; border-radius: 12px; font-size: 16px; font-weight: 500; }
+.feuille .action:active { background: var(--fond); }
+.feuille .action svg { flex: none; fill: none; stroke: currentColor; }
+.feuille .action.est-favori svg { fill: currentColor; }
+.feuille .action .texte { display: flex; flex-direction: column; min-width: 0; }
+.feuille .action small { font-size: 13px; font-weight: 400; color: var(--second); }
+.feuille .action[disabled] { cursor: default; color: var(--second); }
+.feuille .fermer { width: 100%; height: 48px; margin-top: 8px; border-radius: 24px; background: var(--fond); box-shadow: inset 0 0 0 1px var(--filet); text-align: center; font-size: 16px; font-weight: 600; }
+@keyframes voile { from { opacity: 0; } }
+@keyframes feuille { from { transform: translateY(40%); opacity: 0; } }
+
+/* —— Message bref au-dessus des onglets —— */
+.message {
+  position: fixed; z-index: 35; left: 50%; bottom: calc(var(--h-onglets) + 14px);
+  transform: translateX(-50%);
+  max-width: min(calc(100vw - 32px), 420px);
+  padding: 10px 16px; border-radius: 14px;
+  background: var(--plein); color: var(--sur-plein);
+  font-size: 14px; font-weight: 600; text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  animation: message 0.2s ease;
+}
+@keyframes message { from { opacity: 0; transform: translate(-50%, 8px); } }

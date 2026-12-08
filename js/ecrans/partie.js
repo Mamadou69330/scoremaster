@@ -1,0 +1,255 @@
+// Une partie : comptage (compteur d'essai « Total de fin de partie »), fin de partie
+// (maquette « A · Podium »), consultation d'une partie passée, correction.
+// Ces écrans prennent un thème provisoire tiré de la couleur de la tuile du jeu.
+import { app, jeuDe, phraseSens } from '../contexte.js';
+import { nav } from '../navigation.js';
+import { h, icone, pastilles, ouvrirFeuille, deuxTouchers, dire, pluriel, nomAffiche } from '../ui.js';
+import { themeProvisoire } from '../socle/theme.js';
+import { appuyer, valeur, versSaisie } from '../socle/pave.js';
+import { formePodium, rangEcrit } from '../socle/classement.js';
+import { jourCourt, duree } from '../socle/dates.js';
+import { total } from '../gabarits/total.js';
+import { classementEnLignes, participantsClasses } from './lignes.js';
+
+const themeDe = (idJeu) => themeProvisoire(jeuDe(idJeu).couleur);
+
+function enteteJeu({ gauche, surGauche, libelleGauche, titre }) {
+  return h('header', { class: 'entete-jeu' },
+    h('button', { class: 'bouton-icone', type: 'button', 'aria-label': libelleGauche, onclick: surGauche }, icone(gauche)),
+    h('span', { class: 'ell titre' }, titre),
+    h('span', {}));
+}
+
+const partieAbsente = (id) => ({
+  partie: id, onglets: false,
+  rendre: () => [enteteJeu({ gauche: 'retour', libelleGauche: 'Retour', surGauche: () => nav.fermer(), titre: 'Partie' }), h('main', { class: 'corps-page' }, h('p', { class: 'aide' }, 'Cette partie n’existe plus.'))],
+});
+
+// ——— Comptage ———
+
+export function pageComptage(idPartie, { correction = false } = {}) {
+  const depot = app.depot;
+  const depart = depot.partie(idPartie);
+  if (!depart) return partieAbsente(idPartie);
+  const jeu = jeuDe(depart.jeu);
+  let detail = JSON.parse(JSON.stringify(depart.detail?.scores ? depart.detail : total.depart()));
+  const partie = () => ({ ...depot.partie(idPartie), detail });
+  const lignes = total.lignes(depart);
+  let choix = (lignes.find((l) => typeof detail.scores[l.id] !== 'number') ?? lignes[0]).id;
+  let saisie = versSaisie(detail.scores[choix]);
+  let frais = true; // le premier chiffre tapé remplace le score affiché
+  let peindre = () => {};
+
+  function choisir(id) {
+    choix = id;
+    saisie = versSaisie(detail.scores[id]);
+    frais = true;
+    peindre();
+  }
+
+  async function taper(touche) {
+    saisie = frais && /^[0-9]$/.test(touche) ? appuyer('', touche) : appuyer(saisie, touche);
+    frais = false;
+    const v = valeur(saisie);
+    if (v === null) delete detail.scores[choix]; else detail.scores[choix] = v;
+    peindre();
+    if (!correction) await depot.enregistrerSaisie(idPartie, detail);
+  }
+
+  function suivant() {
+    const i = lignes.findIndex((l) => l.id === choix);
+    choisir(lignes[(i + 1) % lignes.length].id);
+  }
+
+  async function conclure() {
+    const manque = total.manquants(partie());
+    if (manque) { dire(manque > 1 ? `Encore ${manque} scores à saisir.` : 'Encore un score à saisir.'); return; }
+    const resultat = total.resultat(partie());
+    if (correction) {
+      await depot.corrigerPartie(idPartie, detail, resultat);
+      dire('Correction enregistrée : le classement et les statistiques sont à jour.');
+      nav.fermer();
+    } else {
+      await depot.terminerPartie(idPartie, resultat);
+      nav.remplacer(pageFin(idPartie));
+    }
+  }
+
+  const clavier = (e) => {
+    if (e.target.closest?.('input, textarea') || document.querySelector('.voile')) return;
+    if (/^[0-9]$/.test(e.key) || e.key === '-') { e.preventDefault(); taper(e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); taper('effacer'); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); suivant(); }
+  };
+
+  return {
+    partie: idPartie, onglets: false, theme: themeDe(depart.jeu),
+    quitter() { document.removeEventListener('keydown', clavier); },
+    rendre() {
+      document.removeEventListener('keydown', clavier);
+      document.addEventListener('keydown', clavier);
+      const zone = h('div', { class: 'scores' });
+      const terminer = h('button', { class: 'bouton-plein grand', type: 'button', onclick: conclure }, correction ? 'Enregistrer la correction' : 'Terminer la partie');
+      const touche = (t, contenu = t, libelle = null) => h('button', { type: 'button', class: /^[0-9]$/.test(t) ? '' : 'outil-pave', 'aria-label': libelle, onclick: () => taper(t) }, contenu);
+
+      peindre = () => {
+        zone.replaceChildren(...lignes.map((l) => {
+          const p = depart.participants.find((x) => x.id === l.id);
+          const score = detail.scores[l.id];
+          const actif = l.id === choix;
+          const affiche = actif && !frais ? (saisie === '' ? '–' : saisie) : typeof score === 'number' ? String(score) : '–';
+          return h('button', { class: `score-ligne${actif ? ' actif' : ''}`, type: 'button', 'aria-pressed': String(actif), onclick: () => choisir(l.id) },
+            p ? pastilles(p, 40) : h('span', { class: 'pastilles' }, depart.participants.slice(0, 3).map((x) => pastilles(x, 28))),
+            h('span', { class: 'ell nom' }, p ? depot.nomParticipant(p) : 'Score commun'),
+            h('span', { class: `valeur num${typeof score === 'number' || (actif && saisie) ? '' : ' vide'}` }, affiche));
+        }));
+        const manque = total.manquants(partie());
+        terminer.classList.toggle('en-attente', manque > 0);
+        zone.querySelector('.actif')?.scrollIntoView({ block: 'nearest' });
+      };
+      peindre();
+
+      return h('div', { class: 'ecran-fixe' },
+        enteteJeu(correction
+          ? { gauche: 'fermer', libelleGauche: 'Annuler la correction', surGauche: () => nav.fermer(), titre: `Correction · ${nomAffiche(jeu.nom)}` }
+          : { gauche: 'retour', libelleGauche: 'Quitter : la partie reste en cours', surGauche: () => nav.fermer(), titre: nomAffiche(jeu.nom) }),
+        h('p', { class: 'bandeau-essai' }, depart.sens === 'commun' ? 'Compteur d’essai · jeu coopératif, un score commun' : `Compteur d’essai · un total par joueur · ${phraseSens(depart.sens)}`),
+        zone,
+        h('div', { class: 'pave' },
+          ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((c) => touche(c)),
+          touche('-', '+/−', 'Changer le signe'), touche('0'), touche('effacer', icone('effacer', 26, 1.8), 'Effacer le dernier chiffre')),
+        h('footer', { class: 'barre-action' },
+          lignes.length > 1 && h('button', { class: 'bouton-contour grand', type: 'button', onclick: suivant }, 'Suivant'),
+          terminer));
+    },
+  };
+}
+
+// ——— Fin de partie ———
+
+function titreFin(partie) {
+  const depot = app.depot;
+  if (partie.sens === 'commun') return `Score commun : ${partie.resultat.scores[partie.participants[0].id]}`;
+  const gagnants = partie.participants.filter((p) => partie.resultat.vainqueurs.includes(p.id));
+  if (gagnants.length === 1) return `${depot.nomParticipant(gagnants[0])} ${gagnants[0].joueurs.length > 1 ? 'gagnent' : 'gagne'}`;
+  const noms = gagnants.map((p) => depot.nomParticipant(p));
+  return `Égalité : ${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`;
+}
+
+function marche(partie, participant, place) {
+  return h('div', { class: `marche m${place}` },
+    place === 1 && h('span', { class: 'couronne' }, icone('couronne', 26)),
+    pastilles(participant, place === 1 ? 84 : 60),
+    h('span', { class: 'ell nom' }, app.depot.nomParticipant(participant)),
+    h('div', { class: 'socle' },
+      h('span', { class: 'num score' }, String(partie.resultat.scores[participant.id])),
+      h('span', { class: 'rang' }, rangEcrit(place))));
+}
+
+function feuilleNote(partie, apres) {
+  const champ = h('textarea', { class: 'champ zone', rows: '4', maxlength: '400', placeholder: 'Un mot sur cette partie…' });
+  champ.value = partie.note ?? '';
+  const feuille = ouvrirFeuille({
+    titre: partie.note ? 'Modifier la note' : 'Ajouter une note', fermer: 'Annuler',
+    contenu: [champ, h('button', { class: 'bouton-plein large', type: 'button', onclick: async () => { await app.depot.noter(partie.id, champ.value); feuille.fermer(); apres(); } }, 'Enregistrer la note')],
+  });
+  champ.focus();
+}
+
+export function pageFin(idPartie) {
+  const depot = app.depot;
+  const connue = depot.partie(idPartie);
+  if (!connue) return partieAbsente(idPartie);
+  return {
+    partie: idPartie, onglets: false, theme: themeDe(connue.jeu),
+    rendre() {
+      const partie = depot.partie(idPartie);
+      if (!partie || partie.etat !== 'terminee') return partieAbsente(idPartie).rendre();
+      const jeu = jeuDe(partie.jeu);
+      const classes = participantsClasses(partie);
+      const forme = formePodium({ rangs: partie.resultat.rangs, ordre: classes.map((p) => p.id) });
+
+      let resultat;
+      if (forme === 'podium') {
+        const suivants = classes.slice(3);
+        resultat = [
+          h('div', { class: 'podium' }, marche(partie, classes[1], 2), marche(partie, classes[0], 1), marche(partie, classes[2], 3)),
+          suivants.length ? h('div', { class: 'suivants' }, suivants.map((p) => h('div', { class: 'rang-ligne' },
+            h('span', { class: 'rang num' }, rangEcrit(partie.resultat.rangs[p.id])),
+            pastilles(p, 32),
+            h('span', { class: 'ell nom' }, depot.nomParticipant(p)),
+            h('span', { class: 'score num' }, String(partie.resultat.scores[p.id]))))) : null,
+        ];
+      } else if (forme === 'commun') {
+        resultat = h('div', { class: 'commun' },
+          h('span', { class: 'num grand-score' }, String(partie.resultat.scores[partie.participants[0].id])),
+          h('div', { class: 'equipe-commune' }, partie.participants.map((p) => h('span', { class: 'membre' }, pastilles(p, 44), h('span', { class: 'ell' }, depot.nomParticipant(p))))));
+      } else {
+        resultat = classementEnLignes(partie);
+      }
+
+      const rejouer = async () => {
+        try {
+          const nouvelle = await depot.lancerPartie({ jeu: partie.jeu, sens: jeu.sens, module: total.id, detail: total.depart(), participants: partie.participants.map((p) => ({ joueurs: p.joueurs, nom: p.nom })) });
+          nav.remplacer(pageComptage(nouvelle.id));
+        } catch (e) { dire(e.code === 'partie-en-cours' ? 'Une partie est déjà en cours sur ce jeu.' : 'La partie n’a pas pu être relancée : un joueur n’existe plus.'); }
+      };
+
+      return h('div', { class: 'ecran-fin' },
+        enteteJeu({ gauche: 'fermer', libelleGauche: 'Fermer', surGauche: () => nav.fermer(), titre: nomAffiche(jeu.nom) }),
+        h('main', { class: 'fin-corps' },
+          h('div', { class: 'fin-tete' },
+            h('span', { class: 'surtitre' }, 'Partie terminée'),
+            h('h1', {}, titreFin(partie)),
+            h('p', {}, [jourCourt(partie.fin), duree(partie.debut, partie.fin), phraseSens(partie.sens)].join(' · '))),
+          resultat,
+          partie.note && h('p', { class: 'note-partie' }, partie.note)),
+        h('footer', { class: 'fin-actions' },
+          h('button', { class: 'bouton-texte avec-icone centre', type: 'button', onclick: () => feuilleNote(partie, () => nav.rafraichir()) }, icone('note', 18, 1.8), partie.note ? 'Modifier la note' : 'Ajouter une note'),
+          h('button', { class: 'bouton-plein grand avec-icone', type: 'button', onclick: rejouer }, icone('rejouer', 20, 2.2), 'Rejouer avec les mêmes joueurs'),
+          h('div', { class: 'rangee egale' },
+            h('button', { class: 'bouton-contour', type: 'button', onclick: () => nav.ouvrir(pageConsultation(idPartie)) }, 'Voir le détail'),
+            h('button', { class: 'bouton-contour', type: 'button', onclick: () => nav.ouvrir(pageComptage(idPartie, { correction: true })) }, 'Corriger'))));
+    },
+  };
+}
+
+// ——— Consultation d'une partie passée ———
+
+export function pageConsultation(idPartie) {
+  const depot = app.depot;
+  const connue = depot.partie(idPartie);
+  if (!connue) return partieAbsente(idPartie);
+  return {
+    partie: idPartie, onglets: false, theme: themeDe(connue.jeu),
+    rendre() {
+      const partie = depot.partie(idPartie);
+      if (!partie) return partieAbsente(idPartie).rendre();
+      const jeu = jeuDe(partie.jeu);
+      const finie = partie.etat === 'terminee';
+      const supprimer = h('button', { class: 'bouton-danger', type: 'button' }, h('span', { class: 'libelle' }, 'Supprimer la partie'));
+      deuxTouchers(supprimer, 'Toucher encore pour supprimer', async () => {
+        await depot.supprimerPartie(idPartie);
+        dire('Partie supprimée. Les statistiques sont recalculées.');
+        while (nav.sommet()?.partie === idPartie) nav.fermer();
+      });
+      return h('div', { class: 'ecran-fin' },
+        enteteJeu({ gauche: 'retour', libelleGauche: 'Retour', surGauche: () => nav.fermer(), titre: nomAffiche(jeu.nom) }),
+        h('main', { class: 'fin-corps' },
+          h('div', { class: 'fin-tete' },
+            h('span', { class: 'surtitre' }, finie ? 'Détail de la partie' : partie.etat === 'abandonnee' ? 'Partie abandonnée' : 'Partie en cours'),
+            h('h1', {}, finie ? titreFin(partie) : 'Sans vainqueur'),
+            h('p', {}, [jourCourt(partie.fin ?? partie.debut), partie.fin ? duree(partie.debut, partie.fin) : null, phraseSens(partie.sens)].filter(Boolean).join(' · '))),
+          finie && partie.sens === 'commun'
+            ? h('p', { class: 'aide centre' }, partie.participants.map((p) => depot.nomParticipant(p)).join(', '))
+            : classementEnLignes(partie, finie ? partie.resultat.scores : partie.detail?.scores ?? {}),
+          h('p', { class: 'aide petit centre' }, `${pluriel(partie.participants.length, 'participant')} · compteur d’essai : seuls les totaux sont gardés.`),
+          partie.note && h('p', { class: 'note-partie' }, partie.note)),
+        h('footer', { class: 'fin-actions' },
+          h('button', { class: 'bouton-texte avec-icone centre', type: 'button', onclick: () => feuilleNote(partie, () => nav.rafraichir()) }, icone('note', 18, 1.8), partie.note ? 'Modifier la note' : 'Ajouter une note'),
+          h('div', { class: 'rangee egale' },
+            finie && h('button', { class: 'bouton-contour', type: 'button', onclick: () => nav.ouvrir(pageComptage(idPartie, { correction: true })) }, 'Corriger'),
+            supprimer)));
+    },
+  };
+}

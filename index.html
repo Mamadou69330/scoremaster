@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ScoreMaster</title>
+<meta name="claude:search" content="ScoreMaster, application personnelle de table de jeu pour iPhone : accueil avec recherche, quatre outils de table, favoris et liste de 300 jeux de société à score classés de A à Z en tuiles. Étape 3 : profils de joueurs, équipes, parties avec reprise, fin de partie en podium, historique, statistiques, sauvegarde et fonctionnement hors ligne ; un compteur d'essai (total par joueur) en attendant les compteurs propres à chaque jeu. Aussi appelée compteur de points, score keeper ou carnet de scores de jeux de société.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1F45">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2EEE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ScoreMaster">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" type="image/png" href="img/icone-192.png">
+<link rel="stylesheet" href="css/coquille.css">
+<link rel="stylesheet" href="css/socle.css">
+</head>
+<body>
+
+<!-- Pictogrammes dessinés pour l'app (trait, grille de 24). Provisoires sur les tuiles : les vrais visuels viennent jeu par jeu. -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="p-tirage" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4 M18 14l3 3-3 3 M3 17h4l3-3 M14 10l3-3h4 M18 4l3 3-3 3"/></symbol>
+  <symbol id="p-de" viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M8.5 8.5h.01 M15.5 8.5h.01 M12 12h.01 M8.5 15.5h.01 M15.5 15.5h.01"/></symbol>
+  <symbol id="p-piece" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16Z M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z"/></symbol>
+  <symbol id="p-sablier" viewBox="0 0 24 24"><path d="M7 3h10 M7 21h10 M8 3v3c0 3 4 4 4 6s-4 3-4 6v3 M16 3v3c0 3-4 4-4 6s4 3 4 6v3"/></symbol>
+  <symbol id="p-cornes" viewBox="0 0 24 24"><path d="M4 5c0 5 3 7 8 7s8-2 8-7 M8 12v4a4 4 0 0 0 8 0v-4"/></symbol>
+  <symbol id="p-colonnes" viewBox="0 0 24 24"><path d="M5 5h14 M5 20h14 M8 5v15 M12 5v15 M16 5v15"/></symbol>
+  <symbol id="p-pyramide" viewBox="0 0 24 24"><path d="M3 20L12 5l9 15Z M12 5l3 15"/></symbol>
+  <symbol id="p-epees" viewBox="0 0 24 24"><path d="M5 5l10 10 M19 5L9 15 M4 20l3-3 M20 20l-3-3"/></symbol>
+  <symbol id="p-nuage" viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1 .5-8a5 5 0 0 1 9.6 1.2A3.5 3.5 0 0 1 17 17Z"/></symbol>
+  <symbol id="p-vagues" viewBox="0 0 24 24"><path d="M3 9c3-3 6 3 9 0s6-3 9 0 M3 15c3-3 6 3 9 0s6-3 9 0"/></symbol>
+  <symbol id="p-immeuble" viewBox="0 0 24 24"><path d="M5 21V7l7-4v18 M12 9h7v12 M3 21h18 M8.5 10v.01 M8.5 14v.01 M15.5 13v.01 M15.5 17v.01"/></symbol>
+  <symbol id="p-montagne" viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 2-3 6 7Z"/></symbol>
+  <symbol id="p-rouage" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8Z M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M18.4 5.6l-2.1 2.1 M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="p-feuille" viewBox="0 0 24 24"><path d="M12 21V9 M12 9c0-3 2-5 5-5c0 3-2 5-5 5Z M12 14c0-3-2-5-5-5c0 3 2 5 5 5Z"/></symbol>
+  <symbol id="p-etoile" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7Z"/></symbol>
+  <symbol id="p-fiole" viewBox="0 0 24 24"><path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></symbol>
+  <symbol id="p-tour" viewBox="0 0 24 24"><path d="M6 21V8H4V4h3v2h3V4h4v2h3V4h3v4h-2v13Z M10 21v-5a2 2 0 0 1 4 0v5"/></symbol>
+  <symbol id="p-cartes" viewBox="0 0 24 24"><path d="M8 3h10a1 1 0 0 1 1 1v13 M5 7h10v14H5Z"/></symbol>
+  <symbol id="p-favori" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7Z"/></symbol>
+  <symbol id="p-image" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z M4 16l4.5-4.5 4 4 2.5-2.5 5 5 M15 9.5h.01"/></symbol>
+  <symbol id="p-historique" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16Z M12 8v4.2l3 1.8"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="entete" id="entete">
+    <div class="recherche" role="search">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14Z M16 16l4.5 4.5"/></svg>
+      <label for="recherche" class="hors-ecran">Rechercher un jeu</label>
+      <input id="recherche" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher un jeu…">
+      <button class="effacer" id="effacer" type="button" aria-label="Effacer la recherche" hidden>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="vue-jeux" id="vue-jeux" aria-label="Jeux">
+    <section class="outils" id="outils" aria-label="Outils de table"></section>
+    <div id="liste" style="display: contents"></div>
+    <div class="vide" id="vide" hidden>
+      <p id="vide-texte"></p>
+      <button class="bouton-plein" id="retour-liste" type="button">Revenir à la liste</button>
+    </div>
+  </main>
+
+  <main class="vue-onglet" id="vue-joueurs" aria-label="Joueurs" hidden></main>
+  <main class="vue-onglet" id="vue-historique" aria-label="Historique" hidden></main>
+  <main class="vue-onglet" id="vue-reglages" aria-label="Réglages" hidden></main>
+
+  <!-- Pages ouvertes par-dessus un onglet : fiche d'un joueur, page d'un jeu, partie… -->
+  <div class="page" id="page" hidden></div>
+
+  <nav class="index" id="index" aria-label="Index alphabétique"></nav>
+  <div class="repere" id="repere" aria-hidden="true" hidden></div>
+
+  <nav class="onglets" id="onglets" aria-label="Onglets">
+    <button type="button" data-onglet="jeux" aria-current="page">
+      <svg class="plein" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h6.5v6.5H4Z M13.5 4H20v6.5h-6.5Z M4 13.5h6.5V20H4Z M13.5 13.5H20V20h-6.5Z"/></svg>
+      <span>Jeux</span>
+    </button>
+    <button type="button" data-onglet="joueurs">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8Z M4 20.5c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5"/></svg>
+      <span>Joueurs</span>
+    </button>
+    <button type="button" data-onglet="historique">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16Z M12 8v4.2l3 1.8"/></svg>
+      <span>Historique</span>
+    </button>
+    <button type="button" data-onglet="reglages">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9 M18 7h2 M4 17h2 M11 17h9 M13 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M6 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg>
+      <span>Réglages</span>
+    </button>
+  </nav>
+
+</div>
+
+<div class="bandeau-maj" id="bandeau-maj" role="status" hidden>
+  <span>Une nouvelle version de ScoreMaster est prête.</span>
+  <button type="button" id="appliquer-maj">Mettre à jour</button>
+</div>
+
+<div class="message" id="message" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

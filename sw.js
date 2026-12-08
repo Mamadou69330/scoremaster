@@ -1,0 +1,77 @@
+// Service worker de ScoreMaster : met tous les fichiers de l'app en cache pour qu'elle s'ouvre sans réseau.
+//
+// À CHAQUE LIVRAISON : changer VERSION (date du jour, puis un numéro). C'est ce changement qui fait
+// proposer la mise à jour sur le téléphone (« Une nouvelle version est prête »).
+// FICHIERS doit lister tous les fichiers de l'app : tests/hors-ligne.test.js le vérifie.
+// Tous les chemins sont relatifs : sur GitHub Pages, l'app vit dans le sous-dossier /scoremaster/.
+const VERSION = 'scoremaster-2026-12-09-1';
+const FICHIERS = [
+  './',
+  'index.html',
+  'manifest.json',
+  'css/coquille.css',
+  'css/socle.css',
+  'donnees/catalogue.json',
+  'img/icone-180.png',
+  'img/icone-192.png',
+  'img/icone-512.png',
+  'js/app.js',
+  'js/contexte.js',
+  'js/navigation.js',
+  'js/tri.js',
+  'js/ui.js',
+  'js/ecrans/historique.js',
+  'js/ecrans/jeu.js',
+  'js/ecrans/joueurs.js',
+  'js/ecrans/lignes.js',
+  'js/ecrans/partie.js',
+  'js/ecrans/reglages.js',
+  'js/gabarits/total.js',
+  'js/socle/classement.js',
+  'js/socle/dates.js',
+  'js/socle/depot.js',
+  'js/socle/magasin-memoire.js',
+  'js/socle/pave.js',
+  'js/socle/photo.js',
+  'js/socle/sauvegarde.js',
+  'js/socle/statistiques.js',
+  'js/socle/stockage.js',
+  'js/socle/theme.js',
+  'polices/bricolage-grotesque-latin-700-normal.woff2',
+  'polices/instrument-sans-latin-wdth-normal.woff2',
+];
+
+// Installation : tout est téléchargé d'un coup, sans passer par le cache du navigateur.
+self.addEventListener('install', (evenement) => {
+  evenement.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' })))));
+});
+
+// Activation : les caches des versions précédentes sont effacés.
+self.addEventListener('activate', (evenement) => {
+  evenement.waitUntil((async () => {
+    for (const nom of await caches.keys()) if (nom.startsWith('scoremaster-') && nom !== VERSION) await caches.delete(nom);
+    await self.clients.claim();
+  })());
+});
+
+// Une nouvelle version attend que Yanis touche « Mettre à jour ».
+self.addEventListener('message', (evenement) => {
+  if (evenement.data?.type === 'appliquer') self.skipWaiting();
+});
+
+// Lecture : le cache d'abord, le réseau seulement pour ce qui n'y est pas.
+self.addEventListener('fetch', (evenement) => {
+  const requete = evenement.request;
+  if (requete.method !== 'GET' || new URL(requete.url).origin !== self.location.origin) return;
+  evenement.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const garde = await cache.match(requete, { ignoreSearch: true });
+    if (garde) return garde;
+    try {
+      return await fetch(requete);
+    } catch (erreur) {
+      if (requete.mode === 'navigate') return (await cache.match('index.html')) ?? Response.error();
+      throw erreur;
+    }
+  })());
+});

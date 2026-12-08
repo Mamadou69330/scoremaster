@@ -1,0 +1,68 @@
+# ScoreMaster – code de l'app
+
+Web app statique, sans compilation : les fichiers publiés sont les fichiers sources.
+Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prompt.md` (prompt) et `claude/scoremaster-journal.md` (journal de bord).
+
+## État : étape 3, socle
+
+Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
+Tous les jeux utilisent pour l'instant un compteur d'essai (un total par joueur, saisi à la fin) : `js/gabarits/total.js`.
+
+## Fichiers
+
+- `index.html` : page unique et pictogrammes des tuiles.
+- `css/coquille.css` : accueil, onglets, feuille, message. `css/socle.css` : tous les autres écrans.
+- `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
+- `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
+- `donnees/catalogue.json` : les 300 jeux, un par ligne. C'est la référence du catalogue.
+  `couleur` et `picto` sont provisoires : les vrais thèmes viennent jeu par jeu (étapes 5 à 7).
+
+### `js/`
+
+- `app.js` : démarrage, accueil, onglets, menu d'appui long, mise à jour de l'app.
+- `contexte.js` : ce que tous les écrans partagent (dépôt, catalogue). `navigation.js` : onglets et pile de pages.
+- `ui.js` : briques d'interface (pastille d'un joueur, vignette d'un jeu, feuille, message, confirmation par second toucher).
+- `tri.js` : classement de A à Z et recherche.
+
+### `js/socle/` – données et calculs, sans affichage
+
+- `depot.js` : toutes les données (joueurs, parties, favoris, images, réglages) ; chaque changement est écrit aussitôt.
+  Les écrans et les modules de jeu passent toujours par lui.
+- `stockage.js` : écriture sur le téléphone (base du navigateur, sinon stockage local, sinon mémoire).
+  `magasin-memoire.js` : la même chose en mémoire, pour les tests.
+- `sauvegarde.js` : fichier d'export, numéro de schéma (`SCHEMA`), migrations, rappel de sauvegarde.
+- `classement.js`, `statistiques.js`, `dates.js`, `pave.js` (pavé numérique), `theme.js` (contraste, thème provisoire d'un jeu, couleurs de joueurs).
+- `photo.js` : photo choisie sur le téléphone, recadrée en carré et allégée.
+
+### `js/ecrans/`
+
+- `joueurs.js` : onglet Joueurs, fiche d'un joueur, création et modification d'un profil, joueurs archivés.
+- `jeu.js` : page d'un jeu et lancement d'une partie (ordre de table, équipes).
+- `partie.js` : comptage, fin de partie, consultation, correction.
+- `historique.js`, `reglages.js`, `lignes.js` (ligne d'une partie, classement en lignes).
+
+### `js/gabarits/`
+
+- `total.js` : gabarit « Total de fin de partie ». Les cinq autres gabarits et les écrans sur mesure arrivent aux étapes 5 à 7.
+
+## Données enregistrées (schéma 1)
+
+Clés du stockage : `meta`, `reglages`, `favoris`, `joueur/<id>`, `partie/<id>`, `image/<id du jeu>`.
+
+- Joueur : `{ id, nom, couleur, photo, creeLe, archiveLe }`.
+- Partie : `{ id, jeu, sens, module, etat, debut, fin, participants, detail, resultat, note }`.
+  `etat` : `en-cours`, `terminee` ou `abandonnee`. `participants` : `[{ id: 'p1', joueurs: [ids], nom? }]` (plusieurs joueurs = une équipe).
+  `resultat` : `{ scores: { p1: 41 }, rangs: { p1: 1 }, vainqueurs: ['p1'] }`. `detail` appartient au module du jeu.
+
+Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans `sauvegarde.js`, et la tester.
+
+## Tests
+
+`npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
+dépôt et sauvegarde, statistiques, gabarit, liste des fichiers hors ligne.
+
+## Vérifications dans un navigateur
+
+`verif/parcours.py` joue le parcours complet (joueurs, lancement, saisie, reprise, fin, correction, équipes, coopératif,
+abandon, historique, fiche, archivage, export puis import, favori, image) ; `verif/extras.py` vérifie le mode clair,
+un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'étape 2. Ils ne font pas partie de l'app.
