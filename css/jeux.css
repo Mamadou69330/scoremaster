@@ -101,7 +101,8 @@
 .legende-skyjo > span { display: inline-flex; align-items: center; gap: 6px; }
 .legende-skyjo .a-clos, .legende-skyjo .fois-deux { color: var(--texte); }
 
-/* —— Château Combo : « Parchemin » —— */
+/* —— Château Combo : « Parchemin » —— 
+   Tous les chiffres de cet écran sont dans la police du jeu (choix de Yanis) ; le pavé garde la police commune. */
 .blasons { flex: none; display: flex; justify-content: center; gap: 7px; padding-bottom: 2px; }
 .blasons span { width: 11px; height: 13px; clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
 .blason-1 { background: #2F6FD0; } .blason-2 { background: #8A4FC2; } .blason-3 { background: #3E9C55; }
@@ -110,19 +111,45 @@
 .corps-cc::-webkit-scrollbar { display: none; }
 .onglets-cc { flex: none; display: flex; gap: 6px; }
 .onglet-cc { flex: 1; min-width: 0; height: 62px; border-radius: var(--rayon-cadre); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.onglet-cc .haut { display: flex; align-items: center; gap: 6px; font-family: var(--titre); font-size: 21px; font-weight: 700; line-height: 1; }
+.onglet-cc .haut { display: flex; align-items: center; gap: 6px; font-family: var(--titre-jeu); font-size: 25px; font-weight: var(--graisse-jeu); line-height: 1; }
 .onglet-cc .bas { max-width: 100%; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--second); }
 .onglet-cc[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--plein); }
 .onglet-cc[aria-pressed="true"] .bas { color: var(--texte); }
-.grille-cc { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.case-cc { height: clamp(50px, 8.5dvh, 72px); border-radius: var(--rayon-cadre); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 30px; font-weight: 700; line-height: 1; }
-.case-cc.vide, .cles-cc .valeur.vide { color: var(--second); }
-.case-cc[aria-pressed="true"], .cles-cc[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--plein); }
-.cles-cc { flex: none; min-height: 52px; padding: 0 14px 0 12px; border-radius: var(--rayon-cadre); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; gap: 10px; text-align: left; }
+/* Le plateau d'un joueur : ses neuf cartes à gauche, son total et ses clés à droite. */
+.jeu-chateau { --carte-h: clamp(62px, 10.9dvh, 96px); --carte-l: calc(var(--carte-h) * 0.714); --sceau: calc(var(--carte-l) * 0.74); }
+.plateau-cc { flex: none; display: flex; gap: 12px; }
+.grille-cc { flex: none; display: grid; grid-template-columns: repeat(3, var(--carte-l)); gap: 8px; }
+/* Une case est une carte : coins ronds, liseré, épaisseur, fanion en tête. */
+.case-cc { position: relative; width: var(--carte-l); height: var(--carte-h); padding-top: 7px; border-radius: 9px; background: linear-gradient(180deg, #FFF9E4, #FBEDC4); box-shadow: inset 0 0 0 1.5px var(--filet), inset 0 0 0 4.5px #FFF9E4, inset 0 0 0 5.5px rgba(205, 174, 99, 0.55), 0 2px 0 #BF9F55, 0 4px 5px rgba(42, 26, 16, 0.16); display: flex; align-items: center; justify-content: center; }
+.case-cc::before, .carte-mini::before { content: ''; position: absolute; top: 0; left: 50%; width: 36%; height: 10px; transform: translateX(-50%); background: var(--filet); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 62%, 0 100%); }
+.case-cc[aria-pressed="true"] { transform: translateY(-2px); box-shadow: inset 0 0 0 4.5px #FFF9E4, inset 0 0 0 5.5px rgba(205, 174, 99, 0.55), 0 0 0 3px var(--plein), 0 7px 10px rgba(42, 26, 16, 0.26); }
+/* Sceau de cire : les points d'une carte. Couleurs : SCEAU_CHATEAU (js/jeux/themes.js), contraste testé. */
+.sceau { position: relative; flex: none; width: var(--sceau); height: var(--sceau); display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); font-size: calc(var(--sceau) * 0.64); line-height: 1; color: #FFF5D6; }
+.sceau::before { content: ''; position: absolute; inset: 0; border-radius: 46% 54% 51% 49% / 53% 47% 55% 45%; background: radial-gradient(circle at 32% 26%, #B5302C 0, #9E2020 44%, #7C1414 100%); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 1.5px 2.5px rgba(42, 26, 16, 0.4); }
+.sceau::after { content: ''; position: absolute; inset: 13%; border-radius: 50%; box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.14); }
+.sceau > span { position: relative; z-index: 1; padding-bottom: 0.06em; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.sceau.empreinte::before { background: none; box-shadow: inset 0 0 0 1.5px rgba(205, 174, 99, 0.7); border-radius: 50%; }
+.sceau.empreinte::after { display: none; }
+/* Aucun sceau n'est tout à fait rond, ni pareil à son voisin. */
+.case-cc:nth-child(3n + 2) .sceau::before, .carte-mini:nth-child(3n + 2) .sceau::before { border-radius: 52% 48% 46% 54% / 47% 54% 46% 53%; }
+.case-cc:nth-child(3n) .sceau::before, .carte-mini:nth-child(3n) .sceau::before { border-radius: 49% 51% 55% 45% / 45% 52% 48% 55%; }
+.case-cc:nth-child(n + 4):nth-child(-n + 6) .sceau::before, .carte-mini:nth-child(n + 4):nth-child(-n + 6) .sceau::before { transform: scaleX(-1); }
+.sceau.frappe { animation: frappe-sceau 0.18s ease-out; }
+@keyframes frappe-sceau { from { transform: scale(1.22); opacity: 0.55; } to { transform: none; opacity: 1; } }
+/* À droite des cartes : le total du joueur, puis ses clés. */
+.cote-cc { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.total-cc { flex: 1; min-height: 0; border-radius: var(--rayon-cadre); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 8px; }
+.total-cc small { font-size: 12.5px; font-weight: 700; color: var(--second); }
+.total-cc .nom { max-width: 100%; font-size: 13.5px; font-weight: 600; }
+.sceau.sceau-total { --sceau: clamp(56px, 8.6dvh, 74px); font-size: calc(var(--sceau) * 0.56); }
+.cles-cc { flex: none; min-height: 52px; padding: 10px 12px; border-radius: var(--rayon-cadre); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 8px; text-align: left; }
+.cles-cc[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--plein); }
 .cles-cc svg { flex: none; color: var(--or); }
-.cles-cc .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; font-weight: 600; }
-.cles-cc small { font-size: 12px; font-weight: 500; color: var(--second); }
-.cles-cc .valeur { font-family: var(--titre); font-size: 26px; font-weight: 700; line-height: 1; }
+.cles-cc .texte { grid-column: 1 / -1; grid-row: 2; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; font-weight: 600; }
+.cles-cc small { font-size: 12px; font-weight: 500; line-height: 1.25; color: var(--second); }
+.cles-cc .valeur { justify-self: end; font-family: var(--titre-jeu); font-size: 33px; font-weight: var(--graisse-jeu); line-height: 1; }
+.cles-cc .valeur.sans-valeur { color: var(--second); }
+
 .double-filet { flex: none; height: 5px; box-sizing: border-box; margin: 8px 16px 0; border-top: 2px solid var(--texte); border-bottom: 1px solid var(--texte); }
 .jeu-chateau .pave { padding: 8px 16px 6px; }
 .jeu-chateau .pave button { height: 50px; }
@@ -131,6 +158,7 @@
 .tete-or p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--second); }
 .scores-or { flex: none; padding: 4px 0 8px; overflow: visible; }
 .scores-or .nom { min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; }
+.jeu-chateau .scores-or .valeur:not(.vide) { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); font-size: 38px; }
 .scores-or .nom small { font-size: 12.5px; font-weight: 500; color: var(--second); }
 .detail-cc { display: flex; flex-direction: column; gap: 14px; }
 .grilles-cc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
@@ -138,17 +166,18 @@
 .mini-cc .tete { height: 28px; display: flex; align-items: center; gap: 6px; }
 .mini-cc .nom { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; }
 .mini-cc .rang { font-size: 11.5px; font-weight: 700; color: var(--second); }
-.mini-cc .total { font-family: var(--titre); font-size: 21px; font-weight: 700; line-height: 1; }
+.mini-cc .total { font-family: var(--titre-jeu); font-size: 25px; font-weight: var(--graisse-jeu); line-height: 1; }
 .mini-cc.gagne .rang, .mini-cc.gagne .total { color: var(--or); }
-.mini-cc .cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
-.mini-cc .cases span { height: 38px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 19px; font-weight: 700; line-height: 1; }
-.mini-cc .cases .vide { color: var(--second); }
+.mini-cc .cases { --sceau: 30px; display: grid; grid-template-columns: repeat(3, 40px); gap: 5px; padding: 2px 0 4px; }
+.carte-mini { position: relative; height: 56px; padding-top: 6px; border-radius: 6px; background: linear-gradient(180deg, #FFF9E4, #FBEDC4); box-shadow: inset 0 0 0 1.5px var(--filet), 0 1.5px 0 #BF9F55; display: flex; align-items: center; justify-content: center; }
+.carte-mini::before { height: 7px; }
 .mini-cc .pied { margin: 0; min-height: 22px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--second); }
 
 /* —— Petits écrans (iPhone SE) : tout doit tenir au-dessus du pavé —— */
 @media (max-height: 700px) {
   .jeu-chateau .pave button { height: 44px; }
-  .case-cc { height: 44px; font-size: 26px; }
+  .jeu-chateau { --carte-h: 64px; }
+  .sceau.sceau-total { --sceau: 50px; }
   .onglet-cc { height: 54px; }
   .cles-cc small { display: none; }
   .jeu-skyjo .pave button { height: 44px; }

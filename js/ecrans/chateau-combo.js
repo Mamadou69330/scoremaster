@@ -1,4 +1,5 @@
 // Château Combo – écran de comptage (maquette « A · Onglets », ambiance « Parchemin ») et détail d'une partie.
+// Chaque case est une carte ; les points saisis s'y affichent dans un sceau de cire rouge (retouche demandée par Yanis).
 // La logique de score est dans js/jeux/chateau-combo.js ; cet écran ne fait qu'afficher et saisir.
 import { app, jeuDe } from '../contexte.js';
 import { nav } from '../navigation.js';
@@ -14,6 +15,11 @@ const CLES = 9; // dixième case d'un joueur : ses clés restantes
 const nombre = (x) => typeof x === 'number';
 
 // Ornement : six blasons aux couleurs du jeu, sous le titre.
+// Sceau de cire : les points d'une carte, gravés dans la police du jeu. Sans valeur : l'empreinte vide du sceau.
+const sceau = (texte, classe = '') => (texte === '–' || texte === null
+  ? h('span', { class: `sceau empreinte ${classe}`.trim(), 'aria-hidden': 'true' })
+  : h('span', { class: `sceau num ${classe}`.trim() }, h('span', {}, String(texte))));
+
 const blasons = () => h('div', { class: 'blasons', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6].map((i) => h('span', { class: `blason-${i}` })));
 
 export function pageComptageChateau(idPartie, { correction = false } = {}) {
@@ -135,18 +141,26 @@ export function pageComptageChateau(idPartie, { correction = false } = {}) {
               h('span', { class: 'haut' }, pastilles(x, 24), h('span', { class: 'num' }, String(totaux[x.id]))),
               h('span', { class: 'ell bas' }, `${rangEcrit(rangs[x.id])} · ${depot.nomParticipant(x)}`));
           })),
-          h('div', { class: 'grille-cc' }, chateauCombo.cases(detail, choix.id).map((v, i) => {
-            const actif = i === choix.i;
-            return h('button', { class: `case-cc num${affiche(actif, v) === '–' ? ' vide' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `Carte ${i + 1} de ${nom(choix.id)}`, onclick: () => choisir(choix.id, i) }, affiche(actif, v));
-          })),
-          (() => {
-            const actif = choix.i === CLES;
-            const v = lire(choix.id, CLES);
-            return h('button', { class: 'cles-cc', type: 'button', 'aria-pressed': String(actif), onclick: () => choisir(choix.id, CLES) },
-              icone('cle', 22, 2),
-              h('span', { class: 'texte' }, h('span', {}, 'Clés restantes'), h('small', {}, 'avec celles posées sur des cartes')),
-              h('span', { class: `num valeur${affiche(actif, v) === '–' ? ' vide' : ''}` }, affiche(actif, v)));
-          })());
+          h('div', { class: 'plateau-cc' },
+            h('div', { class: 'grille-cc' }, chateauCombo.cases(detail, choix.id).map((v, i) => {
+              const actif = i === choix.i;
+              const texte = affiche(actif, v);
+              return h('button', { class: `case-cc${texte === '–' ? ' sans-valeur' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `Carte ${i + 1} de ${nom(choix.id)}`, onclick: () => choisir(choix.id, i) },
+                sceau(texte, actif && !frais ? 'frappe' : ''));
+            })),
+            h('div', { class: 'cote-cc' },
+              h('div', { class: 'total-cc' },
+                h('small', {}, 'Total'),
+                sceau(totaux[choix.id], 'sceau-total'),
+                h('span', { class: 'ell nom' }, nom(choix.id))),
+              (() => {
+                const actif = choix.i === CLES;
+                const v = lire(choix.id, CLES);
+                return h('button', { class: 'cles-cc', type: 'button', 'aria-pressed': String(actif), onclick: () => choisir(choix.id, CLES) },
+                  icone('cle', 22, 2),
+                  h('span', { class: 'texte' }, h('span', {}, 'Clés restantes'), h('small', {}, 'avec celles posées sur des cartes')),
+                  h('span', { class: `num valeur${affiche(actif, v) === '–' ? ' sans-valeur' : ''}` }, affiche(actif, v)));
+              })())));
         secondaire.textContent = 'Suivant';
         secondaire.onclick = suivant;
         principal.textContent = correction ? 'Enregistrer la correction' : 'Terminer la partie';
@@ -185,7 +199,7 @@ export function detailChateau(partie) {
         h('div', { class: 'tete' }, pastilles(p, 22), h('span', { class: 'ell nom' }, depot.nomParticipant(p)),
           rangs[p.id] ? h('span', { class: 'rang' }, rangEcrit(rangs[p.id])) : null,
           h('span', { class: 'num total' }, String(totaux[p.id]))),
-        h('div', { class: 'cases' }, chateauCombo.cases(detail, p.id).map((v) => h('span', { class: `num${v === null ? ' vide' : ''}` }, v === null ? '–' : String(v)))),
+        h('div', { class: 'cases' }, chateauCombo.cases(detail, p.id).map((v) => h('span', { class: 'carte-mini' }, sceau(v)))),
         h('p', { class: 'pied' }, icone('cle', 16, 2), h('span', { class: 'num' }, `Clés restantes : ${cles}`)),
         departages.includes(p.id) && nombre(detail.or[p.id]) ? h('p', { class: 'pied' }, `Or restant : ${detail.or[p.id]}`) : null);
     })),

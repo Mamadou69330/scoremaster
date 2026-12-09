@@ -7,7 +7,7 @@ Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prom
 
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
 Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
-Deux jeux ont leur écran sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur).
+Deux jeux ont leur écran sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur : chaque case est une carte, les points saisis s'affichent dans un sceau de cire, tous les chiffres dans la police du jeu).
 Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur, saisi à la fin) : `js/gabarits/total.js`.
 
 ## Fichiers
@@ -57,7 +57,7 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 - `gabarits/total.js` : gabarit « Total de fin de partie ». Les cinq autres gabarits arrivent à l'étape 6.
 - `jeux/skyjo.js`, `jeux/chateau-combo.js` : règle de chaque jeu sur mesure (points d'une manche, totaux, ce qui manque, résultat, rappel du décompte).
 - `jeux/index.js` : quel module pour quel jeu (`moduleDuJeu`), quel module pour une partie enregistrée (`moduleDe`), `blocage`, `rappelDuJeu`.
-- `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre) ; les autres jeux gardent `themeProvisoire`.
+- `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, couleurs du sceau de Château Combo) ; les autres jeux gardent `themeProvisoire`.
 
 Ajouter un écran sur mesure : la logique dans `js/jeux/<jeu>.js` (avec `id`, `joueurs`, `depart`, `blocage`, `resultat`, `rappel`), ses tests,
 son thème dans `themes.js`, son écran dans `js/ecrans/<jeu>.js` (une page de comptage, un détail), une ligne dans `SUR_MESURE`
