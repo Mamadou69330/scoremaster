@@ -16,6 +16,42 @@
   font-display: swap;
   src: url('../polices/grenze-gotisch-latin-700-normal.woff2') format('woff2');
 }
+/* Polices de titre des jeux à compteur générique (js/jeux/themes.js, POLICES). */
+@font-face {
+  font-family: 'Almendra';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/almendra-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alfa Slab One';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/alfa-slab-one-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/playfair-display-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Kaisei Decol';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/kaisei-decol-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Orbitron';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/orbitron-latin-700-normal.woff2') format('woff2');
+}
 
 /* —— Tous les jeux : menu et rappel —— */
 .feuille .feuille-corps .action.bouton-danger { height: auto; justify-content: flex-start; text-align: left; padding: 6px 8px; border-radius: 12px; box-shadow: none; font-size: 16px; font-weight: 500; }
@@ -28,13 +64,17 @@
 
 /* —— Jeux à thème propre : titres dans la police du jeu, formes du jeu —— */
 :root[data-jeu] .entete-jeu .titre { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); font-size: 25px; line-height: 44px; letter-spacing: 0; }
+:root[data-jeu] .entete-jeu .titre.long { font-size: 19px; }
 :root[data-jeu] .fin-tete h1, .titre-jeu { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); }
 :root[data-jeu] .ecran-fin .entete-jeu { position: relative; }
+/* Motif du jeu, discret, en haut à droite de l'en-tête (js/jeux/motifs.js) : derrière le bouton du menu, sans gêner le titre. */
+:root[data-jeu] .entete-jeu { position: relative; isolation: isolate; }
+:root[data-jeu] .entete-jeu::after { content: ''; position: absolute; z-index: -1; top: calc(var(--haut) + 2px); right: 0; width: 112px; height: 52px; background: var(--motif-jeu, none) no-repeat right top / contain; pointer-events: none; }
 :root[data-jeu="skyjo"] { --rayon-cadre: 12px; --rayon-touche: 10px; --rayon-bouton: 14px; --decor: #20254F; }
 :root[data-jeu="chateau-combo"] { --rayon-cadre: 8px; --rayon-touche: 8px; --rayon-bouton: 10px; }
-:root[data-jeu] .pave button { border-radius: var(--rayon-touche); }
-:root[data-jeu] .barre-action button, :root[data-jeu] .fin-actions .grand, :root[data-jeu] .fin-actions .bouton-contour, :root[data-jeu] .fin-actions .bouton-danger { border-radius: var(--rayon-bouton); }
-:root[data-jeu] .score-ligne, :root[data-jeu] .classement .rang-ligne, :root[data-jeu] .note-partie { border-radius: var(--rayon-cadre); }
+:root[data-jeu] .pave button { border-radius: var(--rayon-touche, 14px); }
+:root[data-jeu] .barre-action button, :root[data-jeu] .fin-actions .grand, :root[data-jeu] .fin-actions .bouton-contour, :root[data-jeu] .fin-actions .bouton-danger { border-radius: var(--rayon-bouton, 27px); }
+:root[data-jeu] .score-ligne, :root[data-jeu] .classement .rang-ligne, :root[data-jeu] .note-partie { border-radius: var(--rayon-cadre, 16px); }
 :root[data-jeu="chateau-combo"] .entete-jeu .titre { font-size: 31px; }
 :root[data-jeu="chateau-combo"] .pave button { box-shadow: inset 0 0 0 1.5px var(--filet); }
 :root[data-jeu="chateau-combo"] .bouton-contour, :root[data-jeu="chateau-combo"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
@@ -190,6 +230,27 @@
 .confetti { position: absolute; top: -18px; width: 8px; height: 13px; border-radius: 2px; opacity: 0; animation: fete-chute 1.6s cubic-bezier(0.25, 0.4, 0.55, 1) forwards; }
 .confetti.large { width: 12px; height: 7px; border-radius: 4px; }
 @keyframes fete-chute { 0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); } 100% { opacity: 1; transform: translate3d(var(--derive), 106dvh, 0) rotate(var(--tours)); } }
+/* Familles de l'étape 6 : un dessin traverse l'écran (train, voilier), une nuée s'envole, des pièces ou des feuilles tombent. */
+.defile { position: absolute; left: 0; bottom: 20dvh; transform: translate3d(-110%, 0, 0); animation: fete-traversee 2.3s linear forwards; }
+.defile svg { display: block; }
+@keyframes fete-traversee { to { transform: translate3d(100vw, 0, 0); } }
+.voie { position: absolute; left: 0; right: 0; bottom: calc(20dvh + 4px); height: 5px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(244, 241, 232, 0.55) 0 14px, transparent 14px 26px); }
+.convoi .fumee circle { animation: fete-fumee 0.5s ease-out infinite alternate; }
+.convoi .fumee circle:nth-child(2) { animation-delay: 0.15s; } .convoi .fumee circle:nth-child(3) { animation-delay: 0.3s; }
+@keyframes fete-fumee { from { transform: translate(0, 0); opacity: 0.95; } to { transform: translate(-8px, -7px); opacity: 0.45; } }
+.bateau { bottom: 15dvh; }
+.bateau svg { transform-origin: 50% 90%; animation: fete-tangage 0.6s ease-in-out infinite alternate; }
+@keyframes fete-tangage { from { transform: rotate(-5deg) translateY(2px); } to { transform: rotate(5deg) translateY(-4px); } }
+.houle { position: absolute; left: -40px; right: -40px; bottom: 0; height: calc(15dvh + 26px); }
+.houle i { position: absolute; inset: 0; background: radial-gradient(circle at 20px 0, transparent 19px, #2F6FD0 20px) 0 0 / 40px 100% repeat-x; opacity: 0.92; animation: fete-houle 0.9s linear infinite; }
+.houle i + i { top: 14px; background: radial-gradient(circle at 20px 0, transparent 19px, #1E4E9C 20px) 0 0 / 40px 100% repeat-x; opacity: 1; animation-duration: 1.3s; animation-direction: reverse; }
+@keyframes fete-houle { to { transform: translateX(40px); } }
+.oiseau { position: absolute; opacity: 0; animation: fete-envol 1.9s cubic-bezier(0.3, 0.1, 0.5, 1) forwards; }
+.oiseau svg { display: block; transform: scale(var(--taille, 1)); animation: fete-aile 0.16s ease-in-out infinite alternate; }
+@keyframes fete-envol { 0% { opacity: 1; transform: translate3d(0, 0, 0); } 100% { opacity: 1; transform: translate3d(64vw, -82dvh, 0); } }
+@keyframes fete-aile { from { transform: scale(var(--taille, 1)) scaleY(1); } to { transform: scale(var(--taille, 1)) scaleY(0.35); } }
+.confetti.piece, .confetti.piece.large { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(122, 78, 8, 0.45), inset 3px 3px 0 rgba(255, 255, 255, 0.35); }
+.confetti.feuille, .confetti.feuille.large { width: 15px; height: 15px; border-radius: 0 78% 0 78%; animation-timing-function: cubic-bezier(0.35, 0.2, 0.6, 0.9); }
 /* Feu d'artifice (Skyjo) : la fusée monte, le bouquet éclate. */
 .fusee { position: absolute; width: 3px; height: 34px; margin-left: -1.5px; border-radius: 2px; background: linear-gradient(currentColor, transparent); opacity: 0; animation: fete-montee 0.28s ease-out forwards; }
 @keyframes fete-montee { 0% { opacity: 1; transform: translateY(46dvh); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(0); } }

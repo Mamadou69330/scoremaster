@@ -47,3 +47,49 @@ export function themeProvisoire(couleur) {
   }
   return { fond: '#101010', surface: '#1E1E1E', filet: '#3A3A3A', texte: TEXTE, second: '#C8C8C8', or: '#F2C14E' };
 }
+
+// Thème d'un jeu à compteur générique, calculé à partir des deux couleurs de sa fiche du catalogue
+// (« fond » : la couleur dominante du jeu ; « accent » : sa couleur vive), en sombre ou en clair (« clair »).
+// On ne choisit que ces deux couleurs par jeu ; le reste de la palette en découle, et chaque contraste
+// est garanti par le calcul (tests/fiches.test.js) : texte principal à 7 au moins, le reste à 4,5 au moins.
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+const melange = (hex, cible, part) => ecrire(vers(lire(hex), cible, part));
+// Rapproche « couleur » de « cible » (0 = noir, 255 = blanc) jusqu'à ce que « ok » soit vrai.
+function jusqua(couleur, cible, ok) {
+  for (let part = 0; part <= 1.0001; part += 0.04) {
+    const c = melange(couleur, cible, Math.min(1, part));
+    if (ok(c)) return c;
+  }
+  return cible ? '#FFFFFF' : '#000000';
+}
+
+export function themeDeFiche({ fond, accent, clair = false } = {}) {
+  const base = HEX.test(fond ?? '') ? fond : SECOURS;
+  const vif = HEX.test(accent ?? '') ? accent : '#F2C14E';
+  if (clair) {
+    const texte = melange(base, 0, 0.86);
+    // Fond clair teinté ; la surface est plus claire que le fond : c'est sur le fond que les encres sont les moins lisibles.
+    const fondClair = jusqua(melange(base, 255, 0.55), 255, (c) => contraste(texte, c) >= 9);
+    const sur = (encre) => contraste(encre, fondClair) >= 4.5;
+    const or = jusqua(vif, 0, sur);
+    const surface = melange(fondClair, 255, 0.6);
+    return {
+      clair: true, fond: fondClair, surface, filet: melange(fondClair, 0, 0.24), texte,
+      second: jusqua(melange(texte, 255, 0.34), 0, sur),
+      or, accent: or, plein: or, surPlein: jusqua(surface, 255, (c) => contraste(c, or) >= 4.5),
+      alerte: jusqua('#B3261E', 0, sur),
+    };
+  }
+  // Sombre : la surface est plus claire que le fond : c'est sur elle que les encres sont les moins lisibles.
+  const surfaceDe = (c) => melange(c, 255, 0.09);
+  const fondSombre = jusqua(base, 0, (c) => contraste(TEXTE, surfaceDe(c)) >= 9);
+  const surface = surfaceDe(fondSombre);
+  const sur = (encre) => contraste(encre, surface) >= 4.5;
+  const or = jusqua(vif, 255, sur);
+  return {
+    fond: fondSombre, surface, filet: jusqua(melange(fondSombre, 255, 0.2), 255, (c) => contraste(c, fondSombre) >= 1.3), texte: TEXTE,
+    second: jusqua(melange(base, 255, 0.62), 255, sur),
+    or, accent: or, plein: or, surPlein: jusqua(fondSombre, 0, (c) => contraste(c, or) >= 4.5),
+    alerte: jusqua('#FF8A7A', 255, sur),
+  };
+}

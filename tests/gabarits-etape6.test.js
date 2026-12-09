@@ -70,6 +70,16 @@ test('manches : la fin est atteinte après le nombre de manches prévu', () => {
   assert.equal(manches.finAtteinte(partieManches('haut', regle, [{ p1: 1, p2: 2, p3: 3 }, { p1: 1, p2: 2, p3: 3 }])), true);
 });
 
+test('manches : le nombre de manches se change en cours de partie, sans descendre sous les manches déjà jouées', () => {
+  assert.equal(manches.minManches(partieManches('haut', { nbManches: 4 }, [{}])), 1);
+  assert.equal(manches.minManches(partieManches('haut', { nbManches: 4 }, [{ p1: 1, p2: 2, p3: 3 }, { p1: 4 }])), 2, 'une manche commencée compte');
+  const p = partieManches('haut', { nbManches: 4 }, [{ p1: 1, p2: 2, p3: 3 }, { p1: 4, p2: 5, p3: 6 }, {}]);
+  assert.equal(manches.minManches(p), 2);
+  assert.equal(manches.finAtteinte(p), false);
+  p.detail.regle.nbManches = 2;
+  assert.equal(manches.finAtteinte(p), true, 'ramené à deux manches : la partie est finie');
+});
+
 test('manches : sans seuil ni nombre de manches, la fin n’est jamais annoncée', () => {
   assert.equal(manches.finAtteinte(partieManches('haut', {}, [{ p1: 900, p2: 2, p3: 3 }])), false);
 });

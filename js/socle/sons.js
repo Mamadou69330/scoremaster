@@ -98,6 +98,11 @@ const ENREGISTRES = {
   applaudissements: 'sons/applaudissements.mp3',
   foule: 'sons/foule.mp3',
   artifice: 'sons/artifice.mp3',
+  train: 'sons/train.mp3',
+  rames: 'sons/rames.mp3',
+  oiseaux: 'sons/oiseaux.mp3',
+  pieces: 'sons/pieces.mp3',
+  foret: 'sons/foret.mp3',
 };
 const decodes = new Map(); // nom → promesse du son décodé (ou de null si le fichier manque : la fête reste alors muette)
 

@@ -6,7 +6,7 @@ const pile = [];
 let surChangement = () => {};
 
 const racine = document.documentElement;
-const VARIABLES = { fond: '--fond', surface: '--surface', filet: '--filet', texte: '--texte', second: '--second', or: '--or', alerte: '--alerte', accent: '--accent', titre: '--titre-jeu', graisse: '--graisse-jeu' };
+const VARIABLES = { fond: '--fond', surface: '--surface', filet: '--filet', texte: '--texte', second: '--second', or: '--or', alerte: '--alerte', accent: '--accent', titre: '--titre-jeu', graisse: '--graisse-jeu', motif: '--motif-jeu' };
 
 function appliquerTheme(theme) {
   for (const [cle, variable] of Object.entries(VARIABLES)) {

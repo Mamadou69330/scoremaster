@@ -28,6 +28,9 @@ export const manches = {
     return totaux;
   },
 
+  // Plus petit nombre de manches qu'on peut encore fixer : les manches déjà jouées ou commencées, une au moins.
+  minManches(partie) { return Math.max(1, this.jouees(partie).length); },
+
   // Message si la partie ne peut pas être terminée, sinon null.
   blocage(partie) {
     const ids = idsDe(partie);

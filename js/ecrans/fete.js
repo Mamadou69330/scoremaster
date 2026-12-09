@@ -78,10 +78,53 @@ const foule = () => h('div', { class: 'cour' }, COUR.map((p, i) => {
   return e;
 }));
 
+// ——— Familles de scènes de l'étape 6 : des dessins originaux, simples, en aplats ———
+
+// Un dessin qui traverse l'écran de gauche à droite pendant toute la fête.
+function defile(classe, svg) {
+  const boite = h('div', { class: `defile ${classe}` });
+  boite.innerHTML = svg;
+  return boite;
+}
+
+const LOCOMOTIVE = `<svg viewBox="0 0 330 96" width="330" height="96">
+  <g class="fumee" fill="#F4F1E8"><circle cx="262" cy="14" r="9"/><circle cx="244" cy="8" r="7"/><circle cx="228" cy="12" r="5"/></g>
+  <g fill="#B5302C" stroke="#F4F1E8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"><rect x="6" y="38" width="82" height="34" rx="5"/><rect x="100" y="38" width="82" height="34" rx="5"/></g>
+  <g fill="#FFE9A8"><rect x="16" y="46" width="14" height="12" rx="2"/><rect x="38" y="46" width="14" height="12" rx="2"/><rect x="60" y="46" width="14" height="12" rx="2"/><rect x="110" y="46" width="14" height="12" rx="2"/><rect x="132" y="46" width="14" height="12" rx="2"/><rect x="154" y="46" width="14" height="12" rx="2"/></g>
+  <rect x="254" y="22" width="14" height="22" rx="2" fill="#2F6FD0" stroke="#F4F1E8" stroke-width="2.5" paint-order="stroke"/><path d="M194 72V28h34v14h58a14 14 0 0114 14v16z" fill="#2F6FD0" stroke="#F4F1E8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/><rect x="250" y="18" width="22" height="7" rx="3" fill="#EDB92E"/>
+  <rect x="202" y="34" width="18" height="14" rx="2" fill="#FFE9A8"/><path d="M300 72l22 8h-22z" fill="#EDB92E"/><rect x="88" y="58" width="12" height="5" fill="#1F2A44"/><rect x="182" y="58" width="12" height="5" fill="#1F2A44"/>
+  <g fill="#10182C" stroke="#EDB92E" stroke-width="3"><circle cx="26" cy="76" r="9"/><circle cx="68" cy="76" r="9"/><circle cx="120" cy="76" r="9"/><circle cx="162" cy="76" r="9"/><circle cx="214" cy="74" r="12"/><circle cx="250" cy="76" r="9"/><circle cx="282" cy="76" r="9"/></g>
+</svg>`;
+
+const VOILIER = `<svg viewBox="0 0 200 170" width="200" height="170">
+  <path d="M96 12v112" stroke="#5A3A1E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M102 18c34 22 54 54 60 96h-60z" fill="#FFF5D6"/><path d="M90 30C66 52 50 82 44 114h46z" fill="#F0685A"/><path d="M96 12l22 7-22 7z" fill="#EDB92E"/>
+  <path d="M22 124h156l-18 30H44z" fill="#8A5A2B" stroke="#F4F1E8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/><path d="M22 124h156l-4 8H27z" fill="#5A3A1E"/>
+</svg>`;
+const houle = () => h('div', { class: 'houle' }, h('i', {}), h('i', {}));
+
+const OISEAU = '<svg viewBox="0 0 48 30" width="48" height="30"><path d="M2 14C9 1 19 1 24 12 29 1 39 1 46 14 37 10 30 12 27 20l6 6-9-3-9 3 6-6C18 12 11 10 2 14z" fill="currentColor"/></svg>';
+function nuee() {
+  const teintes = ['#F4F1E8', '#8FD3F4', '#FFD24A', '#F0685A', '#63D48A'];
+  return Array.from({ length: 15 }, (_, i) => {
+    const boite = h('span', { class: 'oiseau', style: { left: `${(i * 37) % 70 - 8}%`, top: `${58 + ((i * 23) % 34)}%`, color: teintes[i % teintes.length], '--taille': (0.9 + ((i * 7) % 5) * 0.22).toFixed(2), 'animation-delay': s((i % 8) * 0.12) } });
+    boite.innerHTML = OISEAU;
+    return boite;
+  });
+}
+
+// Pluie d'objets : mêmes trajectoires que les confettis, autre forme.
+const chute = (classe, couleurs, nombre) => pluie(couleurs, nombre).map((e) => { e.classList.add(classe); return e; });
+
 const DESSINS = {
   confettis: () => pluie(COULEURS.confettis),
   artifice: () => feu(),
   liesse: () => [pluie(COULEURS.liesse, 70), foule()],
+  train: () => [pluie(COULEURS.confettis, 36), h('div', { class: 'voie' }), defile('convoi', LOCOMOTIVE)],
+  navire: () => [pluie(['#FFF5D6', '#8FD3F4', '#F0685A', '#EDB92E'], 30), defile('bateau', VOILIER), houle()],
+  envol: () => [pluie(['#FFD24A', '#63D48A', '#F4F1E8'], 24), nuee()],
+  pieces: () => chute('piece', ['#F2C14E', '#FFD86B', '#E0A82E'], 54),
+  feuilles: () => chute('feuille', ['#63D48A', '#3E9C55', '#EDB92E', '#E7812A', '#B5302C'], 54),
 };
 
 let enCours = null;

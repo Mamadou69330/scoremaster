@@ -1,10 +1,10 @@
 // Page d'un jeu (partie en cours, records, qui gagne le plus, dernières parties) et lancement d'une partie.
-import { app, jeuDe, phraseSens, JEUX_PAR_EQUIPES } from '../contexte.js';
+import { app, jeuDe, phraseSens } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, pastille, vignette, deuxTouchers, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
 import { recordsJeu, filtrerParties } from '../socle/statistiques.js';
 import { jourCourt } from '../socle/dates.js';
-import { departDuJeu, moduleDe, blocage, rappelDuJeu } from '../jeux/index.js';
+import { departDuJeu, moduleDe, blocage, rappelDuJeu, refusTablee, parEquipes as jeuParEquipes } from '../jeux/index.js';
 import { tableDesEquipes } from '../socle/hasard.js';
 import { lignePartie } from './lignes.js';
 import { feuilleJoueur } from './joueurs.js';
@@ -108,7 +108,7 @@ export function pageLancement(idJeu, depart = null) {
   // Dernière tablée de ce jeu, déjà cochée et dans le même ordre.
   const derniere = depot.derniereTablee(idJeu) ?? [];
   let tablee = derniere.flatMap((p) => p.joueurs);
-  let parEquipes = derniere.length ? derniere.some((p) => p.joueurs.length > 1) : JEUX_PAR_EQUIPES.has(idJeu);
+  let parEquipes = derniere.length ? derniere.some((p) => p.joueurs.length > 1) : jeuParEquipes(jeu);
   let nbEquipes = Math.min(4, Math.max(2, parEquipes && derniere.length ? derniere.length : 2));
   const equipeDe = new Map(); // id du joueur → numéro d'équipe (0, 1, …)
   derniere.forEach((p, i) => p.joueurs.forEach((id) => equipeDe.set(id, i)));
@@ -124,7 +124,7 @@ export function pageLancement(idJeu, depart = null) {
     equipes.forEach((equipe, i) => equipe.forEach((id) => equipeDe.set(id, i)));
   } else if (depart?.tablee?.length) {
     tablee = [...depart.tablee];
-    parEquipes = JEUX_PAR_EQUIPES.has(idJeu);
+    parEquipes = jeuParEquipes(jeu);
     nbEquipes = 2;
     equipeDe.clear();
     if (parEquipes) repartir();
@@ -185,10 +185,8 @@ export function pageLancement(idJeu, depart = null) {
   async function commencer() {
     const tablee = participants();
     const { module, detail } = departDuJeu(jeu, tablee.length);
-    if (module.joueurs && (tablee.length < module.joueurs[0] || tablee.length > module.joueurs[1])) {
-      dire(`${jeu.nom} se joue de ${module.joueurs[0]} à ${module.joueurs[1]} joueurs.`);
-      return;
-    }
+    const refus = refusTablee(jeu, tablee);
+    if (refus) { dire(refus); return; }
     try {
       const partie = await depot.lancerPartie({ jeu: idJeu, sens: jeu.sens, module: module.id, participants: tablee, detail });
       nav.remplacer(pageComptage(partie.id));

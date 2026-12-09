@@ -40,11 +40,24 @@ export function sommeLignes(lignes, valeurs, id) {
 // tests/gabarits-etape6.test.js l'applique aux 300 jeux.
 const GABARITS_CONNUS = ['total', 'manches', 'piste', 'seuil', 'categories', 'commun'];
 
-export function controleFiche(jeu) {
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+// connus : { polices, motifs, fetes } (listes de noms) ; sans elles, ces noms ne sont pas contrôlés.
+export function controleFiche(jeu, connus = {}) {
   const soucis = [];
+  const j = jeu.joueurs;
+  if (j !== undefined && !(Array.isArray(j) && j.length === 2 && j.every(Number.isInteger) && j[0] >= 1 && j[0] <= j[1])) soucis.push('nombre de joueurs mal borné');
+  const t = jeu.theme;
+  if (t !== undefined) {
+    if (!HEX.test(t?.fond ?? '')) soucis.push('thème : couleur de fond illisible');
+    if (!HEX.test(t?.accent ?? '')) soucis.push('thème : couleur d’accent illisible');
+    if (connus.polices && t?.police !== undefined && !connus.polices.includes(t.police)) soucis.push(`thème : police inconnue (${t.police})`);
+    if (connus.motifs && t?.motif !== undefined && !connus.motifs.includes(t.motif)) soucis.push(`thème : motif inconnu (${t.motif})`);
+    if (connus.fetes && t?.fete !== undefined && !connus.fetes.includes(t.fete)) soucis.push(`thème : scène de fête inconnue (${t.fete})`);
+  }
   const g = jeu.gabarit;
   if (g === undefined) return soucis;
-  if (!GABARITS_CONNUS.includes(g)) return [`gabarit inconnu : ${g}`];
+  if (!GABARITS_CONNUS.includes(g)) return [...soucis, `gabarit inconnu : ${g}`];
   if (jeu.seuil && typeof jeu.seuil === 'object' && !saisi(jeu.seuil.defaut)) soucis.push('seuil sans valeur par défaut');
   else if (g === 'seuil' && !saisi(jeu.seuil) && typeof jeu.seuil !== 'object') soucis.push('seuil manquant');
   if (g === 'categories' && !(Array.isArray(jeu.lignes) && jeu.lignes.length)) soucis.push('lignes manquantes');

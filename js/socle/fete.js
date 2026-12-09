@@ -17,8 +17,17 @@ export const SCENES = {
   confettis: { son: 'applaudissements' }, // scène par défaut : pluie de confettis
   artifice: { son: 'artifice' },          // Skyjo : feu d'artifice
   liesse: { son: 'foule' },               // Château Combo : confettis, villageois et châtelains en liesse
+  // Familles de l'étape 6 (jeux à compteur générique), chacune avec son enregistrement :
+  train: { son: 'train' },       // une locomotive et ses wagons traversent l'écran
+  navire: { son: 'rames' },      // un voilier passe sur la houle
+  envol: { son: 'oiseaux' },     // une nuée d'oiseaux s'envole
+  pieces: { son: 'pieces' },     // pluie de pièces d'or
+  feuilles: { son: 'foret' },    // chute de feuilles
 };
 export const SCENE_PAR_DEFAUT = 'confettis';
+// Familles de scènes que la fiche d'un jeu peut demander (catalogue, theme.fete). Une famille pas encore dessinée
+// (absente de SCENES) joue les confettis en attendant : la fiche n'aura pas à changer quand la scène arrivera.
+export const FAMILLES_FETE = ['confettis', 'artifice', 'liesse', 'train', 'vehicule', 'vaisseau', 'soleil', 'creature', 'navire', 'envol', 'pieces', 'feuilles', 'lanternes', 'neige'];
 
 // Ce qu'il faut jouer pour un jeu dont le thème demande la scène « scene » : toujours la même durée.
 export function planFete(scene) {

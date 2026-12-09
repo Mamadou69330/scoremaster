@@ -45,3 +45,17 @@ export function rappelDuJeu(jeu) {
   if (Array.isArray(jeu.rappel) && jeu.rappel.length && jeu.source) return { verifie: true, lignes: jeu.rappel };
   return { verifie: false, lignes: jeu.decompte ? [jeu.decompte] : [] };
 }
+
+// Jeu qui se joue par équipes : indication du catalogue (champ « equipes »).
+export const parEquipes = (jeu) => Boolean(jeu?.equipes);
+
+// Message si la tablée ne convient pas au jeu, sinon null. Un écran sur mesure porte ses bornes ; sinon ce sont
+// celles de la fiche du catalogue (champ « joueurs » : [min, max]). On compte les joueurs, équipes comprises.
+export function refusTablee(jeu, participants) {
+  const bornes = propre(SUR_MESURE, jeu?.id)?.joueurs ?? jeu?.joueurs;
+  if (!Array.isArray(bornes) || bornes.length !== 2) return null;
+  const [min, max] = bornes;
+  const nb = participants.reduce((n, p) => n + p.joueurs.length, 0);
+  if (nb >= min && nb <= max) return null;
+  return min === max ? `${jeu.nom} se joue à ${min} joueurs.` : `${jeu.nom} se joue de ${min} à ${max} joueurs.`;
+}

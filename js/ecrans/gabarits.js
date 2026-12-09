@@ -142,9 +142,15 @@ function tableLue(partie, rangs, totaux) {
     Object.keys(places).length ? h('div', { class: 'g-rang g-places' }, h('span', {}), ids.map((id) => h('span', {}, rangEcrit(places[id])))) : null);
 }
 
-// Changer le seuil d'une partie en cours (« modifiable ») : un nombre saisi au pavé.
-function modifierSeuil(a, apres) {
-  let saisie = versSaisie(a.detail.regle?.seuil);
+// Changer le seuil ou le nombre de manches d'une partie en cours (« modifier ») : un nombre saisi au pavé.
+const REGLAGES = {
+  seuil: { titre: 'Changer le seuil', aide: 'Le nouveau seuil vaut pour cette partie seulement.', unite: 'points', bouton: 'Enregistrer le seuil', refus: (min) => `Saisis un seuil d’au moins ${min} point${min > 1 ? 's' : ''}.` },
+  nbManches: { titre: 'Changer le nombre de manches', aide: 'Le nouveau nombre vaut pour cette partie seulement.', unite: 'manches', bouton: 'Enregistrer', refus: (min) => (min > 1 ? `${min} manches sont déjà jouées : saisis ${min} au moins.` : 'Saisis au moins 1 manche.') },
+};
+
+function modifierRegle(a, apres, champ = 'seuil', min = 1) {
+  const textes = REGLAGES[champ];
+  let saisie = versSaisie(a.detail.regle?.[champ]);
   let frais = true;
   const nombre = h('span', { class: 'g-seuil-saisi num' }, saisie || '–');
   const taper = (touche) => {
@@ -154,24 +160,25 @@ function modifierSeuil(a, apres) {
     nombre.textContent = saisie || '–';
   };
   const feuille = ouvrirFeuille({
-    titre: 'Changer le seuil', fermer: 'Annuler',
+    titre: textes.titre, fermer: 'Annuler',
     contenu: [
-      h('p', { class: 'aide' }, 'Le nouveau seuil vaut pour cette partie seulement.'),
-      h('div', { class: 'g-seuil-champ' }, nombre, h('span', {}, 'points')),
+      h('p', { class: 'aide' }, textes.aide),
+      h('div', { class: 'g-seuil-champ' }, nombre, h('span', {}, textes.unite)),
       paveNumerique(taper),
       h('button', { class: 'bouton-plein large', type: 'button', onclick: async () => {
         const v = valeur(saisie);
-        if (!v || v < 1) { dire('Saisis un seuil d’au moins 1 point.'); return; }
-        a.detail.regle = { ...a.detail.regle, seuil: v };
+        if (!v || v < min) { dire(textes.refus(min)); return; }
+        a.detail.regle = { ...a.detail.regle, [champ]: v };
         feuille.fermer();
         apres();
         await a.enregistrer();
-      } }, 'Enregistrer le seuil'),
+      } }, textes.bouton),
     ],
   });
 }
 
-const boutonSeuil = (texte, a, apres) => h('button', { class: 'g-modifiable', type: 'button', 'aria-label': `${texte} : changer le seuil`, onclick: () => modifierSeuil(a, apres) }, texte, h('small', {}, 'modifier'));
+const boutonRegle = (texte, libelle, ouvrir) => h('button', { class: 'g-modifiable', type: 'button', 'aria-label': `${texte} : ${libelle}`, onclick: ouvrir }, texte, h('small', {}, 'modifier'));
+const boutonSeuil = (texte, a, apres) => boutonRegle(texte, 'changer le seuil', () => modifierRegle(a, apres));
 
 // Bandeau « … atteint N points : la partie peut se terminer ».
 function bandeauSeuil(a, ids, n) {
@@ -227,7 +234,8 @@ export function pageManches(idPartie, { correction = false } = {}) {
     if (correction) return a.conclure(garde());
     const p = a.partie();
     if (entreDeux()) {
-      if (libre()) return a.conclure(garde());
+      // Entre deux manches : on termine si rien ne fixe la fin, ou si la règle changée en cours de route dit que c'est fini.
+      if (libre() || manches.finAtteinte(p)) return a.conclure(garde());
       dire(`Saisis d’abord les scores de la manche ${derniere() + 1}.`);
       return null;
     }
@@ -263,10 +271,14 @@ export function pageManches(idPartie, { correction = false } = {}) {
         const s = detail.regle?.seuil;
         totaux.replaceChildren(ligneTotaux(ids, sommes, { devant: tete, precision: (id) => (tete.includes(id) ? 'en tête' : saisi(s) ? `sur ${s}` : '') }));
         titre.textContent = correction ? 'Correction' : `Manche ${derniere() + 1}`;
-        droite.replaceChildren(saisi(s) && !correction ? boutonSeuil(fin(), a, peindre) : fin());
+        const n = detail.regle?.nbManches;
+        droite.replaceChildren(correction ? fin()
+          : saisi(s) ? boutonSeuil(fin(), a, peindre)
+          : saisi(n) ? boutonRegle(fin(), 'changer le nombre de manches', () => modifierRegle(a, peindre, 'nbManches', manches.minManches(p)))
+          : fin());
         const fini = manches.finAtteinte(p) || (entreDeux() && libre());
         principal.textContent = correction ? 'Enregistrer la correction' : fini ? 'Terminer la partie' : `Valider la manche ${derniere() + 1}`;
-        principal.classList.toggle('en-attente', manches.blocage(p) !== null || (entreDeux() && !libre()));
+        principal.classList.toggle('en-attente', !fini && (manches.blocage(p) !== null || entreDeux()));
       };
       peindre();
 

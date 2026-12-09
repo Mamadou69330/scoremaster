@@ -12,6 +12,8 @@ Deux jeux ont leur écran sur mesure, dans leur thème : **Skyjo** (feuille de s
 **Étape 6, en cours** : les cinq compteurs génériques sont construits (manches cumulées, piste de score avec décompte final, course à un seuil,
 feuille à catégories, score commun). Un jeu prend le sien quand sa fiche du catalogue porte un champ `gabarit`. Cinq jeux d'essai l'ont déjà
 (6 qui prend !, Carcassonne, Catan, Wingspan, Hanabi) ; **leurs fiches ne sont pas encore vérifiées sur la règle** (`source` absent).
+**Le catalogue est branché sur l'app** : la fiche d'un jeu porte aussi son thème (deux couleurs, une police de titre, un motif d'en-tête,
+une scène de fête), son nombre de joueurs et l'indication « par équipes ». Les cinq jeux d'essai ont un thème ; les 295 autres restent à faire.
 Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : `js/gabarits/total.js`.
 
 ## Fichiers
@@ -22,16 +24,24 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   Avant d'employer un nom de classe court, le chercher dans les quatre feuilles (`en-cours`, `marche`, `membre` existent déjà).
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
-- `sons/` : les trois sons de victoire (applaudissements, foule, feu d'artifice), 2,35 s chacun, en MP3 mono ; origine et licence dans `sons/LICENCES.txt`.
+- `sons/` : les huit sons de victoire (applaudissements, foule, feu d'artifice ; train, rames, oiseaux, pièces, forêt pour les familles de scènes
+  de l'étape 6), 2,35 s chacun, en MP3 mono ; origine et licence dans `sons/LICENCES.txt`.
   Un bruit du monde réel ne se fabrique pas par synthèse (jugé « pas convaincant » par Yanis) : partir d'un enregistrement sous licence libre.
 - `donnees/catalogue.json` : les 300 jeux, un par ligne. C'est la référence du catalogue.
   Fiche d'un jeu à compteur générique (champs facultatifs, lus par `js/gabarits/regle.js`, contrôlés par `controleFiche`) :
   `gabarit` (`manches`, `piste`, `seuil`, `categories`, `commun` ; absent = total de fin de partie), `seuil` (nombre, ou
   `{ "2": 15, "defaut": 10 }` s'il dépend du nombre de joueurs), `nbManches`, `lignes` (`[{ id, nom, moins? }]`, lignes du bloc de score ou du
   décompte final ; `moins` = on saisit un nombre positif, il est retranché), `max` et `paliers` (`[{ min, nom }]`, barème d'un score commun),
-  `joueurs` (`[min, max]`, pas encore lu par l'app), `rappel` (lignes rédigées avec nos mots) et `source` (règle consultée : sans elle, le rappel
+  `joueurs` (`[min, max]` : la tablée est refusée en dehors ; on compte les joueurs, équipes comprises), `equipes` (`true` : l'interrupteur
+  « Par équipes » est déjà mis), `rappel` (lignes rédigées avec nos mots) et `source` (règle consultée : sans elle, le rappel
   reste « non vérifié »). Un grand seuil (500, 10 000…) se joue avec `gabarit: "piste"` et un `seuil` : pavé d'ajout et jauge.
-  `couleur` et `picto` sont provisoires : les vrais thèmes viennent jeu par jeu (étapes 5 à 7).
+  `theme` : `{ fond, accent, clair?, police, motif, fete }`. `fond` est la couleur dominante du jeu et `accent` sa couleur vive (« #RRGGBB ») ;
+  toute la palette en est calculée, contrastes garantis (`themeDeFiche`, `js/socle/theme.js`). `clair: true` pour un écran clair.
+  `police` : une clé de `POLICES` (`js/jeux/themes.js` : bricolage, grandstander, grenze, almendra, alfa-slab, playfair, kaisei, orbitron).
+  `motif` : une clé de `MOTIFS` (`js/jeux/motifs.js`, 24 dessins au trait). `fete` : une famille de `FAMILLES_FETE` (`js/socle/fete.js`) ;
+  une famille pas encore dessinée joue les confettis. Sans `theme`, le jeu garde le thème provisoire tiré de `couleur`.
+  `couleur` et `picto` sont provisoires : les vignettes des tuiles les remplaceront.
+  **Pour écrire des fiches** : un fichier `{ "id": { champs… } }`, puis `python3 verif/fiches.py lot.json` (fusion, un jeu par ligne), puis `npm test`.
 
 ### `js/`
 
@@ -65,7 +75,8 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   tableau de saisie partagé (`tableDeSaisie`), cartes de joueur, bandeau du seuil, changement de seuil en cours de partie.
 - `commun-jeu.js` : ce que partagent les écrans de jeu (en-tête avec menu « … », pavé numérique, clavier, rappel du décompte, abandon).
 - `skyjo.js`, `chateau-combo.js` : écran de comptage et détail d'une partie de chaque jeu sur mesure.
-- `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse).
+- `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse ;
+  étape 6 : train, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles).
 - `historique.js`, `reglages.js`, `lignes.js` (ligne d'une partie, classement en lignes).
 - `outils.js` : les quatre outils de table et le choix du jeu après un tirage. Le minuteur vit en dehors de son écran :
   il continue si l'on change d'écran. Le dernier résultat de chaque outil reste en mémoire tant que l'app est ouverte.
@@ -79,7 +90,10 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 - `jeux/skyjo.js`, `jeux/chateau-combo.js` : règle de chaque jeu sur mesure (points d'une manche, totaux, ce qui manque, résultat, rappel du décompte).
 - `jeux/index.js` : quel module pour quel jeu (`moduleDuJeu`, `departDuJeu` : module et détail de départ), quel module pour une partie
   enregistrée (`moduleDe`), `blocage`, `rappelDuJeu`.
-- `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, scène de la fête de fin de partie, couleurs du sceau de Château Combo) ; les autres jeux gardent `themeProvisoire`.
+- `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, scène de la fête de fin de partie, couleurs du sceau de Château Combo) ;
+  polices de titre (`POLICES`) ; `themeDuJeu` : thème sur mesure, sinon thème de la fiche du catalogue, sinon `themeProvisoire`.
+- `jeux/motifs.js` : motifs d'en-tête (petit dessin au trait en haut à droite de l'écran d'un jeu, teinté d'une couleur du thème).
+- `jeux/index.js` porte aussi `refusTablee` (bornes de joueurs) et `parEquipes`.
 
 Ajouter un écran sur mesure : la logique dans `js/jeux/<jeu>.js` (avec `id`, `joueurs`, `depart`, `blocage`, `resultat`, `rappel`), ses tests,
 son thème dans `themes.js`, son écran dans `js/ecrans/<jeu>.js` (une page de comptage, un détail), une ligne dans `SUR_MESURE`
@@ -111,7 +125,8 @@ Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans
 
 `npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
 dépôt et sauvegarde, statistiques, gabarit, tirages (équité, équipes), minuteur, liste des fichiers hors ligne,
-règles de Skyjo et de Château Combo (`tests/jeux.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`).
+règles de Skyjo et de Château Combo (`tests/jeux.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`), thème calculé, motifs, bornes de joueurs, équipes
+et contrôle de chaque fiche du catalogue (`tests/fiches.test.js`).
 
 ## Vérifications dans un navigateur
 
@@ -121,4 +136,4 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
-animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). Ils ne font pas partie de l'app.
+animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.

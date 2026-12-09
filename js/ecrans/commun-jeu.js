@@ -9,7 +9,7 @@ import { rappelDuJeu } from '../jeux/index.js';
 export function enteteJeu({ gauche, surGauche, libelleGauche, titre, menu = null }) {
   return h('header', { class: 'entete-jeu' },
     h('button', { class: 'bouton-icone', type: 'button', 'aria-label': libelleGauche, onclick: surGauche }, icone(gauche)),
-    h('span', { class: 'ell titre' }, titre),
+    h('span', { class: `ell titre${String(titre ?? '').length > 16 ? ' long' : ''}` }, titre), // un long nom s'écrit plus petit (css/jeux.css)
     menu ? h('button', { class: 'bouton-icone', type: 'button', 'aria-label': 'Menu du jeu', onclick: menu }, icone('points', 24, 3)) : h('span', {}));
 }
 

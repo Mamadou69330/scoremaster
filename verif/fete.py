@@ -67,7 +67,7 @@ def mesurer_sons(p):
     page.goto(URL); page.wait_for_selector('.tuile')
     mesures = page.evaluate("""async () => {
       const sortie = {};
-      for (const nom of ['applaudissements', 'foule', 'artifice', 'tirage', 'fin']) {
+      for (const nom of ['applaudissements', 'foule', 'artifice', 'train', 'rames', 'oiseaux', 'pieces', 'foret', 'tirage', 'fin']) {
         let hors;
         window.AudioContext = function () { hors = new OfflineAudioContext(1, 44100 * 4, 44100); return hors; };
         const sons = await import('./js/socle/sons.js?mesure=' + nom);
@@ -162,7 +162,7 @@ def principal():
     ctx.close(); nav.close()
 
     mesurer_sons(p)
-    attendus = {'applaudissements.mp3', 'artifice.mp3', 'foule.mp3'}
+    attendus = {'applaudissements.mp3', 'artifice.mp3', 'foule.mp3', 'train.mp3', 'rames.mp3', 'oiseaux.mp3', 'pieces.mp3', 'foret.mp3'}
     assert {nom for nom, code in sons_charges if code == 200} == attendus, sons_charges
     assert all(code == 200 for _, code in sons_charges), sons_charges
     assert not erreurs, erreurs

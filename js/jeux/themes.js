@@ -1,7 +1,8 @@
 // Thèmes des jeux à écran sur mesure : palette reprise des codes couleurs du jeu, police de titre libre de droits.
 // Contrastes vérifiés par calcul (tests/jeux-themes.test.js). Les autres jeux gardent le thème provisoire.
 // Un thème évoque le jeu sans le copier : ni logo, ni illustration, ni lettrage de l'éditeur.
-import { themeProvisoire } from '../socle/theme.js';
+import { themeProvisoire, themeDeFiche } from '../socle/theme.js';
+import { urlMotif } from './motifs.js';
 
 export const THEMES = {
   // « Cartes sur table » : bleu nuit des cartes négatives ; les scores de manche sont des cartes de couleur.
@@ -29,4 +30,28 @@ export const palierSkyjo = (points) => (points < 0 ? 0 : points === 0 ? 1 : poin
 // [reflet, cire, ombre] : le chiffre doit rester lisible sur les trois (tests/jeux-themes.test.js). Mêmes valeurs dans css/jeux.css.
 export const SCEAU_CHATEAU = { cire: ['#B5302C', '#9E2020', '#7C1414'], chiffre: '#FFF5D6' };
 
-export const themeDuJeu = (jeu) => THEMES[jeu.id] ?? themeProvisoire(jeu.couleur);
+// Polices de titre embarquées (dossier polices/, licences SIL OFL 1.1) : la fiche d'un jeu en choisit une (theme.police).
+// Les chiffres gardent la police commune.
+const suite = "'Bricolage Grotesque', system-ui, sans-serif";
+export const POLICES = {
+  bricolage: { titre: suite, graisse: '700' },                                    // moderne, par défaut
+  grandstander: { titre: `'Grandstander', ${suite}`, graisse: '800' },            // rond, familial
+  grenze: { titre: `'Grenze Gotisch', ${suite}`, graisse: '700' },                // gothique
+  almendra: { titre: `'Almendra', ${suite}`, graisse: '700' },                    // médiéval, fantastique
+  'alfa-slab': { titre: `'Alfa Slab One', ${suite}`, graisse: '400' },            // affiche, western, chemin de fer
+  playfair: { titre: `'Playfair Display', ${suite}`, graisse: '700' },            // élégant, classique, nature
+  kaisei: { titre: `'Kaisei Decol', ${suite}`, graisse: '700' },                  // Asie, délicat
+  orbitron: { titre: `'Orbitron', ${suite}`, graisse: '700' },                    // espace, science-fiction
+};
+
+// Thème d'un jeu : celui de son écran sur mesure, sinon celui de sa fiche du catalogue (deux couleurs, une police,
+// un motif d'en-tête, une scène de fête), sinon le thème provisoire tiré de la couleur de sa tuile.
+export function themeDuJeu(jeu) {
+  if (Object.hasOwn(THEMES, jeu.id)) return THEMES[jeu.id];
+  const fiche = jeu.theme;
+  if (!fiche || typeof fiche !== 'object') return themeProvisoire(jeu.couleur);
+  const palette = themeDeFiche(fiche);
+  const police = Object.hasOwn(POLICES, fiche.police ?? '') ? POLICES[fiche.police] : POLICES.bricolage;
+  const motif = urlMotif(fiche.motif, palette.filet);
+  return { jeu: jeu.id, ...palette, ...police, ...(fiche.fete ? { fete: fiche.fete } : {}), ...(motif ? { motif } : {}) };
+}

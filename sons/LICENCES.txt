@@ -25,3 +25,30 @@ foule.mp3
             de contenu permet l'usage gratuit et la modification, mais pas la redistribution du son tel quel.
             Décision de Yanis (9 décembre 2026) : app à usage personnel, jamais publiée sur un store ; son conservé.
   Passage : de 1,35 s à 3,70 s de l'enregistrement
+
+Sons de l'étape 6 (scènes de fête par famille de jeux)
+------------------------------------------------------
+
+Cinq enregistrements fournis par Yanis le 9 décembre 2026, tous de Joseph SARDIN, BigSoundBank.com.
+Licence de chacun : CC0 / WTFPL / domaine public (mention portée par le fichier d'origine).
+Même traitement que ci-dessus : 2,35 secondes, mono, entrée courte, sortie en fondu, même niveau, MP3.
+
+train.mp3
+  Source  : « Hiss of steam train 1 » (son n° 0227)
+  Passage : de 0 s à 2,35 s de l'enregistrement (le coup de sifflet, puis sa retombée)
+
+pieces.mp3
+  Source  : « Coins 1 » (son n° 0193), https://bigsoundbank.com/coins-1-s0193.html
+  Passage : de 7,20 s à 9,55 s de l'enregistrement (la plus longue chute de pièces)
+
+rames.mp3
+  Source  : « Rowing slowly » (son n° 1514)
+  Passage : de 57,10 s à 59,45 s de l'enregistrement (le passage le plus sonore)
+
+foret.mp3
+  Source  : « Forest » (son n° 0100), https://bigsoundbank.com/foret-s0100.html
+  Passage : de 28,00 s à 30,35 s de l'enregistrement ; enregistrement très doux, remonté de 14 dB
+
+oiseaux.mp3
+  Source  : « Awakening birds » (son n° 0222), https://bigsoundbank.com/awakening-birds-s0222.html
+  Passage : de 24,60 s à 26,95 s de l'enregistrement (le passage où les chants sont les plus serrés)
