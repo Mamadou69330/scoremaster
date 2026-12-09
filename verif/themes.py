@@ -87,7 +87,7 @@ def principal():
         if recherche == 'Catan':  # Catan se joue à 3 ou 4 : une tablée de deux est refusée, avec les bornes du catalogue
             ouvrir(page, recherche, ['Ana', 'Hugo'])
             page.get_by_role('button', name='Commencer la partie').click()
-            page.locator('.message', has_text='Catan se joue de 3 à 4 joueurs.').first.wait_for(timeout=4000)
+            page.locator('.message', has_text='Catan se joue de 3 à 6 joueurs.').first.wait_for(timeout=4000)
             page.goto(URL); page.wait_for_selector('.tuile')
         ouvrir(page, recherche, ['Ana', 'Hugo', 'Lina']); commencer(page)
         theme_pose(page, recherche, police); cap(page, nom)

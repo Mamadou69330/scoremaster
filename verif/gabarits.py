@@ -77,9 +77,9 @@ def principal():
     QUATRE = ['Camille', 'Hugo', 'Inès', 'Yanis']
     for nom in QUATRE + ['Léa', 'Marc']: joueur(page, nom)
 
-    # ——— Manches : 6 qui prend ! (fin à 66, le plus bas gagne) ———
+    # ——— Manches : 6 qui prend ! (fin après 66, le plus bas gagne) ———
     partie(page, '6 qui', QUATRE)
-    assert 'Fin à 66' in page.locator('.sous-titre-jeu').inner_text()
+    assert 'Fin après 66' in page.locator('.sous-titre-jeu').inner_text()
     page.get_by_role('button', name='Valider la manche 1').click(); message(page, 'Aucune manche')
     saisir(page, [12, 5, 0, 21]); controle(page, 'manches')
     page.get_by_role('button', name='Valider la manche 1').click()
