@@ -249,8 +249,8 @@ export function pageManches(idPartie, { correction = false } = {}) {
 
   const clavier = clavierDeSaisie(table.taper, table.suivant);
   const fin = () => {
-    const { seuil: s, nbManches: n } = detail.regle ?? {};
-    return [saisi(s) ? `Fin à ${s}` : saisi(n) ? `${n} manches` : null, SENS_COURT[a.depart.sens]].filter(Boolean).join(' · ');
+    const { seuil: s, nbManches: n, depasse } = detail.regle ?? {};
+    return [saisi(s) ? (depasse ? `Fin après ${s}` : `Fin à ${s}`) : saisi(n) ? `${n} manches` : null, SENS_COURT[a.depart.sens]].filter(Boolean).join(' · ');
   };
 
   return {

@@ -43,11 +43,12 @@ export const manches = {
     return null;
   },
 
-  // Vrai quand la règle dit que la partie est finie : un total touche le seuil, ou toutes les manches sont jouées.
+  // Vrai quand la règle dit que la partie est finie : un total touche le seuil (ou le dépasse, si la règle
+  // porte « depasse »), ou toutes les manches sont jouées.
   finAtteinte(partie) {
     if (this.blocage(partie) !== null) return false;
-    const { seuil, nbManches } = partie.detail.regle ?? {};
-    if (saisi(seuil) && Object.values(this.totaux(partie)).some((t) => t >= seuil)) return true;
+    const { seuil, nbManches, depasse } = partie.detail.regle ?? {};
+    if (saisi(seuil) && Object.values(this.totaux(partie)).some((t) => (depasse ? t > seuil : t >= seuil))) return true;
     return saisi(nbManches) && this.jouees(partie).length >= nbManches;
   },
 

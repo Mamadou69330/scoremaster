@@ -5,7 +5,8 @@
 //
 // Champs du catalogue lus ici : seuil (nombre, ou { 2: 15, 3: 12, defaut: 10 } s'il dépend du nombre de joueurs),
 // nbManches, lignes ([{ id, nom, moins? }] : lignes du bloc de score, vérifiées sur la règle),
-// max et paliers ([{ min, nom }]) pour un score commun.
+// max et paliers ([{ min, nom }]) pour un score commun ; depasse (true : la partie ne finit qu'au-delà du seuil,
+// « plus de 66 » à 6 qui prend ! ; sans lui, toucher le seuil suffit).
 
 export const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 export const idsDe = (partie) => partie.participants.map((p) => p.id);
@@ -20,6 +21,7 @@ export function regleDuJeu(jeu, nbParticipants) {
   const regle = {};
   const seuil = seuilPour(jeu.seuil, nbParticipants);
   if (saisi(seuil)) regle.seuil = seuil;
+  if (saisi(seuil) && jeu.depasse === true) regle.depasse = true;
   if (saisi(jeu.nbManches)) regle.nbManches = jeu.nbManches;
   if (Array.isArray(jeu.lignes)) regle.lignes = jeu.lignes.map((l) => ({ ...l }));
   if (saisi(jeu.max)) regle.max = jeu.max;

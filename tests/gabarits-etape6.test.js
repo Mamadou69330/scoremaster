@@ -283,3 +283,14 @@ test('les cinq jeux d’essai de l’étape 6 ont leur gabarit', () => {
   const gabarit = (id) => catalogue.find((j) => j.id === id).gabarit;
   assert.deepEqual(['6-qui-prend', 'carcassonne', 'catan', 'wingspan', 'hanabi'].map(gabarit), ['manches', 'piste', 'seuil', 'categories', 'commun']);
 });
+
+test('un seuil « à dépasser » ne termine la partie qu\'au-delà du seuil', () => {
+  assert.deepEqual(regleDuJeu({ id: 'x', gabarit: 'manches', seuil: 66, depasse: true }, 4), { seuil: 66, depasse: true });
+  assert.equal(regleDuJeu({ id: 'x', gabarit: 'manches', depasse: true }, 4).depasse, undefined);
+  const pile = partieManches('bas', { seuil: 66, depasse: true }, [{ p1: 66, p2: 5, p3: 0 }, {}]);
+  assert.equal(manches.finAtteinte(pile), false);
+  const dessus = partieManches('bas', { seuil: 66, depasse: true }, [{ p1: 67, p2: 5, p3: 0 }, {}]);
+  assert.equal(manches.finAtteinte(dessus), true);
+  const sans = partieManches('bas', { seuil: 66 }, [{ p1: 66, p2: 5, p3: 0 }, {}]);
+  assert.equal(manches.finAtteinte(sans), true);
+});
