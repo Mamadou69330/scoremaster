@@ -206,3 +206,93 @@
 .personnage svg { display: block; filter: drop-shadow(0 2px 3px rgba(42, 26, 16, 0.3)); animation: fete-saut 0.27s ease-out infinite alternate; animation-delay: calc(0.3s + var(--rang) * 0.09s); }
 @keyframes fete-entree { to { transform: translateY(0); } }
 @keyframes fete-saut { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-17px) rotate(3deg); } }
+
+/* —— Compteurs génériques (étape 6) : manches, piste de score, course à un seuil, catégories, score commun ——
+   Écrans de js/ecrans/gabarits.js. Toutes les classes commencent par « g- ». L'accent est la couleur « or » du thème. */
+.jeu-gabarit { --plein: var(--or); --sur-plein: var(--fond); }
+.jeu-gabarit .pave { padding: 6px 16px; }
+.jeu-gabarit .pave button { height: 46px; }
+.barre-action [hidden] { display: none; }
+
+/* Tableau : une colonne par participant, une ligne par manche ou par catégorie. */
+.g-table { flex: 1; min-height: 0; padding: 0 16px; display: flex; flex-direction: column; --libelle: 34px; }
+.g-table.g-large { --libelle: 98px; }
+.g-table.g-large.serre { --libelle: 72px; }
+.g-rang { flex: none; display: grid; grid-template-columns: var(--libelle) repeat(var(--colonnes), minmax(0, 1fr)); gap: 5px; align-items: center; }
+.g-tete { padding-bottom: 6px; }
+.g-joueur { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 600; }
+.g-joueur .ell { max-width: 100%; }
+.g-joueur.gagne { color: var(--or); }
+.g-rangs { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 5px; padding-bottom: 4px; }
+.g-libelle { min-width: 0; font-size: 12px; line-height: 14px; font-weight: 600; color: var(--second); overflow-wrap: anywhere; }
+.g-courant .g-libelle { color: var(--or); }
+.g-case { height: 44px; min-width: 0; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 19px; font-weight: 700; line-height: 1; }
+.g-case.g-vide { background: transparent; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.g-case[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--or); color: var(--or); }
+.g-case.g-fige { background: transparent; box-shadow: inset 0 0 0 1.5px var(--second); }
+.g-pied { flex: none; margin-top: auto; }
+.g-totaux { border-top: 1px solid var(--filet); padding: 8px 0 2px; align-items: start; }
+.g-totaux .g-libelle { padding-top: 6px; color: var(--texte); font-weight: 700; }
+.g-total { display: flex; flex-direction: column; align-items: center; font-family: var(--titre); font-size: 23px; line-height: 26px; font-weight: 700; }
+.g-total small { min-height: 13px; font-family: var(--texte-police); font-size: 10.5px; line-height: 13px; font-weight: 500; color: var(--second); }
+.g-total.devant, .g-total.devant small { color: var(--or); }
+.g-places { padding-top: 2px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--second); }
+.g-table.serre .g-case { font-size: 15.5px; border-radius: 8px; }
+.g-table.serre .g-total { font-size: 18px; }
+.g-table.serre .g-joueur { font-size: 11px; }
+.g-table.g-detail { padding: 0; }
+.g-detail .g-rangs { overflow: visible; }
+.g-detail .g-case { height: 36px; font-size: 17px; }
+.g-detail .g-totaux { margin-top: 4px; }
+
+/* Précision de droite du sous-titre quand elle se modifie (seuil) ou ramène à l'écran précédent. */
+.g-modifiable { min-height: 44px; margin: -10px 0; display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; font-size: 14px; font-weight: 500; color: var(--second); }
+.g-modifiable small { font-size: 11px; line-height: 12px; font-weight: 600; color: var(--or); }
+.g-seuil-champ { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 4px 0; color: var(--second); }
+.g-seuil-saisi { font-family: var(--titre); font-size: 44px; line-height: 1; font-weight: 700; color: var(--texte); }
+
+/* Cartes de joueur : piste de score et course à un seuil. */
+.g-corps { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 2px 16px 6px; display: flex; flex-direction: column; gap: 8px; }
+.g-cartes { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.g-carte { flex: none; width: 100%; min-height: 62px; padding: 8px 14px 8px 10px; border-radius: 14px; background: var(--surface); display: flex; align-items: center; gap: 12px; text-align: left; }
+.g-carte.actif { box-shadow: inset 0 0 0 2px var(--or); }
+.g-qui { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.g-qui .nom { font-size: 16.5px; line-height: 20px; font-weight: 600; }
+.g-qui small { font-size: 12px; line-height: 15px; color: var(--second); }
+.g-bulle { flex: none; height: 30px; padding: 0 10px; border-radius: 15px; background: var(--or); color: var(--fond); display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; }
+.g-score { flex: none; min-width: 44px; text-align: right; font-family: var(--titre); font-size: 32px; line-height: 1; font-weight: 700; }
+.g-score.devant { color: var(--or); }
+.g-derniers { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.g-derniers-tete { min-height: 30px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--second); }
+.g-annuler { min-height: 44px; margin: -7px 0; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--or); }
+.g-puces { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.g-puce { flex: none; max-width: 160px; height: 30px; padding: 0 10px 0 5px; border-radius: 15px; box-shadow: inset 0 0 0 1px var(--filet); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.g-puce b { color: var(--or); }
+.g-rien { font-size: 13px; line-height: 30px; color: var(--second); }
+.g-course { padding-right: 10px; gap: 10px; }
+.g-course .g-score { min-width: 40px; text-align: center; font-size: 36px; }
+.g-pas { flex: none; width: 50px; height: 50px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; font-weight: 600; }
+.g-pas.plus { background: var(--or); color: var(--fond); box-shadow: none; }
+.g-pas:active { transform: scale(0.95); }
+.g-pions { display: flex; flex-wrap: wrap; gap: 3px; }
+.g-pions i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px var(--second); }
+.g-pions i.plein { background: var(--or); box-shadow: none; }
+.g-jauge { display: block; height: 6px; border-radius: 3px; background: var(--filet); overflow: hidden; }
+.g-jauge i { display: block; height: 100%; border-radius: 3px; background: var(--or); }
+.g-bandeau { flex: none; margin: 0 16px 6px; padding: 12px 14px; border-radius: 12px; background: var(--or); color: var(--fond); display: flex; align-items: center; gap: 10px; font-size: 14.5px; line-height: 19px; font-weight: 600; }
+.g-bandeau svg { flex: none; }
+
+/* Score commun : grand score, tablée, barème. */
+.g-commun { align-items: center; gap: 10px; }
+.g-grand-score { flex: none; min-width: 200px; padding: 10px 24px 14px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--filet); display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+.g-grand-score .valeur { font-family: var(--titre); font-size: 76px; line-height: 1; font-weight: 700; color: var(--or); }
+.g-grand-score .valeur.g-vide { opacity: 0.45; }
+.g-grand-score .sur { font-family: var(--titre); font-size: 26px; font-weight: 700; color: var(--second); }
+.g-tablee { margin: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--second); }
+.g-bareme-zone, .g-bareme { align-self: stretch; }
+.g-bareme { display: flex; flex-direction: column; gap: 2px; }
+.g-palier { min-height: 30px; padding: 0 12px; border-radius: 9px; display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center; font-size: 14px; font-weight: 500; color: var(--second); }
+.g-palier .num { font-weight: 700; }
+.g-palier.atteint { background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); color: var(--texte); font-weight: 700; }
+.g-palier.atteint .num { color: var(--or); }
+.g-detail.g-commun { display: flex; flex-direction: column; }

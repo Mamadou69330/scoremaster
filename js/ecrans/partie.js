@@ -11,17 +11,20 @@ import { appuyer, valeur, versSaisie } from '../socle/pave.js';
 import { formePodium, rangEcrit } from '../socle/classement.js';
 import { jourCourt, duree } from '../socle/dates.js';
 import { total } from '../gabarits/total.js';
-import { moduleDuJeu } from '../jeux/index.js';
+import { departDuJeu } from '../jeux/index.js';
 import { themeDuJeu } from '../jeux/themes.js';
 import { classementEnLignes, participantsClasses } from './lignes.js';
 import { enteteJeu, paveNumerique, clavierDeSaisie, ouvrirMenuJeu } from './commun-jeu.js';
 import { pageComptageSkyjo, detailSkyjo } from './skyjo.js';
 import { pageComptageChateau, detailChateau } from './chateau-combo.js';
+import { ECRANS_GABARITS } from './gabarits.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
-// Écrans sur mesure, par module de partie. Une partie sans écran sur mesure garde le compteur d'essai ci-dessous.
+// Écrans par module de partie : les jeux sur mesure, puis les compteurs génériques (js/ecrans/gabarits.js).
+// Une partie jouée au « Total de fin de partie » garde le compteur ci-dessous.
 const SUR_MESURE = {
+  ...ECRANS_GABARITS,
   skyjo: { comptage: pageComptageSkyjo, detail: detailSkyjo },
   'chateau-combo': { comptage: pageComptageChateau, detail: detailChateau },
 };
@@ -193,8 +196,8 @@ export function pageFin(idPartie, { fete = false } = {}) {
 
       const rejouer = async () => {
         try {
-          const module = moduleDuJeu(partie.jeu);
-          const nouvelle = await depot.lancerPartie({ jeu: partie.jeu, sens: jeu.sens, module: module.id, detail: module.depart(), participants: partie.participants.map((p) => ({ joueurs: p.joueurs, nom: p.nom })) });
+          const { module, detail } = departDuJeu(jeu, partie.participants.length);
+          const nouvelle = await depot.lancerPartie({ jeu: partie.jeu, sens: jeu.sens, module: module.id, detail, participants: partie.participants.map((p) => ({ joueurs: p.joueurs, nom: p.nom })) });
           nav.remplacer(pageComptage(nouvelle.id));
         } catch (e) { dire(e.code === 'partie-en-cours' ? 'Une partie est déjà en cours sur ce jeu.' : 'La partie n’a pas pu être relancée : un joueur n’existe plus.'); }
       };

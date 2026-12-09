@@ -164,8 +164,8 @@ def principal():
       cap(page, '21-fin-equipes')
       assert page.locator('.fin-tete h1').inner_text() == 'Camille et Hugo gagnent'
       page.locator('.entete-jeu .bouton-icone').first.click()
-      # Coopératif : Hanabi
-      page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'hanabi'); page.locator('.tuile').first.click()
+      # Coopératif : Just One (encore au compteur « Total de fin de partie »)
+      page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'just one'); page.locator('.tuile').first.click()
       page.get_by_role('button', name='Nouvelle partie').click()
       for nom in ['Camille', 'Hugo']:
           page.locator('.puce-joueur', has_text=nom).click()

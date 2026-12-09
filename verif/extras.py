@@ -17,7 +17,7 @@ with sync_playwright() as p:
     for nom in ['Camille', 'Hugo', 'Inès', 'Maximilien-Alexandre']:
         creer_joueur(page, nom)
     cap(page, 'c1-clair-joueurs')
-    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'carcassonne'); page.locator('.tuile').first.click()
+    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'cascadia'); page.locator('.tuile').first.click()
     cap(page, 'c2-clair-jeu')
     page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Camille', 'Hugo', 'Inès', 'Maximilien']:
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Ana', 'Bob', 'Chloé', 'Dan', 'Eve', 'Fred']:
         creer_joueur(page, nom)
-    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', '6 qui'); page.locator('.tuile').first.click()
+    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'gloom'); page.locator('.tuile').first.click()
     page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Ana', 'Bob', 'Chloé', 'Dan', 'Eve', 'Fred']:
         page.locator('.puce-joueur', has_text=nom).click()

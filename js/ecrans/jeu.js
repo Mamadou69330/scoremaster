@@ -4,7 +4,7 @@ import { nav } from '../navigation.js';
 import { h, icone, pastille, vignette, deuxTouchers, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
 import { recordsJeu, filtrerParties } from '../socle/statistiques.js';
 import { jourCourt } from '../socle/dates.js';
-import { moduleDuJeu, moduleDe, blocage, rappelDuJeu } from '../jeux/index.js';
+import { departDuJeu, moduleDe, blocage, rappelDuJeu } from '../jeux/index.js';
 import { tableDesEquipes } from '../socle/hasard.js';
 import { lignePartie } from './lignes.js';
 import { feuilleJoueur } from './joueurs.js';
@@ -183,14 +183,14 @@ export function pageLancement(idJeu, depart = null) {
   }
 
   async function commencer() {
-    const module = moduleDuJeu(idJeu);
     const tablee = participants();
+    const { module, detail } = departDuJeu(jeu, tablee.length);
     if (module.joueurs && (tablee.length < module.joueurs[0] || tablee.length > module.joueurs[1])) {
       dire(`${jeu.nom} se joue de ${module.joueurs[0]} à ${module.joueurs[1]} joueurs.`);
       return;
     }
     try {
-      const partie = await depot.lancerPartie({ jeu: idJeu, sens: jeu.sens, module: module.id, participants: tablee, detail: module.depart() });
+      const partie = await depot.lancerPartie({ jeu: idJeu, sens: jeu.sens, module: module.id, participants: tablee, detail });
       nav.remplacer(pageComptage(partie.id));
     } catch (e) {
       dire(e.code === 'partie-en-cours' ? 'Une partie est déjà en cours sur ce jeu.' : 'La partie n’a pas pu être lancée.');

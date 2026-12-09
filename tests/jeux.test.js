@@ -166,9 +166,9 @@ test('Château Combo : un or saisi puis devenu inutile après correction est ign
 // ——— Aiguillage ———
 
 test('chaque jeu a son module ; les autres gardent le compteur d’essai', () => {
-  assert.equal(moduleDuJeu('skyjo').id, 'skyjo');
-  assert.equal(moduleDuJeu('chateau-combo').id, 'chateau-combo');
-  assert.equal(moduleDuJeu('azul').id, 'total');
+  assert.equal(moduleDuJeu({ id: 'skyjo' }).id, 'skyjo');
+  assert.equal(moduleDuJeu({ id: 'chateau-combo' }).id, 'chateau-combo');
+  assert.equal(moduleDuJeu({ id: 'azul' }).id, 'total');
 });
 
 test('une partie de Skyjo enregistrée avec le compteur d’essai reste lue par lui', () => {

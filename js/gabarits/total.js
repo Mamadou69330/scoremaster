@@ -1,5 +1,5 @@
 // Gabarit « Total de fin de partie » : un nombre par participant, saisi une fois, à la fin.
-// Logique pure, testée dans tests/gabarits.test.js ; l'écran qui s'en sert est js/ecrans/comptage.js.
+// Logique pure, testée dans tests/gabarits.test.js ; l'écran qui s'en sert est js/ecrans/partie.js.
 //
 // À l'étape 3, ce gabarit sert de compteur d'essai sur tous les jeux, le temps que leurs vrais
 // compteurs arrivent (étapes 5 à 7). Détail enregistré : { scores: { p1: 41, … } }, ou

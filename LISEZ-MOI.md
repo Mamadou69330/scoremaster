@@ -3,13 +3,16 @@
 Web app statique, sans compilation : les fichiers publiés sont les fichiers sources.
 Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prompt.md` (prompt) et `claude/scoremaster-journal.md` (journal de bord).
 
-## État : étape 5, Skyjo et Château Combo
+## État : étape 6 en cours (compteurs génériques construits, 300 fiches à faire)
 
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
 Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
 Deux jeux ont leur écran sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur : chaque case est une carte, les points saisis s'affichent dans un sceau de cire, tous les chiffres dans la police du jeu).
 **Fête de fin de partie**, pour tous les jeux : quand le classement s'affiche, une animation de 2 secondes au premier plan, puis un fondu, avec un son de victoire. La scène suit le thème du jeu (feu d'artifice pour Skyjo, confettis, villageois et châtelains pour Château Combo, confettis ailleurs).
-Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur, saisi à la fin) : `js/gabarits/total.js`.
+**Étape 6, en cours** : les cinq compteurs génériques sont construits (manches cumulées, piste de score avec décompte final, course à un seuil,
+feuille à catégories, score commun). Un jeu prend le sien quand sa fiche du catalogue porte un champ `gabarit`. Cinq jeux d'essai l'ont déjà
+(6 qui prend !, Carcassonne, Catan, Wingspan, Hanabi) ; **leurs fiches ne sont pas encore vérifiées sur la règle** (`source` absent).
+Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : `js/gabarits/total.js`.
 
 ## Fichiers
 
@@ -22,6 +25,12 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 - `sons/` : les trois sons de victoire (applaudissements, foule, feu d'artifice), 2,35 s chacun, en MP3 mono ; origine et licence dans `sons/LICENCES.txt`.
   Un bruit du monde réel ne se fabrique pas par synthèse (jugé « pas convaincant » par Yanis) : partir d'un enregistrement sous licence libre.
 - `donnees/catalogue.json` : les 300 jeux, un par ligne. C'est la référence du catalogue.
+  Fiche d'un jeu à compteur générique (champs facultatifs, lus par `js/gabarits/regle.js`, contrôlés par `controleFiche`) :
+  `gabarit` (`manches`, `piste`, `seuil`, `categories`, `commun` ; absent = total de fin de partie), `seuil` (nombre, ou
+  `{ "2": 15, "defaut": 10 }` s'il dépend du nombre de joueurs), `nbManches`, `lignes` (`[{ id, nom, moins? }]`, lignes du bloc de score ou du
+  décompte final ; `moins` = on saisit un nombre positif, il est retranché), `max` et `paliers` (`[{ min, nom }]`, barème d'un score commun),
+  `joueurs` (`[min, max]`, pas encore lu par l'app), `rappel` (lignes rédigées avec nos mots) et `source` (règle consultée : sans elle, le rappel
+  reste « non vérifié »). Un grand seuil (500, 10 000…) se joue avec `gabarit: "piste"` et un `seuil` : pavé d'ajout et jauge.
   `couleur` et `picto` sont provisoires : les vrais thèmes viennent jeu par jeu (étapes 5 à 7).
 
 ### `js/`
@@ -50,7 +59,10 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 
 - `joueurs.js` : onglet Joueurs, fiche d'un joueur, création et modification d'un profil, joueurs archivés.
 - `jeu.js` : page d'un jeu et lancement d'une partie (ordre de table, équipes).
-- `partie.js` : comptage du compteur d'essai, fin de partie, consultation, correction ; aiguille vers l'écran sur mesure de la partie (`SUR_MESURE`).
+- `partie.js` : comptage du compteur d'essai, fin de partie, consultation, correction ; aiguille vers l'écran de la partie (`SUR_MESURE` :
+  jeux sur mesure et compteurs génériques).
+- `gabarits.js` : les écrans des cinq compteurs génériques (comptage et détail), d'après les maquettes choisies par Yanis :
+  tableau de saisie partagé (`tableDeSaisie`), cartes de joueur, bandeau du seuil, changement de seuil en cours de partie.
 - `commun-jeu.js` : ce que partagent les écrans de jeu (en-tête avec menu « … », pavé numérique, clavier, rappel du décompte, abandon).
 - `skyjo.js`, `chateau-combo.js` : écran de comptage et détail d'une partie de chaque jeu sur mesure.
 - `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse).
@@ -60,9 +72,13 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 
 ### `js/gabarits/` et `js/jeux/` – logique de score, sans affichage
 
-- `gabarits/total.js` : gabarit « Total de fin de partie ». Les cinq autres gabarits arrivent à l'étape 6.
+- `gabarits/total.js` : gabarit « Total de fin de partie ».
+- `gabarits/manches.js`, `piste.js`, `seuil.js`, `categories.js`, `commun.js` : les cinq gabarits de l'étape 6.
+  `gabarits/regle.js` : fiche de règle tirée du catalogue au lancement (`regleDuJeu`), copiée dans le détail de la partie (`detail.regle`),
+  et contrôle des fiches du catalogue (`controleFiche`).
 - `jeux/skyjo.js`, `jeux/chateau-combo.js` : règle de chaque jeu sur mesure (points d'une manche, totaux, ce qui manque, résultat, rappel du décompte).
-- `jeux/index.js` : quel module pour quel jeu (`moduleDuJeu`), quel module pour une partie enregistrée (`moduleDe`), `blocage`, `rappelDuJeu`.
+- `jeux/index.js` : quel module pour quel jeu (`moduleDuJeu`, `departDuJeu` : module et détail de départ), quel module pour une partie
+  enregistrée (`moduleDe`), `blocage`, `rappelDuJeu`.
 - `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, scène de la fête de fin de partie, couleurs du sceau de Château Combo) ; les autres jeux gardent `themeProvisoire`.
 
 Ajouter un écran sur mesure : la logique dans `js/jeux/<jeu>.js` (avec `id`, `joueurs`, `depart`, `blocage`, `resultat`, `rappel`), ses tests,
@@ -82,7 +98,11 @@ Clés du stockage : `meta`, `reglages`, `favoris`, `joueur/<id>`, `partie/<id>`,
   `resultat` : `{ scores: { p1: 41 }, rangs: { p1: 1 }, vainqueurs: ['p1'] }`. `detail` appartient au module du jeu :
   - `total` : `{ scores: { p1: 41 } }` ;
   - `skyjo` : `{ manches: [{ scores: { p1: 12 }, clos: 'p3' }] }` (scores annoncés, avant doublement ; la dernière manche est celle en cours) ;
-  - `chateau-combo` : `{ grilles: { p1: [neuf cases] }, cles: { p1: 2 }, or: { p1: 3 } }` (l'or seulement pour un départage).
+  - `chateau-combo` : `{ grilles: { p1: [neuf cases] }, cles: { p1: 2 }, or: { p1: 3 } }` (l'or seulement pour un départage) ;
+  - `manches` : `{ regle, manches: [{ scores: { p1: 12 } }] }` (la dernière manche est celle en cours) ;
+  - `piste` : `{ regle, ajouts: [{ p: 'p1', n: 8 }], final: { idLigne: { p1: 3 } }, phase?: 'final' }` ;
+  - `seuil` : `{ regle, points: { p1: 7 } }` ; `categories` : `{ regle, cases: { idLigne: { p1: 38 } } }` ; `commun` : `{ regle, score: 21 }`.
+  `regle` est la fiche du jeu au jour de la partie (`seuil`, `nbManches`, `lignes`, `max`, `paliers`).
   Une partie garde le module avec lequel elle a été jouée : les parties de Skyjo saisies au compteur d'essai restent lues par `total`.
 
 Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans `sauvegarde.js`, et la tester.
@@ -91,7 +111,7 @@ Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans
 
 `npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
 dépôt et sauvegarde, statistiques, gabarit, tirages (équité, équipes), minuteur, liste des fichiers hors ligne,
-règles de Skyjo et de Château Combo (`tests/jeux.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`).
+règles de Skyjo et de Château Combo (`tests/jeux.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`).
 
 ## Vérifications dans un navigateur
 
@@ -101,4 +121,4 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
-animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. Ils ne font pas partie de l'app.
+animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). Ils ne font pas partie de l'app.
