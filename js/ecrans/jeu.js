@@ -4,7 +4,7 @@ import { nav } from '../navigation.js';
 import { h, icone, pastille, vignette, deuxTouchers, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
 import { recordsJeu, filtrerParties } from '../socle/statistiques.js';
 import { jourCourt } from '../socle/dates.js';
-import { total } from '../gabarits/total.js';
+import { moduleDuJeu, moduleDe, blocage, rappelDuJeu } from '../jeux/index.js';
 import { tableDesEquipes } from '../socle/hasard.js';
 import { lignePartie } from './lignes.js';
 import { feuilleJoueur } from './joueurs.js';
@@ -53,9 +53,9 @@ export function pageJeu(idJeu) {
           h('button', { class: 'bouton-plein large', type: 'button', onclick: () => nav.ouvrir(pageComptage(enCours.id)) }, 'Reprendre la partie'),
           h('div', { class: 'rangee egale' },
             h('button', { class: 'bouton-contour', type: 'button', onclick: async () => {
-              const manque = total.manquants(enCours);
-              if (manque) { dire(`Il manque ${pluriel(manque, 'score')} pour terminer.`); nav.ouvrir(pageComptage(enCours.id)); return; }
-              await depot.terminerPartie(enCours.id, total.resultat(enCours));
+              const manque = blocage(enCours);
+              if (manque) { dire(manque); nav.ouvrir(pageComptage(enCours.id)); return; }
+              await depot.terminerPartie(enCours.id, moduleDe(enCours).resultat(enCours));
               nav.ouvrir(pageFin(enCours.id));
             } }, 'Terminer'),
             abandonner)));
@@ -63,9 +63,11 @@ export function pageJeu(idJeu) {
         corps.push(h('button', { class: 'bouton-plein large grand', type: 'button', onclick: () => nav.ouvrir(pageLancement(idJeu)) }, 'Nouvelle partie'));
       }
 
-      corps.push(h('section', {}, titreSection('Décompte'),
-        h('p', { class: 'aide' }, jeu.decompte ? `${jeu.decompte}.`.replace(/\.\.$/, '.') : 'Un total par joueur, en fin de partie.'),
-        h('p', { class: 'aide petit' }, 'Compteur d’essai : pour l’instant, on saisit un total par joueur à la fin. Le vrai compteur de ce jeu arrive dans une prochaine étape.')));
+      const rappel = rappelDuJeu(jeu);
+      corps.push(h('section', {}, titreSection('Décompte'), rappel.verifie
+        ? rappel.lignes.map((ligne) => h('p', { class: 'aide' }, ligne))
+        : [h('p', { class: 'aide' }, jeu.decompte ? `${jeu.decompte}.`.replace(/\.\.$/, '.') : 'Un total par joueur, en fin de partie.'),
+          h('p', { class: 'aide petit' }, 'Compteur d’essai : pour l’instant, on saisit un total par joueur à la fin. Le vrai compteur de ce jeu arrive dans une prochaine étape.')]));
 
       if (!records.terminees) {
         corps.push(h('section', {}, titreSection('Records'), h('p', { class: 'aide' }, records.parties ? 'Aucune partie terminée sur ce jeu pour l’instant.' : 'Aucune partie sur ce jeu pour l’instant.')));
@@ -179,8 +181,14 @@ export function pageLancement(idJeu, depart = null) {
   }
 
   async function commencer() {
+    const module = moduleDuJeu(idJeu);
+    const tablee = participants();
+    if (module.joueurs && (tablee.length < module.joueurs[0] || tablee.length > module.joueurs[1])) {
+      dire(`${jeu.nom} se joue de ${module.joueurs[0]} à ${module.joueurs[1]} joueurs.`);
+      return;
+    }
     try {
-      const partie = await depot.lancerPartie({ jeu: idJeu, sens: jeu.sens, module: total.id, participants: participants(), detail: total.depart() });
+      const partie = await depot.lancerPartie({ jeu: idJeu, sens: jeu.sens, module: module.id, participants: tablee, detail: module.depart() });
       nav.remplacer(pageComptage(partie.id));
     } catch (e) {
       dire(e.code === 'partie-en-cours' ? 'Une partie est déjà en cours sur ce jeu.' : 'La partie n’a pas pu être lancée.');

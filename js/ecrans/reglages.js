@@ -9,7 +9,7 @@ import { filtrerParties } from '../socle/statistiques.js';
 import { jouer } from '../socle/sons.js';
 import { couperSonPrevu } from './outils.js';
 
-export const VERSION = 'Étape 4 : outils de table · 9 décembre 2026';
+export const VERSION = 'Étape 5 : Skyjo et Château Combo · 9 décembre 2026';
 
 export const sauvegardeEnRetard = () => rappelSauvegarde({ derniereSauvegarde: app.depot.reglages().derniereSauvegarde, premiereDonnee: app.depot.premiereDonnee() });
 

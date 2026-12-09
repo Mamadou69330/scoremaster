@@ -41,6 +41,10 @@ const TRACES = {
   effacer: 'M9 6h11v12H9l-5-6Z M12.5 9.5l4 5 M16.5 9.5l-4 5',
   archive: 'M4 5h16v4H4Z M6 9v10h12V9 M10 13h4',
   joueur: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8Z M4 20.5c0-3.5 3.6-5.5 8-5.5s8 2 8 5.5',
+  points: 'M5 12h.01 M12 12h.01 M19 12h.01',
+  cle: 'M11.5 12a4 4 0 1 0-8 0a4 4 0 1 0 8 0Z M11.5 12H21 M17.5 12v3 M21 12v2.5',
+  regle: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
+  drapeau: 'M6 21V4 M6 4h11l-2.5 4L17 12H6',
 };
 
 export function icone(nom, taille = 22, trait = 2) {

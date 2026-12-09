@@ -34,7 +34,7 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Terminer la partie').click(); page.wait_for_selector('.podium')
     cap(page, 'c5-clair-fin')
     assert debordement(page) <= 0
-    page.locator('.entete-jeu .bouton-icone').click()
+    page.locator('.entete-jeu .bouton-icone').first.click()
     page.click('.onglets [data-onglet="historique"]'); cap(page, 'c6-clair-historique')
     page.click('.onglets [data-onglet="joueurs"]'); page.locator('.ligne', has_text='Maximilien').click(); cap(page, 'c7-clair-fiche')
     assert debordement(page) <= 0
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     taper(page, '77'); page.get_by_role('button', name='Terminer la partie').click(); page.wait_for_selector('.classement')
     polices = page.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family).sort().join()")
     assert 'Bricolage' in polices and 'Instrument' in polices, polices
-    page.locator('.entete-jeu .bouton-icone').click()
+    page.locator('.entete-jeu .bouton-icone').first.click()
     page.click('.onglets [data-onglet="reglages"]')
     assert 'Oui : l’app s’ouvre sans réseau' in page.locator('#vue-reglages').inner_text()
     cap(page, 'h1-hors-ligne-reglages')

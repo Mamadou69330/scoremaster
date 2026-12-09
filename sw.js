@@ -4,12 +4,13 @@
 // proposer la mise à jour sur le téléphone (« Une nouvelle version est prête »).
 // FICHIERS doit lister tous les fichiers de l'app : tests/hors-ligne.test.js le vérifie.
 // Tous les chemins sont relatifs : sur GitHub Pages, l'app vit dans le sous-dossier /scoremaster/.
-const VERSION = 'scoremaster-2026-12-09-2';
+const VERSION = 'scoremaster-2026-12-09-3';
 const FICHIERS = [
   './',
   'index.html',
   'manifest.json',
   'css/coquille.css',
+  'css/jeux.css',
   'css/outils.css',
   'css/socle.css',
   'donnees/catalogue.json',
@@ -21,6 +22,8 @@ const FICHIERS = [
   'js/navigation.js',
   'js/tri.js',
   'js/ui.js',
+  'js/ecrans/chateau-combo.js',
+  'js/ecrans/commun-jeu.js',
   'js/ecrans/historique.js',
   'js/ecrans/jeu.js',
   'js/ecrans/joueurs.js',
@@ -28,7 +31,12 @@ const FICHIERS = [
   'js/ecrans/outils.js',
   'js/ecrans/partie.js',
   'js/ecrans/reglages.js',
+  'js/ecrans/skyjo.js',
   'js/gabarits/total.js',
+  'js/jeux/chateau-combo.js',
+  'js/jeux/index.js',
+  'js/jeux/skyjo.js',
+  'js/jeux/themes.js',
   'js/socle/classement.js',
   'js/socle/dates.js',
   'js/socle/depot.js',
@@ -43,6 +51,8 @@ const FICHIERS = [
   'js/socle/stockage.js',
   'js/socle/theme.js',
   'polices/bricolage-grotesque-latin-700-normal.woff2',
+  'polices/grandstander-latin-800-normal.woff2',
+  'polices/grenze-gotisch-latin-700-normal.woff2',
   'polices/instrument-sans-latin-wdth-normal.woff2',
 ];
 

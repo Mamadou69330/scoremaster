@@ -6,14 +6,16 @@ const pile = [];
 let surChangement = () => {};
 
 const racine = document.documentElement;
-const VARIABLES = { fond: '--fond', surface: '--surface', filet: '--filet', texte: '--texte', second: '--second', or: '--or' };
+const VARIABLES = { fond: '--fond', surface: '--surface', filet: '--filet', texte: '--texte', second: '--second', or: '--or', alerte: '--alerte', accent: '--accent', titre: '--titre-jeu', graisse: '--graisse-jeu' };
 
 function appliquerTheme(theme) {
   for (const [cle, variable] of Object.entries(VARIABLES)) {
     if (theme?.[cle]) racine.style.setProperty(variable, theme[cle]); else racine.style.removeProperty(variable);
   }
   racine.classList.toggle('theme-jeu', Boolean(theme));
-  if (theme) { racine.style.setProperty('--plein', theme.texte); racine.style.setProperty('--sur-plein', theme.fond); }
+  racine.classList.toggle('theme-clair', Boolean(theme?.clair));
+  if (theme?.jeu) racine.dataset.jeu = theme.jeu; else delete racine.dataset.jeu; // jeu à thème propre : css/jeux.css
+  if (theme) { racine.style.setProperty('--plein', theme.plein ?? theme.texte); racine.style.setProperty('--sur-plein', theme.surPlein ?? theme.fond); }
   else { racine.style.removeProperty('--plein'); racine.style.removeProperty('--sur-plein'); }
 }
 

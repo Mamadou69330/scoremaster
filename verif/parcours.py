@@ -70,9 +70,9 @@ def principal():
       page.get_by_role('button', name='Annuler').click()
       cap(page, '04-joueurs')
 
-      # Lancement Skyjo
+      # Lancement d'un jeu au compteur d'essai (Papayoo ; Skyjo a son écran sur mesure depuis l'étape 5 : verif/jeux.py)
       page.click('.onglets [data-onglet="jeux"]')
-      page.fill('#recherche', 'skyjo')
+      page.fill('#recherche', 'papayoo')
       page.locator('.tuile').first.click()
       cap(page, '05-jeu-vide')
       page.get_by_role('button', name='Nouvelle partie').click()
@@ -102,13 +102,13 @@ def principal():
       page.get_by_role('button', name='Terminer la partie').click()
       assert page.locator('#message').inner_text().startswith('Encore un score'), page.locator('#message').inner_text()
       # quitter, recharger : la partie est en cours et la saisie est gardée
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
       cap(page, '11-jeu-en-cours')
       page.reload(); page.wait_for_selector('.tuile')
       page.wait_for_timeout(300)
-      assert page.locator('.tuile[data-id="skyjo"] .en-cours').count() >= 1, 'étiquette En cours absente'
+      assert page.locator('.tuile[data-id="papayoo"] .en-cours').count() >= 1, 'étiquette En cours absente'
       cap(page, '12-accueil-en-cours')
-      page.locator('.tuile[data-id="skyjo"]').first.click()
+      page.locator('.tuile[data-id="papayoo"]').first.click()
       page.get_by_role('button', name='Reprendre la partie').click()
       valeurs = page.locator('.score-ligne .valeur').all_inner_texts()
       assert valeurs == ['104', '67', '41', '–'], valeurs
@@ -132,7 +132,7 @@ def principal():
       cap(page, '15-fin-corrigee')
       page.get_by_role('button', name='Voir le détail').click()
       cap(page, '16-consultation')
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
       # rejouer : mêmes joueurs, à deux scores égaux → classement simple
       page.get_by_role('button', name='Rejouer avec les mêmes joueurs').click()
       for s in ['20', '20', '35', '50']:
@@ -141,13 +141,13 @@ def principal():
       page.wait_for_selector('.classement')
       cap(page, '17-fin-egalite')
       assert page.locator('.fin-tete h1').inner_text() == 'Égalité : Yanis et Inès', page.locator('.fin-tete h1').inner_text()
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
       cap(page, '18-jeu-records')
 
       # D'autres parties : dernière tablée cochée
       partie(page, '7 wonders', [('Camille', 49), ('Hugo', 55), ('Inès', 61)], premiere=True)
       page.get_by_role('button', name='Terminer la partie').click(); page.wait_for_selector('.podium')
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
       # Par équipes : Tichu
       page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'tichu'); page.locator('.tuile').first.click()
       page.get_by_role('button', name='Nouvelle partie').click()
@@ -163,7 +163,7 @@ def principal():
       page.wait_for_selector('.classement')
       cap(page, '21-fin-equipes')
       assert page.locator('.fin-tete h1').inner_text() == 'Camille et Hugo gagnent'
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
       # Coopératif : Hanabi
       page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'hanabi'); page.locator('.tuile').first.click()
       page.get_by_role('button', name='Nouvelle partie').click()
@@ -176,7 +176,7 @@ def principal():
       page.get_by_role('button', name='Terminer la partie').click()
       page.wait_for_selector('.commun')
       cap(page, '23-fin-commun')
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
       # Abandon : Azul
       page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'azul'); page.locator('.tuile').first.click()
       page.get_by_role('button', name='Nouvelle partie').click()
@@ -185,7 +185,7 @@ def principal():
       page.get_by_role('button', name='Commencer la partie').click()
       page.wait_for_selector('.score-ligne')
       taper(page, '12')
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
       page.get_by_role('button', name='Abandonner').click()
       cap(page, '24-abandon-arme')
       page.get_by_role('button', name='Toucher encore').click()
@@ -203,7 +203,7 @@ def principal():
       cap(page, '28-historique-yanis')
       page.locator('.ligne-partie').first.click()
       cap(page, '29-consultation-abandon')
-      page.locator('.entete-jeu .bouton-icone').click()
+      page.locator('.entete-jeu .bouton-icone').first.click()
 
       # Fiche d'un joueur
       page.click('.onglets [data-onglet="joueurs"]')
@@ -273,18 +273,18 @@ def principal():
 
       # Favori et menu d'appui long
       page.click('.onglets [data-onglet="jeux"]')
-      page.locator('.tuile[data-id="skyjo"]').first.click(button='right')
+      page.locator('.tuile[data-id="papayoo"]').first.click(button='right')
       cap(page, '39-menu')
       page.locator('.feuille .action', has_text='Ajouter aux favoris').click()
       page.wait_for_selector('#favoris .tuile')
       assert page.locator('#favoris .tuile').count() == 1
-      page.locator('.tuile[data-id="skyjo"]').first.click(button='right')
+      page.locator('.tuile[data-id="papayoo"]').first.click(button='right')
       with page.expect_file_chooser() as fc:
           page.locator('.feuille .action', has_text='Changer l’image').click()
       fc.value.set_files('/home/claude/scoremaster/img/icone-512.png')
-      page.wait_for_selector('.tuile[data-id="skyjo"] .visuel img')
+      page.wait_for_selector('.tuile[data-id="papayoo"] .visuel img')
       cap(page, '40-accueil-image')
-      page.locator('.tuile[data-id="skyjo"]').first.click(button='right')
+      page.locator('.tuile[data-id="papayoo"]').first.click(button='right')
       page.locator('.feuille .action', has_text='Historique du jeu').click()
       page.wait_for_selector('#vue-historique:not([hidden])')
       assert page.locator('.ligne-partie').count() == 2, page.locator('.ligne-partie').count()

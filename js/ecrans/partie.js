@@ -4,21 +4,24 @@
 import { app, jeuDe, phraseSens } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, pastilles, ouvrirFeuille, deuxTouchers, dire, pluriel, nomAffiche } from '../ui.js';
-import { themeProvisoire } from '../socle/theme.js';
 import { appuyer, valeur, versSaisie } from '../socle/pave.js';
 import { formePodium, rangEcrit } from '../socle/classement.js';
 import { jourCourt, duree } from '../socle/dates.js';
 import { total } from '../gabarits/total.js';
+import { moduleDuJeu } from '../jeux/index.js';
+import { themeDuJeu } from '../jeux/themes.js';
 import { classementEnLignes, participantsClasses } from './lignes.js';
+import { enteteJeu, paveNumerique, clavierDeSaisie, ouvrirMenuJeu } from './commun-jeu.js';
+import { pageComptageSkyjo, detailSkyjo } from './skyjo.js';
+import { pageComptageChateau, detailChateau } from './chateau-combo.js';
 
-const themeDe = (idJeu) => themeProvisoire(jeuDe(idJeu).couleur);
+const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
-function enteteJeu({ gauche, surGauche, libelleGauche, titre }) {
-  return h('header', { class: 'entete-jeu' },
-    h('button', { class: 'bouton-icone', type: 'button', 'aria-label': libelleGauche, onclick: surGauche }, icone(gauche)),
-    h('span', { class: 'ell titre' }, titre),
-    h('span', {}));
-}
+// Écrans sur mesure, par module de partie. Une partie sans écran sur mesure garde le compteur d'essai ci-dessous.
+const SUR_MESURE = {
+  skyjo: { comptage: pageComptageSkyjo, detail: detailSkyjo },
+  'chateau-combo': { comptage: pageComptageChateau, detail: detailChateau },
+};
 
 const partieAbsente = (id) => ({
   partie: id, onglets: false,
@@ -31,6 +34,7 @@ export function pageComptage(idPartie, { correction = false } = {}) {
   const depot = app.depot;
   const depart = depot.partie(idPartie);
   if (!depart) return partieAbsente(idPartie);
+  if (SUR_MESURE[depart.module]) return SUR_MESURE[depart.module].comptage(idPartie, { correction });
   const jeu = jeuDe(depart.jeu);
   let detail = JSON.parse(JSON.stringify(depart.detail?.scores ? depart.detail : total.depart()));
   const partie = () => ({ ...depot.partie(idPartie), detail });
@@ -75,22 +79,15 @@ export function pageComptage(idPartie, { correction = false } = {}) {
     }
   }
 
-  const clavier = (e) => {
-    if (e.target.closest?.('input, textarea') || document.querySelector('.voile')) return;
-    if (/^[0-9]$/.test(e.key) || e.key === '-') { e.preventDefault(); taper(e.key); }
-    else if (e.key === 'Backspace') { e.preventDefault(); taper('effacer'); }
-    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); suivant(); }
-  };
+  const clavier = clavierDeSaisie(taper, suivant);
 
   return {
     partie: idPartie, onglets: false, theme: themeDe(depart.jeu),
-    quitter() { document.removeEventListener('keydown', clavier); },
+    quitter() { clavier.debrancher(); },
     rendre() {
-      document.removeEventListener('keydown', clavier);
-      document.addEventListener('keydown', clavier);
+      clavier.brancher();
       const zone = h('div', { class: 'scores' });
       const terminer = h('button', { class: 'bouton-plein grand', type: 'button', onclick: conclure }, correction ? 'Enregistrer la correction' : 'Terminer la partie');
-      const touche = (t, contenu = t, libelle = null) => h('button', { type: 'button', class: /^[0-9]$/.test(t) ? '' : 'outil-pave', 'aria-label': libelle, onclick: () => taper(t) }, contenu);
 
       peindre = () => {
         zone.replaceChildren(...lignes.map((l) => {
@@ -112,12 +109,10 @@ export function pageComptage(idPartie, { correction = false } = {}) {
       return h('div', { class: 'ecran-fixe' },
         enteteJeu(correction
           ? { gauche: 'fermer', libelleGauche: 'Annuler la correction', surGauche: () => nav.fermer(), titre: `Correction · ${nomAffiche(jeu.nom)}` }
-          : { gauche: 'retour', libelleGauche: 'Quitter : la partie reste en cours', surGauche: () => nav.fermer(), titre: nomAffiche(jeu.nom) }),
+          : { gauche: 'retour', libelleGauche: 'Quitter : la partie reste en cours', surGauche: () => nav.fermer(), titre: nomAffiche(jeu.nom), menu: () => ouvrirMenuJeu(idPartie) }),
         h('p', { class: 'bandeau-essai' }, depart.sens === 'commun' ? 'Compteur d’essai · jeu coopératif, un score commun' : `Compteur d’essai · un total par joueur · ${phraseSens(depart.sens)}`),
         zone,
-        h('div', { class: 'pave' },
-          ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((c) => touche(c)),
-          touche('-', '+/−', 'Changer le signe'), touche('0'), touche('effacer', icone('effacer', 26, 1.8), 'Effacer le dernier chiffre')),
+        paveNumerique(taper),
         h('footer', { class: 'barre-action' },
           lignes.length > 1 && h('button', { class: 'bouton-contour grand', type: 'button', onclick: suivant }, 'Suivant'),
           terminer));
@@ -190,7 +185,8 @@ export function pageFin(idPartie) {
 
       const rejouer = async () => {
         try {
-          const nouvelle = await depot.lancerPartie({ jeu: partie.jeu, sens: jeu.sens, module: total.id, detail: total.depart(), participants: partie.participants.map((p) => ({ joueurs: p.joueurs, nom: p.nom })) });
+          const module = moduleDuJeu(partie.jeu);
+          const nouvelle = await depot.lancerPartie({ jeu: partie.jeu, sens: jeu.sens, module: module.id, detail: module.depart(), participants: partie.participants.map((p) => ({ joueurs: p.joueurs, nom: p.nom })) });
           nav.remplacer(pageComptage(nouvelle.id));
         } catch (e) { dire(e.code === 'partie-en-cours' ? 'Une partie est déjà en cours sur ce jeu.' : 'La partie n’a pas pu être relancée : un joueur n’existe plus.'); }
       };
@@ -240,10 +236,12 @@ export function pageConsultation(idPartie) {
             h('span', { class: 'surtitre' }, finie ? 'Détail de la partie' : partie.etat === 'abandonnee' ? 'Partie abandonnée' : 'Partie en cours'),
             h('h1', {}, finie ? titreFin(partie) : 'Sans vainqueur'),
             h('p', {}, [jourCourt(partie.fin ?? partie.debut), partie.fin ? duree(partie.debut, partie.fin) : null, phraseSens(partie.sens)].filter(Boolean).join(' · '))),
-          finie && partie.sens === 'commun'
-            ? h('p', { class: 'aide centre' }, partie.participants.map((p) => depot.nomParticipant(p)).join(', '))
-            : classementEnLignes(partie, finie ? partie.resultat.scores : partie.detail?.scores ?? {}),
-          h('p', { class: 'aide petit centre' }, `${pluriel(partie.participants.length, 'participant')} · compteur d’essai : seuls les totaux sont gardés.`),
+          SUR_MESURE[partie.module]
+            ? SUR_MESURE[partie.module].detail(partie)
+            : [finie && partie.sens === 'commun'
+              ? h('p', { class: 'aide centre' }, partie.participants.map((p) => depot.nomParticipant(p)).join(', '))
+              : classementEnLignes(partie, finie ? partie.resultat.scores : partie.detail?.scores ?? {}),
+            h('p', { class: 'aide petit centre' }, `${pluriel(partie.participants.length, 'participant')} · compteur d’essai : seuls les totaux sont gardés.`)],
           partie.note && h('p', { class: 'note-partie' }, partie.note)),
         h('footer', { class: 'fin-actions' },
           h('button', { class: 'bouton-texte avec-icone centre', type: 'button', onclick: () => feuilleNote(partie, () => nav.rafraichir()) }, icone('note', 18, 1.8), partie.note ? 'Modifier la note' : 'Ajouter une note'),

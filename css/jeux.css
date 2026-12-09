@@ -1,0 +1,155 @@
+/* ScoreMaster – écrans de jeu à thème propre (étape 5 : Skyjo, Château Combo) et ce que tous les jeux partagent
+   (menu « … », rappel du décompte). Les couleurs viennent du thème du jeu (js/jeux/themes.js), posé sur :root
+   avec l'attribut data-jeu. Contrastes vérifiés par calcul : tests/jeux-themes.test.js. */
+
+@font-face {
+  font-family: 'Grandstander';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/grandstander-latin-800-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Grenze Gotisch';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/grenze-gotisch-latin-700-normal.woff2') format('woff2');
+}
+
+/* —— Tous les jeux : menu et rappel —— */
+.feuille .feuille-corps .action.bouton-danger { height: auto; justify-content: flex-start; text-align: left; padding: 6px 8px; border-radius: 12px; box-shadow: none; font-size: 16px; font-weight: 500; }
+.feuille .feuille-corps .action.bouton-danger.arme { background: #C81E1E; color: #FFFFFF; }
+.rappel-decompte { display: flex; flex-direction: column; gap: 10px; padding: 0 4px 6px; font-size: 15.5px; line-height: 1.45; }
+.rappel-decompte p { margin: 0; }
+
+/* —— Thème clair d'un jeu —— */
+:root.theme-jeu.theme-clair { color-scheme: light; --bord-tuile: rgba(42, 26, 16, 0.16); --voile: rgba(42, 26, 16, 0.5); }
+
+/* —— Jeux à thème propre : titres dans la police du jeu, formes du jeu —— */
+:root[data-jeu] .entete-jeu .titre { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); font-size: 25px; line-height: 44px; letter-spacing: 0; }
+:root[data-jeu] .fin-tete h1, .titre-jeu { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); }
+:root[data-jeu] .ecran-fin .entete-jeu { position: relative; }
+:root[data-jeu="skyjo"] { --rayon-cadre: 12px; --rayon-touche: 10px; --rayon-bouton: 14px; --decor: #20254F; }
+:root[data-jeu="chateau-combo"] { --rayon-cadre: 8px; --rayon-touche: 8px; --rayon-bouton: 10px; }
+:root[data-jeu] .pave button { border-radius: var(--rayon-touche); }
+:root[data-jeu] .barre-action button, :root[data-jeu] .fin-actions .grand, :root[data-jeu] .fin-actions .bouton-contour, :root[data-jeu] .fin-actions .bouton-danger { border-radius: var(--rayon-bouton); }
+:root[data-jeu] .score-ligne, :root[data-jeu] .classement .rang-ligne, :root[data-jeu] .note-partie { border-radius: var(--rayon-cadre); }
+:root[data-jeu="chateau-combo"] .entete-jeu .titre { font-size: 31px; }
+:root[data-jeu="chateau-combo"] .pave button { box-shadow: inset 0 0 0 1.5px var(--filet); }
+:root[data-jeu="chateau-combo"] .bouton-contour, :root[data-jeu="chateau-combo"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.sous-titre-jeu { flex: none; padding: 8px 20px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; color: var(--second); }
+.sous-titre-jeu .titre-jeu { font-size: 20px; line-height: 24px; color: var(--or); }
+
+/* —— Skyjo : « Cartes sur table » —— */
+.palier-0 { background: #3147C9; color: #FFFFFF; }
+.palier-1 { background: #8FD3F4; color: #10203A; }
+.palier-2 { background: #63D48A; color: #10203A; }
+.palier-3 { background: #FFD24A; color: #10203A; }
+.palier-4 { background: #F0685A; color: #10203A; }
+.jeu-skyjo { position: relative; }
+.jeu-skyjo > * { position: relative; }
+.jeu-skyjo .eventail { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.eventail span { position: absolute; width: 92px; height: 132px; border-radius: 16px; background: var(--decor); box-shadow: inset 0 0 0 2px rgba(67, 74, 143, 0.33); }
+.eventail span:nth-child(1) { right: 40px; top: calc(var(--haut) - 58px); transform: rotate(14deg); }
+.eventail span:nth-child(2) { right: -14px; top: calc(var(--haut) - 40px); transform: rotate(30deg); }
+.eventail span:nth-child(3) { left: -30px; top: calc(var(--haut) - 76px); transform: rotate(-18deg); }
+.tranche { flex: none; display: flex; justify-content: center; gap: 5px; padding-top: 2px; }
+.tranche span { width: 22px; height: 6px; border-radius: 3px; }
+.feuille-score { flex: 1; min-height: 0; padding: 0 16px; display: flex; flex-direction: column; }
+.fs-rang { flex: none; display: grid; grid-template-columns: 34px repeat(var(--colonnes), minmax(0, 1fr)); align-items: center; }
+.fs-tete { padding-bottom: 8px; }
+.fs-joueur { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 600; }
+.fs-joueur .ell { max-width: 100%; }
+.fs-joueur.gagne .pastille, .fs-joueur.gagne .pastilles { border-radius: 50%; box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--or); }
+.fs-rangs { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.fs-rangs::-webkit-scrollbar { display: none; }
+.fs-rangs .fs-rang { border-top: 1px solid var(--filet); }
+.fs-rangs .fs-rang.manche-en-cours { background: var(--decor); }
+.fs-num { padding-left: 10px; font-size: 13px; font-weight: 600; color: var(--second); }
+.fs-rang.manche-en-cours .fs-num { font-weight: 700; color: var(--or); }
+.fs-case { height: 44px; min-width: 0; padding: 0 3px; display: flex; align-items: center; justify-content: center; }
+.carte-score { width: 100%; max-width: 58px; height: 34px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.33); display: flex; align-items: center; justify-content: center; gap: 3px; font-family: var(--titre); font-size: 18px; font-weight: 700; line-height: 1; }
+.carte-score.vide { background: transparent; box-shadow: inset 0 0 0 1.5px var(--filet); color: var(--second); }
+.carte-score.actif { box-shadow: 0 0 0 2px var(--fond), 0 0 0 4.5px var(--texte); }
+.fois-deux { font-family: var(--texte-police); font-size: 10.5px; font-weight: 700; }
+.a-clos { flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.fs-totaux { border-top: 2px solid var(--texte); padding-top: 6px; }
+.fs-libelle { padding-left: 4px; font-size: 12px; font-weight: 700; color: var(--second); }
+.fs-total { text-align: center; font-family: var(--titre); font-size: 26px; font-weight: 700; line-height: 34px; }
+.fs-total.seuil { color: var(--alerte); }
+.fs-total.gagne { color: var(--or); font-size: 30px; }
+.fs-places { font-size: 12.5px; font-weight: 700; color: var(--second); text-align: center; }
+.serre .carte-score { font-size: 14.5px; height: 32px; border-radius: 6px; gap: 1px; }
+.serre .fs-total { font-size: 19px; }
+.serre .fs-joueur { font-size: 11px; }
+.serre .fois-deux { font-size: 9px; }
+.zone-clos { flex: none; padding: 6px 16px 2px; display: flex; flex-direction: column; gap: 6px; }
+.question-clos { font-size: 13.5px; font-weight: 600; color: var(--second); }
+.puces-clos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.puces-clos::-webkit-scrollbar { display: none; }
+.puce-clos { flex: 1 0 auto; min-width: 72px; height: 44px; padding: 0 10px 0 8px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 600; }
+.puce-clos .ell { max-width: 76px; }
+.puce-clos[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.jeu-skyjo .pave { padding: 6px 16px; }
+.jeu-skyjo .pave button { height: 46px; }
+.detail-skyjo { display: flex; flex-direction: column; }
+.detail-skyjo .fs-case { height: 36px; }
+.detail-skyjo .carte-score { height: 28px; font-size: 16.5px; }
+.detail-skyjo .fs-rangs { overflow: visible; }
+.legende-skyjo { margin: 10px 2px 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; line-height: 16px; color: var(--second); }
+.legende-skyjo > span { display: inline-flex; align-items: center; gap: 6px; }
+.legende-skyjo .a-clos, .legende-skyjo .fois-deux { color: var(--texte); }
+
+/* —— Château Combo : « Parchemin » —— */
+.blasons { flex: none; display: flex; justify-content: center; gap: 7px; padding-bottom: 2px; }
+.blasons span { width: 11px; height: 13px; clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
+.blason-1 { background: #2F6FD0; } .blason-2 { background: #8A4FC2; } .blason-3 { background: #3E9C55; }
+.blason-4 { background: #D2402F; } .blason-5 { background: #EDB92E; } .blason-6 { background: #E7812A; }
+.corps-cc { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 0; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
+.corps-cc::-webkit-scrollbar { display: none; }
+.onglets-cc { flex: none; display: flex; gap: 6px; }
+.onglet-cc { flex: 1; min-width: 0; height: 62px; border-radius: var(--rayon-cadre); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.onglet-cc .haut { display: flex; align-items: center; gap: 6px; font-family: var(--titre); font-size: 21px; font-weight: 700; line-height: 1; }
+.onglet-cc .bas { max-width: 100%; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--second); }
+.onglet-cc[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--plein); }
+.onglet-cc[aria-pressed="true"] .bas { color: var(--texte); }
+.grille-cc { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.case-cc { height: clamp(50px, 8.5dvh, 72px); border-radius: var(--rayon-cadre); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 30px; font-weight: 700; line-height: 1; }
+.case-cc.vide, .cles-cc .valeur.vide { color: var(--second); }
+.case-cc[aria-pressed="true"], .cles-cc[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--plein); }
+.cles-cc { flex: none; min-height: 52px; padding: 0 14px 0 12px; border-radius: var(--rayon-cadre); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; gap: 10px; text-align: left; }
+.cles-cc svg { flex: none; color: var(--or); }
+.cles-cc .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; font-weight: 600; }
+.cles-cc small { font-size: 12px; font-weight: 500; color: var(--second); }
+.cles-cc .valeur { font-family: var(--titre); font-size: 26px; font-weight: 700; line-height: 1; }
+.double-filet { flex: none; height: 5px; box-sizing: border-box; margin: 8px 16px 0; border-top: 2px solid var(--texte); border-bottom: 1px solid var(--texte); }
+.jeu-chateau .pave { padding: 8px 16px 6px; }
+.jeu-chateau .pave button { height: 50px; }
+.tete-or { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 4px 4px 0; }
+.tete-or h2 { margin: 0; font-size: 30px; line-height: 1.05; }
+.tete-or p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--second); }
+.scores-or { flex: none; padding: 4px 0 8px; overflow: visible; }
+.scores-or .nom { min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; }
+.scores-or .nom small { font-size: 12.5px; font-weight: 500; color: var(--second); }
+.detail-cc { display: flex; flex-direction: column; gap: 14px; }
+.grilles-cc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.mini-cc { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mini-cc .tete { height: 28px; display: flex; align-items: center; gap: 6px; }
+.mini-cc .nom { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; }
+.mini-cc .rang { font-size: 11.5px; font-weight: 700; color: var(--second); }
+.mini-cc .total { font-family: var(--titre); font-size: 21px; font-weight: 700; line-height: 1; }
+.mini-cc.gagne .rang, .mini-cc.gagne .total { color: var(--or); }
+.mini-cc .cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.mini-cc .cases span { height: 38px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 19px; font-weight: 700; line-height: 1; }
+.mini-cc .cases .vide { color: var(--second); }
+.mini-cc .pied { margin: 0; min-height: 22px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--second); }
+
+/* —— Petits écrans (iPhone SE) : tout doit tenir au-dessus du pavé —— */
+@media (max-height: 700px) {
+  .jeu-chateau .pave button { height: 44px; }
+  .case-cc { height: 44px; font-size: 26px; }
+  .onglet-cc { height: 54px; }
+  .cles-cc small { display: none; }
+  .jeu-skyjo .pave button { height: 44px; }
+}
