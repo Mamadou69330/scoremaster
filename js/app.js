@@ -12,6 +12,7 @@ import { rendreOngletJoueurs } from './ecrans/joueurs.js';
 import { rendreOngletHistorique, filtrerHistorique } from './ecrans/historique.js';
 import { rendreOngletReglages, sauvegardeEnRetard } from './ecrans/reglages.js';
 import { pageJeu } from './ecrans/jeu.js';
+import { pageOutil } from './ecrans/outils.js';
 
 const OUTILS = [
   { id: 'tirage', nom: 'Tirage au sort', picto: 'tirage' },
@@ -293,8 +294,8 @@ el.vueJeux.addEventListener('click', (e) => {
   }
   const outil = e.target.closest('.outil');
   if (outil) {
-    const o = OUTILS.find((x) => x.id === outil.dataset.outil);
-    if (o) dire(`${o.nom} : cet outil arrive à l’étape 4.`);
+    const pageDeLOutil = pageOutil(outil.dataset.outil);
+    if (pageDeLOutil) nav.ouvrir(pageDeLOutil);
   }
 });
 

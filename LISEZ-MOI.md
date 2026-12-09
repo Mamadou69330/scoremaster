@@ -3,15 +3,16 @@
 Web app statique, sans compilation : les fichiers publiés sont les fichiers sources.
 Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prompt.md` (prompt) et `claude/scoremaster-journal.md` (journal de bord).
 
-## État : étape 3, socle
+## État : étape 4, outils de table
 
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
+Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
 Tous les jeux utilisent pour l'instant un compteur d'essai (un total par joueur, saisi à la fin) : `js/gabarits/total.js`.
 
 ## Fichiers
 
 - `index.html` : page unique et pictogrammes des tuiles.
-- `css/coquille.css` : accueil, onglets, feuille, message. `css/socle.css` : tous les autres écrans.
+- `css/coquille.css` : accueil, onglets, feuille, message. `css/socle.css` : les écrans du socle. `css/outils.css` : les outils de table.
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
 - `donnees/catalogue.json` : les 300 jeux, un par ligne. C'est la référence du catalogue.
@@ -33,6 +34,9 @@ Tous les jeux utilisent pour l'instant un compteur d'essai (un total par joueur,
 - `sauvegarde.js` : fichier d'export, numéro de schéma (`SCHEMA`), migrations, rappel de sauvegarde.
 - `classement.js`, `statistiques.js`, `dates.js`, `pave.js` (pavé numérique), `theme.js` (contraste, thème provisoire d'un jeu, couleurs de joueurs).
 - `photo.js` : photo choisie sur le téléphone, recadrée en carré et allégée.
+- `hasard.js` : tirages équitables (dés, pile ou face, premier joueur, équipes équilibrées, ordre de table).
+- `minuteur.js` : compte à rebours calculé sur l'heure du téléphone (prêt, en marche, en pause, fini).
+- `sons.js` : sons « Bois » fabriqués par synthèse, sans fichier ; coupés par le réglage « Sons ».
 
 ### `js/ecrans/`
 
@@ -40,6 +44,8 @@ Tous les jeux utilisent pour l'instant un compteur d'essai (un total par joueur,
 - `jeu.js` : page d'un jeu et lancement d'une partie (ordre de table, équipes).
 - `partie.js` : comptage, fin de partie, consultation, correction.
 - `historique.js`, `reglages.js`, `lignes.js` (ligne d'une partie, classement en lignes).
+- `outils.js` : les quatre outils de table et le choix du jeu après un tirage. Le minuteur vit en dehors de son écran :
+  il continue si l'on change d'écran. Le dernier résultat de chaque outil reste en mémoire tant que l'app est ouverte.
 
 ### `js/gabarits/`
 
@@ -48,6 +54,9 @@ Tous les jeux utilisent pour l'instant un compteur d'essai (un total par joueur,
 ## Données enregistrées (schéma 1)
 
 Clés du stockage : `meta`, `reglages`, `favoris`, `joueur/<id>`, `partie/<id>`, `image/<id du jeu>`.
+
+- Réglages : `{ son, derniereSauvegarde, outils? }`. `outils` (facultatif, ajouté à l'étape 4 sans changer le schéma) garde les habitudes
+  des outils : `{ nbDes, duree, mode, nbEquipes, coches }`.
 
 - Joueur : `{ id, nom, couleur, photo, creeLe, archiveLe }`.
 - Partie : `{ id, jeu, sens, module, etat, debut, fin, participants, detail, resultat, note }`.
@@ -59,10 +68,12 @@ Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans
 ## Tests
 
 `npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
-dépôt et sauvegarde, statistiques, gabarit, liste des fichiers hors ligne.
+dépôt et sauvegarde, statistiques, gabarit, tirages (équité, équipes), minuteur, liste des fichiers hors ligne.
 
 ## Vérifications dans un navigateur
 
 `verif/parcours.py` joue le parcours complet (joueurs, lancement, saisie, reprise, fin, correction, équipes, coopératif,
 abandon, historique, fiche, archivage, export puis import, favori, image) ; `verif/extras.py` vérifie le mode clair,
-un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'étape 2. Ils ne font pas partie de l'app.
+un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'étape 2. `verif/outils.py` joue les quatre outils
+(dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
+Ils ne font pas partie de l'app.

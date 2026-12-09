@@ -5,12 +5,13 @@ import { h, icone, pastille, vignette, deuxTouchers, dire, entetePage, titreSect
 import { recordsJeu, filtrerParties } from '../socle/statistiques.js';
 import { jourCourt } from '../socle/dates.js';
 import { total } from '../gabarits/total.js';
+import { tableDesEquipes } from '../socle/hasard.js';
 import { lignePartie } from './lignes.js';
 import { feuilleJoueur } from './joueurs.js';
 import { pageComptage, pageFin, pageConsultation } from './partie.js';
 
 const virgule = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
-const COULEURS_EQUIPES = ['#5AA6F0', '#F2C14E', '#4CC79A', '#F07A95'];
+export const COULEURS_EQUIPES = ['#5AA6F0', '#F2C14E', '#4CC79A', '#F07A95'];
 
 // ——— Page d'un jeu ———
 
@@ -96,7 +97,8 @@ export function pageJeu(idJeu) {
 
 // ——— Lancement d'une partie ———
 
-export function pageLancement(idJeu) {
+// « depart » vient d'un tirage au sort : { equipes: [[ids], …] } ou { tablee: [ids] } (le premier joueur en tête).
+export function pageLancement(idJeu, depart = null) {
   const depot = app.depot;
   const jeu = jeuDe(idJeu);
   // Dernière tablée de ce jeu, déjà cochée et dans le même ordre.
@@ -109,6 +111,20 @@ export function pageLancement(idJeu) {
 
   const repartir = () => tablee.forEach((id, i) => equipeDe.set(id, i % nbEquipes));
   if (parEquipes && !derniere.some((p) => p.joueurs.length > 1)) repartir();
+  if (depart?.equipes?.length) {
+    const equipes = depart.equipes.slice(0, 4);
+    parEquipes = true;
+    nbEquipes = Math.max(2, equipes.length);
+    tablee = tableDesEquipes(equipes);
+    equipeDe.clear();
+    equipes.forEach((equipe, i) => equipe.forEach((id) => equipeDe.set(id, i)));
+  } else if (depart?.tablee?.length) {
+    tablee = [...depart.tablee];
+    parEquipes = JEUX_PAR_EQUIPES.has(idJeu);
+    nbEquipes = 2;
+    equipeDe.clear();
+    if (parEquipes) repartir();
+  }
 
   function participants() {
     if (!parEquipes) return tablee.map((id) => ({ joueurs: [id] }));

@@ -1,0 +1,73 @@
+/* ScoreMaster – outils de table (étape 4) : tirage au sort, lancer de dés, pile ou face, minuteur.
+   Les couleurs viennent des variables de coquille.css et de socle.css. Animations d'une seconde environ,
+   coupées par la règle commune quand l'iPhone réduit les animations. */
+
+.outil-page { gap: 16px; }
+.segments { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.segments button { flex: 1 1 0; min-width: 0; height: 44px; padding: 0 8px; border-radius: 22px; text-align: center; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.segments button[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); opacity: 1; }
+.resultat-outil { font-family: var(--titre); font-size: 34px; line-height: 1.1; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.zone-outil { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+
+/* —— Lancer de dés : dés ivoire à points bleu nuit (apparence A, choisie par Yanis) —— */
+.plateau-des { flex: 1; width: 100%; min-height: 236px; padding: 22px 12px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--filet); display: flex; align-items: center; justify-content: center; }
+.des { --cote: 84px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: calc(var(--cote) * 3 + 28px); }
+.des[data-nb="1"], .des[data-nb="2"] { --cote: 108px; }
+.des[data-nb="4"] { max-width: calc(var(--cote) * 2 + 14px); }
+.de {
+  width: var(--cote); height: var(--cote); border-radius: calc(var(--cote) * 0.24); background: #FBF6EA;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  gap: calc(var(--cote) * 0.083); padding: calc(var(--cote) * 0.167);
+  box-shadow: inset 0 0 0 1px rgba(15, 42, 87, 0.2), inset 0 -5px 0 rgba(0, 0, 0, 0.13), 0 4px 0 rgba(0, 0, 0, 0.22);
+}
+.de i { border-radius: 50%; }
+.de i.p { background: #0F2A57; }
+.de.roule { animation: roule 0.62s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes roule {
+  25% { transform: translateY(-16px) rotate(-20deg); }
+  50% { transform: translateY(0) rotate(14deg); }
+  72% { transform: translateY(-5px) rotate(-6deg); }
+}
+.somme-des { display: flex; align-items: baseline; justify-content: center; gap: 12px; }
+.somme-des .num { font-family: var(--titre); font-size: 56px; line-height: 1; font-weight: 700; min-width: 1.2em; text-align: center; }
+
+/* —— Pile ou face —— */
+.plateau-piece { flex: 1; width: 100%; min-height: 250px; display: flex; align-items: center; justify-content: center; }
+.saut { display: block; perspective: 800px; }
+.saut.vol { animation: vol 0.9s cubic-bezier(0.3, 0.6, 0.4, 1); }
+@keyframes vol { 45% { transform: translateY(-58px) scale(1.12); } }
+.piece { position: relative; display: block; width: 184px; height: 184px; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.25, 0.6, 0.3, 1); }
+.piece .cote { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.piece .cote.pile { transform: rotateX(180deg); }
+.piece svg { display: block; width: 100%; height: 100%; }
+
+/* —— Minuteur : sablier et temps lisibles de loin —— */
+.sablier { display: block; width: 150px; height: 225px; }
+.sablier svg { display: block; width: 100%; height: 100%; }
+.sablier .verre { fill: none; stroke: var(--texte); stroke-width: 3; stroke-linejoin: round; }
+.sablier .socle-sablier { fill: var(--texte); }
+.sablier .sable { fill: var(--or); }
+.temps { font-family: var(--titre); font-size: 88px; line-height: 1; font-weight: 700; }
+.minuteur.etat-fini .temps, .minuteur.etat-fini .resultat-outil { color: var(--alerte); }
+.minuteur.etat-fini .zone-outil { border-radius: 20px; animation: alarme 0.6s ease 3; }
+@keyframes alarme { 50% { background: #C81E1E; color: #FFFFFF; } }
+.minuteur.etat-fini .zone-outil .temps { animation: alarme-texte 0.6s ease 3; }
+@keyframes alarme-texte { 50% { color: #FFFFFF; } }
+
+/* —— Tirage au sort —— */
+.zone-tirage { min-height: 176px; padding: 16px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.roue { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.roue .pastille { opacity: 0.3; }
+.roue .pastille.vise { opacity: 1; box-shadow: 0 0 0 3px var(--fond), 0 0 0 6px var(--or); }
+.elu { display: flex; }
+.elu .pastille { box-shadow: 0 0 0 4px var(--fond), 0 0 0 7px var(--or); }
+.equipes-tirees { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.equipe-tiree { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 14px; background: var(--surface); }
+.equipe-tiree.apparait { animation: apparait 0.35s ease both; }
+@keyframes apparait { from { opacity: 0; transform: translateY(10px); } }
+.nom-equipe { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: var(--c); color: var(--nuit); display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; }
+.membres { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.membre { max-width: 100%; min-width: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.puce-joueur.coche { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.titre-liste { padding: 18px 0 4px; }
+.titre-liste:first-child { padding-top: 4px; }

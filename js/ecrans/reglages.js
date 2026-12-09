@@ -6,8 +6,10 @@ import { lireSauvegarde, rappelSauvegarde } from '../socle/sauvegarde.js';
 import { jourCourt } from '../socle/dates.js';
 import { choisirFichier } from '../socle/photo.js';
 import { filtrerParties } from '../socle/statistiques.js';
+import { jouer } from '../socle/sons.js';
+import { couperSonPrevu } from './outils.js';
 
-export const VERSION = 'Étape 3 : socle · 9 décembre 2026';
+export const VERSION = 'Étape 4 : outils de table · 9 décembre 2026';
 
 export const sauvegardeEnRetard = () => rappelSauvegarde({ derniereSauvegarde: app.depot.reglages().derniereSauvegarde, premiereDonnee: app.depot.premiereDonnee() });
 
@@ -96,7 +98,11 @@ export function rendreOngletReglages() {
         h('button', { class: 'bouton-contour avec-icone', type: 'button', onclick: importer }, icone('import', 18, 1.8), 'Importer')),
       h('p', { class: 'aide petit' }, 'L’export crée un fichier avec les joueurs, les parties, les images et les réglages. L’import remplace tout par le contenu d’un de ces fichiers.')),
     h('section', {}, h('h2', { class: 'petit-titre' }, 'Son et apparence'),
-      ligne('Sons', 'Les sons arrivent avec les outils de table', h('button', { class: 'bascule', type: 'button', role: 'switch', 'aria-checked': String(reglages.son), 'aria-label': 'Sons', onclick: async () => { await depot.regler({ son: !reglages.son }); nav.rafraichir(); } })),
+      ligne('Sons', 'Dés, pièce, tirage au sort et fin du minuteur', h('button', { class: 'bascule', type: 'button', role: 'switch', 'aria-checked': String(reglages.son), 'aria-label': 'Sons', onclick: async () => {
+        await depot.regler({ son: !reglages.son });
+        if (reglages.son) couperSonPrevu(); else jouer('piece'); // un son d'essai quand on les rallume
+        nav.rafraichir();
+      } })),
       ligne('Apparence', 'Claire ou sombre, comme l’iPhone')),
     h('section', {}, h('h2', { class: 'petit-titre' }, 'Données'),
       ligne('Enregistrées', stockage),
