@@ -8,6 +8,7 @@ Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prom
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
 Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
 Deux jeux ont leur écran sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur : chaque case est une carte, les points saisis s'affichent dans un sceau de cire, tous les chiffres dans la police du jeu).
+**Fête de fin de partie**, pour tous les jeux : quand le classement s'affiche, une animation de 2 secondes au premier plan, puis un fondu, avec un son de victoire. La scène suit le thème du jeu (feu d'artifice pour Skyjo, confettis, villageois et châtelains pour Château Combo, confettis ailleurs).
 Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur, saisi à la fin) : `js/gabarits/total.js`.
 
 ## Fichiers
@@ -39,7 +40,8 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 - `photo.js` : photo choisie sur le téléphone, recadrée en carré et allégée.
 - `hasard.js` : tirages équitables (dés, pile ou face, premier joueur, équipes équilibrées, ordre de table).
 - `minuteur.js` : compte à rebours calculé sur l'heure du téléphone (prêt, en marche, en pause, fini).
-- `sons.js` : sons « Bois » fabriqués par synthèse, sans fichier ; coupés par le réglage « Sons ».
+- `sons.js` : sons « Bois » fabriqués par synthèse, sans fichier ; coupés par le réglage « Sons ». Aussi les sons de victoire de la fête (applaudissements, foule, feu d'artifice).
+- `fete.js` : règles de la fête de fin de partie, les mêmes pour tous les jeux (déclenchement, durée de 2 s, fondu, scènes et leur son). **Pour donner une scène à un jeu : lire l'en-tête de ce fichier.**
 
 ### `js/ecrans/`
 
@@ -48,6 +50,7 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 - `partie.js` : comptage du compteur d'essai, fin de partie, consultation, correction ; aiguille vers l'écran sur mesure de la partie (`SUR_MESURE`).
 - `commun-jeu.js` : ce que partagent les écrans de jeu (en-tête avec menu « … », pavé numérique, clavier, rappel du décompte, abandon).
 - `skyjo.js`, `chateau-combo.js` : écran de comptage et détail d'une partie de chaque jeu sur mesure.
+- `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse).
 - `historique.js`, `reglages.js`, `lignes.js` (ligne d'une partie, classement en lignes).
 - `outils.js` : les quatre outils de table et le choix du jeu après un tirage. Le minuteur vit en dehors de son écran :
   il continue si l'on change d'écran. Le dernier résultat de chaque outil reste en mémoire tant que l'app est ouverte.
@@ -57,7 +60,7 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 - `gabarits/total.js` : gabarit « Total de fin de partie ». Les cinq autres gabarits arrivent à l'étape 6.
 - `jeux/skyjo.js`, `jeux/chateau-combo.js` : règle de chaque jeu sur mesure (points d'une manche, totaux, ce qui manque, résultat, rappel du décompte).
 - `jeux/index.js` : quel module pour quel jeu (`moduleDuJeu`), quel module pour une partie enregistrée (`moduleDe`), `blocage`, `rappelDuJeu`.
-- `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, couleurs du sceau de Château Combo) ; les autres jeux gardent `themeProvisoire`.
+- `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, scène de la fête de fin de partie, couleurs du sceau de Château Combo) ; les autres jeux gardent `themeProvisoire`.
 
 Ajouter un écran sur mesure : la logique dans `js/jeux/<jeu>.js` (avec `id`, `joueurs`, `depart`, `blocage`, `resultat`, `rappel`), ses tests,
 son thème dans `themes.js`, son écran dans `js/ecrans/<jeu>.js` (une page de comptage, un détail), une ligne dans `SUR_MESURE`
@@ -85,7 +88,7 @@ Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans
 
 `npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
 dépôt et sauvegarde, statistiques, gabarit, tirages (équité, équipes), minuteur, liste des fichiers hors ligne,
-règles de Skyjo et de Château Combo (`tests/jeux.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`).
+règles de Skyjo et de Château Combo (`tests/jeux.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`).
 
 ## Vérifications dans un navigateur
 
@@ -94,4 +97,5 @@ abandon, historique, fiche, archivage, export puis import, favori, image) ; `ver
 un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'étape 2. `verif/outils.py` joue les quatre outils
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
-menu, rappel, abandon, huit joueurs, petit écran). Ils ne font pas partie de l'app.
+menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
+animations réduites, petit écran) et mesure les trois sons de victoire. Ils ne font pas partie de l'app.

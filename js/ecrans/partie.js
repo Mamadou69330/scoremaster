@@ -1,6 +1,9 @@
 // Une partie : comptage (compteur d'essai « Total de fin de partie »), fin de partie
 // (maquette « A · Podium »), consultation d'une partie passée, correction.
 // Ces écrans prennent un thème provisoire tiré de la couleur de la tuile du jeu.
+import { preparer } from '../socle/sons.js';
+import { feteVoulue } from '../socle/fete.js';
+import { lancerFete, arreterFete } from './fete.js';
 import { app, jeuDe, phraseSens } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, pastilles, ouvrirFeuille, deuxTouchers, dire, pluriel, nomAffiche } from '../ui.js';
@@ -66,6 +69,7 @@ export function pageComptage(idPartie, { correction = false } = {}) {
   }
 
   async function conclure() {
+    preparer(); // ce toucher autorise le son de la fête
     const manque = total.manquants(partie());
     if (manque) { dire(manque > 1 ? `Encore ${manque} scores à saisir.` : 'Encore un score à saisir.'); return; }
     const resultat = total.resultat(partie());
@@ -75,7 +79,7 @@ export function pageComptage(idPartie, { correction = false } = {}) {
       nav.fermer();
     } else {
       await depot.terminerPartie(idPartie, resultat);
-      nav.remplacer(pageFin(idPartie));
+      nav.remplacer(pageFin(idPartie, { fete: true }));
     }
   }
 
@@ -151,15 +155,19 @@ function feuilleNote(partie, apres) {
   champ.focus();
 }
 
-export function pageFin(idPartie) {
+// « fete » : la partie vient d'être terminée, la fête du jeu part une fois (règles : js/socle/fete.js).
+export function pageFin(idPartie, { fete = false } = {}) {
   const depot = app.depot;
   const connue = depot.partie(idPartie);
   if (!connue) return partieAbsente(idPartie);
+  let aFeter = fete;
   return {
     partie: idPartie, onglets: false, theme: themeDe(connue.jeu),
+    quitter() { arreterFete(); },
     rendre() {
       const partie = depot.partie(idPartie);
       if (!partie || partie.etat !== 'terminee') return partieAbsente(idPartie).rendre();
+      if (feteVoulue(partie, { vientDeFinir: aFeter })) { aFeter = false; lancerFete(themeDe(partie.jeu)); }
       const jeu = jeuDe(partie.jeu);
       const classes = participantsClasses(partie);
       const forme = formePodium({ rangs: partie.resultat.rangs, ordre: classes.map((p) => p.id) });

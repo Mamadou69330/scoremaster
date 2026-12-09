@@ -1,0 +1,68 @@
+// Fête de fin de partie : même déclenchement et même durée pour tous les jeux, une scène par thème.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DUREE, FONDU, SCENES, SCENE_PAR_DEFAUT, planFete, feteVoulue, SALVES, MONTEE, VIE, confettis, eclats } from '../js/socle/fete.js';
+import { THEMES, themeDuJeu } from '../js/jeux/themes.js';
+
+const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
+const jeux = Array.isArray(catalogue) ? catalogue : catalogue.jeux;
+
+test('la fête dure 2 secondes, puis disparaît en fondu, quel que soit le jeu', () => {
+  assert.equal(DUREE, 2000);
+  assert.ok(FONDU >= 300 && FONDU <= 600);
+  assert.equal(jeux.length, 300);
+  for (const jeu of jeux) {
+    const plan = planFete(themeDuJeu(jeu).fete);
+    assert.equal(plan.duree, DUREE, jeu.id);
+    assert.equal(plan.fondu, FONDU, jeu.id);
+    assert.ok(SCENES[plan.scene], jeu.id);
+  }
+});
+
+test('chaque jeu à thème propre a sa scène ; les autres reçoivent les confettis', () => {
+  assert.deepEqual(planFete(THEMES.skyjo.fete), { scene: 'artifice', son: 'artifice', duree: DUREE, fondu: FONDU });
+  assert.deepEqual(planFete(THEMES['chateau-combo'].fete), { scene: 'liesse', son: 'foule', duree: DUREE, fondu: FONDU });
+  for (const theme of Object.values(THEMES)) assert.ok(SCENES[theme.fete], `${theme.jeu} : scène « ${theme.fete} » inconnue`);
+  assert.equal(SCENE_PAR_DEFAUT, 'confettis');
+  assert.equal(planFete(undefined).scene, 'confettis');
+  assert.equal(planFete('scène-inconnue').scene, 'confettis');
+  assert.equal(planFete(themeDuJeu({ id: 'azul', couleur: '#2A6FB0' }).fete).son, 'applaudissements');
+});
+
+test('chaque scène a un son de victoire que le module des sons sait jouer', () => {
+  const sons = readFileSync(new URL('../js/socle/sons.js', import.meta.url), 'utf8');
+  for (const [nom, scene] of Object.entries(SCENES)) assert.match(sons, new RegExp(`\\n  ${scene.son}\\(vers, t\\)`), nom);
+});
+
+test('la fête ne part qu’à la fin d’une partie qui vient d’être terminée', () => {
+  assert.equal(feteVoulue({ etat: 'terminee' }, { vientDeFinir: true }), true);
+  assert.equal(feteVoulue({ etat: 'terminee' }), false, 'partie rouverte depuis l’historique ou après une correction');
+  assert.equal(feteVoulue({ etat: 'abandonnee' }, { vientDeFinir: true }), false);
+  assert.equal(feteVoulue({ etat: 'en-cours' }, { vientDeFinir: true }), false);
+  assert.equal(feteVoulue(null, { vientDeFinir: true }), false);
+});
+
+test('feu d’artifice : toutes les salves éclatent dans les 2 secondes et s’éteignent avant la fin du fondu', () => {
+  assert.ok(SALVES.length >= 4);
+  for (const s of SALVES) {
+    assert.ok(s.depart >= 0 && (s.depart + MONTEE) * 1000 < DUREE - 400, `salve à ${s.depart} s`);
+    assert.ok((s.depart + MONTEE + VIE) * 1000 <= DUREE + FONDU);
+    assert.ok(s.x >= 10 && s.x <= 90 && s.y >= 10 && s.y <= 60);
+  }
+});
+
+test('confettis et éclats : le nombre demandé, dans l’écran, et finis avant la fin du fondu', () => {
+  let graine = 7;
+  const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  const pieces = confettis(60, alea);
+  assert.equal(pieces.length, 60);
+  for (const p of pieces) {
+    assert.ok(p.x >= 0 && p.x <= 100);
+    assert.ok(p.delai >= 0 && p.delai + p.duree <= (DUREE + FONDU) / 1000 + 1e-9);
+    assert.ok(Number.isInteger(p.couleur) && p.couleur >= 0);
+  }
+  const morceaux = eclats(16, 80, alea);
+  assert.equal(morceaux.length, 16);
+  for (const m of morceaux) assert.ok(Math.hypot(m.dx, m.dy) <= 80 * 1.2 + 1e-9);
+});

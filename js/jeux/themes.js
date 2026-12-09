@@ -9,12 +9,14 @@ export const THEMES = {
     jeu: 'skyjo', fond: '#1A1E44', surface: '#272C5E', filet: '#434A8F', texte: '#F6F4EC', second: '#BCC1E8',
     or: '#FFD24A', accent: '#FFD24A', plein: '#63D48A', surPlein: '#10203A', alerte: '#FF9A8A',
     titre: "'Grandstander', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '800',
+    fete: 'artifice', // fin de partie : feu d'artifice (js/socle/fete.js)
   },
   // « Parchemin » : fond parchemin, encre brune, rouge de bannière.
   'chateau-combo': {
     jeu: 'chateau-combo', clair: true, fond: '#F2DFAE', surface: '#FFF5D6', filet: '#CDAE63', texte: '#2A1A10', second: '#63441F',
     or: '#8E1B1B', accent: '#8E1B1B', plein: '#8E1B1B', surPlein: '#FFF5D6', alerte: '#9E1C12',
     titre: "'Grenze Gotisch', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '700',
+    fete: 'liesse', // fin de partie : confettis, villageois et châtelains en liesse
   },
 };
 

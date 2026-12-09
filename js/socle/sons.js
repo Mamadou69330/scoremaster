@@ -2,6 +2,7 @@
 // Tout est fabriqué par synthèse dans le téléphone : aucun fichier, aucune ressource tierce.
 // Les sons respectent le mode silencieux de l'iPhone et l'interrupteur « Sons » de Réglages.
 import { app } from '../contexte.js';
+import { SALVES, MONTEE } from './fete.js';
 
 const VOLUME = 0.65;
 
@@ -58,7 +59,50 @@ function bruit(vers, t, d, f, q, g) {
   s.start(t, Math.random() * 0.3); s.stop(t + d + 0.02);
 }
 
+// Note qui glisse d'une hauteur à une autre (sifflement d'une fusée, coup sourd qui retombe).
+function glisse(vers, f1, f2, t, d, forme, g) {
+  const o = ctx.createOscillator();
+  const a = ctx.createGain();
+  o.type = forme;
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  a.gain.setValueAtTime(0.0001, t);
+  a.gain.exponentialRampToValueAtTime(g, t + 0.02);
+  a.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(a); a.connect(vers);
+  o.start(t); o.stop(t + d + 0.05);
+}
+
+// Souffle tenu, qui monte puis retombe : la clameur d'une foule, autour de la hauteur f.
+function clameur(vers, t, d, f1, f2, q, g) {
+  bruit(vers, t, 0.01, f1, q, 0.0001); // fabrique le tampon de bruit s'il manque
+  const s = ctx.createBufferSource();
+  const filtre = ctx.createBiquadFilter();
+  const a = ctx.createGain();
+  s.buffer = tampon; s.loop = true;
+  filtre.type = 'bandpass'; filtre.Q.value = q;
+  filtre.frequency.setValueAtTime(f1, t);
+  filtre.frequency.linearRampToValueAtTime(f2, t + d * 0.45);
+  a.gain.setValueAtTime(0.0001, t);
+  a.gain.exponentialRampToValueAtTime(g, t + 0.3);
+  a.gain.setValueAtTime(g, t + d * 0.5);
+  a.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  s.connect(filtre); filtre.connect(a); a.connect(vers);
+  s.start(t, Math.random() * 0.3); s.stop(t + d + 0.05);
+}
+
+// Applaudissements : des dizaines de petits claquements, nourris au début puis qui s'éteignent.
+function applaudir(vers, t, d, force) {
+  const n = Math.round(d * 80);
+  for (let i = 0; i < n; i++) {
+    const x = Math.max(0, (i / n) * d + (Math.random() - 0.5) * 0.03);
+    const enveloppe = Math.min(1, x / 0.2) * Math.min(1, (d - x) / 0.7);
+    bruit(vers, t + x, 0.016 + Math.random() * 0.022, 900 + Math.random() * 1900, 1.2 + Math.random(), force * (0.2 + 0.8 * enveloppe) * (0.5 + Math.random() * 0.5));
+  }
+}
+
 // Chaque son reçoit sa sortie et l'instant de départ. Durées : dés 0,6 s, pièce 0,75 s, tirage 1,6 s, fin 1,7 s.
+// Sons de victoire (fête de fin de partie, js/socle/fete.js) : 2,4 s au plus, comme l'animation.
 const SONS = {
   // Dés qui roulent sur une table : petits chocs de plus en plus espacés.
   des(vers, t) {
@@ -80,6 +124,28 @@ const SONS = {
     for (const pas of PAS_TIRAGE) { note(vers, 700, t + x, 0.04, 'triangle', 0.4); bruit(vers, t + x, 0.02, 2400, 5, 0.25); x += pas; }
     note(vers, 523.25, t + x + 0.08, 0.22, 'triangle', 0.7);
     note(vers, 783.99, t + x + 0.24, 0.4, 'triangle', 0.7);
+  },
+  // Victoire, scène par défaut : une salle qui applaudit.
+  applaudissements(vers, t) {
+    applaudir(vers, t, 2.3, 1.3);
+  },
+  // Victoire en liesse : une foule joyeuse (clameur qui monte) et ses applaudissements.
+  foule(vers, t) {
+    clameur(vers, t, 2.3, 650, 950, 2.2, 0.55);
+    clameur(vers, t + 0.05, 2.2, 1300, 1900, 3, 0.3);
+    applaudir(vers, t, 2.3, 0.8);
+  },
+  // Feu d'artifice : chaque fusée siffle en montant, éclate d'un coup sourd puis crépite ; quelques applaudissements dessous.
+  artifice(vers, t) {
+    for (const salve of SALVES) {
+      const depart = t + salve.depart;
+      const eclat = depart + MONTEE;
+      glisse(vers, 520, 1500, depart, MONTEE, 'sine', 0.1);
+      glisse(vers, 120, 42, eclat, 0.42, 'sine', 0.55);
+      bruit(vers, eclat, 0.3, 190, 0.7, 0.5);
+      for (let k = 0; k < 20; k++) bruit(vers, eclat + 0.06 + Math.random() * 0.55, 0.012, 3500 + Math.random() * 3000, 5, 0.22);
+    }
+    applaudir(vers, t + 0.2, 2.1, 0.4);
   },
   // Trois fois trois coups secs.
   fin(vers, t) {

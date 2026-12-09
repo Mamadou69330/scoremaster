@@ -4,7 +4,7 @@
 // proposer la mise à jour sur le téléphone (« Une nouvelle version est prête »).
 // FICHIERS doit lister tous les fichiers de l'app : tests/hors-ligne.test.js le vérifie.
 // Tous les chemins sont relatifs : sur GitHub Pages, l'app vit dans le sous-dossier /scoremaster/.
-const VERSION = 'scoremaster-2026-12-09-4';
+const VERSION = 'scoremaster-2026-12-09-5';
 const FICHIERS = [
   './',
   'index.html',
@@ -24,6 +24,7 @@ const FICHIERS = [
   'js/ui.js',
   'js/ecrans/chateau-combo.js',
   'js/ecrans/commun-jeu.js',
+  'js/ecrans/fete.js',
   'js/ecrans/historique.js',
   'js/ecrans/jeu.js',
   'js/ecrans/joueurs.js',
@@ -40,6 +41,7 @@ const FICHIERS = [
   'js/socle/classement.js',
   'js/socle/dates.js',
   'js/socle/depot.js',
+  'js/socle/fete.js',
   'js/socle/hasard.js',
   'js/socle/magasin-memoire.js',
   'js/socle/minuteur.js',
