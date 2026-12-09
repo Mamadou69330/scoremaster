@@ -4,7 +4,7 @@
 // proposer la mise à jour sur le téléphone (« Une nouvelle version est prête »).
 // FICHIERS doit lister tous les fichiers de l'app : tests/hors-ligne.test.js le vérifie.
 // Tous les chemins sont relatifs : sur GitHub Pages, l'app vit dans le sous-dossier /scoremaster/.
-const VERSION = 'scoremaster-2026-12-09-5';
+const VERSION = 'scoremaster-2026-12-09-6';
 const FICHIERS = [
   './',
   'index.html',
@@ -56,6 +56,9 @@ const FICHIERS = [
   'polices/grandstander-latin-800-normal.woff2',
   'polices/grenze-gotisch-latin-700-normal.woff2',
   'polices/instrument-sans-latin-wdth-normal.woff2',
+  'sons/applaudissements.mp3',
+  'sons/artifice.mp3',
+  'sons/foule.mp3',
 ];
 
 // Installation : tout est téléchargé d'un coup, sans passer par le cache du navigateur.

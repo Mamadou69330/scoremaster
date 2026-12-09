@@ -1,7 +1,7 @@
 // Fête de fin de partie : même déclenchement et même durée pour tous les jeux, une scène par thème.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { DUREE, FONDU, SCENES, SCENE_PAR_DEFAUT, planFete, feteVoulue, SALVES, MONTEE, VIE, confettis, eclats } from '../js/socle/fete.js';
 import { THEMES, themeDuJeu } from '../js/jeux/themes.js';
 
@@ -30,9 +30,16 @@ test('chaque jeu à thème propre a sa scène ; les autres reçoivent les confet
   assert.equal(planFete(themeDuJeu({ id: 'azul', couleur: '#2A6FB0' }).fete).son, 'applaudissements');
 });
 
-test('chaque scène a un son de victoire que le module des sons sait jouer', () => {
+test('chaque scène a pour son de victoire un enregistrement présent, léger, et dont la licence est notée', () => {
   const sons = readFileSync(new URL('../js/socle/sons.js', import.meta.url), 'utf8');
-  for (const [nom, scene] of Object.entries(SCENES)) assert.match(sons, new RegExp(`\\n  ${scene.son}\\(vers, t\\)`), nom);
+  const licences = readFileSync(new URL('../sons/LICENCES.txt', import.meta.url), 'utf8');
+  for (const [nom, scene] of Object.entries(SCENES)) {
+    const fichier = `sons/${scene.son}.mp3`;
+    const taille = statSync(new URL(`../${fichier}`, import.meta.url)).size;
+    assert.ok(taille > 5_000 && taille < 60_000, `${nom} : ${fichier} pèse ${taille} octets`);
+    assert.ok(sons.includes(`${scene.son}: '${fichier}'`), `${nom} : ${fichier} n’est pas déclaré dans sons.js`);
+    assert.ok(licences.includes(`${scene.son}.mp3`), `${nom} : licence de ${fichier} non notée`);
+  }
 });
 
 test('la fête ne part qu’à la fin d’une partie qui vient d’être terminée', () => {

@@ -69,7 +69,7 @@ export function pageComptage(idPartie, { correction = false } = {}) {
   }
 
   async function conclure() {
-    preparer(); // ce toucher autorise le son de la fête
+    preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
     const manque = total.manquants(partie());
     if (manque) { dire(manque > 1 ? `Encore ${manque} scores à saisir.` : 'Encore un score à saisir.'); return; }
     const resultat = total.resultat(partie());

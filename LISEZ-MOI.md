@@ -19,6 +19,8 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
   Avant d'employer un nom de classe court, le chercher dans les quatre feuilles (`en-cours`, `marche`, `membre` existent déjà).
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
+- `sons/` : les trois sons de victoire (applaudissements, foule, feu d'artifice), 2,35 s chacun, en MP3 mono ; origine et licence dans `sons/LICENCES.txt`.
+  Un bruit du monde réel ne se fabrique pas par synthèse (jugé « pas convaincant » par Yanis) : partir d'un enregistrement sous licence libre.
 - `donnees/catalogue.json` : les 300 jeux, un par ligne. C'est la référence du catalogue.
   `couleur` et `picto` sont provisoires : les vrais thèmes viennent jeu par jeu (étapes 5 à 7).
 
@@ -40,7 +42,8 @@ Les 298 autres utilisent pour l'instant un compteur d'essai (un total par joueur
 - `photo.js` : photo choisie sur le téléphone, recadrée en carré et allégée.
 - `hasard.js` : tirages équitables (dés, pile ou face, premier joueur, équipes équilibrées, ordre de table).
 - `minuteur.js` : compte à rebours calculé sur l'heure du téléphone (prêt, en marche, en pause, fini).
-- `sons.js` : sons « Bois » fabriqués par synthèse, sans fichier ; coupés par le réglage « Sons ». Aussi les sons de victoire de la fête (applaudissements, foule, feu d'artifice).
+- `sons.js` : sons « Bois » des outils, fabriqués par synthèse, sans fichier ; et les sons de victoire de la fête, qui sont de vrais enregistrements
+  (dossier `sons/`, chargés au toucher qui termine la partie). Tout est coupé par le réglage « Sons ».
 - `fete.js` : règles de la fête de fin de partie, les mêmes pour tous les jeux (déclenchement, durée de 2 s, fondu, scènes et leur son). **Pour donner une scène à un jeu : lire l'en-tête de ce fichier.**
 
 ### `js/ecrans/`
@@ -98,4 +101,4 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
-animations réduites, petit écran) et mesure les trois sons de victoire. Ils ne font pas partie de l'app.
+animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. Ils ne font pas partie de l'app.

@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const racine = fileURLToPath(new URL('..', import.meta.url));
-const DOSSIERS = ['css', 'js', 'donnees', 'img', 'polices'];
+const DOSSIERS = ['css', 'js', 'donnees', 'img', 'polices', 'sons'];
 
 function fichiersDe(dossier) {
   return readdirSync(join(racine, dossier)).flatMap((nom) => {

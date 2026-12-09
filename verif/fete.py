@@ -1,13 +1,15 @@
 # Vérification de la fête de fin de partie, jouée par Claude dans un navigateur à la taille d'un iPhone.
 # Les trois scènes (confettis par défaut, feu d'artifice de Skyjo, liesse de Château Combo) : la fête part à la fin d'une partie,
 # dure 2 secondes, s'efface et se retire ; elle ne part ni depuis l'historique, ni après une correction, ni avec
-# « Réduire les animations » ; elle ne bloque aucun bouton. Les trois sons de victoire sont rendus hors écran et mesurés.
+# « Réduire les animations » ; elle ne bloque aucun bouton. Les trois sons de victoire (enregistrements du dossier sons/)
+# sont bien chargés par l'app, puis rendus hors écran et mesurés.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8765/'
 CAP = '/home/claude/verif/captures/'
 erreurs = []
+sons_charges = []   # (fichier, code) de chaque enregistrement demandé par l'app
 
 def lancer(p, w=390, h=844, calme=False):
     nav = p.chromium.launch(channel='chrome')
@@ -20,6 +22,7 @@ def lancer(p, w=390, h=844, calme=False):
     } }).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'], subtree: true }));""")
     page.on('console', lambda m: erreurs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
     page.on('pageerror', lambda e: erreurs.append(f'pageerror: {e}'))
+    page.on('response', lambda r: sons_charges.append((r.url.rsplit('/', 1)[-1], r.status)) if '/sons/' in r.url else None)
     return nav, ctx, page
 
 def joueur(page, nom):
@@ -51,8 +54,10 @@ def suivre_fete(page, scene, prefixe):
     page.wait_for_selector('.fete', state='detached', timeout=4000)
     t = page.evaluate('window.__fete.at(-1)')
     fondu, fin = t['fondu'] - t['debut'], t['fin'] - t['debut']
-    assert 1980 <= fondu <= 2150, f'{prefixe} : fondu à {fondu:.0f} ms'
-    assert 2430 <= fin <= 2650, f'{prefixe} : retirée à {fin:.0f} ms'
+    # « debut » est relevé à la fin de la tâche qui affiche l'écran de fin : quelques dizaines de ms après le vrai départ.
+    assert 1880 <= fondu <= 2150, f'{prefixe} : fondu à {fondu:.0f} ms'
+    assert 2330 <= fin <= 2650, f'{prefixe} : retirée à {fin:.0f} ms'
+    assert 430 <= fin - fondu <= 520, f'{prefixe} : fondu de {fin - fondu:.0f} ms'
     page.screenshot(path=f'{CAP}{prefixe}-4-apres.png')
     return round(fondu), round(fin)
 
@@ -67,6 +72,7 @@ def mesurer_sons(p):
         window.AudioContext = function () { hors = new OfflineAudioContext(1, 44100 * 4, 44100); return hors; };
         const sons = await import('./js/socle/sons.js?mesure=' + nom);
         sons.jouer(nom);
+        if (!['tirage', 'fin'].includes(nom)) { if (!(await sons.sonPret(nom))) throw new Error('enregistrement absent : ' + nom); await new Promise((r) => setTimeout(r, 50)); }
         const rendu = await hors.startRendering();
         const x = rendu.getChannelData(0);
         let crete = 0, dernier = 0, somme = 0;
@@ -156,6 +162,9 @@ def principal():
     ctx.close(); nav.close()
 
     mesurer_sons(p)
+    attendus = {'applaudissements.mp3', 'artifice.mp3', 'foule.mp3'}
+    assert {nom for nom, code in sons_charges if code == 200} == attendus, sons_charges
+    assert all(code == 200 for _, code in sons_charges), sons_charges
     assert not erreurs, erreurs
     print('Fête de fin de partie : tout est passé, console sans erreur.')
 

@@ -1,0 +1,27 @@
+Sons de victoire de ScoreMaster (fête de fin de partie)
+=======================================================
+
+Ces trois fichiers sont de vrais enregistrements, fournis par Yanis le 9 décembre 2026.
+Chacun est un passage de 2,35 secondes, passé en mono, avec une entrée courte et une sortie en fondu,
+mis au même niveau que les autres, puis allégé en MP3.
+
+applaudissements.mp3
+  Source  : « Applause from 40 People #2 » (son n° 3518), Joseph SARDIN, BigSoundBank.com
+            https://bigsoundbank.com/applause-from-40-people-2-s3518.html
+  Licence : CC0 / WTFPL / domaine public (mention portée par le fichier d'origine et par sa page)
+  Passage : de 1,75 s à 4,10 s de l'enregistrement
+
+artifice.mp3
+  Source  : « Fireworks » (son n° 0831), Joseph SARDIN, BigSoundBank.com
+            https://bigsoundbank.com/fireworks-s0831.html
+  Licence : CC0 / WTFPL / domaine public (mention portée par le fichier d'origine et par sa page)
+  Passage : de 156,81 s à 159,16 s de l'enregistrement, choisi pour que les détonations tombent
+            sur les éclatements de l'animation
+
+foule.mp3
+  Source  : « Crowd Cheers » (n° 314919), storegraphic, fichier « storegraphic-crowd-cheers-314919.mp3 »,
+            mêlé aux applaudissements ci-dessus : un son composé pour l'app, pas le fichier d'origine
+  Licence : le fichier d'origine ne porte aucune mention. D'après son nom, il vient de Pixabay, dont la licence
+            de contenu permet l'usage gratuit et la modification, mais pas la redistribution du son tel quel.
+            Décision de Yanis (9 décembre 2026) : app à usage personnel, jamais publiée sur un store ; son conservé.
+  Passage : de 1,35 s à 3,70 s de l'enregistrement

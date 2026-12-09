@@ -54,7 +54,7 @@ export function pageJeu(idJeu) {
           h('button', { class: 'bouton-plein large', type: 'button', onclick: () => nav.ouvrir(pageComptage(enCours.id)) }, 'Reprendre la partie'),
           h('div', { class: 'rangee egale' },
             h('button', { class: 'bouton-contour', type: 'button', onclick: async () => {
-              preparer(); // ce toucher autorise le son de la fête
+              preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
               const manque = blocage(enCours);
               if (manque) { dire(manque); nav.ouvrir(pageComptage(enCours.id)); return; }
               await depot.terminerPartie(enCours.id, moduleDe(enCours).resultat(enCours));

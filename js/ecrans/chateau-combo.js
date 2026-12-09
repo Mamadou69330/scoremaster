@@ -72,7 +72,7 @@ export function pageComptageChateau(idPartie, { correction = false } = {}) {
   function ouvrirGrilles(id = choix.id) { mode = 'grilles'; choisir(id, premiereVide(id) ?? 0); }
 
   async function terminer() {
-    preparer(); // ce toucher autorise le son de la fête
+    preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
     const manque = chateauCombo.manquants(partie());
     if (manque) {
       dire(manque > 1 ? `Encore ${manque} saisies avant de terminer.` : 'Encore une saisie avant de terminer.');

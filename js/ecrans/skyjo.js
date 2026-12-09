@@ -74,7 +74,7 @@ export function pageComptageSkyjo(idPartie, { correction = false } = {}) {
   const suivant = () => choisir(choix.m, ids[(ids.indexOf(choix.id) + 1) % ids.length]);
 
   async function valider() {
-    preparer(); // ce toucher autorise le son de la fête
+    preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
     const n = derniere() + 1;
     const etat = skyjo.etatManche(detail.manches[derniere()], ids);
     if (!correction && etat.scores === ids.length && etat.clos) { dire(`Saisis d’abord les scores de la manche ${n}.`); return; }
