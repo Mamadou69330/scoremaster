@@ -620,7 +620,7 @@ export function pageCommun(idPartie, { correction = false } = {}) {
       peindre = () => {
         const p = a.partie();
         const max = detail.regle?.max;
-        score.replaceChildren(h('span', { class: `num valeur${saisi(detail.score) ? '' : ' g-vide'}` }, saisi(detail.score) ? String(detail.score) : '–'), saisi(max) ? h('span', { class: 'num sur' }, `/ ${max}`) : null);
+        score.replaceChildren(h('span', { class: `num valeur${saisi(detail.score) ? '' : ' g-vide'}` }, saisi(detail.score) ? String(detail.score) : '–'), ...(saisi(max) ? [h('span', { class: 'num sur' }, `/ ${max}`)] : []));
         paliers.replaceChildren(bareme(detail.regle, commun.palier(p)) ?? '');
         terminer.classList.toggle('en-attente', commun.blocage(p) !== null);
       };

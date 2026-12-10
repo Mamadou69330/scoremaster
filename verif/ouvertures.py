@@ -40,9 +40,11 @@ def principal():
                 page.wait_for_timeout(250)
                 etat = page.evaluate("""async () => { await document.fonts.ready;
                   const coupes = [...document.querySelectorAll('.jeu-gabarit th, .jeu-gabarit .g-nom-ligne, .jeu-gabarit td:first-child')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
-                  return { jeu: document.documentElement.dataset.jeu, deborde: document.documentElement.scrollWidth > innerWidth, coupes }; }""")
+                  const brut = /\\b(null|undefined|NaN)\\b/.test((document.querySelector('.jeu-gabarit') ?? document.body).innerText ?? '');
+                  return { jeu: document.documentElement.dataset.jeu, deborde: document.documentElement.scrollWidth > innerWidth, coupes, brut }; }""")
                 if not etat['jeu']: soucis.append(f"{j['id']} : thème non posé")
                 if etat['deborde']: soucis.append(f"{j['id']} : l’écran déborde en largeur")
+                if etat['brut']: soucis.append(f"{j['id']} : une valeur brute (null, undefined, NaN) est affichée")
                 if etat['coupes']: soucis.append(f"{j['id']} : textes coupés {etat['coupes'][:4]}")
                 page.screenshot(path=f"{CAP}ouv-{j['id']}.png")
                 page.get_by_role('button', name='Menu du jeu').click()
