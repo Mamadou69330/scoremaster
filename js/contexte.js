@@ -4,6 +4,7 @@ export const app = {
   depot: null,          // js/socle/depot.js
   jeux: [],             // catalogue trié de A à Z
   parId: new Map(),     // id du jeu → jeu
+  dessins: {},          // id du jeu → dessin de sa tuile (donnees/vignettes.json)
   ouvrirOnglet: () => {},      // (nom) => affiche un onglet
   ouvrirHistorique: () => {},  // ({ jeu, joueur }) => onglet Historique filtré
   dansUnCadre: false,   // page d'aperçu de claude.ai : pas de hors-ligne, pas de téléchargement

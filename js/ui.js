@@ -1,6 +1,7 @@
 // Petits éléments d'interface communs à tous les écrans : création d'éléments, pictogrammes,
 // pastille d'un joueur, vignette d'un jeu, feuille en bas d'écran, message bref, confirmation par second toucher.
 import { app, jeuDe } from './contexte.js';
+import { svgDeVignette } from './jeux/vignettes.js';
 
 // h('button', { class: 'x', onclick: fn }, 'Texte', enfant…) : crée un élément.
 export function h(balise, attributs = {}, ...enfants) {
@@ -75,12 +76,13 @@ export function pastilles(participant, taille = 36) {
 
 const nomPicto = (p) => String(p || 'etoile').replace(/[^a-z]/g, '') || 'etoile';
 
-// Vignette carrée d'un jeu : la photo posée par Yanis, sinon le pictogramme sur la couleur de la tuile.
+// Vignette carrée d'un jeu : la photo posée par Yanis, sinon le dessin de sa tuile, sinon le pictogramme sur sa couleur.
 export function vignette(idJeu, taille = 44) {
   const jeu = jeuDe(idJeu);
   const image = app.depot.image(idJeu);
   const e = h('span', { class: 'vignette', 'aria-hidden': 'true', style: { '--t': `${taille}px`, '--c': /^#[0-9A-Fa-f]{6}$/.test(jeu.couleur) ? jeu.couleur : '#4A4038' } });
   if (image) e.append(h('img', { src: image, alt: '', loading: 'lazy' }));
+  else if (app.dessins[idJeu]) e.innerHTML = svgDeVignette(app.dessins[idJeu]);
   else e.innerHTML = `<svg class="picto" aria-hidden="true" width="${Math.round(taille * 0.56)}" height="${Math.round(taille * 0.56)}" stroke-width="1.5"><use href="#p-${nomPicto(jeu.picto)}"/></svg>`;
   return e;
 }

@@ -5,6 +5,7 @@ import { grouperParLettre, comparerJeux, chercher } from './tri.js';
 import { app } from './contexte.js';
 import { nav } from './navigation.js';
 import { h, dire, ouvrirFeuille, action, nomAffiche } from './ui.js';
+import { svgDeVignette } from './jeux/vignettes.js';
 import { ouvrirDepot } from './socle/depot.js';
 import { ouvrirMagasin, demanderStockageDurable, reprendreAncienStockage } from './socle/stockage.js';
 import { photoCarree, choisirFichier } from './socle/photo.js';
@@ -52,6 +53,18 @@ const idGroupe = (lettre) => (lettre === '#' ? 'l-num' : 'l-' + lettre);
 const nomPicto = (p) => String(p || 'etoile').replace(/[^a-z]/g, '') || 'etoile';
 const estEnCours = (jeu) => etat.enCours.has(jeu.id);
 
+// Dessins des tuiles : posés quand la tuile approche de l'écran. Trois cents scènes d'un coup ralentiraient l'ouverture
+// et le défilement ; en attendant, la tuile montre la couleur du jeu.
+const guetteur = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entrees) => {
+    for (const e of entrees) if (e.isIntersecting) { guetteur.unobserve(e.target); poserDessin(e.target); }
+  }, { rootMargin: '500px 0px' })
+  : null;
+
+function poserDessin(tuile) {
+  tuile.querySelector('.visuel').innerHTML = svgDeVignette(app.dessins[tuile.dataset.id]);
+}
+
 function creerTuile(jeu) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -63,6 +76,11 @@ function creerTuile(jeu) {
   nom.textContent = nomAffiche(jeu.nom);
   const image = app.depot.image(jeu.id); // photo de la boîte posée par Yanis
   if (image) b.querySelector('.visuel').replaceChildren(h('img', { src: image, alt: '', loading: 'lazy' }));
+  else if (app.dessins[jeu.id]) {
+    b.classList.add('illustree');
+    b.querySelector('.visuel').replaceChildren();
+    if (guetteur) guetteur.observe(b); else poserDessin(b);
+  }
   const etroit = largeurDesNoms.get(jeu.id);
   if (etroit) nom.className = etroit;
   if (estEnCours(jeu)) {
@@ -108,6 +126,7 @@ function creerOutil(outil) {
 // ——— Affichage de l'onglet Jeux ———
 
 function afficher() {
+  if (guetteur) guetteur.disconnect(); // les tuiles sont refaites : on ne guette plus les anciennes
   etat.favoris = new Set(app.depot.favoris());
   etat.enCours = new Set(app.depot.partiesEnCours().map((p) => p.jeu));
   const resultat = chercher(etat.jeux, OUTILS, etat.requete);
@@ -434,6 +453,19 @@ function panne(texte, bouton = 'Recharger') {
   el.retourListe.addEventListener('click', () => window.location.reload(), { once: true });
 }
 
+// Les dessins des tuiles ne sont pas indispensables : s'ils manquent, les tuiles gardent leur pictogramme.
+async function chargerDessins() {
+  try {
+    const reponse = await fetch('donnees/vignettes.json');
+    if (!reponse.ok) throw new Error(`dessins : réponse ${reponse.status}`);
+    const dessins = await reponse.json();
+    return dessins && typeof dessins === 'object' ? dessins : {};
+  } catch (erreur) {
+    console.warn(erreur);
+    return {};
+  }
+}
+
 async function demarrer() {
   try { app.dansUnCadre = window.self !== window.top; } catch { app.dansUnCadre = true; }
   declarerManifeste();
@@ -459,9 +491,10 @@ async function demarrer() {
   demanderStockageDurable();
 
   try {
-    const reponse = await fetch('donnees/catalogue.json');
+    const [reponse, dessins] = await Promise.all([fetch('donnees/catalogue.json'), chargerDessins()]);
     if (!reponse.ok) throw new Error(`catalogue : réponse ${reponse.status}`);
     const jeux = await reponse.json();
+    app.dessins = dessins;
     if (!Array.isArray(jeux) || !jeux.length) throw new Error('catalogue vide');
     etat.jeux = jeux.filter((j) => j && j.id && j.nom).sort(comparerJeux);
     etat.parId = new Map(etat.jeux.map((j) => [j.id, j]));

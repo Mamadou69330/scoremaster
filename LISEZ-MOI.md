@@ -41,8 +41,17 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   `police` : une clé de `POLICES` (`js/jeux/themes.js` : bricolage, grandstander, grenze, almendra, alfa-slab, playfair, kaisei, orbitron).
   `motif` : une clé de `MOTIFS` (`js/jeux/motifs.js`, 24 dessins au trait). `fete` : une famille de `FAMILLES_FETE` (`js/socle/fete.js`) ;
   une famille pas encore dessinée joue les confettis. Sans `theme`, le jeu garde le thème provisoire tiré de `couleur`.
-  `couleur` et `picto` sont provisoires : les vignettes des tuiles les remplaceront.
+  `couleur` et `picto` servent de secours : la tuile montre la couleur en attendant son dessin, et le pictogramme si le dessin manque.
   **Pour écrire des fiches** : un fichier `{ "id": { champs… } }`, puis `python3 verif/fiches.py lot.json` (fusion, un jeu par ligne), puis `npm test`.
+
+- `donnees/vignettes.json` : les 300 dessins de tuile (style « Vignette »), un par ligne : id du jeu → contenu d'un SVG au cadre 64 × 60.
+  **Ce fichier est fabriqué, on ne le retouche pas à la main.** Sa source est `atelier/` :
+  `atelier/scenes.py` décrit chaque tuile en une ligne (« fond | sujet:couleurs@x,y,taille,rotation | … »), `atelier/dessin.py` contient
+  les briques (fonds, sujets, palette ; mode d'emploi en tête du fichier) et `python3 atelier/vignettes.py` écrit le fichier.
+  Avec le mot `planche`, il écrit aussi `atelier/planche.html` (les 300 tuiles sur une page) ; avec `sujets`, `atelier/sujets.html`
+  (chaque brique seule). Pour retoucher une tuile : changer sa ligne dans `scenes.py`, relancer, puis `npm test`.
+  Dessins originaux seulement : ni logo, ni personnage, ni illustration d'éditeur, ni texte.
+  L'accueil pose un dessin quand sa tuile approche de l'écran (`guetteur` dans `js/app.js`) ; la photo posée par Yanis passe avant le dessin.
 
 ### `js/`
 
@@ -137,4 +146,4 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
-animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
+animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
