@@ -130,10 +130,10 @@ def principal():
     print('Skyjo :', suivre_fete(page, 'artifice', 'f2-skyjo'))
     page.get_by_role('button', name='Fermer').click()
 
-    # ——— Un jeu au compteur d'essai : confettis ———
-    nouvelle_partie(page, 'azul', ['Camille', 'Hugo'], '.scores')
+    # ——— Un jeu au total de fin de partie dont la fiche demande les confettis (Pickomino) ———
+    nouvelle_partie(page, 'pickomino', ['Camille', 'Hugo'], '.scores')
     saisir(page, [41, 58]); page.get_by_role('button', name='Terminer la partie').click()
-    print('Azul :', suivre_fete(page, 'confettis', 'f3-azul'))
+    print('Pickomino :', suivre_fete(page, 'confettis', 'f3-confettis'))
 
     # ——— Depuis l'historique : pas de fête ———
     page.get_by_role('button', name='Fermer').click()
@@ -146,7 +146,7 @@ def principal():
     nav, ctx, page = lancer(p, calme=True)
     page.goto(URL); page.wait_for_selector('.tuile'); page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Camille', 'Hugo']: joueur(page, nom)
-    nouvelle_partie(page, 'azul', ['Camille', 'Hugo'], '.scores')
+    nouvelle_partie(page, 'pickomino', ['Camille', 'Hugo'], '.scores')
     saisir(page, [41, 58]); page.get_by_role('button', name='Terminer la partie').click(); page.wait_for_selector('.ecran-fin'); page.wait_for_timeout(300)
     assert page.locator('.fete').count() == 0, 'animations réduites : la fête s’affiche quand même'
     ctx.close(); nav.close()

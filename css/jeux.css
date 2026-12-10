@@ -251,6 +251,64 @@
 @keyframes fete-aile { from { transform: scale(var(--taille, 1)) scaleY(1); } to { transform: scale(var(--taille, 1)) scaleY(0.35); } }
 .confetti.piece, .confetti.piece.large { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(122, 78, 8, 0.45), inset 3px 3px 0 rgba(255, 255, 255, 0.35); }
 .confetti.feuille, .confetti.feuille.large { width: 15px; height: 15px; border-radius: 0 78% 0 78%; animation-timing-function: cubic-bezier(0.35, 0.2, 0.6, 0.9); }
+/* Fin de l'étape 6 : bolide, fusée, soleil, bête, dragon, ver des sables, lanternes, neige. Classes en « f- ». */
+@keyframes fete-tour { to { transform: rotate(1turn); } }
+@keyframes fete-surgit { to { transform: translate3d(0, 0, 0); } }
+.fete-vehicule .f-route { position: absolute; left: 0; right: 0; bottom: calc(20dvh - 14px); height: 22px; background: rgba(16, 24, 44, 0.84) linear-gradient(90deg, #F2C230 0 22px, transparent 22px) 0 9px / 44px 3px repeat-x; border-block: 2px solid rgba(244, 241, 232, 0.7); }
+.fete-vehicule .f-damier { position: absolute; right: 13%; bottom: calc(20dvh + 84px); width: 54px; height: 36px; background: repeating-conic-gradient(#10182C 0 25%, #F4F1E8 0 50%) 0 0 / 18px 18px; transform-origin: 0 50%; animation: fete-drapeau 0.32s ease-in-out infinite alternate; }
+.fete-vehicule .f-damier::before { content: ''; position: absolute; left: -5px; top: -4px; width: 5px; height: 126px; border-radius: 2px; background: #F4F1E8; }
+@keyframes fete-drapeau { from { transform: skewY(-7deg); } to { transform: skewY(8deg); } }
+.fete-vehicule .f-bolide { bottom: calc(20dvh - 6px); animation-duration: 1.7s; animation-delay: 0.15s; }
+.f-jante circle { transform-box: fill-box; transform-origin: center; animation: fete-tour 0.3s linear infinite; }
+.fete-vaisseau .f-etoile { position: absolute; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px 1px currentColor; animation: fete-scintille 0.8s ease-in-out infinite alternate both; }
+@keyframes fete-scintille { from { opacity: 0.2; transform: scale(0.7); } to { opacity: 1; transform: scale(1.15); } }
+.fete-vaisseau .f-planete { position: absolute; right: 8vw; top: 14dvh; animation: fete-eclosion 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes fete-eclosion { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+.fete-vaisseau .f-navette { position: absolute; left: -40px; top: -96px; transform: translate3d(-24vw, 70dvh, 0) rotate(32deg); animation: fete-decollage 2.45s cubic-bezier(0.3, 0.2, 0.7, 0.85) forwards; }
+.fete-vaisseau .f-navette svg { display: block; }
+@keyframes fete-decollage { to { transform: translate3d(106vw, -24dvh, 0) rotate(32deg); } }
+.f-flamme { transform-box: fill-box; transform-origin: 50% 0; animation: fete-flamme 0.12s ease-in-out infinite alternate; }
+@keyframes fete-flamme { from { transform: scaleY(0.72); } to { transform: scaleY(1.15); } }
+.fete-soleil .f-astre { position: absolute; left: 50%; bottom: calc(13dvh - 60px); margin-left: -150px; transform: translate3d(0, 230px, 0); animation: fete-surgit 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+.fete-soleil .f-astre::before { content: ''; position: absolute; inset: -70px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 216, 107, 0.5) 30%, transparent 68%); }
+.fete-soleil .f-astre svg { position: relative; display: block; }
+.f-rayons { transform-origin: 150px 150px; animation: fete-tour 7s linear infinite; }
+.f-dunes { position: absolute; left: 0; right: 0; bottom: 0; height: 15dvh; }
+.f-dunes svg { display: block; }
+.confetti.f-paillette, .confetti.f-paillette.large { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 6px 1px rgba(255, 216, 107, 0.8); }
+.fete-creature .f-bete { position: absolute; right: -16px; bottom: -36px; transform: translate3d(0, 106%, 0); animation: fete-surgit 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) 0.15s forwards; }
+.fete-creature .f-bete svg { display: block; transform-origin: 68% 100%; animation: fete-dodeline 0.5s ease-in-out 0.75s infinite alternate; }
+@keyframes fete-dodeline { from { transform: rotate(0); } to { transform: rotate(-7deg); } }
+.f-empreinte { position: absolute; opacity: 0; transform: rotate(var(--f-tour)) scale(0.4); animation: fete-pas 0.22s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+.f-empreinte svg { display: block; fill: #F4F1E8; opacity: 0.86; }
+@keyframes fete-pas { to { opacity: 1; transform: rotate(var(--f-tour)) scale(1); } }
+.fete-dragon .f-dragon { bottom: 42dvh; animation-duration: 2.15s; }
+.fete-dragon .f-dragon svg { animation: fete-vol 0.5s ease-in-out infinite alternate; }
+@keyframes fete-vol { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
+.f-aile { fill: #B5302C; fill: color-mix(in srgb, var(--f-teinte) 66%, #1A1020); transform-box: fill-box; transform-origin: 30% 100%; animation: fete-battement 0.22s ease-in-out infinite alternate; }
+@keyframes fete-battement { from { transform: scaleY(1); } to { transform: scaleY(0.3); } }
+.f-aile-loin { fill: #7C1F1C; fill: color-mix(in srgb, var(--f-teinte) 42%, #1A1020); animation-delay: -0.06s; }
+.f-souffle { transform-box: fill-box; transform-origin: 0 50%; animation: fete-souffle 0.14s ease-in-out infinite alternate; }
+@keyframes fete-souffle { from { transform: scaleX(0.6); opacity: 0.8; } to { transform: scaleX(1.1); opacity: 1; } }
+.confetti.f-braise, .confetti.f-braise.large { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 8px 2px rgba(255, 140, 60, 0.7); }
+.fete-ver .f-ver { position: absolute; left: 50%; margin-left: -100px; bottom: calc(9dvh - 64px); transform: translate3d(0, 110%, 0); animation: fete-surgit 0.75s cubic-bezier(0.2, 1.2, 0.4, 1) 0.1s forwards; }
+.fete-ver .f-ver svg { display: block; transform-origin: 50% 100%; animation: fete-ondule 0.6s ease-in-out 0.85s infinite alternate; }
+@keyframes fete-ondule { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.confetti.f-grain, .confetti.f-grain.large { width: 5px; height: 5px; border-radius: 50%; }
+.fete-lanternes .f-lanterne { position: absolute; top: 100%; width: 0; height: 0; animation: fete-ascension 3s linear forwards; }
+@keyframes fete-ascension { to { transform: translate3d(0, -128dvh, 0); } }
+.f-lanterne i { position: absolute; left: -15px; top: 8px; width: 30px; height: 38px; border-radius: 46% 46% 42% 42% / 38% 38% 62% 62%; background: radial-gradient(circle at 50% 62%, var(--f-coeur) 0 18%, var(--f-papier) 56%, var(--f-bord) 100%); box-shadow: 0 0 20px 5px rgba(255, 170, 60, 0.5); animation: fete-balance 1.1s ease-in-out infinite alternate; }
+.f-lanterne i::before, .f-lanterne i::after { content: ''; position: absolute; left: 7px; right: 7px; top: -3px; height: 5px; border-radius: 2px; background: #5A2A14; }
+.f-lanterne i::after { left: 9px; right: 9px; top: auto; bottom: -3px; height: 4px; }
+@keyframes fete-balance { from { transform: translateX(calc(var(--f-balance) * -1)) rotate(-5deg) scale(var(--f-taille)); } to { transform: translateX(var(--f-balance)) rotate(5deg) scale(var(--f-taille)); } }
+.confetti.f-flocon, .confetti.f-flocon.large { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 5px rgba(255, 255, 255, 0.8); animation-timing-function: linear; }
+.confetti.f-flocon.large { width: 12px; height: 12px; }
+.confetti.f-flocon, .confetti.f-cristal { animation-iteration-count: infinite; } /* il neige sans arrêt jusqu'au fondu */
+.confetti.f-cristal, .confetti.f-cristal.large { width: 26px; height: 26px; border-radius: 0; color: #FFFFFF; animation-timing-function: linear; }
+.f-cristal svg { display: block; width: 100%; height: 100%; }
+.fete-neige .f-congere { position: absolute; left: -30px; right: -30px; bottom: 0; height: calc(5dvh + 30px); transform: translate3d(0, 100%, 0); animation: fete-surgit 1.7s ease-out forwards; }
+.f-congere i { position: absolute; inset: 0; background: radial-gradient(ellipse 60px 20px at 60px 20px, #D6E9FA 99%, transparent) 0 0 / 120px 20px repeat-x, linear-gradient(#D6E9FA, #D6E9FA) 0 19px / 100% 100% no-repeat; }
+.f-congere i + i { left: 60px; top: 12px; background: radial-gradient(ellipse 60px 20px at 60px 20px, #FFFFFF 99%, transparent) 0 0 / 120px 20px repeat-x, linear-gradient(#FFFFFF, #FFFFFF) 0 19px / 100% 100% no-repeat; }
 /* Feu d'artifice (Skyjo) : la fusée monte, le bouquet éclate. */
 .fusee { position: absolute; width: 3px; height: 34px; margin-left: -1.5px; border-radius: 2px; background: linear-gradient(currentColor, transparent); opacity: 0; animation: fete-montee 0.28s ease-out forwards; }
 @keyframes fete-montee { 0% { opacity: 1; transform: translateY(46dvh); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(0); } }

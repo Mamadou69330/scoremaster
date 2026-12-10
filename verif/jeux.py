@@ -185,13 +185,13 @@ def principal():
     assert 'Abandonnée' in histo and 'Château Combo' in histo and 'Skyjo' in histo
     cap(page, 'j17-historique')
 
-    # ——— Un jeu au compteur d'essai : menu et rappel « aide-mémoire » ———
-    ouvrir_jeu(page, 'azul'); page.get_by_role('button', name='Nouvelle partie').click()
+    # ——— Un jeu encore au compteur d'essai (Kingdomino, écran sur mesure prévu à l'étape 7 : à remplacer alors) : menu et rappel « aide-mémoire » ———
+    ouvrir_jeu(page, 'kingdomino'); page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Camille', 'Hugo']: page.locator('.puce-joueur', has_text=nom).click()
     page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.score-ligne')
     assert page.evaluate("document.documentElement.dataset.jeu") is None
     page.get_by_role('button', name='Menu du jeu').click(); page.get_by_role('button', name='Rappel du décompte').click()
-    assert 'non vérifié' in page.locator('.rappel-decompte').inner_text(); cap(page, 'j18-azul-rappel')
+    assert 'non vérifié' in page.locator('.rappel-decompte').inner_text(); cap(page, 'j18-essai-rappel')
     page.get_by_role('button', name='Fermer').click(); page.wait_for_selector('.voile', state='detached')
     saisir(page, [41, 58]); page.get_by_role('button', name='Terminer la partie').click(); page.wait_for_selector('.ecran-fin')
     page.get_by_role('button', name='Fermer').click()

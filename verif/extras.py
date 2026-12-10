@@ -17,7 +17,7 @@ with sync_playwright() as p:
     for nom in ['Camille', 'Hugo', 'Inès', 'Maximilien-Alexandre']:
         creer_joueur(page, nom)
     cap(page, 'c1-clair-joueurs')
-    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'cascadia'); page.locator('.tuile').first.click()
+    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'point salad'); page.locator('.tuile').first.click()
     cap(page, 'c2-clair-jeu')
     page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Camille', 'Hugo', 'Inès', 'Maximilien']:
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Ana', 'Bob', 'Chloé', 'Dan', 'Eve', 'Fred']:
         creer_joueur(page, nom)
-    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'gloom'); page.locator('.tuile').first.click()
+    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'between two cities'); page.locator('.tuile').first.click()
     page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Ana', 'Bob', 'Chloé', 'Dan', 'Eve', 'Fred']:
         page.locator('.puce-joueur', has_text=nom).click()
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_selector('.tuile')
     assert page.locator('.tuile').count() >= 300
     page.click('.onglets [data-onglet="joueurs"]'); creer_joueur(page, 'Hors Ligne')
-    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'azul'); page.locator('.tuile').first.click()
+    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'glass road'); page.locator('.tuile').first.click()
     page.get_by_role('button', name='Nouvelle partie').click()
     page.locator('.puce-joueur', has_text='Hors Ligne').click()
     page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.score-ligne')

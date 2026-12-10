@@ -7,8 +7,9 @@
 // - elle dure DUREE, puis disparaît en fondu (FONDU) ; elle ne bloque aucun bouton ;
 // - le son suit l'interrupteur « Sons » ; avec « Réduire les animations », le son joue sans l'animation.
 //
-// Ajouter une scène : une entrée dans SCENES (avec son son, écrit dans js/socle/sons.js), son dessin dans js/ecrans/fete.js,
-// ses styles dans css/jeux.css, puis « fete: '<scène>' » dans le thème du jeu (js/jeux/themes.js).
+// Ajouter une scène : son nom dans FAMILLES_FETE, une entrée dans SCENES (avec son son, déclaré dans js/socle/sons.js),
+// son dessin dans js/ecrans/fete.js, ses styles dans css/jeux.css (classes en « f- »), puis « fete: '<scène>' » dans le thème
+// du jeu (js/jeux/themes.js pour un écran sur mesure, donnees/catalogue.json pour une fiche).
 
 export const DUREE = 2000; // millisecondes d'animation
 export const FONDU = 450;  // millisecondes de disparition
@@ -23,11 +24,20 @@ export const SCENES = {
   envol: { son: 'oiseaux' },     // une nuée d'oiseaux s'envole
   pieces: { son: 'pieces' },     // pluie de pièces d'or
   feuilles: { son: 'foret' },    // chute de feuilles
+  // Fin de l'étape 6. Ces scènes n'ont pas encore d'enregistrement à elles : elles empruntent un son existant.
+  vehicule: { son: 'foule' },             // un bolide passe la ligne d'arrivée
+  vaisseau: { son: 'applaudissements' },  // une fusée file entre les étoiles
+  soleil: { son: 'applaudissements' },    // le soleil se lève derrière les dunes
+  creature: { son: 'foule' },             // une grande bête surgit, des empreintes traversent l'écran
+  dragon: { son: 'foule' },               // un dragon traverse le ciel en crachant des braises
+  ver: { son: 'foule' },                  // un ver des sables jaillit des dunes
+  lanternes: { son: 'applaudissements' }, // un lâcher de lanternes
+  neige: { son: 'applaudissements' },     // il neige, la neige s'amasse en bas de l'écran
 };
 export const SCENE_PAR_DEFAUT = 'confettis';
-// Familles de scènes que la fiche d'un jeu peut demander (catalogue, theme.fete). Une famille pas encore dessinée
-// (absente de SCENES) joue les confettis en attendant : la fiche n'aura pas à changer quand la scène arrivera.
-export const FAMILLES_FETE = ['confettis', 'artifice', 'liesse', 'train', 'vehicule', 'vaisseau', 'soleil', 'creature', 'navire', 'envol', 'pieces', 'feuilles', 'lanternes', 'neige'];
+// Familles de scènes que la fiche d'un jeu peut demander (catalogue, theme.fete). Toutes sont dessinées depuis la séance 17.
+// Une famille ajoutée ici sans dessin (absente de SCENES) jouerait les confettis en attendant.
+export const FAMILLES_FETE = ['confettis', 'artifice', 'liesse', 'train', 'vehicule', 'vaisseau', 'soleil', 'creature', 'dragon', 'ver', 'navire', 'envol', 'pieces', 'feuilles', 'lanternes', 'neige'];
 
 // Ce qu'il faut jouer pour un jeu dont le thème demande la scène « scene » : toujours la même durée.
 export function planFete(scene) {
@@ -73,4 +83,30 @@ export function eclats(n, rayon, alea = Math.random) {
     const r = rayon * (0.7 + alea() * 0.5);
     return { dx: Math.cos(angle) * r, dy: Math.sin(angle) * r };
   });
+}
+
+// n étoiles semées sur l'écran : position (% de l'écran), taille (px), délai d'allumage et période du scintillement (s).
+export function semis(n, alea = Math.random) {
+  return Array.from({ length: n }, () => ({
+    x: alea() * 100,
+    y: alea() * 100,
+    taille: 2 + alea() * 4,
+    delai: alea() * 0.6,
+    periode: 0.5 + alea() * 0.7,
+  }));
+}
+
+// n lanternes lâchées du bas de l'écran : une par colonne (jamais deux au même endroit), départ échelonné (s),
+// durée de la montée de tout l'écran (s), taille et balancement (px). Elles montent encore quand le fondu commence.
+export function lacher(n, alea = Math.random) {
+  const pas = 92 / n;
+  const rangs = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [rangs[i], rangs[j]] = [rangs[j], rangs[i]]; }
+  return rangs.map((rang, i) => ({
+    x: 4 + pas * rang + pas * (0.2 + alea() * 0.6),
+    delai: (i / n) * 1.05,
+    duree: 2.2 + alea() * 1.6,
+    taille: 0.72 + alea() * 0.6,
+    balance: (alea() < 0.5 ? -1 : 1) * (6 + alea() * 12),
+  }));
 }

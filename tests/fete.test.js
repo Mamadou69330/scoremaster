@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { DUREE, FONDU, SCENES, SCENE_PAR_DEFAUT, planFete, feteVoulue, SALVES, MONTEE, VIE, confettis, eclats } from '../js/socle/fete.js';
+import { DUREE, FONDU, SCENES, SCENE_PAR_DEFAUT, FAMILLES_FETE, planFete, feteVoulue, SALVES, MONTEE, VIE, confettis, eclats, semis, lacher } from '../js/socle/fete.js';
 import { THEMES, themeDuJeu } from '../js/jeux/themes.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
@@ -72,4 +72,57 @@ test('confettis et éclats : le nombre demandé, dans l’écran, et finis avant
   const morceaux = eclats(16, 80, alea);
   assert.equal(morceaux.length, 16);
   for (const m of morceaux) assert.ok(Math.hypot(m.dx, m.dy) <= 80 * 1.2 + 1e-9);
+});
+
+// ——— Fin de l'étape 6 : toutes les familles de scènes sont dessinées ———
+
+test('chaque famille de scène est dessinée : règle, dessin et styles', () => {
+  const ecran = readFileSync(new URL('../js/ecrans/fete.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../css/jeux.css', import.meta.url), 'utf8');
+  const dessins = ecran.slice(ecran.indexOf('const DESSINS = {'));
+  for (const famille of FAMILLES_FETE) {
+    assert.ok(Object.hasOwn(SCENES, famille), `${famille} : pas de règle dans SCENES`);
+    assert.match(dessins, new RegExp(`\\n  ${famille}: \\(`), `${famille} : pas de dessin dans js/ecrans/fete.js`);
+  }
+  for (const famille of ['vehicule', 'vaisseau', 'soleil', 'creature', 'dragon', 'ver', 'lanternes', 'neige']) {
+    assert.ok(styles.includes(`.fete-${famille} `), `${famille} : pas de styles dans css/jeux.css`);
+  }
+});
+
+test('aucune fiche du catalogue ne retombe sur les confettis faute de dessin', () => {
+  for (const jeu of jeux) {
+    const voulue = jeu.theme?.fete;
+    if (voulue) assert.equal(planFete(voulue).scene, voulue, `${jeu.id} demande « ${voulue} »`);
+  }
+});
+
+test('les créatures : un ver des sables pour Dune, un dragon pour les jeux de dragons, une bête ailleurs', () => {
+  const scene = (id) => jeux.find((j) => j.id === id).theme.fete;
+  assert.equal(scene('dune-imperium'), 'ver');
+  assert.equal(scene('dune-imperium-insurrection'), 'ver');
+  for (const id of ['wyrmspan', 'flamecraft', 'clank', 'clank-catacombes', 'dungeon-lords']) assert.equal(scene(id), 'dragon', id);
+  for (const id of ['ark-nova', 'draftosaurus', 'zooloretto', 'evolution']) assert.equal(scene(id), 'creature', id);
+});
+
+test('semis (étoiles) et lâcher (lanternes) : le nombre demandé, dans l’écran, visibles avant le fondu', () => {
+  let graine = 11;
+  const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  const etoiles = semis(40, alea);
+  assert.equal(etoiles.length, 40);
+  for (const e of etoiles) {
+    assert.ok(e.x >= 0 && e.x <= 100 && e.y >= 0 && e.y <= 100);
+    assert.ok(e.taille >= 2 && e.taille <= 6);
+    assert.ok(e.delai >= 0 && e.delai <= 0.6, 'une étoile s’allume tôt');
+  }
+  const lanternes = lacher(14, alea);
+  assert.equal(lanternes.length, 14);
+  for (const l of lanternes) {
+    assert.ok(l.x >= 4 && l.x <= 96);
+    assert.ok(l.delai >= 0 && l.delai * 1000 <= DUREE - 900, 'une lanterne part assez tôt pour être vue');
+    assert.ok(l.duree >= 2 && l.duree <= 4.2);
+    assert.ok(l.taille >= 0.7 && l.taille <= 1.35);
+  }
+  // les lanternes sont réparties sur la largeur : pas deux voisines au même endroit
+  const xs = lanternes.map((l) => l.x).sort((a, b) => a - b);
+  for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 2, 'lanternes superposées');
 });

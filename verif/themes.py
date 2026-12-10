@@ -1,6 +1,7 @@
 # Vérification des thèmes tirés du catalogue (étape 6), jouée par Claude dans un navigateur à la taille d'un iPhone.
 # - les cinq jeux d'essai ouvrent leur écran dans le thème de leur fiche : police de titre chargée, motif d'en-tête, rien ne déborde ;
 # - les cinq familles de scènes de fête (train, voilier, envol, pièces, feuilles) se jouent, avec leur enregistrement ;
+# - les huit scènes de la fin de l'étape 6 (bolide, fusée, soleil, bête, dragon, ver des sables, lanternes, neige) se jouent dans le thème de leur jeu ;
 # - le nombre de manches se change en cours de partie ; les bornes de joueurs du catalogue refusent une tablée trop petite.
 # Les scènes et le nombre de manches sont essayés sur un catalogue retouché à la volée (aucun fichier n'est modifié).
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
@@ -20,11 +21,19 @@ ESSAIS = {  # retouches du catalogue pour l'essai : cinq courses à 3 points, un
     'terraforming-mars': {'fond': '#7A2A12', 'accent': '#F28B5B', 'police': 'orbitron', 'motif': 'planete', 'fete': 'confettis'},
 }
 
+FIN_ETAPE_6 = {  # les huit scènes de la séance 17, jouées dans le vrai thème de la fiche : seul le compteur devient une course à 3 points
+    'downforce': ('Downforce', 'vehicule'), 'eclipse': ('Eclipse', 'vaisseau'), 'camel-up': ('Camel Up', 'soleil'), 'ark-nova': ('Ark Nova', 'creature'),
+    'flamecraft': ('Flamecraft', 'dragon'), 'dune-imperium': ('Dune : Imperium', 'ver'), 'tokaido': ('Tokaido', 'lanternes'), 'pingouins': ('Pingouins', 'neige'),
+}
+
 def retoucher(route):
     jeux = json.loads(open('donnees/catalogue.json', encoding='utf-8').read())
     for j in jeux:
         if j['id'] in ESSAIS:
             j.update(gabarit='seuil', seuil=3, theme=ESSAIS[j['id']], joueurs=[2, 5]); j.pop('lignes', None)
+        if j['id'] in FIN_ETAPE_6:
+            assert j['theme']['fete'] == FIN_ETAPE_6[j['id']][1], j['id']
+            j.update(gabarit='seuil', seuil=3, joueurs=[2, 5]); j.pop('lignes', None); j.pop('equipes', None)
         if j['id'] == '6-qui-prend':
             j.pop('seuil', None); j['nbManches'] = 3
     route.fulfill(status=200, content_type='application/json', body=json.dumps(jeux, ensure_ascii=False))
@@ -107,6 +116,19 @@ def principal():
         page.wait_for_selector(f'.fete.fete-{scene}'); page.wait_for_timeout(1050); cap(page, f's-{scene}')
         nb = page.locator('.fete > *').count()
         assert nb > 0, f'{scene} : scène vide'
+        page.wait_for_selector('.fete', state='detached', timeout=4000)
+        page.goto(URL); page.wait_for_selector('.tuile')
+    # Les huit scènes de la fin de l'étape 6 : chacune est bien celle du jeu, elle n'est pas vide, et rien ne déborde pendant qu'elle joue.
+    for recherche, scene in FIN_ETAPE_6.values():
+        ouvrir(page, recherche, ['Ana', 'Hugo']); commencer(page)
+        for _ in range(3): page.get_by_role('button', name='Ajouter un point à Ana').click()
+        page.get_by_role('button', name='Terminer la partie').click()
+        page.wait_for_selector(f'.fete.fete-{scene}')
+        for i, attente in enumerate([450, 600, 650]):
+            page.wait_for_timeout(attente); cap(page, f's-{scene}-{i + 1}')
+            assert page.evaluate('document.documentElement.scrollWidth') <= 390, f'{scene} : la page déborde pendant la fête'
+        assert page.locator('.fete > *').count() > 0, f'{scene} : scène vide'
+        assert page.evaluate("getComputedStyle(document.querySelector('.fete')).pointerEvents") == 'none'
         page.wait_for_selector('.fete', state='detached', timeout=4000)
         page.goto(URL); page.wait_for_selector('.tuile')
     attendus = {'train.mp3', 'rames.mp3', 'oiseaux.mp3', 'pieces.mp3', 'foret.mp3'}
