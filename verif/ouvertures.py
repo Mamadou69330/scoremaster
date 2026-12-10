@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8765/'
 CAP = '/home/claude/verif/captures/'
-NOMS = ['Ana', 'Bob', 'Cléo']
+NOMS = ['Ana', 'Bob', 'Cléo', 'Dan']  # quatre : Mah-jong et les jeux par équipes en demandent quatre
 SUR_MESURE = {'skyjo', 'chateau-combo'}
 
 def principal():
@@ -28,7 +28,7 @@ def principal():
             page.get_by_role('button', name='Créer le joueur').click(); page.wait_for_selector('.voile', state='detached')
         for j in cibles:
             mini, maxi = j.get('joueurs', [2, 4])
-            nb = max(mini, min(3, maxi))
+            nb = min(len(NOMS), max(mini, min(3, maxi)))
             try:
                 page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', j['nom']); page.locator('.tuile').first.click()
                 page.get_by_role('button', name='Nouvelle partie').click()
