@@ -50,7 +50,9 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   les briques (fonds, sujets, palette ; mode d'emploi en tête du fichier) et `python3 atelier/vignettes.py` écrit le fichier.
   Avec le mot `planche`, il écrit aussi `atelier/planche.html` (les 300 tuiles sur une page) ; avec `sujets`, `atelier/sujets.html`
   (chaque brique seule). Pour retoucher une tuile : changer sa ligne dans `scenes.py`, relancer, puis `npm test`.
-  Dessins originaux seulement : ni logo, ni personnage, ni illustration d'éditeur, ni texte.
+  Dessins originaux seulement : ni logo, ni personnage, ni illustration d'éditeur. Lettres et chiffres sont permis (décision de Yanis,
+  10 décembre) : ils se tracent au trait avec `_signe` et `_nombre` de `dessin.py` (briques `tuilelettre`, `grillelettres`, `tuilechiffre`),
+  jamais avec une balise de texte, qui dépendrait d'une police.
   L'accueil pose un dessin quand sa tuile approche de l'écran (`guetteur` dans `js/app.js`) ; la photo posée par Yanis passe avant le dessin.
 
 ### `js/`

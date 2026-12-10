@@ -18,7 +18,7 @@ const COMPTEURS = {
 };
 const FAITS = ['skyjo', 'chateau-combo'];
 // Jeux signalés dans les deux listes du haut de la page (tuile moins réussie ou fiche plus fragile) : ils portent un point doré.
-const A_REGARDER = ['Non Merci !', 'Obsession', 'Pax Pamir', 'Lisboa', 'Boggle', 'Scrabble', 'Hegemony',
+const A_REGARDER = ['Non Merci !', 'Obsession', 'Pax Pamir', 'Lisboa', 'Hegemony',
   'Scythe', 'Glass Road', 'Forêt Mixte', 'Nidavellir', 'Teotihuacan', 'Terraforming Mars', 'Architectes du Royaume de l’Ouest', 'Alchimistes', 'Lorenzo', 'Paladins',
   'Pillards de la Mer du Nord', 'Champions of Midgard', 'On Mars', 'Revive', 'Darwin’s Journey', 'Hansa Teutonica', 'San Juan', 'The Gallerist', 'Notre Dame', 'My City',
   'Galaxy Trucker', 'Deep Sea Adventure', 'Small World', 'Canvas', 'Coimbra', 'SETI', 'Wyrmspan', 'Calico', 'Agricola : Terres d’Élevage', 'Charterstone',

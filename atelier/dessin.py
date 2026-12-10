@@ -777,6 +777,69 @@ def feuillet(a='blanc', b='azur-'): return R(-11, -14, 22, 28, a, 1.5) + S('M-7 
 def tuile(a='ivoire', b='vif', forme=4):
     if int(forme) == 7: return R(-9, -9, 18, 18, a, 2.5) + C(5, 5, 1.3, b)
     return R(-9, -9, 18, 18, a, 2.5) + _PIPS[int(forme)](b)
+# Lettres et chiffres au trait (cadre de 4 x 6 autour du centre), pour les jeux de lettres et de tuiles numerotees.
+_GLYPHES = {
+    'A': 'M-2 3L0 -3L2 3M-1.2 1H1.2', 'B': 'M-2 -3V3H0.6Q2 3 2 1.5Q2 0 0.6 0H-2M0.6 0Q1.8 0 1.8 -1.5Q1.8 -3 0.6 -3H-2',
+    'C': 'M2 -2Q1 -3 0 -3Q-2 -3 -2 0Q-2 3 0 3Q1 3 2 2', 'D': 'M-2 -3V3H-0.5Q2 3 2 0Q2 -3 -0.5 -3H-2', 'E': 'M2 -3H-2V3H2M-2 0H1',
+    'F': 'M2 -3H-2V3M-2 0H1', 'G': 'M2 -2Q1 -3 0 -3Q-2 -3 -2 0Q-2 3 0 3Q2 3 2 0.5H0.3', 'H': 'M-2 -3V3M2 -3V3M-2 0H2',
+    'I': 'M0 -3V3M-1.2 -3H1.2M-1.2 3H1.2', 'J': 'M1.5 -3V1.5Q1.5 3 0 3Q-1.5 3 -1.5 1.5', 'K': 'M-2 -3V3M2 -3L-2 0.5M-0.5 -0.6L2 3',
+    'L': 'M-2 -3V3H2', 'M': 'M-2 3V-3L0 0.5L2 -3V3', 'N': 'M-2 3V-3L2 3V-3', 'O': 'M0 -3Q-2 -3 -2 0Q-2 3 0 3Q2 3 2 0Q2 -3 0 -3Z',
+    'P': 'M-2 3V-3H0.5Q2 -3 2 -1.2Q2 0.5 0.5 0.5H-2', 'Q': 'M0 -3Q-2 -3 -2 0Q-2 3 0 3Q2 3 2 0Q2 -3 0 -3ZM0.6 1.4L2.2 3.2',
+    'R': 'M-2 3V-3H0.5Q2 -3 2 -1.2Q2 0.5 0.5 0.5H-2M0.2 0.5L2 3', 'S': 'M2 -2.2Q1.2 -3 0 -3Q-2 -3 -2 -1.5Q-2 0 0 0Q2 0 2 1.5Q2 3 0 3Q-1.2 3 -2 2.2',
+    'T': 'M-2 -3H2M0 -3V3', 'U': 'M-2 -3V1Q-2 3 0 3Q2 3 2 1V-3', 'V': 'M-2 -3L0 3L2 -3', 'W': 'M-2.4 -3L-1.2 3L0 -1L1.2 3L2.4 -3',
+    'X': 'M-2 -3L2 3M2 -3L-2 3', 'Y': 'M-2 -3L0 0L2 -3M0 0V3', 'Z': 'M-2 -3H2L-2 3H2',
+    '0': 'M0 -3Q-1.8 -3 -1.8 0Q-1.8 3 0 3Q1.8 3 1.8 0Q1.8 -3 0 -3Z', '1': 'M-1 -1.8L0.3 -3V3', '2': 'M-1.8 -1.8Q-1.8 -3 0 -3Q1.8 -3 1.8 -1.4Q1.8 -0.2 -1.8 3H1.9',
+    '3': 'M-1.7 -2.4Q-0.8 -3 0 -3Q1.7 -3 1.7 -1.6Q1.7 -0.2 0 -0.1Q1.9 0 1.9 1.5Q1.9 3 0 3Q-1 3 -1.8 2.3', '4': 'M1 3V-3L-2 1.2H2',
+    '5': 'M1.7 -3H-1.5V-0.5Q-0.6 -0.9 0.2 -0.9Q1.9 -0.9 1.9 1Q1.9 3 0 3Q-1 3 -1.8 2.3',
+    '6': 'M1.5 -2.6Q0.8 -3 0.1 -3Q-1.8 -3 -1.8 0.6Q-1.8 3 0 3Q1.8 3 1.8 1.1Q1.8 -0.6 0 -0.6Q-1.3 -0.6 -1.8 0.6', '7': 'M-1.8 -3H1.8L-0.6 3',
+    '8': 'M0 -0.2Q-1.6 -0.2 -1.6 -1.6Q-1.6 -3 0 -3Q1.6 -3 1.6 -1.6Q1.6 -0.2 0 -0.2Q-1.9 -0.2 -1.9 1.4Q-1.9 3 0 3Q1.9 3 1.9 1.4Q1.9 -0.2 0 -0.2Z',
+    '9': 'M1.8 -0.6Q1.3 0.6 0 0.6Q-1.8 0.6 -1.8 -1.1Q-1.8 -3 0 -3Q1.8 -3 1.8 -0.6Q1.8 3 -0.1 3Q-0.8 3 -1.5 2.6',
+}
+def _trace(ch, x=0, y=0, s=1):
+    """Le trace d'une lettre ou d'un chiffre, deplace en (x, y) et agrandi s fois : des coordonnees deja calculees, sans groupe autour."""
+    d, px, py = '', 0, 0
+    for cmd, reste in re.findall(r'([MLHVQZ])([^MLHVQZ]*)', _GLYPHES[ch]):
+        v = [float(t) for t in reste.split()]
+        if cmd == 'Z': d += 'Z'; continue
+        if cmd == 'H': pts = [(v[0], py)]; cmd = 'L'
+        elif cmd == 'V': pts = [(px, v[0])]; cmd = 'L'
+        else: pts = list(zip(v[0::2], v[1::2]))
+        px, py = pts[-1]
+        d += cmd + ' '.join('%s %s' % (n(x + s * qx), n(y + s * qy)) for qx, qy in pts)
+    return d
+def _signe(ch, c, x=0, y=0, s=1, w=1.1):
+    """Une lettre ou un chiffre, centre en (x, y), agrandi s fois, trait de largeur w."""
+    return S(_trace(ch, x, y, s), c, w)
+def _nombre(v, c, x=0, y=0, s=1, w=1.1):
+    t = str(int(v))
+    return S(''.join(_trace(ch, x + (i - (len(t) - 1) / 2) * 4.6 * s, y, s) for i, ch in enumerate(t)), c, w)
+@flottant
+def tuilelettre(a='#E9C98A', b='marine', k=0, v=1):
+    """Tuile de jeu de lettres : la k-ieme lettre de l'alphabet (0 = A) et sa valeur dans le coin."""
+    return R(-9, -9, 18, 18, a, 2.5) + _signe('ABCDEFGHIJKLMNOPQRSTUVWXYZ'[int(k)], b, -0.9, -0.9, 1.85, 1.8) + _nombre(v, b, 5.4, 5.3, 0.6, 0.8)
+@flottant
+def grillelettres(a='ivoire', b='marine', c='creme'):
+    """Seize des a lettres, quatre par quatre."""
+    s, d = '', ''
+    for j, mot in enumerate(('JEUX', 'MOTS', 'LIRE', 'DAME')):
+        for i, ch in enumerate(mot):
+            x, y = (i - 1.5) * 8, (j - 1.5) * 8
+            s += R(x - 3.5, y - 3.5, 7, 7, c if (i + j) % 2 else a, 1.7)
+            d += _trace(ch, x, y, 0.78)
+    return s + S(d, b, 0.95)
+@flottant
+def alveoles(a='#8A9AA6', b='#4E8A4A', c='#4A9AC8', d='#6FB0A0', e='#E9C25C', f='#3F7A42'):
+    """Dix tuiles hexagonales qui pavent toute la vignette (a poser en 0,0) : trois, quatre, trois."""
+    rangs = (((10, 8, a), (34.25, 8, b), (58.5, 8, c)), ((-2.1, 29, d), (22.1, 29, f), (46.4, 29, d), (70.6, 29, a)), ((10, 50, e), (34.25, 50, c), (58.5, 50, b)))
+    return ''.join(_hexa(x, y, 13.3, col) for rang in rangs for x, y, col in rang)
+@flottant
+def tuilechiffre(a='ivoire', b='vif', k=7):
+    """Tuile haute a chiffre de couleur, avec son creux rond."""
+    return R(-8, -12, 16, 24, a, 2.6) + _nombre(k, b, 0, -4.2, 1.7 if int(k) < 10 else 1.25, 1.9) + C(0, 6.4, 2.7, teinte(a, -0.14))
+@flottant
+def cerf(a='bois', b='sable', c='marine'):
+    return (S('M-4 -7Q-9 -10 -8 -17M-7.6 -12L-12 -14M4 -7Q9 -10 8 -17M7.6 -12L12 -14', b, 1.7) + P('M-6 -6L-12.5 -8L-7 -1.5Z M6 -6L12.5 -8L7 -1.5Z', a)
+            + P('M-6.5 -7Q0 -10.5 6.5 -7L3.6 8Q0 11.5 -3.6 8Z', a) + C(-2.9, -2, 1.3, c) + C(2.9, -2, 1.3, c) + E(0, 7.6, 2.2, 1.5, c))
 @flottant
 def rangees(a='vif', b='jaune', c='#5C9C48', d='bleu'):
     return ''.join(R(-18.4 + 6.2 * i, -13 + 6.8 * j, 5.2, 5.2, col, 1) for j, col in enumerate((a, b, c, d)) for i in range(6))
