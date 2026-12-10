@@ -643,7 +643,9 @@ def domino(a='ivoire', b='marine', h=3, bas=5):
     return (R(-7, -13.5, 14, 27, a, 2.6) + S('M-4.5 0H4.5', b, 0.9) + G(''.join(C(x * 0.62, y * 0.62, 1.3, b) for x, y in _POINTS_DE[int(h)]), 0, -6.8)
             + G(''.join(C(x * 0.62, y * 0.62, 1.3, b) for x, y in _POINTS_DE[int(bas)]), 0, 6.8))
 @flottant
-def triomino(a='ivoire', b='marine'): return P('M0 -13L13.5 10H-13.5Z', a) + C(0, -5, 1.5, b) + C(-7, 6.5, 1.5, b) + C(-4, 6.5, 1.5, b) + C(6, 6.5, 1.5, b)
+def triomino(a='ivoire', b='marine', k1=5, k2=3, k3=1):
+    """Piece triangulaire, un chiffre a chaque pointe."""
+    return P('M0 -13L13.5 10H-13.5Z', a) + S(_trace(str(int(k1)), 0, -5.6, 0.8) + _trace(str(int(k2)), -7.6, 6.3, 0.8) + _trace(str(int(k3)), 7.6, 6.3, 0.8), b, 1)
 @debout
 def pion(a='vif'): return C(0, -17, 4.8, a) + P('M-3 -13H3L6.5 -3H-6.5Z', a) + R(-8.5, -3.4, 17, 3.4, a, 1.6)
 @debout
@@ -793,8 +795,9 @@ _GLYPHES = {
     '5': 'M1.7 -3H-1.5V-0.5Q-0.6 -0.9 0.2 -0.9Q1.9 -0.9 1.9 1Q1.9 3 0 3Q-1 3 -1.8 2.3',
     '6': 'M1.5 -2.6Q0.8 -3 0.1 -3Q-1.8 -3 -1.8 0.6Q-1.8 3 0 3Q1.8 3 1.8 1.1Q1.8 -0.6 0 -0.6Q-1.3 -0.6 -1.8 0.6', '7': 'M-1.8 -3H1.8L-0.6 3',
     '8': 'M0 -0.2Q-1.6 -0.2 -1.6 -1.6Q-1.6 -3 0 -3Q1.6 -3 1.6 -1.6Q1.6 -0.2 0 -0.2Q-1.9 -0.2 -1.9 1.4Q-1.9 3 0 3Q1.9 3 1.9 1.4Q1.9 -0.2 0 -0.2Z',
-    '9': 'M1.8 -0.6Q1.3 0.6 0 0.6Q-1.8 0.6 -1.8 -1.1Q-1.8 -3 0 -3Q1.8 -3 1.8 -0.6Q1.8 3 -0.1 3Q-0.8 3 -1.5 2.6',
+    '9': 'M1.8 -0.6Q1.3 0.6 0 0.6Q-1.8 0.6 -1.8 -1.1Q-1.8 -3 0 -3Q1.8 -3 1.8 -0.6Q1.8 3 -0.1 3Q-0.8 3 -1.5 2.6', '-': 'M-1.5 0H1.5',
 }
+_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 def _trace(ch, x=0, y=0, s=1):
     """Le trace d'une lettre ou d'un chiffre, deplace en (x, y) et agrandi s fois : des coordonnees deja calculees, sans groupe autour."""
     d, px, py = '', 0, 0
@@ -816,7 +819,7 @@ def _nombre(v, c, x=0, y=0, s=1, w=1.1):
 @flottant
 def tuilelettre(a='#E9C98A', b='marine', k=0, v=1):
     """Tuile de jeu de lettres : la k-ieme lettre de l'alphabet (0 = A) et sa valeur dans le coin."""
-    return R(-9, -9, 18, 18, a, 2.5) + _signe('ABCDEFGHIJKLMNOPQRSTUVWXYZ'[int(k)], b, -0.9, -0.9, 1.85, 1.8) + _nombre(v, b, 5.4, 5.3, 0.6, 0.8)
+    return R(-9, -9, 18, 18, a, 2.5) + _signe(_ALPHABET[int(k)], b, -0.9, -0.9, 1.85, 1.8) + _nombre(v, b, 5.4, 5.3, 0.6, 0.8)
 @flottant
 def grillelettres(a='ivoire', b='marine', c='creme'):
     """Seize des a lettres, quatre par quatre."""
@@ -836,6 +839,43 @@ def alveoles(a='#8A9AA6', b='#4E8A4A', c='#4A9AC8', d='#6FB0A0', e='#E9C25C', f=
 def tuilechiffre(a='ivoire', b='vif', k=7):
     """Tuile haute a chiffre de couleur, avec son creux rond."""
     return R(-8, -12, 16, 24, a, 2.6) + _nombre(k, b, 0, -4.2, 1.7 if int(k) < 10 else 1.25, 1.9) + C(0, 6.4, 2.7, teinte(a, -0.14))
+@flottant
+def nombre(a='marine', k=7):
+    """Un nombre seul (la taille se regle a la pose)."""
+    return _nombre(k, a, 0, 0, 1, 1.15)
+@flottant
+def lettre(a='marine', k=0):
+    """La k-ieme lettre de l'alphabet (0 = A), seule."""
+    return _signe(_ALPHABET[int(k)], a, 0, 0, 1, 1.15)
+@flottant
+def cartechiffre(a='vif', b='ivoire', k=7, ovale=1):
+    """Carte a grand nombre. Avec ovale : carte de couleur a, ovale b, nombre de couleur a. Sans : carte a, nombre b."""
+    t = 1.75 if len(str(int(k))) == 1 else 1.2
+    if int(ovale): return R(-8, -12, 16, 24, a, 2.6) + G(E(0, 0, 5.8, 8.6, b), 0, 0, 1, 18) + _nombre(k, a, 0, 0, t, 1.9)
+    return R(-8, -12, 16, 24, a, 2.6) + _nombre(k, b, 0, 0, t, 1.9)
+def _valeur(v, c, x, y, s, w):
+    v = int(v)
+    if v <= 0: return ''
+    figures = {11: 'V', 12: 'D', 13: 'R', 14: 'A'}
+    return _signe(figures[v], c, x, y, s, w) if v in figures else _nombre(v, c, x, y, s if v < 10 else s * 0.8, w)
+@flottant
+def cartejeu(a='ivoire', b='vif', forme=1, v=14):
+    """Carte a jouer : sa valeur (2 a 10, 11 valet, 12 dame, 13 roi, 14 as) au-dessus de son enseigne."""
+    return R(-8, -12, 16, 24, a, 2.6) + _valeur(v, b, 0, -5.2, 1.3, 1.6) + G(_PIPS[int(forme)](b), 0, 5.6, 0.72)
+@flottant
+def eventailvaleurs(a='ivoire', b='vif', c='marine', f1=1, f2=2, f3=0, v1=11, v2=9, v3=14):
+    """Trois cartes a jouer en eventail, avec leur valeur."""
+    def coin(fond, c2, forme, v):  # la valeur et l'enseigne dans le coin, seul endroit visible d'une carte recouverte
+        return R(-8, -12, 16, 24, fond, 2.6) + _valeur(v, c2, -4.2, -7.4, 0.95, 1.35) + G(_PIPS[int(forme)](c2), -4.2, -1.3, 0.4) + G(_PIPS[int(forme)](c2), 1.8, 4.6, 0.85)
+    return (G(G(coin(a, c, f1, v1), 0, -14), 0, 14, 1, -24) + G(G(coin(teinte(a, -0.08), b, f2, v2), 0, -14), 0, 14, 1, 0) + G(G(coin(a, c, f3, v3), 0, -14), 0, 14, 1, 24))
+@flottant
+def tuilever(a='ivoire', b='vif', k=24, c='#E8A020'):
+    """Tuile haute : un nombre en haut, un ver en bas."""
+    return R(-7, -13.5, 14, 27, a, 2.6) + S('M-4.5 0H4.5', b, 0.9) + _nombre(k, b, 0, -6.6, 1.05, 1.4) + S('M-3.6 7.6Q-1.8 4 0 7.6Q1.8 11.2 3.6 7.6', c, 2.2)
+@flottant
+def plaque(a='blanc', b='marine', k=12):
+    """Petite plaque a numero."""
+    return R(-5.5, -4, 11, 8, a, 1.6) + _nombre(k, b, 0, 0, 0.85, 1.1)
 @flottant
 def cerf(a='bois', b='sable', c='marine'):
     return (S('M-4 -7Q-9 -10 -8 -17M-7.6 -12L-12 -14M4 -7Q9 -10 8 -17M7.6 -12L12 -14', b, 1.7) + P('M-6 -6L-12.5 -8L-7 -1.5Z M6 -6L12.5 -8L7 -1.5Z', a)
