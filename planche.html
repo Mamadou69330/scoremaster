@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScoreMaster - planche d'ensemble</title>
+<meta name="claude:search" content="Planche de contrôle de ScoreMaster, une app de comptage de points pour jeux de société. Elle montre les 300 jeux du catalogue en grille de tuiles dessinées, avec les deux couleurs, le compteur et la scène de fête de chaque jeu. On touche une tuile pour voir sa fiche dans son thème et rejouer son animation de victoire ; des filtres trient par scène.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/jeux.css">
+<style>
+/* Planche d'ensemble (hors de l'app) : même fond et même encre que la coquille, classes en « pl- ». */
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 700; font-display: swap; src: url('polices/bricolage-grotesque-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Sans'; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; src: url('polices/instrument-sans-latin-wdth-normal.woff2') format('woff2'); }
+:root { --pl-fond: #0B1F45; --pl-surface: #132B5A; --pl-encre: #F2EEE4; --pl-second: #A9B6D3; --pl-or: #F2C14E; --pl-filet: #2A4580; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--pl-fond); color: var(--pl-encre); font: 15px/1.45 'Instrument Sans', system-ui, sans-serif; }
+h1, h2 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; margin: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.pl-tete { padding: 22px 16px 6px; max-width: 760px; margin: 0 auto; }
+.pl-tete h1 { font-size: 26px; line-height: 1.1; }
+.pl-tete p { margin: 10px 0 0; color: var(--pl-second); }
+.pl-tete strong { color: var(--pl-encre); }
+</style>
+<header class="pl-tete">
+  <h1>ScoreMaster - planche d'ensemble</h1>
+  <p><strong>300 jeux, étape 6.</strong> Touche une tuile : sa fiche s'ouvre dans les couleurs du jeu, avec son compteur, ses lignes de score et un bouton pour rejouer sa fête. Signale-moi seulement ce qui te déplaît.</p>
+</header>
+
+<style>
+.pl-notes { max-width: 760px; margin: 14px auto 0; padding: 0 16px; }
+.pl-notes details { background: var(--pl-surface); border: 1px solid var(--pl-filet); border-radius: 14px; padding: 0 14px; margin-bottom: 8px; }
+.pl-notes summary { cursor: pointer; padding: 13px 0; font-weight: 600; min-height: 44px; }
+.pl-notes summary span { color: var(--pl-second); font-weight: 400; }
+.pl-notes p, .pl-notes li { color: var(--pl-second); margin: 0 0 10px; }
+.pl-notes ul { margin: 0 0 12px; padding-left: 18px; }
+.pl-notes b { color: var(--pl-encre); font-weight: 600; }
+</style>
+<section class="pl-notes" aria-label="Points à regarder de près">
+  <details>
+    <summary>Tuiles que je trouve faibles <span>(7, plus 5 groupes qui se ressemblent)</span></summary>
+    <ul>
+      <li><b>Dessin moins réussi :</b> Non Merci ! (la main est pataude), Obsession (trois maisons sombres), Pax Pamir (la tente rouge se confond avec les montagnes), Lisboa (arc blanc sur fond pâle), Boggle et Scrabble (cubes et tuiles sans lettres), Hegemony (une main levée, sans plus).</li>
+      <li><b>Tuiles qui se ressemblent :</b> les pyramides à degrés (Les Cités Perdues, Karuba, Tikal, Teotihuacan) ; les quatre cartes de couleur (UNO, Phase 10, Coloretto) ; les sept trains, distingués par le décor ; les villes (Acquire, Quadropolis, Carnegie, Sprawlopolis) ; les globes (Earth, Nations).</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Fiches plus fragiles que les autres <span>(règle moins sûre)</span></summary>
+    <ul>
+      <li><b>Lignes sans barème dans la source</b> (on saisit des points, le rappel ne chiffre pas tout) : Scythe, Glass Road, Forêt Mixte, Nidavellir, Teotihuacan, Terraforming Mars, Architectes du Royaume de l'Ouest, Alchimistes, Lorenzo, Paladins, Pillards de la Mer du Nord, Champions of Midgard, On Mars, Revive, Darwin's Journey, Hansa Teutonica, San Juan, The Gallerist, Notre Dame, My City, Galaxy Trucker, Deep Sea Adventure, Small World, Canvas, Lisboa, Coimbra, SETI, Wyrmspan, Calico, Agricola Terres d'Élevage, Hegemony, Obsession, Charterstone, Castles of Mad King Ludwig, Flamecraft.</li>
+      <li><b>Valeurs à confirmer</b> (source seule ou douteuse) : Dinosaur Island (un enclos vide coûterait 10 points), Western Legends (1 point de moins par blessure), Agricola Terres d'Élevage (départage), Ascension (pas de départage écrit), Quarriors (seuils 20, 15, 12), Project L, Flamecraft.</li>
+      <li><b>Complétées de mémoire :</b> Marco Polo (ligne « Cartes Objectif »), Roll for the Galaxy (coût des tuiles), Thurn und Taxis (1 point de moins par relais non posé), Go (ligne « Komi »), noms français des catégories de Biblios, Cascadia et Quadropolis.</li>
+      <li><b>Choix de modèle :</b> Twilight Struggle (un total par camp), Kemet (seuil 8, à passer à 10 pour la partie longue), Crokinole (seul le vainqueur de la manche marque l'écart), Guillotine (trois journées), Arboretum et Ingenious (total seul), Gloom (le plus bas gagne, totaux négatifs).</li>
+    </ul>
+    <p>Ces jeux portent un point doré sur leur tuile. Rien à valider un par un : dis-moi seulement ceux que tu joues et que tu veux voir repris.</p>
+  </details>
+</section>
+
+<style>
+.pl-filtres { position: sticky; top: 0; z-index: 5; background: var(--pl-fond); border-bottom: 1px solid var(--pl-filet); margin-top: 10px; }
+.pl-filtres > div { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; max-width: 760px; margin: 0 auto; scrollbar-width: none; }
+.pl-filtres > div::-webkit-scrollbar { display: none; }
+.pl-puce { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--pl-filet); background: var(--pl-surface); white-space: nowrap; cursor: pointer; }
+.pl-puce small { color: var(--pl-second); margin-left: 4px; }
+.pl-puce[aria-pressed="true"] { background: var(--pl-or); border-color: var(--pl-or); color: #1A1407; font-weight: 600; }
+.pl-puce[aria-pressed="true"] small { color: #4A3A10; }
+.pl-compte { max-width: 760px; margin: 10px auto 0; padding: 0 16px; color: var(--pl-second); font-size: 13px; }
+</style>
+<nav class="pl-filtres" aria-label="Filtrer les jeux"><div id="pl-filtres"></div></nav>
+<p class="pl-compte" id="pl-compte" aria-live="polite">Chargement des 300 jeux…</p>
+
+<style>
+.pl-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 10px 16px 40px; max-width: 760px; margin: 0 auto; }
+@media (min-width: 620px) { .pl-grille { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pl-tuile { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #0A0E18; text-align: left; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 170px; }
+.pl-tuile svg.dessin { display: block; width: 100%; aspect-ratio: 64 / 60; stroke: none; }
+.pl-nom { display: block; padding: 6px 8px 0; font-size: 12.5px; font-weight: 600; line-height: 1.2; height: 36px; overflow: hidden; }
+.pl-bas { display: flex; align-items: center; gap: 4px; padding: 4px 8px 8px; font-size: 10.5px; color: var(--pl-second); white-space: nowrap; overflow: hidden; }
+.pl-bas i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35); }
+.pl-bas span { overflow: hidden; text-overflow: ellipsis; margin-left: 2px; }
+.pl-point { position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--pl-or); border: 2px solid #0A0E18; }
+.pl-tuile:focus-visible, .pl-puce:focus-visible { outline: 3px solid var(--pl-or); outline-offset: 2px; }
+</style>
+<main class="pl-grille" id="pl-grille"></main>
+
+<style>
+/* Fiche d'un jeu : plein écran, dans le thème du jeu (les couleurs viennent du script). */
+.pl-fiche { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; background: var(--f-fond); color: var(--f-texte); overflow-y: auto; }
+.pl-fiche.ouverte { display: flex; }
+.pl-fiche-tete { position: relative; padding: 16px 64px 18px 18px; border-bottom: 1px solid var(--f-filet); background-repeat: no-repeat; background-position: right 56px top 10px; background-size: auto 56px; }
+.pl-fiche-tete h2 { font-size: 26px; line-height: 1.12; }
+.pl-fiche-tete p { margin: 4px 0 0; color: var(--f-second); font-size: 13.5px; }
+.pl-fermer { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--f-filet); background: var(--f-surface); font-size: 20px; line-height: 1; cursor: pointer; }
+.pl-corps { padding: 16px 18px 28px; display: grid; gap: 12px; align-content: start; }
+.pl-carte { background: var(--f-surface); border: 1px solid var(--f-filet); border-radius: 14px; padding: 12px 14px; }
+.pl-carte h3 { margin: 0 0 4px; font: 600 11.5px/1.3 'Instrument Sans', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--f-second); }
+.pl-carte p, .pl-carte li { margin: 0; }
+.pl-carte ul { margin: 0; padding-left: 18px; }
+.pl-carte li + li { margin-top: 4px; }
+.pl-couleurs { display: flex; gap: 10px; flex-wrap: wrap; }
+.pl-couleurs span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pl-couleurs i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--f-filet); }
+.pl-feter { min-height: 52px; border: 0; border-radius: 26px; background: var(--f-plein); color: var(--f-sur-plein); font-weight: 700; font-size: 16px; cursor: pointer; }
+.pl-fragile { border-color: var(--f-accent); }
+</style>
+<div class="pl-fiche" id="pl-fiche" role="dialog" aria-modal="true" aria-labelledby="pl-fiche-titre">
+  <div class="pl-fiche-tete" id="pl-fiche-tete">
+    <h2 id="pl-fiche-titre"></h2>
+    <p id="pl-fiche-sous"></p>
+    <button class="pl-fermer" id="pl-fermer" aria-label="Fermer la fiche">✕</button>
+  </div>
+  <div class="pl-corps" id="pl-corps"></div>
+</div>
+
+<script type="module" src="atelier/planche-ensemble.js"></script>
+</body>
+</html>

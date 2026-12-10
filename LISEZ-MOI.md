@@ -8,7 +8,7 @@ Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prom
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
 Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
 Deux jeux ont leur écran sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur : chaque case est une carte, les points saisis s'affichent dans un sceau de cire, tous les chiffres dans la police du jeu).
-**Fête de fin de partie**, pour tous les jeux : quand le classement s'affiche, une animation de 2 secondes au premier plan, puis un fondu, avec un son de victoire. La scène suit le thème du jeu (feu d'artifice pour Skyjo, confettis, villageois et châtelains pour Château Combo, confettis ailleurs).
+**Fête de fin de partie**, pour tous les jeux : quand le classement s'affiche, une animation de 2 secondes au premier plan, puis un fondu, avec un son de victoire. La scène suit le thème du jeu : seize scènes (confettis, feu d'artifice, foule en liesse, train, bolide, fusée, lever de soleil, grande bête, dragon, ver des sables, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, lanternes, neige). La fiche de chaque jeu dit la sienne (`theme.fete`).
 **Étape 6, en cours** : les cinq compteurs génériques sont construits (manches cumulées, piste de score avec décompte final, course à un seuil,
 feuille à catégories, score commun). Un jeu prend le sien quand sa fiche du catalogue porte un champ `gabarit`. Cinq jeux d'essai l'ont déjà
 (6 qui prend !, Carcassonne, Catan, Wingspan, Hanabi) ; **leurs fiches ne sont pas encore vérifiées sur la règle** (`source` absent).
@@ -86,7 +86,8 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 - `commun-jeu.js` : ce que partagent les écrans de jeu (en-tête avec menu « … », pavé numérique, clavier, rappel du décompte, abandon).
 - `skyjo.js`, `chateau-combo.js` : écran de comptage et détail d'une partie de chaque jeu sur mesure.
 - `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse ;
-  étape 6 : train, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles).
+  étape 6 : train, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, puis bolide, fusée, soleil, bête, dragon, ver des sables,
+  lanternes et neige, classes en « f- » ; la bête et le dragon prennent la couleur vive du jeu).
 - `historique.js`, `reglages.js`, `lignes.js` (ligne d'une partie, classement en lignes).
 - `outils.js` : les quatre outils de table et le choix du jeu après un tirage. Le minuteur vit en dehors de son écran :
   il continue si l'on change d'écran. Le dernier résultat de chaque outil reste en mémoire tant que l'app est ouverte.
@@ -147,3 +148,13 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
 animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
+
+## Planche d'ensemble (hors de l'app)
+
+`planche.html` (à la racine) et `atelier/planche-ensemble.js` : une page de contrôle pour Yanis, pas un écran de l'app. Elle n'est pas dans la liste
+du service worker. Elle montre les 300 tuiles avec les deux couleurs et la scène de fête de chaque jeu ; toucher une tuile ouvre la fiche du jeu dans
+son thème (compteur, lignes de score, rappel) avec un bouton qui rejoue la vraie fête. Des filtres trient par scène, par « à regarder » (tuiles
+faibles et fiches fragiles, listées en haut de la page et dans le script) et par écran sur mesure. Elle lit le catalogue, les dessins et les modules
+de l'app : elle est donc toujours à jour. Pour la publier seule : `planche.html` devient `index.html`, avec `atelier/planche-ensemble.js`,
+`css/jeux.css`, `donnees/`, `polices/`, `sons/` et les modules qu'elle importe (`js/ui.js`, `js/contexte.js`, `js/jeux/vignettes.js`,
+`js/jeux/themes.js`, `js/jeux/motifs.js`, `js/socle/theme.js`, `js/socle/fete.js`, `js/socle/sons.js`, `js/ecrans/fete.js`).
