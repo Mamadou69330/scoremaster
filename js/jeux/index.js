@@ -15,8 +15,13 @@ import { skullKing } from './skull-king.js';
 import { wizard } from './wizard.js';
 import { renard } from './renard-des-bois.js';
 import { catInTheBox } from './cat-in-the-box.js';
+import { nonMerci } from './non-merci.js';
+import { coloretto } from './coloretto.js';
+import { scout } from './scout.js';
+import { phase10 } from './phase-10.js';
+import { citesPerdues } from './les-cites-perdues.js';
 
-const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox].map((module) => [module.id, module]));
+const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);

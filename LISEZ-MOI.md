@@ -3,11 +3,18 @@
 Web app statique, sans compilation : les fichiers publiés sont les fichiers sources.
 Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prompt.md` (prompt) et `claude/scoremaster-journal.md` (journal de bord).
 
-## État : étape 7 en cours (lot A fait : Skull King, Wizard, Le Renard des Bois, Cat in the Box)
+## État : étape 7 en cours (lots A et C faits : onze écrans sur mesure sur vingt-sept)
 
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
 Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
-**Étape 7, lot A (jeux de plis à paris)** : quatre écrans sur mesure de plus, d'après les maquettes acceptées par Yanis.
+**Étape 7, lot C (petits jeux de cartes)** : cinq écrans sur mesure de plus, d'après les maquettes acceptées par Yanis le 11 décembre 2026.
+**Non Merci !** (pas de pavé : on touche les cartes prises sur une grille de 3 à 35, l'app repère les suites ; jetons au compteur, total des
+jetons contrôlé), **Coloretto** (une carte par couleur, jokers et « +2 » ; l'app place les jokers et choisit les trois couleurs au mieux ;
+barème classique ou face grise, choisi au lancement), **SCOUT** (cartes gagnées, jetons, cartes en main ; qui a clos la manche ; touche « +10 » ;
+fanions pour revenir sur une manche), **Phase 10** (pas de pavé : piste des dix phases, bouton « Réussie », un toucher par carte restée en main ;
+fin possible avant la phase 10 par le menu) et **Les Cités Perdues** (pas de pavé : une colonne par expédition, cartes et paris à toucher ;
+5 ou 6 expéditions, choisies au lancement ; trois manches).
+**Étape 7, lot A (jeux de plis à paris)** : quatre écrans sur mesure, d'après les maquettes acceptées par Yanis.
 **Skull King** (une manche à l'écran, un rang par joueur, piste de dix doublons, bonus en jetons à compteur, touche « 10 »),
 **Wizard** (feuille de score : pari, plis et points dans chaque case), **Le Renard des Bois** (pas de pavé : une bande de 13 cartes
 à toucher ou à glisser, trois 7 à attribuer ; longueur de la partie choisie au lancement) et **Cat in the Box** (pari au toucher,
@@ -27,7 +34,9 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 - `css/coquille.css` : accueil, onglets, feuille, message. `css/socle.css` : les écrans du socle. `css/outils.css` : les outils de table.
   `css/jeux.css` : les écrans de jeu à thème propre (Skyjo, Château Combo, puis le lot A de l'étape 7), le menu « … » et le rappel du décompte.
   Préfixes de classes : `g-` (compteurs génériques), `f-` (fête), `pl-` (planche), `pp-` (ce que Skull King et Wizard partagent),
-  `sk-`, `wz-`, `rb-`, `cb-` (un par écran du lot A).
+  `sk-`, `wz-`, `rb-`, `cb-` (un par écran du lot A), `lc-` (ce que les écrans du lot C partagent), `nm-`, `co-`, `sc-`, `p10-`, `cp-` (un par écran du lot C).
+  Lot C : les hauteurs des cartes et des rangs sont calculées d'après l'écran (`clamp` et `100dvh`), parce que l'encoche et la barre du bas d'un
+  iPhone prennent 80 px que les maquettes ne comptaient pas ; `verif/lot-c.py` les simule (`insets`).
   Avant d'employer un nom de classe court, le chercher dans les quatre feuilles (`en-cours`, `marche`, `membre` existent déjà).
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
@@ -100,6 +109,11 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   feuille « une case par joueur et par manche » (`rangsDeFeuille`) et détail d'une partie (`detailDePlis`).
 - `skull-king.js`, `wizard.js`, `renard-des-bois.js`, `cat-in-the-box.js` : les quatre écrans du lot A (comptage et détail).
   Dans ces écrans, la manche suivante s'affiche avant l'enregistrement : une touche tapée aussitôt ne tombe pas dans la manche validée.
+- `lot-c-commun.js` : ce que partagent les écrans du lot C : onglets de joueurs avec leur total (`ongletsJoueurs`), pavé à touche « +10 »
+  (`paveDizaine` : « +10 » puis « 3 » font 13), bouton qu'on peut tenir (`maintien`), puces de manches (`pucesDeManches`), en-tête
+  (`enteteComptage`), fin de partie ou correction (`conclure`), fiches du détail (`teteDeJoueur`).
+- `non-merci.js`, `coloretto.js`, `scout.js`, `phase-10.js`, `les-cites-perdues.js` : les cinq écrans du lot C (comptage et détail).
+  Une partie terminée s'enregistre sans la manche vide qui suivait la dernière manche jouée.
 - `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse ;
   étape 6 : train, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, puis bolide, fusée, soleil, bête, dragon, ver des sables,
   lanternes et neige, classes en « f- » ; la bête et le dragon prennent la couleur vive du jeu).
@@ -119,6 +133,9 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   seuil 16, 21 ou 35) et `jeux/cat-in-the-box.js` (paris permis selon la tablée, groupe en bonus, paradoxe) ont leur propre forme.
   Un jeu peut proposer des options au lancement (`options`, `optionsDe`, lues par `optionsDuJeu` et `departDuJeu`) et départager
   une égalité par un second nombre (`classer(participants, scores, sens, departage)`).
+- Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
+  placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
+  en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).
 - `jeux/index.js` : quel module pour quel jeu (`moduleDuJeu`, `departDuJeu` : module et détail de départ), quel module pour une partie
   enregistrée (`moduleDe`), `blocage`, `rappelDuJeu`.
 - `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, scène de la fête de fin de partie, couleurs du sceau de Château Combo) ;
@@ -148,6 +165,12 @@ Clés du stockage : `meta`, `reglages`, `favoris`, `joueur/<id>`, `partie/<id>`,
   - `le-renard-des-bois` : `{ seuil: 21, manches: [{ plis: 8, sept: { cloche: 'p1', cle: 'p2', lune: null } }] }` (`plis` : ceux du premier joueur) ;
   - `cat-in-the-box` : `{ manches: [{ paris: { p1: 2 }, plis: { p1: 2 }, groupes: { p1: 4 }, paradoxe: 'p2' }] }` ;
     dans ces quatre jeux, la dernière manche est celle en cours ;
+  - `non-merci` : `{ cartes: { p1: [12, 13, 14] }, jetons: { p1: 9 } }` (une carte n'est qu'à un joueur) ;
+  - `coloretto` : `{ bareme: 'classique' | 'gris', cartes: { p1: { orange: 5, bleu: 1, jokers: 2, plus2: 2 } } }` (un champ jamais saisi vaut zéro) ;
+  - `scout` : `{ manches: [{ gagnees: { p1: 6 }, jetons: { p1: 2 }, main: { p1: 0 }, clos: 'p1' }] }` ;
+  - `phase-10` : `{ manches: [{ reussies: { p1: true }, mains: { p2: { petites: 2, grandes: 0, passer: 0, joker: 1 } } }] }` ;
+  - `les-cites-perdues` : `{ expeditions: 5 | 6, manches: [{ p1: { jaune: { paris: 1, cartes: [4, 6, 7] } }, p2: { … } }] }` ;
+    dans ces trois derniers jeux, la dernière manche est celle en cours tant que la partie n'est pas terminée ;
   - `manches` : `{ regle, manches: [{ scores: { p1: 12 } }] }` (la dernière manche est celle en cours) ;
   - `piste` : `{ regle, ajouts: [{ p: 'p1', n: 8 }], final: { idLigne: { p1: 3 } }, phase?: 'final' }` ;
   - `seuil` : `{ regle, points: { p1: 7 } }` ; `categories` : `{ regle, cases: { idLigne: { p1: 38 } } }` ; `commun` : `{ regle, score: 21 }`.
@@ -160,7 +183,7 @@ Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans
 
 `npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
 dépôt et sauvegarde, statistiques, gabarit, tirages (équité, équipes), minuteur, liste des fichiers hors ligne,
-règles de Skyjo et de Château Combo (`tests/jeux.test.js`), règles des quatre jeux du lot A, options de lancement et couleurs fixes de leurs écrans (`tests/lot-a.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`), thème calculé, motifs, bornes de joueurs, équipes
+règles de Skyjo et de Château Combo (`tests/jeux.test.js`), règles des quatre jeux du lot A, options de lancement et couleurs fixes de leurs écrans (`tests/lot-a.test.js`), règles des cinq jeux du lot C, options de lancement et couleurs fixes de leurs écrans (`tests/lot-c.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`), thème calculé, motifs, bornes de joueurs, équipes
 et contrôle de chaque fiche du catalogue (`tests/fiches.test.js`).
 
 ## Vérifications dans un navigateur
@@ -171,7 +194,7 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
-animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/lot-a.py` joue une partie complète de chacun des quatre jeux du lot A (avec un nom de jeu en argument, un seul : `skull`, `wizard`, `renard`, `cat`) : totaux recalculés à part, total des plis refusé s'il ne tombe pas juste, bonus comptés et perdus, manche passée corrigée, reprise après rechargement, fin, détail, correction, tablées extrêmes sur petit écran. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
+animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/lot-a.py` joue une partie complète de chacun des quatre jeux du lot A (avec un nom de jeu en argument, un seul : `skull`, `wizard`, `renard`, `cat`) : totaux recalculés à part, total des plis refusé s'il ne tombe pas juste, bonus comptés et perdus, manche passée corrigée, reprise après rechargement, fin, détail, correction, tablées extrêmes sur petit écran. `verif/lot-c.py` joue une partie complète de chacun des cinq jeux du lot C (avec un nom de jeu en argument, un seul : `nonmerci`, `coloretto`, `scout`, `phase10`, `cites`) : totaux recalculés à part, contrôles refusés (cartes, jetons, jokers), reprise après rechargement, fin, détail, correction, options de lancement, encoche d'iPhone simulée, tablées extrêmes sur petit écran. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
 
 ## Planche d'ensemble (hors de l'app)
 

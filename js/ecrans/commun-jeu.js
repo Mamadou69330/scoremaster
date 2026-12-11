@@ -22,10 +22,11 @@ export function paveNumerique(taper) {
 }
 
 // Clavier d'un ordinateur (et des vérifications automatiques) : chiffres, signe, effacement, Entrée pour « Suivant ».
-export function clavierDeSaisie(taper, suivant) {
+// « touches » : d'autres touches qu'un écran sait lire (« + » pour la dizaine à SCOUT).
+export function clavierDeSaisie(taper, suivant, { touches = '' } = {}) {
   const ecoute = (e) => {
     if (e.target.closest?.('input, textarea') || document.querySelector('.voile')) return;
-    if (/^[0-9]$/.test(e.key) || e.key === '-') { e.preventDefault(); taper(e.key); }
+    if (/^[0-9]$/.test(e.key) || e.key === '-' || (e.key.length === 1 && touches.includes(e.key))) { e.preventDefault(); taper(e.key); }
     else if (e.key === 'Backspace') { e.preventDefault(); taper('effacer'); }
     else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); suivant(); }
   };

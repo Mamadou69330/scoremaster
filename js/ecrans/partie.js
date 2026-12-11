@@ -20,6 +20,11 @@ import { pageComptageSkull, detailSkull } from './skull-king.js';
 import { pageComptageWizard, detailWizard } from './wizard.js';
 import { pageComptageRenard, detailRenard } from './renard-des-bois.js';
 import { pageComptageCat, detailCat } from './cat-in-the-box.js';
+import { pageComptageNonMerci, detailNonMerci } from './non-merci.js';
+import { pageComptageColoretto, detailColoretto } from './coloretto.js';
+import { pageComptageScout, detailScout } from './scout.js';
+import { pageComptagePhase10, detailPhase10 } from './phase-10.js';
+import { pageComptageCites, detailCites } from './les-cites-perdues.js';
 import { ECRANS_GABARITS } from './gabarits.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
@@ -34,6 +39,11 @@ const SUR_MESURE = {
   wizard: { comptage: pageComptageWizard, detail: detailWizard },
   'le-renard-des-bois': { comptage: pageComptageRenard, detail: detailRenard },
   'cat-in-the-box': { comptage: pageComptageCat, detail: detailCat },
+  'non-merci': { comptage: pageComptageNonMerci, detail: detailNonMerci },
+  coloretto: { comptage: pageComptageColoretto, detail: detailColoretto },
+  scout: { comptage: pageComptageScout, detail: detailScout },
+  'phase-10': { comptage: pageComptagePhase10, detail: detailPhase10 },
+  'les-cites-perdues': { comptage: pageComptageCites, detail: detailCites },
 };
 
 const partieAbsente = (id) => ({

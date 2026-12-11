@@ -720,3 +720,320 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .cb-colonnes, .cb-rang { grid-template-columns: minmax(0, 1fr) 72px 38px 42px 40px; column-gap: 6px; }
   .cb-paris button span { font-size: 16.5px; }
 }
+
+/* —— Étape 7, lot C : petits jeux de cartes (Non Merci !, Coloretto, SCOUT, Phase 10, Les Cités Perdues) ——
+   Maquettes acceptées par Yanis le 11 décembre 2026. Préfixes : « lc- » (ce que ces écrans partagent), « nm- », « co- »,
+   « sc- », « p10- », « cp- ». Les couleurs fixes sont vérifiées dans tests/lot-c.test.js (mêmes valeurs dans js/jeux/themes.js).
+   Les hauteurs qui dépendent de l'écran (cartes, rangs) sont calculées : sur un iPhone, l'encoche et la barre du bas
+   prennent 80 px que la maquette n'avait pas. */
+:root[data-jeu="non-merci"], :root[data-jeu="coloretto"], :root[data-jeu="scout"], :root[data-jeu="phase-10"], :root[data-jeu="les-cites-perdues"] { --rayon-cadre: 12px; --rayon-touche: 8px; --rayon-bouton: 10px; }
+:root[data-jeu="non-merci"] .entete-jeu .titre, :root[data-jeu="coloretto"] .entete-jeu .titre, :root[data-jeu="phase-10"] .entete-jeu .titre { font-size: 28px; }
+:root[data-jeu="scout"] .entete-jeu .titre { font-size: 28px; letter-spacing: 2px; }
+:root[data-jeu="les-cites-perdues"] .entete-jeu .titre, :root[data-jeu="les-cites-perdues"] .entete-jeu .titre.long { font-size: 27px; }
+:root[data-jeu="non-merci"] .bouton-contour, :root[data-jeu="non-merci"] .bouton-danger, :root[data-jeu="coloretto"] .bouton-contour, :root[data-jeu="coloretto"] .bouton-danger,
+:root[data-jeu="les-cites-perdues"] .bouton-contour, :root[data-jeu="les-cites-perdues"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+:root[data-jeu="scout"] .bouton-contour, :root[data-jeu="scout"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--texte); }
+:root[data-jeu="phase-10"] .bouton-contour, :root[data-jeu="phase-10"] .bouton-danger { box-shadow: inset 0 0 0 1.5px #8FA5E8; }
+.jeu-nonmerci, .jeu-coloretto, .jeu-scout, .jeu-phase10, .jeu-cites { position: relative; }
+.jeu-nonmerci > *, .jeu-coloretto > *, .jeu-scout > *, .jeu-phase10 > *, .jeu-cites > * { position: relative; }
+.jeu-nonmerci .sous-titre-jeu .titre-jeu, .jeu-coloretto .sous-titre-jeu .titre-jeu, .jeu-phase10 .sous-titre-jeu .titre-jeu, .jeu-cites .sous-titre-jeu .titre-jeu { font-size: 21px; }
+
+/* Ce que le lot partage : onglets de joueurs, puces de manches, touche « +10 », fiches du détail. */
+.lc-onglets { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 0 16px; }
+.lc-onglet { min-width: 0; height: 64px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.lc-onglet[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); }
+.lc-qui { max-width: 100%; box-sizing: border-box; padding: 0 4px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
+.lc-total { font-family: var(--titre); font-weight: 700; font-size: 24px; line-height: 1; }
+.lc-onglet.en-tete .lc-total { color: var(--or); }
+.lc-onglets.serre { gap: 4px; }
+.lc-onglets.serre .lc-qui .ell { display: none; }
+.lc-onglets.serre .lc-total { font-size: 21px; }
+.lc-puce-manche { width: 32px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.lc-puce-manche .num { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 12.5px; font-weight: 700; line-height: 1; color: var(--second); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.lc-puce-manche.jouee .num { background: var(--texte); color: var(--surface); box-shadow: none; }
+.lc-puce-manche.vue .num { background: var(--surface); color: var(--or); box-shadow: inset 0 0 0 2px var(--or); }
+.lc-puce-manche.jouee.vue .num { background: var(--texte); color: var(--surface); box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--or); }
+.pave .lc-dizaine { font-size: 19px; }
+.detail-lc { display: flex; flex-direction: column; gap: 10px; }
+.lc-fiche { border-radius: 12px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.lc-fiche.gagne { box-shadow: inset 0 0 0 2px var(--or); }
+.lc-fiche .tete { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+.lc-fiche .tete .nom { flex: 1; }
+.lc-fiche .tete .rang { font-size: 12.5px; color: var(--second); }
+.lc-fiche .tete .total { font-family: var(--titre); font-size: 22px; line-height: 1; }
+.lc-fiche .pied { margin: 0; font-size: 12.5px; color: var(--second); }
+
+/* Non Merci !, « Jetons rouges » : onglets des joueurs, grille de 3 à 35, jetons au compteur. Pas de pavé. */
+.jeu-nonmerci > .nm-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.nm-decor span { position: absolute; border-radius: 50%; background: #5A1822; }
+.nm-decor span:nth-child(1) { left: -46px; top: calc(var(--haut) - 74px); width: 124px; height: 124px; box-shadow: inset 0 0 0 10px #6B1F2B; }
+.nm-decor span:nth-child(2) { right: -52px; top: calc(var(--haut) - 80px); width: 112px; height: 112px; box-shadow: inset 0 0 0 9px #6B1F2B; }
+.nm-corps { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; }
+.nm-corps::-webkit-scrollbar, .co-corps::-webkit-scrollbar, .cp-corps::-webkit-scrollbar, .sc-rangs::-webkit-scrollbar, .p10-rangs::-webkit-scrollbar { display: none; }
+.nm-panneau { flex: none; margin: 10px 16px 0; background: var(--surface); border-radius: 14px; padding: 11px 14px; }
+.nm-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.nm-titre { min-width: 0; font-size: 14px; font-weight: 700; }
+.nm-calcul { flex: none; font-size: 14px; color: var(--second); white-space: nowrap; }
+.nm-calcul .num { font-family: var(--titre); font-weight: 700; font-size: 20px; line-height: 1; color: var(--texte); }
+.nm-suites { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 9px; padding-left: 2px; min-height: 40px; }
+.nm-suite { display: inline-flex; align-items: center; gap: 4px; }
+.nm-mini { width: 30px; height: 40px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 15px; line-height: 1; background: #8A5560; color: var(--texte); }
+.nm-mini.compte { background: var(--texte); color: var(--fond); box-shadow: 0 0 0 2px var(--or); }
+.nm-rien { font-size: 13px; color: var(--second); }
+.nm-note { margin: 8px 0 0; font-size: 12.5px; color: var(--second); }
+.nm-consigne { flex: none; padding: 11px 20px 6px; display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; color: var(--second); }
+.nm-consigne .alerte, .nm-controle.alerte { color: var(--alerte); }
+.nm-grille { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 0 16px; }
+.nm-carte { position: relative; height: clamp(38px, calc((100dvh - var(--haut) - var(--bas) - var(--nm-reste, 492px)) / 5), 50px); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 19px; line-height: 1; background: var(--texte); color: var(--fond); }
+.nm-carte.a-moi { background: var(--c); box-shadow: inset 0 0 0 3px var(--texte); }
+.nm-carte.prise { background: var(--surface); color: var(--second); }
+.nm-point { position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; }
+.nm-legende { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: var(--second); }
+.nm-legende .nm-point { position: static; background: var(--second); }
+.nm-carte, .nm-mini { font-variant-numeric: normal; }
+.jeu-nonmerci .barre-action .bouton-contour { flex-basis: 42%; padding: 0 6px; white-space: nowrap; }
+.nm-jetons { flex: none; margin: 11px 16px 6px; background: var(--surface); border-radius: 14px; padding: 8px 12px 8px 14px; display: flex; align-items: center; gap: 10px; }
+.nm-texte { flex: 1; min-width: 0; }
+.nm-controle { margin-top: 2px; font-size: 12.5px; color: var(--second); }
+.nm-pas { flex: none; width: 44px; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px var(--filet); touch-action: manipulation; }
+.nm-pas.plein { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.nm-jeton { flex: none; width: 50px; height: 50px; border-radius: 50%; background: #C9252D; box-shadow: inset 0 0 0 3px #8E1420, inset 0 0 0 5px #E8656B; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 22px; line-height: 1; }
+.nm-jeton.a-confirmer { background: transparent; color: var(--texte); box-shadow: none; outline: 2px dashed #E8656B; outline-offset: -2px; }
+.detail-nm .nm-suites { margin-top: 0; }
+
+/* Coloretto, « Caméléon » (clair) : une carte par couleur, jokers et « +2 », le calcul, le barème, le pavé. */
+.jeu-coloretto [data-couleur="orange"] { --cc: #F29A3F; --ce: #1E2A12; }
+.jeu-coloretto [data-couleur="bleu"] { --cc: #6DB3F2; --ce: #1E2A12; }
+.jeu-coloretto [data-couleur="marron"] { --cc: #8B5A3C; --ce: #FFFFFF; }
+.jeu-coloretto [data-couleur="jaune"] { --cc: #F2CB3D; --ce: #1E2A12; }
+.jeu-coloretto [data-couleur="gris"] { --cc: #A4ADB6; --ce: #1E2A12; }
+.jeu-coloretto [data-couleur="vert"] { --cc: #5DBB58; --ce: #1E2A12; }
+.jeu-coloretto [data-couleur="rose"] { --cc: #EE86B7; --ce: #1E2A12; }
+.co-tranche { gap: 4px; }
+.co-tranche span { width: 16px; background: var(--cc); }
+.jeu-coloretto .sous-titre-jeu { align-items: center; }
+.co-bareme { padding: 3px 10px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 13px; font-weight: 600; color: var(--texte); }
+.jeu-coloretto .lc-onglet[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--texte); }
+.co-corps { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.co-consigne { padding: 11px 20px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--second); }
+.co-titre { min-width: 0; font-size: 14px; font-weight: 700; color: var(--texte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.co-consigne > span:last-child { flex: none; }
+.co-cartes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 0 16px; }
+.co-carte { position: relative; height: clamp(74px, calc((100dvh - var(--haut) - var(--bas) - 540px) / 2), 100px); border-radius: 10px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 0 8px; background: var(--cc); color: var(--ce); }
+.co-carte.sans-carte { background: transparent; color: var(--second); box-shadow: inset 0 0 0 2px var(--cc); }
+.co-carte.actif { box-shadow: 0 0 0 3px var(--texte); }
+.co-carte.sans-carte.actif { box-shadow: inset 0 0 0 2px var(--cc), 0 0 0 3px var(--texte); }
+.co-nombre { font-family: var(--titre); font-weight: 700; font-size: 30px; line-height: 1; }
+.co-points { min-width: 30px; height: 20px; box-sizing: border-box; padding: 0 3px; border-radius: 10px; background: #FFFFFF; color: var(--texte); display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 13px; line-height: 1; }
+.co-points.moins { background: var(--texte); color: #FFFFFF; }
+.co-points.rien { background: none; }
+.co-joker { position: absolute; top: -7px; right: -5px; min-width: 32px; height: 20px; box-sizing: border-box; padding: 0 4px; border-radius: 10px; background: var(--texte); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 700; line-height: 1; }
+.co-arc { width: 9px; height: 9px; border-radius: 50%; background: conic-gradient(#F29A3F, #6DB3F2, #8B5A3C, #F2CB3D, #A4ADB6, #5DBB58, #EE86B7, #F29A3F); }
+.co-rang2 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 8px 16px 0; }
+.co-carte2 { height: clamp(74px, calc((100dvh - var(--haut) - var(--bas) - 540px) / 2), 100px); border-radius: 10px; box-sizing: border-box; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px 0 7px; }
+.co-carte2.actif { box-shadow: 0 0 0 3px var(--texte); }
+.co-lib { font-size: 10.5px; font-weight: 700; line-height: 1; }
+.co-carte2 .co-nombre { font-size: 26px; }
+.co-carte2 .co-points { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.co-carte2 .co-points.rien { box-shadow: none; }
+.co-pois { display: grid; grid-template-columns: repeat(4, 7px); gap: 2px; justify-content: center; width: 34px; }
+.co-pois span { width: 7px; height: 7px; border-radius: 50%; background: var(--cc); }
+.co-calcul { grid-column: span 5; border-radius: 10px; box-sizing: border-box; background: var(--surface); padding: 7px 12px 6px; display: flex; flex-direction: column; justify-content: space-between; }
+.co-calcul div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 17px; }
+.co-calcul .num { font-family: var(--titre); font-weight: 700; }
+.co-calcul p { margin: 0; font-size: 11.5px; line-height: 15px; color: var(--second); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.co-baremes { padding: 10px 16px 4px; }
+.co-baremes p { margin: 0; padding: 0 4px 5px; font-size: 12.5px; color: var(--second); }
+.co-baremes > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.co-baremes > div > span { height: 30px; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; color: var(--second); }
+.co-baremes .num { font-family: var(--titre); font-weight: 700; color: var(--texte); }
+.jeu-coloretto .pave button { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.jeu-coloretto .pave button.outil-pave { background: transparent; }
+.jeu-coloretto .pave button:active { background: var(--filet); }
+.co-cartes.mini { padding: 0; margin-top: 4px; }
+.co-cartes.mini .co-carte { height: 62px; padding: 8px 0 6px; }
+.co-cartes.mini .co-nombre { font-size: 20px; }
+
+/* SCOUT, « Chapiteau » : orange vif, table ivoire, guirlande de fanions pour les manches. */
+.jeu-scout > .sc-bandeau { position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-linear-gradient(90deg, #FFF3E0 0 26px, #1D1B3A 26px 30px, #F0683A 30px 56px, #1D1B3A 56px 60px); pointer-events: none; }
+.sc-fanions { flex: none; align-self: center; display: inline-flex; gap: 8px; margin-top: 2px; border-top: 2px solid var(--texte); }
+.sc-fanion { position: relative; width: 44px; height: 44px; display: inline-flex; align-items: flex-start; justify-content: center; }
+.sc-fanion::before, .sc-fanion::after { content: ''; position: absolute; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.sc-fanion::before { top: 0; left: 4px; width: 36px; height: 40px; background: var(--texte); }
+.sc-fanion::after { top: 2px; left: 7.5px; width: 29px; height: 32px; background: var(--fond); }
+.sc-fanion .num { position: relative; z-index: 1; margin-top: 7px; font-family: var(--titre); font-weight: 700; font-size: 14px; line-height: 1; color: var(--texte); }
+.sc-fanion:disabled { opacity: 1; }
+.sc-fanion.jouee::after { display: none; }
+.sc-fanion.jouee .num { color: var(--surface); }
+.sc-fanion.vue::after { display: block; top: 3px; left: 9px; width: 26px; height: 28.5px; background: var(--surface); }
+.sc-fanion.vue .num { color: var(--texte); }
+.jeu-scout .sous-titre-jeu { color: var(--texte); }
+.sc-table { flex: 0 1 auto; min-height: 0; margin: 0 12px; background: var(--surface); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.sc-colonnes, .sc-rang { display: grid; grid-template-columns: minmax(0, 1fr) 48px 48px 48px 50px; column-gap: 6px; align-items: center; padding: 0 12px; }
+.sc-colonnes { flex: none; align-items: end; padding-top: 8px; padding-bottom: 5px; font-size: 11.5px; font-weight: 700; color: #57506B; text-align: center; white-space: nowrap; }
+.sc-colonnes span:last-child { text-align: right; }
+.sc-rangs { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.sc-rang { height: clamp(42px, calc((100dvh - var(--haut) - var(--bas) - 530px) / var(--nb, 4)), 64px); border-top: 1px solid #E3CBA6; }
+.sc-joueur { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.sc-nom { min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 15px; font-weight: 700; }
+.sc-etat { font-size: 12px; font-weight: 700; line-height: 1.1; color: #0B6B6A; }
+.sc-case { height: 100%; display: flex; align-items: center; justify-content: center; }
+.sc-case .num { width: 44px; height: 44px; max-height: 100%; border-radius: 7px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 22px; line-height: 1; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--texte); }
+.sc-jetons .num { border-radius: 50%; background: #FFD166; box-shadow: inset 0 0 0 1.5px var(--texte), inset 0 0 0 5px #FFE7A8; }
+.sc-main .num { background: transparent; box-shadow: none; border: 1.5px dashed var(--texte); }
+.sc-case.actif .num { border: 0; background: #FFFFFF; box-shadow: 0 0 0 3px var(--fond), inset 0 0 0 2px var(--texte); }
+.sc-jetons.actif .num { background: #FFD166; }
+.sc-case.hors-compte .num { color: #57506B; text-decoration: line-through; }
+.sc-attente { color: #57506B; }
+.sc-total { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-family: var(--titre); font-weight: 700; font-size: 24px; line-height: 1; }
+.sc-gain { font-size: 12.5px; color: #57506B; }
+.sc-gain.plus { color: #0B6B6A; }
+.sc-gain.moins { color: #A3231A; }
+.jeu-scout .zone-clos { padding-top: 10px; margin-bottom: auto; }
+.jeu-scout .question-clos { font-size: 14px; color: var(--texte); }
+.jeu-scout .puce-clos { box-shadow: inset 0 0 0 1.5px var(--texte); font-weight: 700; }
+.jeu-scout .puce-clos[aria-pressed="true"] { background: var(--texte); color: var(--surface); box-shadow: none; }
+.jeu-scout .pave button { background: var(--surface); }
+.jeu-scout .pave button.outil-pave { background: transparent; box-shadow: inset 0 0 0 1.5px var(--texte); }
+.jeu-scout .pave button:active { background: #FFD9B0; }
+.detail-scout, .detail-p10, .detail-cites { display: flex; flex-direction: column; }
+.detail-scout .fs-rangs, .detail-p10 .fs-rangs, .detail-cites .fs-rangs { overflow: visible; }
+.sc-detail { height: 46px; flex-direction: column; gap: 3px; border-radius: 6px; }
+.sc-detail.clos { box-shadow: inset 0 0 0 1.5px var(--texte); }
+.sc-pts, .p10-pts-detail, .cp-pts { font-family: var(--titre); font-size: 17px; font-weight: 700; line-height: 1; }
+.sc-pts.moins { color: var(--alerte); }
+.sc-precision { font-size: 10.5px; font-weight: 600; line-height: 1; color: var(--second); white-space: nowrap; }
+.sc-note, .cp-note, .detail-p10 .p10-note { margin: 0; padding: 10px 2px 0; font-size: 12.5px; line-height: 1.35; color: var(--second); }
+
+/* Phase 10, « Dix phases » : piste des dix phases, un rang par joueur, les cartes restées en main à toucher. Pas de pavé. */
+.jeu-phase10 > .p10-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.p10-decor span { position: absolute; top: calc(var(--haut) - 60px); width: 72px; height: 72px; border-radius: 50%; }
+.p10-decor span:nth-child(1) { left: -38px; background: #F4666C; }
+.p10-decor span:nth-child(2) { right: -38px; background: #FFD43B; }
+.jeu-phase10 .sous-titre-jeu { align-items: center; padding: 0 20px 2px 8px; }
+.p10-manche { flex: none; display: inline-flex; align-items: center; }
+.p10-fleche { width: 36px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--texte); }
+.p10-fleche:disabled { opacity: 0.3; }
+.p10-manche .titre-jeu { padding: 0 2px; white-space: nowrap; }
+.p10-piste { flex: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; padding: 0 16px; }
+.p10-etape { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.p10-pions { height: 14px; display: inline-flex; }
+.p10-pions > * + * { margin-left: -6px; }
+.p10-numero { width: 100%; height: 30px; border-radius: 7px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 15px; line-height: 1; color: var(--second); }
+.p10-etape.occupee .p10-numero { color: var(--texte); box-shadow: inset 0 0 0 2px var(--or); }
+.p10-table { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.p10-colonnes, .p10-rang { display: grid; grid-template-columns: minmax(0, 1fr) 44px 50px 58px; column-gap: 8px; align-items: center; padding: 0 16px; }
+.p10-colonnes { flex: none; align-items: end; padding-top: 10px; padding-bottom: 5px; font-size: 11.5px; font-weight: 700; color: var(--second); text-align: center; }
+.p10-colonnes span:last-child { text-align: right; }
+.p10-rangs { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; border-bottom: 1px solid var(--filet); }
+.p10-rang { height: clamp(48px, calc((100dvh - var(--haut) - var(--bas) - 470px) / var(--nb, 4)), 66px); border-top: 1px solid var(--filet); }
+.p10-rang.choisi { background: var(--surface); }
+.p10-joueur { min-width: 0; height: 100%; display: flex; align-items: center; gap: 9px; text-align: left; }
+.p10-nom { min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 15.5px; font-weight: 700; }
+.p10-phase { font-size: 12.5px; font-weight: 400; color: var(--second); }
+.p10-badge { justify-self: center; width: 40px; height: 46px; max-height: calc(100% - 6px); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 23px; line-height: 1; color: #0E1C4D; }
+.p10-c1 { background: #F4666C; }
+.p10-c2 { background: #63B6FF; }
+.p10-c3 { background: #4CD08A; }
+.p10-c4 { background: #FFD43B; }
+.p10-reussie { justify-self: center; width: 44px; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px #8FA5E8; }
+.p10-reussie[aria-pressed="true"] { background: #4CD08A; color: #0E1C4D; box-shadow: none; }
+.p10-total { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-family: var(--titre); font-weight: 700; font-size: 24px; line-height: 1; }
+.p10-gain { font-size: 12.5px; color: var(--second); }
+.p10-main { flex: none; margin: 12px 16px auto; background: var(--surface); border-radius: 14px; padding: 12px 12px 11px; }
+.p10-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.p10-titre { min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p10-points { flex: none; font-family: var(--titre); font-weight: 700; font-size: 20px; line-height: 1; color: var(--or); }
+.p10-cartes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 13px; }
+.p10-carte { position: relative; height: 80px; border-radius: 9px; background: #FFFFFF; color: #0E1C4D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; touch-action: manipulation; }
+.p10-barre { position: absolute; left: 8px; right: 8px; top: 7px; height: 5px; border-radius: 3px; }
+.p10-petites .p10-barre { background: #F4666C; }
+.p10-grandes .p10-barre { background: #63B6FF; }
+.p10-passer .p10-barre { background: #4CD08A; }
+.p10-joker .p10-barre { background: linear-gradient(90deg, #F4666C 0 25%, #63B6FF 25% 50%, #4CD08A 50% 75%, #FFD43B 75% 100%); }
+.p10-lib { margin-top: 8px; font-family: var(--titre-jeu); font-weight: 800; font-size: 15px; line-height: 1; white-space: nowrap; }
+.p10-pts { font-size: 12px; font-weight: 700; line-height: 1; color: #46527A; }
+.p10-compte { position: absolute; top: -8px; right: -5px; min-width: 24px; height: 22px; box-sizing: border-box; padding: 0 3px; border-radius: 11px; background: var(--or); color: #1F1700; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 12px; line-height: 1; }
+.p10-retirer { background: transparent; color: var(--texte); box-shadow: inset 0 0 0 1.5px #8FA5E8; gap: 6px; }
+.p10-retirer .p10-pts { color: var(--texte); }
+.p10-retirer:disabled { opacity: 0.45; }
+.p10-main .p10-note { margin: 10px 2px 0; font-size: 12.5px; line-height: 16px; color: var(--second); }
+.jeu-phase10 .barre-action { padding-top: 12px; }
+.p10-detail { height: 46px; flex-direction: column; gap: 4px; }
+.p10-precision { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 600; line-height: 1; color: var(--second); white-space: nowrap; }
+.p10-detail.reussie .p10-precision { color: #7CE3A8; }
+
+/* Les Cités Perdues, « Carnet d'expédition » (clair) : deux onglets, une colonne par expédition, cartes à toucher. Pas de pavé. */
+.jeu-cites > .cp-route { position: absolute; left: 0; top: calc(var(--haut) - 22px); width: 100%; height: 84px; pointer-events: none; fill: none; stroke: #C9B48A; stroke-width: 2.5; stroke-linecap: round; }
+.jeu-cites [data-couleur="jaune"] { --cc: #E3A917; --ce: #2A2118; --cf: #A87A0C; }
+.jeu-cites [data-couleur="bleu"] { --cc: #2D6DB5; --ce: #FFFFFF; --cf: #5B88BD; }
+.jeu-cites [data-couleur="blanc"] { --cc: #FFFFFF; --ce: #2A2118; --cf: #8A7F6C; }
+.jeu-cites [data-couleur="vert"] { --cc: #2F7A3F; --ce: #FFFFFF; --cf: #5E9468; }
+.jeu-cites [data-couleur="rouge"] { --cc: #B83227; --ce: #FFFFFF; --cf: #C06A60; }
+.jeu-cites [data-couleur="pourpre"] { --cc: #7A4AA0; --ce: #FFFFFF; --cf: #9B78B8; }
+.jeu-cites .sous-titre-jeu { align-items: center; padding-bottom: 2px; }
+.jeu-cites .titre-jeu .num { font-family: var(--titre); font-size: 0.88em; font-weight: 700; }
+.cp-manches { flex: none; display: inline-flex; }
+.cp-onglets { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px; }
+.cp-onglet { min-width: 0; height: 66px; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.cp-onglet[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--texte); }
+.cp-qui { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.cp-nom { min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
+.cp-manche { font-size: 12.5px; color: var(--second); white-space: nowrap; }
+.cp-total { flex: none; font-family: var(--titre); font-weight: 700; font-size: 28px; line-height: 1; }
+.cp-corps { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.cp-consigne { padding: 9px 20px 4px; font-size: 13px; font-weight: 600; color: var(--second); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-colonnes { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); gap: 5px; padding: 0 16px 6px; }
+.cp-colonne { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cp-couleur { height: 15px; font-size: 12px; font-weight: 700; line-height: 15px; }
+.cp-score { height: 26px; font-family: var(--titre); font-weight: 700; font-size: 21px; line-height: 26px; }
+.cp-score.moins, .cp-pts.moins { color: #A3231A; }
+.cp-score.rien { color: var(--second); }
+.cp-bonus { height: 13px; font-size: 10.5px; font-weight: 700; line-height: 13px; color: var(--or); white-space: nowrap; }
+.cp-pari { width: 100%; height: 42px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; touch-action: manipulation; }
+.cp-fois { font-family: var(--titre); font-weight: 700; font-size: 15px; line-height: 1; white-space: nowrap; }
+.cp-lib { font-size: 12px; font-weight: 700; line-height: 1; }
+.cp-pions { display: inline-flex; gap: 4px; }
+.cp-pions span { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--second); }
+.cp-pions .pose { background: var(--texte); border-color: var(--texte); }
+.cp-carte { position: relative; width: 100%; height: clamp(30px, calc((100dvh - var(--haut) - var(--bas) - 411px) / 9), 46px); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 20px; line-height: 1; color: var(--second); box-shadow: inset 0 0 0 1.5px var(--cf); touch-action: manipulation; }
+.cp-carte.posee { background: var(--cc); color: var(--ce); box-shadow: none; }
+[data-couleur="blanc"] .cp-carte.posee { box-shadow: inset 0 0 0 1.5px var(--texte); }
+.cp-point { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; }
+.cp-colonnes.six { gap: 4px; }
+.six .cp-fois { font-size: 12.5px; }
+.six .cp-carte { font-size: 18px; }
+.six .cp-bonus { font-size: 9.5px; }
+.six .cp-couleur { font-size: 11px; }
+.cp-detail { height: auto; min-height: 50px; padding: 6px 3px; flex-direction: column; gap: 5px; }
+.cp-pastilles { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.cp-pastille { min-width: 24px; height: 17px; box-sizing: border-box; padding: 0 4px; border-radius: 9px; background: var(--cc); color: var(--ce); display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 10.5px; font-weight: 700; line-height: 1; }
+.cp-pastille[data-couleur="blanc"] { box-shadow: inset 0 0 0 1px var(--texte); }
+
+/* Lot C sur un petit écran (iPhone SE) : on resserre ce qui n'est pas calculé. */
+@media (max-height: 700px) {
+  .lc-onglet { height: 54px; gap: 2px; }
+  .lc-total { font-size: 21px; }
+  .nm-note, .co-baremes, .p10-main .p10-note { display: none; }
+  .nm-panneau { padding: 8px 14px; margin-top: 8px; }
+  .nm-mini { width: 26px; height: 34px; font-size: 13.5px; }
+  .nm-suites { min-height: 34px; margin-top: 7px; }
+  .nm-jetons { margin-top: 8px; padding: 5px 12px 5px 14px; }
+  .nm-jeton { width: 44px; height: 44px; font-size: 20px; }
+  .co-consigne { padding: 8px 20px 10px; }
+  .p10-carte { height: 64px; }
+  .p10-main { margin-top: 8px; padding: 9px 12px; }
+  .p10-cartes { margin-top: 11px; }
+  .cp-onglet { height: 54px; }
+  .cp-qui { gap: 3px; }
+  .cp-pari { height: 38px; gap: 4px; }
+  .cp-consigne { display: none; }
+  .cp-colonnes { padding-top: 6px; }
+  .cp-carte { font-size: 18px; }
+  .jeu-nonmerci { --nm-reste: 442px; }
+  .jeu-scout .question-clos { display: none; }
+  .jeu-scout .zone-clos { padding-top: 8px; }
+  .jeu-scout .puce-clos { height: 40px; }
+  .jeu-scout .pave-plis button { height: 37px; }
+  .sc-case .num { height: 38px; font-size: 20px; }
+}

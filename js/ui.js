@@ -24,6 +24,7 @@ const TRACES = {
   bas: 'M6 9l6 6 6-6',
   fermer: 'M6 6l12 12 M18 6L6 18',
   plus: 'M12 5v14 M5 12h14',
+  moins: 'M5 12h14',
   crayon: 'M4 20l1-4L16 5l3 3L8 19Z M14 7l3 3',
   trophee: 'M8 4h8v5a4 4 0 0 1-8 0Z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8.5 20h7',
   couronne: 'M4 18h16 M4 18L3 8l5 4 4-7 4 7 5-4-1 10',

@@ -47,6 +47,58 @@ export const THEMES = {
     titre: "'Kaisei Decol', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
     fete: 'confettis',
   },
+  // Lot C de l'étape 7 (maquettes acceptées par Yanis le 11 décembre 2026).
+  // « Jetons rouges » : tapis bordeaux, cartes ivoire, jetons rouges. Fin de partie : pluie de pièces.
+  'non-merci': {
+    jeu: 'non-merci', fond: '#2B0E14', surface: '#43161F', filet: '#7A3040', texte: '#FFF3DF', second: '#E3BFB0',
+    or: '#FFC857', accent: '#FFC857', plein: '#FFC857', surPlein: '#2B1500', alerte: '#FFA08F',
+    titre: "'Grandstander', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '800',
+    fete: 'pieces',
+  },
+  // « Caméléon » : vert tendre, les sept couleurs des cartes. Fin de partie : confettis.
+  coloretto: {
+    jeu: 'coloretto', clair: true, fond: '#E9F2D0', surface: '#FBFFF0', filet: '#A9BF7C', texte: '#1E2A12', second: '#4A5936',
+    or: '#2B6420', accent: '#2B6420', plein: '#2B6420', surPlein: '#FFFFFF', alerte: '#A3231A',
+    titre: "'Bricolage Grotesque', system-ui, sans-serif", graisse: '700',
+    fete: 'confettis',
+  },
+  // « Chapiteau » : orange vif, encre bleu nuit, table ivoire. Fin de partie : le public en liesse.
+  // Sur l'orange, seule l'encre bleu nuit se lit : « second » et « alerte » sont donc très sombres ; les gris et le rouge
+  // de la maquette ne servent que sur la table ivoire (css/jeux.css).
+  scout: {
+    jeu: 'scout', clair: true, fond: '#F0683A', surface: '#FFF3E0', filet: '#B9471F', texte: '#1D1B3A', second: '#2A2748',
+    or: '#1D1B3A', accent: '#1D1B3A', plein: '#1D1B3A', surPlein: '#FFF3E0', alerte: '#4A0A10',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'liesse',
+  },
+  // « Dix phases » : bleu roi, jaune vif, les quatre couleurs des cartes. Fin de partie : feu d'artifice.
+  'phase-10': {
+    jeu: 'phase-10', fond: '#12276B', surface: '#1D3A8F', filet: '#3D5BBF', texte: '#FFFFFF', second: '#C9D4F5',
+    or: '#FFD43B', accent: '#FFD43B', plein: '#FFD43B', surPlein: '#1F1700', alerte: '#FFB3A7',
+    titre: "'Grandstander', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '800',
+    fete: 'artifice',
+  },
+  // « Carnet d'expédition » : parchemin, encre sépia, terre cuite. Fin de partie : le soleil se lève sur les dunes.
+  'les-cites-perdues': {
+    jeu: 'les-cites-perdues', clair: true, fond: '#EDE0C4', surface: '#FAF3E0', filet: '#B9A476', texte: '#2A2118', second: '#5F4F3A',
+    or: '#9C3A22', accent: '#9C3A22', plein: '#2A2118', surPlein: '#FAF3E0', alerte: '#A3231A',
+    titre: "'Almendra', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'soleil',
+  },
+};
+
+// Lot C : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-c.test.js. Mêmes valeurs dans css/jeux.css.
+// Les sept couleurs des cartes de Coloretto : [fond, encre].
+export const COULEURS_CARTES_COLORETTO = {
+  orange: ['#F29A3F', '#1E2A12'], bleu: ['#6DB3F2', '#1E2A12'], marron: ['#8B5A3C', '#FFFFFF'], jaune: ['#F2CB3D', '#1E2A12'],
+  gris: ['#A4ADB6', '#1E2A12'], vert: ['#5DBB58', '#1E2A12'], rose: ['#EE86B7', '#1E2A12'],
+};
+// Les quatre couleurs des cartes de Phase 10, et l'encre qui se lit sur chacune.
+export const COULEURS_PHASE10 = { cartes: ['#F4666C', '#63B6FF', '#4CD08A', '#FFD43B'], encre: '#0E1C4D' };
+// Les six expéditions des Cités Perdues : [carte posée, encre].
+export const COULEURS_EXPEDITIONS = {
+  jaune: ['#E3A917', '#2A2118'], bleu: ['#2D6DB5', '#FFFFFF'], blanc: ['#FFFFFF', '#2A2118'],
+  vert: ['#2F7A3F', '#FFFFFF'], rouge: ['#B83227', '#FFFFFF'], pourpre: ['#7A4AA0', '#FFFFFF'],
 };
 
 // Les quatre couleurs du plateau de Cat in the Box (rouge, bleu, jaune, vert) : décor de l'écran. Mêmes valeurs dans css/jeux.css.
