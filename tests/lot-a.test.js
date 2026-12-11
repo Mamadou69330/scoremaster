@@ -293,3 +293,30 @@ test('options de lancement : seul Le Renard des Bois en propose, et le détail d
   assert.equal(departDuJeu({ id: 'le-renard-des-bois' }, 2, { seuil: 16 }).detail.seuil, 16);
   assert.deepEqual(departDuJeu({ id: 'skull-king' }, 4, { seuil: 16 }).detail, skullKing.depart());
 });
+
+// ——— Lisibilité des couleurs propres aux quatre écrans (hors palette du thème) : calculée, pas jugée à l'œil ———
+
+test('lot A : les couleurs fixes des écrans restent lisibles', async () => {
+  const { contraste } = await import('../js/socle/theme.js');
+  const { THEMES } = await import('../js/jeux/themes.js');
+  const sk = THEMES['skull-king'];
+  const cat = THEMES['cat-in-the-box'];
+  const paires = [
+    ['#1A1407', sk.or, 'Skull King : chiffre sur un doublon'],
+    ['#1A1407', sk.texte, 'Skull King : chiffre sur une carte'],
+    ['#7FDDB0', sk.surface, 'Skull King : points gagnés sur le rang choisi'],
+    ['#FFFFFF', '#C8352B', 'Skull King : compteur d’un bonus'],
+    ['#F2B632', '#0B0D12', 'Skull King : 14 noir'],
+    [THEMES.wizard.fond, THEMES.wizard.texte, 'Wizard : plis sur une carte'],
+    [THEMES.wizard.or, '#241C55', 'Wizard : pari sur la manche en cours'],
+    [THEMES.wizard.alerte, '#241C55', 'Wizard : points perdus sur la manche en cours'],
+    ['#1C1206', THEMES['le-renard-des-bois'].accent, 'Renard : points de la manche'],
+    [THEMES['le-renard-des-bois'].fond, THEMES['le-renard-des-bois'].texte, 'Renard : le 7 sur sa carte'],
+    [cat.texte, '#F6D9D2', 'Cat in the Box : rang du paradoxe'],
+    [cat.alerte, '#F6D9D2', 'Cat in the Box : « Paradoxe » sur son rang'],
+    [cat.second, '#F6D9D2', 'Cat in the Box : texte second sur le rang du paradoxe'],
+    ['#FFFFFF', '#C0362E', 'Cat in the Box : puce du paradoxe'],
+    [cat.surface, cat.texte, 'Cat in the Box : pari choisi'],
+  ];
+  for (const [encre, fond, quoi] of paires) assert.ok(contraste(encre, fond) >= 4.5, `${quoi} : ${contraste(encre, fond).toFixed(2)}`);
+});

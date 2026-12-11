@@ -3,11 +3,16 @@
 Web app statique, sans compilation : les fichiers publiés sont les fichiers sources.
 Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prompt.md` (prompt) et `claude/scoremaster-journal.md` (journal de bord).
 
-## État : étape 6 en cours (compteurs génériques construits, 300 fiches à faire)
+## État : étape 7 en cours (lot A fait : Skull King, Wizard, Le Renard des Bois, Cat in the Box)
 
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
 Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
-Deux jeux ont leur écran sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur : chaque case est une carte, les points saisis s'affichent dans un sceau de cire, tous les chiffres dans la police du jeu).
+**Étape 7, lot A (jeux de plis à paris)** : quatre écrans sur mesure de plus, d'après les maquettes acceptées par Yanis.
+**Skull King** (une manche à l'écran, un rang par joueur, piste de dix doublons, bonus en jetons à compteur, touche « 10 »),
+**Wizard** (feuille de score : pari, plis et points dans chaque case), **Le Renard des Bois** (pas de pavé : une bande de 13 cartes
+à toucher ou à glisser, trois 7 à attribuer ; longueur de la partie choisie au lancement) et **Cat in the Box** (pari au toucher,
+plis et groupe au pavé, puces du paradoxe).
+Les deux premiers écrans sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur : chaque case est une carte, les points saisis s'affichent dans un sceau de cire, tous les chiffres dans la police du jeu).
 **Fête de fin de partie**, pour tous les jeux : quand le classement s'affiche, une animation de 2 secondes au premier plan, puis un fondu, avec un son de victoire. La scène suit le thème du jeu : seize scènes (confettis, feu d'artifice, foule en liesse, train, bolide, fusée, lever de soleil, grande bête, dragon, ver des sables, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, lanternes, neige). La fiche de chaque jeu dit la sienne (`theme.fete`).
 **Étape 6, en cours** : les cinq compteurs génériques sont construits (manches cumulées, piste de score avec décompte final, course à un seuil,
 feuille à catégories, score commun). Un jeu prend le sien quand sa fiche du catalogue porte un champ `gabarit`. Cinq jeux d'essai l'ont déjà
@@ -20,7 +25,9 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 
 - `index.html` : page unique et pictogrammes des tuiles.
 - `css/coquille.css` : accueil, onglets, feuille, message. `css/socle.css` : les écrans du socle. `css/outils.css` : les outils de table.
-  `css/jeux.css` : les écrans de jeu à thème propre (Skyjo, Château Combo), le menu « … » et le rappel du décompte.
+  `css/jeux.css` : les écrans de jeu à thème propre (Skyjo, Château Combo, puis le lot A de l'étape 7), le menu « … » et le rappel du décompte.
+  Préfixes de classes : `g-` (compteurs génériques), `f-` (fête), `pl-` (planche), `pp-` (ce que Skull King et Wizard partagent),
+  `sk-`, `wz-`, `rb-`, `cb-` (un par écran du lot A).
   Avant d'employer un nom de classe court, le chercher dans les quatre feuilles (`en-cours`, `marche`, `membre` existent déjà).
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
@@ -88,6 +95,11 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   tableau de saisie partagé (`tableDeSaisie`), cartes de joueur, bandeau du seuil, changement de seuil en cours de partie.
 - `commun-jeu.js` : ce que partagent les écrans de jeu (en-tête avec menu « … », pavé numérique, clavier, rappel du décompte, abandon).
 - `skyjo.js`, `chateau-combo.js` : écran de comptage et détail d'une partie de chaque jeu sur mesure.
+- `plis-a-paris.js` : ce que partagent Skull King et Wizard : saisie en deux temps (`atelierPlis` : paris, puis plis ; passage au joueur
+  suivant quand un chiffre suffit ; retour sur une manche passée), pavé sans signe (`pavePlis`), bascule « 1 Paris / 2 Plis »,
+  feuille « une case par joueur et par manche » (`rangsDeFeuille`) et détail d'une partie (`detailDePlis`).
+- `skull-king.js`, `wizard.js`, `renard-des-bois.js`, `cat-in-the-box.js` : les quatre écrans du lot A (comptage et détail).
+  Dans ces écrans, la manche suivante s'affiche avant l'enregistrement : une touche tapée aussitôt ne tombe pas dans la manche validée.
 - `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse ;
   étape 6 : train, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, puis bolide, fusée, soleil, bête, dragon, ver des sables,
   lanternes et neige, classes en « f- » ; la bête et le dragon prennent la couleur vive du jeu).
@@ -102,6 +114,11 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   `gabarits/regle.js` : fiche de règle tirée du catalogue au lancement (`regleDuJeu`), copiée dans le détail de la partie (`detail.regle`),
   et contrôle des fiches du catalogue (`controleFiche`).
 - `jeux/skyjo.js`, `jeux/chateau-combo.js` : règle de chaque jeu sur mesure (points d'une manche, totaux, ce qui manque, résultat, rappel du décompte).
+- `jeux/plis.js` : socle des jeux de plis à paris (`jeuDePlis` : manche n à n cartes, total des plis contrôlé) ; `jeux/skull-king.js`
+  (barème 2022, bonus `BONUS_SKULL`) et `jeux/wizard.js` s'en servent. `jeux/renard-des-bois.js` (13 plis à partager, les trois 7,
+  seuil 16, 21 ou 35) et `jeux/cat-in-the-box.js` (paris permis selon la tablée, groupe en bonus, paradoxe) ont leur propre forme.
+  Un jeu peut proposer des options au lancement (`options`, `optionsDe`, lues par `optionsDuJeu` et `departDuJeu`) et départager
+  une égalité par un second nombre (`classer(participants, scores, sens, departage)`).
 - `jeux/index.js` : quel module pour quel jeu (`moduleDuJeu`, `departDuJeu` : module et détail de départ), quel module pour une partie
   enregistrée (`moduleDe`), `blocage`, `rappelDuJeu`.
 - `jeux/themes.js` : thème de chaque jeu sur mesure (palette, police de titre, scène de la fête de fin de partie, couleurs du sceau de Château Combo) ;
@@ -127,6 +144,10 @@ Clés du stockage : `meta`, `reglages`, `favoris`, `joueur/<id>`, `partie/<id>`,
   - `total` : `{ scores: { p1: 41 } }` ;
   - `skyjo` : `{ manches: [{ scores: { p1: 12 }, clos: 'p3' }] }` (scores annoncés, avant doublement ; la dernière manche est celle en cours) ;
   - `chateau-combo` : `{ grilles: { p1: [neuf cases] }, cles: { p1: 2 }, or: { p1: 3 } }` (l'or seulement pour un départage) ;
+  - `skull-king` : `{ manches: [{ paris: { p1: 2 }, plis: { p1: 2 }, bonus: { p1: { c14: 1, pirate: 1 } } }] }` ; `wizard` : pareil, sans `bonus` ;
+  - `le-renard-des-bois` : `{ seuil: 21, manches: [{ plis: 8, sept: { cloche: 'p1', cle: 'p2', lune: null } }] }` (`plis` : ceux du premier joueur) ;
+  - `cat-in-the-box` : `{ manches: [{ paris: { p1: 2 }, plis: { p1: 2 }, groupes: { p1: 4 }, paradoxe: 'p2' }] }` ;
+    dans ces quatre jeux, la dernière manche est celle en cours ;
   - `manches` : `{ regle, manches: [{ scores: { p1: 12 } }] }` (la dernière manche est celle en cours) ;
   - `piste` : `{ regle, ajouts: [{ p: 'p1', n: 8 }], final: { idLigne: { p1: 3 } }, phase?: 'final' }` ;
   - `seuil` : `{ regle, points: { p1: 7 } }` ; `categories` : `{ regle, cases: { idLigne: { p1: 38 } } }` ; `commun` : `{ regle, score: 21 }`.
@@ -139,7 +160,7 @@ Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans
 
 `npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
 dépôt et sauvegarde, statistiques, gabarit, tirages (équité, équipes), minuteur, liste des fichiers hors ligne,
-règles de Skyjo et de Château Combo (`tests/jeux.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`), thème calculé, motifs, bornes de joueurs, équipes
+règles de Skyjo et de Château Combo (`tests/jeux.test.js`), règles des quatre jeux du lot A, options de lancement et couleurs fixes de leurs écrans (`tests/lot-a.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`), thème calculé, motifs, bornes de joueurs, équipes
 et contrôle de chaque fiche du catalogue (`tests/fiches.test.js`).
 
 ## Vérifications dans un navigateur
@@ -150,7 +171,7 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
-animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
+animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/lot-a.py` joue une partie complète de chacun des quatre jeux du lot A (avec un nom de jeu en argument, un seul : `skull`, `wizard`, `renard`, `cat`) : totaux recalculés à part, total des plis refusé s'il ne tombe pas juste, bonus comptés et perdus, manche passée corrigée, reprise après rechargement, fin, détail, correction, tablées extrêmes sur petit écran. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
 
 ## Planche d'ensemble (hors de l'app)
 
