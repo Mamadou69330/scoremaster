@@ -7,6 +7,16 @@ Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prom
 
 Accueil, joueurs, équipes, parties avec reprise, fin de partie, historique, statistiques, réglages, sauvegarde, hors ligne.
 Quatre outils de table : tirage au sort (premier joueur ou équipes), lancer de dés (six au plus), pile ou face, minuteur.
+**Étape 7, lot D (jeux de plateau à décompte final)** : cinq écrans sur mesure de plus, pour sept fiches, d'après les maquettes acceptées
+par Yanis le 11 décembre 2026. **7 Wonders** (un carnet de cartouches, une ligne par catégorie ; la science se règle avec quatre compteurs
+et l'app place les symboles au choix au mieux ; Leaders, Cities et ses dettes, Armada au lancement ; égalité départagée aux pièces),
+**Kingdomino** (pas de pavé : on dessine le royaume, un pinceau par terrain, au toucher ou en glissant ; l'app trouve les domaines ;
+Harmonie, Empire du milieu et Grand Duel 7 × 7 au lancement), **Les Aventuriers du Rail**, **Europe** et **Scandinavie** (un seul écran
+pour les trois boîtes : score de la piste, billets réussis et ratés en talons qu'on touche pour les retirer, chemin le plus long, gares
+gardées d'Europe, Globe-trotter de Scandinavie donné par l'app ; « Recompter les routes » dans le menu « … »), **Citadelles** (pas de
+pavé : la cité quartier par quartier, une couleur puis un coût ; cinq couleurs trouvées par l'app, première cité complète à désigner,
+cité à 7 ou 8 quartiers au lancement), **Dominion** (une tuile par carte à points ; Jardins, Duc et piles contrôlés ; L'Intrigue et
+Prospérité au lancement ; à égalité en tête, l'app demande qui a joué le moins de tours).
 **Étape 7, lot C (petits jeux de cartes)** : cinq écrans sur mesure de plus, d'après les maquettes acceptées par Yanis le 11 décembre 2026.
 **Non Merci !** (pas de pavé : on touche les cartes prises sur une grille de 3 à 35, l'app repère les suites ; jetons au compteur, total des
 jetons contrôlé), **Coloretto** (une carte par couleur, jokers et « +2 » ; l'app place les jokers et choisit les trois couleurs au mieux ;
@@ -37,6 +47,10 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   `sk-`, `wz-`, `rb-`, `cb-` (un par écran du lot A), `lc-` (ce que les écrans du lot C partagent), `nm-`, `co-`, `sc-`, `p10-`, `cp-` (un par écran du lot C).
   Lot C : les hauteurs des cartes et des rangs sont calculées d'après l'écran (`clamp` et `100dvh`), parce que l'encoche et la barre du bas d'un
   iPhone prennent 80 px que les maquettes ne comptaient pas ; `verif/lot-c.py` les simule (`insets`).
+  Lot D : `ld-` (ce que ses écrans partagent), `sw-` (7 Wonders), `kd-`, `ar-`, `ci-`, `dm-`. Les cartouches de 7 Wonders et les tuiles de
+  Dominion se resserrent d'elles-mêmes (grille à rangs `minmax(0, …)` dans une colonne flexible) ; les cases de Kingdomino se calculent
+  sur la place restante (unités de conteneur `cqh`, avec un repli en `dvh`) ; la feuille des Aventuriers du Rail défile si les billets
+  sont nombreux. `verif/lot-d.py` simule l'encoche comme `verif/lot-c.py`.
   Avant d'employer un nom de classe court, le chercher dans les quatre feuilles (`en-cours`, `marche`, `membre` existent déjà).
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
@@ -115,6 +129,11 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   (`paveDizaine` : « +10 » puis « 3 » font 13), bouton qu'on peut tenir (`maintien`), puces de manches (`pucesDeManches`), en-tête
   (`enteteComptage`), fin de partie ou correction (`conclure`), fiches du détail (`teteDeJoueur`).
 - `non-merci.js`, `coloretto.js`, `scout.js`, `phase-10.js`, `les-cites-perdues.js` : les cinq écrans du lot C (comptage et détail).
+- `lot-d-commun.js` : ce que partagent les écrans du lot D : pictogramme au trait (`trace`), boutons - et + qu'on peut tenir (`pasAPas`,
+  à créer une fois par écran puis `actualiser()`), saisie d'un nombre au pavé (`saisieAuPave`). Le menu « … » d'un jeu accepte des
+  actions propres à l'écran (`ouvrirMenuJeu(idPartie, { actions })`).
+- `7-wonders.js`, `kingdomino.js`, `aventuriers-du-rail.js` (les trois boîtes), `citadelles.js`, `dominion.js` : les cinq écrans du lot D
+  (comptage et détail). Pas de manches : un seul décompte, un onglet par joueur, « Terminer la partie » quand tout est saisi.
   Une partie terminée s'enregistre sans la manche vide qui suivait la dernière manche jouée.
 - `fete.js` : le calque de la fête de fin de partie et le dessin de chaque scène (confettis, feu d'artifice, personnages en liesse ;
   étape 6 : train, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, puis bolide, fusée, soleil, bête, dragon, ver des sables,
@@ -135,6 +154,10 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   seuil 16, 21 ou 35) et `jeux/cat-in-the-box.js` (paris permis selon la tablée, groupe en bonus, paradoxe) ont leur propre forme.
   Un jeu peut proposer des options au lancement (`options`, `optionsDe`, lues par `optionsDuJeu` et `departDuJeu`) et départager
   une égalité par un second nombre (`classer(participants, scores, sens, departage)`).
+- Lot D : `jeux/7-wonders.js` (lignes du carnet, `scienceAuMieux`, trésor et dettes), `jeux/kingdomino.js` (`domainesDe`, `peindreCase`,
+  Harmonie, Empire du milieu, royaume de 5 ou 7), `jeux/aventuriers-du-rail.js` (une fabrique pour les trois boîtes : barème des routes,
+  billets, gares, Globe-trotter), `jeux/citadelles.js` (coûts, cinq types, cité complète à 7 ou 8), `jeux/dominion.js` (cartes à points
+  du jeu de base, de L'Intrigue et de Prospérité, piles selon la tablée, départage au nombre de tours).
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).
@@ -185,7 +208,7 @@ Changer la forme de ces données : augmenter `SCHEMA`, ajouter la migration dans
 
 `npm test` (Node 22, aucun paquet à installer) : tri et recherche, classement et pavé, dates et thèmes,
 dépôt et sauvegarde, statistiques, gabarit, tirages (équité, équipes), minuteur, liste des fichiers hors ligne,
-règles de Skyjo et de Château Combo (`tests/jeux.test.js`), règles des quatre jeux du lot A, options de lancement et couleurs fixes de leurs écrans (`tests/lot-a.test.js`), règles des cinq jeux du lot C, options de lancement et couleurs fixes de leurs écrans (`tests/lot-c.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`), thème calculé, motifs, bornes de joueurs, équipes
+règles de Skyjo et de Château Combo (`tests/jeux.test.js`), règles des quatre jeux du lot A, options de lancement et couleurs fixes de leurs écrans (`tests/lot-a.test.js`), règles des cinq jeux du lot C, options de lancement et couleurs fixes de leurs écrans (`tests/lot-c.test.js`), règles des sept fiches du lot D, options de lancement et couleurs fixes de leurs écrans (`tests/lot-d.test.js`), les cinq gabarits, la fiche de règle et le contrôle du catalogue (`tests/gabarits-etape6.test.js`), lisibilité des thèmes (`tests/jeux-themes.test.js`), fête de fin de partie (`tests/fete.test.js`), thème calculé, motifs, bornes de joueurs, équipes
 et contrôle de chaque fiche du catalogue (`tests/fiches.test.js`).
 
 ## Vérifications dans un navigateur
@@ -196,7 +219,7 @@ un petit écran, le hors-ligne, la mise à jour et la reprise des favoris de l'�
 (dés, pièce, minuteur, tirages, partie lancée après un tirage, sons coupés, mode clair, petit écran, animations réduites, hors ligne).
 `verif/jeux.py` joue une partie complète de Skyjo et de Château Combo (doublement, correction, reprise, fin à 100, égalité départagée à l'or,
 menu, rappel, abandon, huit joueurs, petit écran). `verif/fete.py` joue la fête de fin de partie (les trois scènes, durée mesurée, pas de fête depuis l'historique ni après une correction,
-animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/lot-a.py` joue une partie complète de chacun des quatre jeux du lot A (avec un nom de jeu en argument, un seul : `skull`, `wizard`, `renard`, `cat`) : totaux recalculés à part, total des plis refusé s'il ne tombe pas juste, bonus comptés et perdus, manche passée corrigée, reprise après rechargement, fin, détail, correction, tablées extrêmes sur petit écran. `verif/lot-c.py` joue une partie complète de chacun des cinq jeux du lot C (avec un nom de jeu en argument, un seul : `nonmerci`, `coloretto`, `scout`, `phase10`, `cites`) : totaux recalculés à part, contrôles refusés (cartes, jetons, jokers), reprise après rechargement, fin, détail, correction, options de lancement, encoche d'iPhone simulée, tablées extrêmes sur petit écran. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
+animations réduites, petit écran), vérifie que les trois enregistrements se chargent et mesure leur niveau et leur durée. `verif/gabarits.py` joue une partie complète sur chacun des cinq compteurs génériques (reprise après rechargement, détail, correction, seuil modifié, six joueurs sur petit écran). `verif/themes.py` ouvre les cinq jeux d'essai dans leur thème (police chargée, motif), joue les cinq scènes de fête de l'étape 6 et le changement du nombre de manches, sur un catalogue retouché à la volée. `verif/ouvertures.py` ouvre chaque jeu dont la fiche est faite (champ `source`) avec une tablée permise et contrôle que rien ne déborde (une capture par jeu). `verif/tuiles.py` contrôle les dessins de tuile sur l'accueil (posés au fil du défilement, plein cadre, bandeau opaque) et sur la page d'un jeu. `verif/lot-a.py` joue une partie complète de chacun des quatre jeux du lot A (avec un nom de jeu en argument, un seul : `skull`, `wizard`, `renard`, `cat`) : totaux recalculés à part, total des plis refusé s'il ne tombe pas juste, bonus comptés et perdus, manche passée corrigée, reprise après rechargement, fin, détail, correction, tablées extrêmes sur petit écran. `verif/lot-c.py` joue une partie complète de chacun des cinq jeux du lot C (avec un nom de jeu en argument, un seul : `nonmerci`, `coloretto`, `scout`, `phase10`, `cites`) : totaux recalculés à part, contrôles refusés (cartes, jetons, jokers), reprise après rechargement, fin, détail, correction, options de lancement, encoche d'iPhone simulée, tablées extrêmes sur petit écran. `verif/lot-d.py` joue une partie complète de chacun des cinq écrans du lot D (avec un nom de jeu en argument, un seul : `wonders`, `kingdomino`, `aventuriers`, `citadelles`, `dominion`) : totaux recalculés à part, royaume peint à la souris et au doigt, contrôles refusés (piles, billets, quartiers), départages, reprise après rechargement, fin, détail, correction, options de lancement, les trois boîtes des Aventuriers du Rail, encoche d'iPhone simulée, tablées extrêmes sur petit écran. `verif/fiches.py` n'est pas une vérification : c'est l'outil qui fusionne des fiches dans le catalogue. Ils ne font pas partie de l'app.
 
 ## Planche d'ensemble (hors de l'app)
 

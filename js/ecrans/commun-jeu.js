@@ -48,7 +48,8 @@ export function ouvrirRappel(jeu) {
 
 // Menu « … » d'un écran de jeu, pendant une partie.
 // « terminer » : action proposée par les écrans où la fin ne se décide pas sur l'écran même (manches à seuil).
-export function ouvrirMenuJeu(idPartie, { terminer = null } = {}) {
+// « actions » : d'autres actions propres à un écran, en tête du menu : [{ icone, libelle, precision, agir }].
+export function ouvrirMenuJeu(idPartie, { terminer = null, actions = [] } = {}) {
   const depot = app.depot;
   const partie = depot.partie(idPartie);
   if (!partie) return;
@@ -59,6 +60,7 @@ export function ouvrirMenuJeu(idPartie, { terminer = null } = {}) {
   const feuille = ouvrirFeuille({
     titre: nomAffiche(jeu.nom),
     contenu: [
+      ...actions.map((a) => action(a.icone, a.libelle, { precision: a.precision ?? null, onclick: () => { feuille.fermer(); a.agir(); } })),
       terminer && partie.etat === 'en-cours' && action('couronne', 'Terminer la partie maintenant', { precision: 'Avec les scores déjà saisis', onclick: () => { feuille.fermer(); terminer(); } }),
       action('regle', 'Rappel du décompte', { onclick: () => { feuille.fermer(); ouvrirRappel(jeu); } }),
       action('horloge', 'Historique du jeu', { precision: 'La partie reste en cours', onclick: () => { feuille.fermer(); app.ouvrirHistorique({ jeu: jeu.id }); } }),

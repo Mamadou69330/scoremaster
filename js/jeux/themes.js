@@ -85,7 +85,77 @@ export const THEMES = {
     titre: "'Almendra', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
     fete: 'soleil',
   },
+  // Lot D de l'étape 7 (maquettes acceptées par Yanis le 11 décembre 2026).
+  // « Carnet antique » : bleu d'encre, or, les couleurs des cartes pour les lignes du carnet. Fin de partie : le soleil se lève.
+  '7-wonders': {
+    jeu: '7-wonders', fond: '#1B2330', surface: '#263142', filet: '#4A5D80', texte: '#F6EEDC', second: '#B9C4D4',
+    or: '#E9B949', accent: '#E9B949', plein: '#E9B949', surPlein: '#221703', alerte: '#FF9A8A',
+    titre: "'Playfair Display', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'soleil',
+  },
+  // « Royaume » : violet de nuit, jaune des couronnes, les six terrains. Fin de partie : villageois et châtelains en liesse.
+  kingdomino: {
+    jeu: 'kingdomino', fond: '#2E2148', surface: '#43326A', filet: '#7765A8', texte: '#FFF6E6', second: '#D2C6EA',
+    or: '#FFCB3D', accent: '#FFCB3D', plein: '#FFCB3D', surPlein: '#2A1B00', alerte: '#FFA08F',
+    titre: "'Grandstander', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '800',
+    fete: 'liesse',
+  },
+  // « Billet de train » : bleu de nuit du voyage, billets de papier crème. Fin de partie : le train passe.
+  // Les trois boîtes partagent l'écran ; chacune a sa teinte (bleu, brun de gare, vert du nord).
+  'les-aventuriers-du-rail': {
+    jeu: 'les-aventuriers-du-rail', fond: '#1D4A61', surface: '#163B4E', filet: '#5E93AD', texte: '#FFF6E0', second: '#CFE2EB',
+    or: '#F2C14E', accent: '#F2C14E', plein: '#F2C14E', surPlein: '#2A1B00', alerte: '#FFB3A7',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'train',
+  },
+  'les-aventuriers-du-rail-europe': {
+    jeu: 'les-aventuriers-du-rail-europe', fond: '#4A382B', surface: '#392A1F', filet: '#A1876A', texte: '#FFF6E0', second: '#E8D8C0',
+    or: '#F2C14E', accent: '#F2C14E', plein: '#F2C14E', surPlein: '#2A1B00', alerte: '#FFB3A7',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'train',
+  },
+  'les-aventuriers-du-rail-scandinavie': {
+    jeu: 'les-aventuriers-du-rail-scandinavie', fond: '#0F5560', surface: '#0A414A', filet: '#5FA6AF', texte: '#FFF6E0', second: '#CFE8EA',
+    or: '#F2C14E', accent: '#F2C14E', plein: '#F2C14E', surPlein: '#2A1B00', alerte: '#FFB3A7',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'train',
+  },
+  // « Cité » : violet sombre, or des pièces, les cinq couleurs des quartiers. Fin de partie : pluie de pièces.
+  citadelles: {
+    jeu: 'citadelles', fond: '#261A38', surface: '#382850', filet: '#7560A0', texte: '#F6ECD9', second: '#CFC2E2',
+    or: '#E8B84A', accent: '#E8B84A', plein: '#E8B84A', surPlein: '#241703', alerte: '#FFA08F',
+    titre: "'Grenze Gotisch', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'pieces',
+  },
+  // « Cartes Victoire » : vert sombre des cartes Victoire, or. Fin de partie : feu d'artifice.
+  dominion: {
+    jeu: 'dominion', fond: '#1D3327', surface: '#2B4A39', filet: '#5A8A6F', texte: '#F7F0DC', second: '#C3D6C8',
+    or: '#E8B84A', accent: '#E8B84A', plein: '#E8B84A', surPlein: '#241703', alerte: '#FFA08F',
+    titre: "'Almendra', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'artifice',
+  },
 };
+
+// Lot D : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-d.test.js. Mêmes valeurs dans css/jeux.css.
+// 7 Wonders : la pastille de chaque ligne du carnet (pictogramme blanc dessus).
+export const COULEURS_7W = {
+  militaire: '#C8352B', tresor: '#A9791F', merveille: '#9A7446', civil: '#2F6FD0', commerce: '#B07F14', science: '#2F8F4E',
+  guildes: '#8250B8', leaders: '#6F7B8B', cities: '#0C0F14', armada: '#1C7F8C',
+};
+// Kingdomino : les six terrains, le château [fond, encre], la couronne [or, contour].
+export const TERRAINS_KINGDOMINO = {
+  B: '#F2C230', F: '#2F7D3B', L: '#3D8FE0', P: '#9CCB4A', M: '#B9A88A', N: '#7A7282',
+  chateau: ['#FFF6E6', '#2E2148'], couronne: ['#FFD84A', '#3A2600'],
+};
+// Les Aventuriers du Rail : la feuille de papier du décompte et ses encres.
+export const PAPIER_AVENTURIERS = { papier: '#F7EBD0', talon: '#FFFDF4', encre: '#2A2118', second: '#6A5A43', trait: '#C9B48A', reussi: '#1F6B3A', rate: '#A3231A' };
+// Citadelles : les cinq types de quartiers, la pièce d'or du coût et son encre.
+export const COULEURS_QUARTIERS = {
+  noble: '#E9B949', religieux: '#5B9BEA', marchand: '#58B36A', militaire: '#E2604E', merveille: '#B07AE0',
+  piece: '#F6D46B', bordPiece: '#B9851A', encre: '#241703',
+};
+// Dominion : le liseré d'une tuile selon le type de la carte.
+export const TYPES_CARTES_DOMINION = { victoire: '#63B06A', malediction: '#B08AE0', tresor: '#E8C24E', action: '#EDE6D2', deck: '#8FA89A', jetons: '#E8B84A' };
 
 // Lot C : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-c.test.js. Mêmes valeurs dans css/jeux.css.
 // Les sept couleurs des cartes de Coloretto : [fond, encre].

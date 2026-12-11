@@ -25,6 +25,11 @@ import { pageComptageColoretto, detailColoretto } from './coloretto.js';
 import { pageComptageScout, detailScout } from './scout.js';
 import { pageComptagePhase10, detailPhase10 } from './phase-10.js';
 import { pageComptageCites, detailCites } from './les-cites-perdues.js';
+import { pageComptage7Wonders, detail7Wonders } from './7-wonders.js';
+import { pageComptageKingdomino, detailKingdomino } from './kingdomino.js';
+import { pageComptageAventuriers, detailAventuriers } from './aventuriers-du-rail.js';
+import { pageComptageCitadelles, detailCitadelles } from './citadelles.js';
+import { pageComptageDominion, detailDominion } from './dominion.js';
 import { ECRANS_GABARITS } from './gabarits.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
@@ -44,6 +49,13 @@ const SUR_MESURE = {
   scout: { comptage: pageComptageScout, detail: detailScout },
   'phase-10': { comptage: pageComptagePhase10, detail: detailPhase10 },
   'les-cites-perdues': { comptage: pageComptageCites, detail: detailCites },
+  '7-wonders': { comptage: pageComptage7Wonders, detail: detail7Wonders },
+  kingdomino: { comptage: pageComptageKingdomino, detail: detailKingdomino },
+  'les-aventuriers-du-rail': { comptage: pageComptageAventuriers, detail: detailAventuriers },
+  'les-aventuriers-du-rail-europe': { comptage: pageComptageAventuriers, detail: detailAventuriers },
+  'les-aventuriers-du-rail-scandinavie': { comptage: pageComptageAventuriers, detail: detailAventuriers },
+  citadelles: { comptage: pageComptageCitadelles, detail: detailCitadelles },
+  dominion: { comptage: pageComptageDominion, detail: detailDominion },
 };
 
 const partieAbsente = (id) => ({

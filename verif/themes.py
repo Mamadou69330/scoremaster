@@ -13,7 +13,7 @@ CAP = '/home/claude/verif/captures/'
 erreurs, sons = [], []
 
 ESSAIS = {  # retouches du catalogue pour l'essai : cinq courses à 3 points, une scène chacune
-    'les-aventuriers-du-rail': {'fond': '#1F3F6B', 'accent': '#F2C14E', 'police': 'alfa-slab', 'motif': 'rails', 'fete': 'train'},
+    'colt-express': {'fond': '#1F3F6B', 'accent': '#F2C14E', 'police': 'alfa-slab', 'motif': 'rails', 'fete': 'train'},  # Les Aventuriers du Rail jusqu'au lot D, qui lui a donné son écran
     'abyss': {'fond': '#0E3A4A', 'accent': '#7FE0D8', 'police': 'almendra', 'motif': 'vagues', 'fete': 'navire'},
     'wyrmspan': {'fond': '#3A2A5E', 'accent': '#F0A83A', 'police': 'playfair', 'motif': 'oiseaux', 'fete': 'envol'},
     'splendor': {'fond': '#5A1F2A', 'accent': '#F2C14E', 'police': 'playfair', 'motif': 'pieces', 'fete': 'pieces'},
@@ -107,7 +107,7 @@ def principal():
     # ——— Catalogue retouché : scènes de fête et nombre de manches ———
     page.route('**/donnees/catalogue.json', retoucher)
     page.goto(URL); page.wait_for_selector('.tuile')
-    for recherche, police, scene in [('Aventuriers du Rail', 'Alfa Slab One', 'train'), ('Abyss', 'Almendra', 'navire'), ('Wyrmspan', 'Playfair Display', 'envol'),
+    for recherche, police, scene in [('Colt Express', 'Alfa Slab One', 'train'), ('Abyss', 'Almendra', 'navire'), ('Wyrmspan', 'Playfair Display', 'envol'),
                                      ('Splendor', 'Playfair Display', 'pieces'), ('Cascadia', 'Bricolage Grotesque', 'feuilles'), ('Terraforming', 'Orbitron', 'confettis')]:
         ouvrir(page, recherche, ['Ana', 'Hugo']); commencer(page)
         theme_pose(page, recherche, police)

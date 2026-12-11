@@ -1038,3 +1038,261 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .jeu-scout .pave-plis button { height: 37px; }
   .sc-case .num { height: 38px; font-size: 20px; }
 }
+
+/* Étape 7, lot D : jeux de plateau à décompte final (7 Wonders, Kingdomino, Les Aventuriers du Rail, Citadelles, Dominion).
+   Maquettes acceptées par Yanis le 11 décembre 2026. Préfixes : « ld- » (ce que ces écrans partagent), « sw- » (7 Wonders),
+   « kd- », « ar- », « ci- », « dm- ». Les couleurs fixes sont vérifiées dans tests/lot-d.test.js (mêmes valeurs dans
+   js/jeux/themes.js). Les onglets de joueurs et les fiches du détail viennent du lot C. Ce qui dépend de la hauteur de
+   l'écran (cartouches, cases, tuiles) se resserre de lui-même : l'encoche et la barre du bas prennent 80 px sur un iPhone. */
+:root[data-jeu="7-wonders"], :root[data-jeu="kingdomino"], :root[data-jeu^="les-aventuriers-du-rail"], :root[data-jeu="citadelles"], :root[data-jeu="dominion"] { --rayon-cadre: 12px; --rayon-touche: 8px; --rayon-bouton: 10px; }
+:root[data-jeu="7-wonders"] .entete-jeu .titre { font-size: 28px; font-variant-numeric: lining-nums; }
+:root[data-jeu="kingdomino"] .entete-jeu .titre { font-size: 29px; }
+:root[data-jeu^="les-aventuriers-du-rail"] .entete-jeu .titre, :root[data-jeu^="les-aventuriers-du-rail"] .entete-jeu .titre.long { font-size: 21px; }
+/* Europe et Scandinavie : le nom de la boîte passe sur une seconde ligne. */
+:root[data-jeu="les-aventuriers-du-rail-europe"] .entete-jeu .titre, :root[data-jeu="les-aventuriers-du-rail-europe"] .entete-jeu .titre.long,
+:root[data-jeu="les-aventuriers-du-rail-scandinavie"] .entete-jeu .titre, :root[data-jeu="les-aventuriers-du-rail-scandinavie"] .entete-jeu .titre.long { font-size: 17px; line-height: 21px; white-space: normal; text-wrap: balance; }
+:root[data-jeu="citadelles"] .entete-jeu .titre, :root[data-jeu="dominion"] .entete-jeu .titre { font-size: 31px; }
+:root[data-jeu="7-wonders"] .bouton-contour, :root[data-jeu="7-wonders"] .bouton-danger, :root[data-jeu="kingdomino"] .bouton-contour, :root[data-jeu="kingdomino"] .bouton-danger,
+:root[data-jeu^="les-aventuriers-du-rail"] .bouton-contour, :root[data-jeu^="les-aventuriers-du-rail"] .bouton-danger, :root[data-jeu="citadelles"] .bouton-contour, :root[data-jeu="citadelles"] .bouton-danger,
+:root[data-jeu="dominion"] .bouton-contour, :root[data-jeu="dominion"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+
+/* Ce que le lot partage : corps de l'écran, consigne, boutons - et +, rangs à libellé. */
+.jeu-7w .barre-action .bouton-contour, .jeu-kingdomino .barre-action .bouton-contour, .jeu-aventuriers .barre-action .bouton-contour, .jeu-citadelles .barre-action .bouton-contour, .jeu-dominion .barre-action .bouton-contour { flex-basis: 42%; padding: 0 6px; white-space: nowrap; }
+.ld-corps { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 16px; overflow: hidden; }
+.ld-consigne { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 4px 8px; font-size: 13px; line-height: 18px; color: var(--second); white-space: nowrap; }
+.ld-consigne > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ld-titre { font-size: 15px; font-weight: 700; color: var(--texte); }
+.ld-pas-a-pas { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.ld-pas { width: 44px; height: 44px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; }
+.ld-pas:active { background: var(--filet); }
+.ld-nombre { min-width: 44px; text-align: center; font-family: var(--titre); font-size: 22px; font-weight: 700; line-height: 1; }
+.ld-rang { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; border-top: 1px solid var(--filet); border-top: 1px solid color-mix(in srgb, var(--filet) 55%, transparent); }
+.ld-libelle { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 16px; font-weight: 700; text-align: left; }
+.ld-sous { font-size: 12.5px; font-weight: 500; color: var(--second); }
+
+/* 7 Wonders : « Carnet antique » : un cartouche par ligne du carnet, puis le pavé ou les quatre compteurs de la science. */
+.jeu-7w { --sw-zone: 268px; }
+.sw-corps { padding-bottom: 8px; }
+.sw-carnet { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rangs), minmax(0, 46px)); gap: 6px; }
+.sw-ligne { min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0 10px 0 6px; border-radius: 10px; background: var(--surface); text-align: left; }
+.sw-ligne.actif { box-shadow: inset 0 0 0 2px var(--or); }
+.sw-pastille { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--c); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.sw-pastille[data-ligne="militaire"] { --c: #C8352B; }
+.sw-pastille[data-ligne="tresor"] { --c: #A9791F; }
+.sw-pastille[data-ligne="merveille"] { --c: #9A7446; }
+.sw-pastille[data-ligne="civil"] { --c: #2F6FD0; }
+.sw-pastille[data-ligne="commerce"] { --c: #B07F14; }
+.sw-pastille[data-ligne="science"] { --c: #2F8F4E; }
+.sw-pastille[data-ligne="guildes"] { --c: #8250B8; }
+.sw-pastille[data-ligne="leaders"] { --c: #6F7B8B; }
+.sw-pastille[data-ligne="cities"] { --c: #0C0F14; box-shadow: inset 0 0 0 1.5px var(--second); }
+.sw-pastille[data-ligne="armada"] { --c: #1C7F8C; }
+.sw-texte { min-width: 0; display: flex; flex-direction: column; }
+.sw-nom { font-size: 14px; font-weight: 700; line-height: 17px; }
+.sw-precision { max-width: 100%; font-size: 11.5px; line-height: 14px; color: var(--second); }
+.sw-valeur { font-family: var(--titre); font-size: 22px; font-weight: 700; line-height: 1; }
+.sw-ligne.vide-7w .sw-valeur { color: var(--second); }
+.sw-zone { flex: none; height: var(--sw-zone); display: flex; flex-direction: column; justify-content: flex-end; }
+.sw-science { margin: 0 16px 6px; padding: 8px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; gap: 6px; }
+.sw-symbole { height: 44px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.sw-nom-symbole { font-size: 16px; font-weight: 600; }
+.sw-calcul { min-height: 40px; padding-top: 6px; border-top: 1px solid var(--filet); border-top: 1px solid color-mix(in srgb, var(--filet) 55%, transparent); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; line-height: 16px; color: var(--second); }
+.sw-total-science { font-family: var(--titre-jeu); font-variant-numeric: lining-nums; font-size: 28px; font-weight: 700; line-height: 1; color: var(--or); }
+.sw-aide { margin: 0; padding: 0 20px 6px; text-align: center; font-size: 13px; line-height: 18px; color: var(--second); }
+.sw-champs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 0 16px 2px; }
+.sw-champ { height: 44px; padding: 0 14px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; }
+.sw-champ .num { font-family: var(--titre); font-size: 20px; }
+.sw-champ.actif { background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); }
+.sw-lignes-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }
+.sw-lignes-detail > div { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 7px; font-size: 13.5px; }
+.sw-lignes-detail .sw-pastille { width: 22px; height: 22px; border-radius: 6px; }
+.sw-lignes-detail .sw-pastille svg { width: 14px; height: 14px; }
+.sw-lignes-detail .sw-nom { font-size: 13.5px; font-weight: 600; }
+.sw-lignes-detail .num { font-weight: 700; }
+
+/* Kingdomino : « Royaume » : la grille à peindre, six pinceaux de terrain, trois outils, puis les domaines trouvés. */
+.jeu-kingdomino { --kd-max: 56px; --kd-bord: 8px; --kd-joint: 4px; }
+.jeu-kingdomino.duel { --kd-max: 40px; }
+.kd-corps { padding-bottom: 8px; }
+.kd-cadre { flex: 0 1 calc(var(--taille) * var(--kd-max) + (var(--taille) - 1) * var(--kd-joint) + 2 * var(--kd-bord)); min-height: 0; container-type: size; display: flex; justify-content: center; }
+.kd-grille { --kd-case: min(var(--kd-max), calc((100cqh - 2 * var(--kd-bord) - (var(--taille) - 1) * var(--kd-joint)) / var(--taille))); align-self: flex-start; display: grid; grid-template-columns: repeat(var(--taille), var(--kd-case)); grid-auto-rows: var(--kd-case); gap: var(--kd-joint); padding: var(--kd-bord); border-radius: 14px; background: var(--surface); touch-action: none; -webkit-user-select: none; user-select: none; }
+@supports not (height: 1cqh) {
+  .kd-cadre { flex: none; }
+  .kd-grille { --kd-case: min(var(--kd-max), calc((100dvh - var(--haut) - var(--bas) - 500px) / var(--taille))); }
+}
+.kd-case { box-sizing: border-box; min-width: 0; border-radius: 8px; padding: 3px 4px; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: flex-end; gap: 1px; background: var(--fond); }
+.kd-case[data-terrain="B"], .kd-pinceau[data-terrain="B"] .kd-pastille, .kd-point[data-terrain="B"] { background: #F2C230; }
+.kd-case[data-terrain="F"], .kd-pinceau[data-terrain="F"] .kd-pastille, .kd-point[data-terrain="F"] { background: #2F7D3B; }
+.kd-case[data-terrain="L"], .kd-pinceau[data-terrain="L"] .kd-pastille, .kd-point[data-terrain="L"] { background: #3D8FE0; }
+.kd-case[data-terrain="P"], .kd-pinceau[data-terrain="P"] .kd-pastille, .kd-point[data-terrain="P"] { background: #9CCB4A; }
+.kd-case[data-terrain="M"], .kd-pinceau[data-terrain="M"] .kd-pastille, .kd-point[data-terrain="M"] { background: #B9A88A; }
+.kd-case[data-terrain="N"], .kd-pinceau[data-terrain="N"] .kd-pastille, .kd-point[data-terrain="N"] { background: #7A7282; }
+.kd-case:not([data-terrain="vide"]) { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.14); }
+.kd-case[data-terrain="chateau"] { background: #FFF6E6; color: #2E2148; align-content: center; justify-content: center; padding: 0; }
+.kd-case[data-terrain="chateau"] svg { width: 62%; height: 62%; }
+.kd-couronne { fill: #FFD84A; stroke: #3A2600; stroke-width: 1.8; stroke-linejoin: round; }
+.jeu-kingdomino.duel .kd-case { padding: 2px; border-radius: 6px; }
+.jeu-kingdomino.duel .kd-case .kd-couronne { width: 11px; height: 11px; }
+.kd-pinceaux { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.kd-pinceau { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; line-height: 16px; }
+.kd-pastille { width: 100%; height: 34px; border-radius: 8px; }
+.kd-pinceau[aria-pressed="true"] .kd-pastille { box-shadow: 0 0 0 2px var(--fond), 0 0 0 4.5px var(--or); }
+.kd-outils { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.kd-outil { height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 15px; font-weight: 600; }
+.kd-outil[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); }
+.kd-domaines { flex: none; height: 62px; margin-top: 10px; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 6px 5px; font-size: 13px; }
+/* Grand Duel : les domaines tiennent sur une ligne qui défile, pour laisser la place aux 49 cases. */
+.jeu-kingdomino.duel .kd-domaines { height: 28px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+.kd-domaines > * { flex: none; }
+.kd-somme { height: 28px; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; margin-right: 2px; white-space: nowrap; }
+.kd-somme .num { font-family: var(--titre); font-size: 17px; }
+.kd-domaine { height: 28px; padding: 0 8px 0 6px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.kd-point { width: 10px; height: 10px; border-radius: 3px; }
+.kd-bonus { flex: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.kd-bonus:empty { display: none; }
+.kd-puce { height: 28px; padding: 0 12px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; color: var(--second); white-space: nowrap; }
+.kd-puce.acquis { background: var(--plein); color: var(--sur-plein); box-shadow: none; font-weight: 700; }
+.kd-grille.mini { --kd-case: 22px; align-self: flex-start; gap: 2px; padding: 4px; border-radius: 8px; background: var(--fond); touch-action: auto; }
+.kd-grille.mini .kd-case { padding: 1px; border-radius: 4px; box-shadow: none; }
+.kd-grille.mini .kd-case[data-terrain="vide"] { background: var(--surface); }
+.detail-kd.duel .kd-grille.mini { --kd-case: 17px; }
+.detail-kd.duel .kd-grille.mini .kd-couronne { width: 6px; height: 6px; }
+
+/* Les Aventuriers du Rail : « Billet de train » : une feuille de papier (piste, billets en talons, bonus), puis le pavé. */
+.ar-corps { overflow-y: auto; padding-top: 10px; padding-bottom: 6px; }
+.ar-feuille { flex: none; border-radius: 14px; background: #F7EBD0; color: #2A2118; display: flex; flex-direction: column; }
+.ar-feuille .ld-sous { color: #6A5A43; }
+.ar-rang { padding: 9px 14px 11px; border-bottom: 1.5px dashed #C9B48A; text-align: left; }
+.ar-rang:last-child { border-bottom: 0; }
+.ar-rang.ar-bonus:empty { display: none; }
+.ar-piste { margin: 4px 4px 0; padding: 7px 12px; min-height: 56px; border-radius: 11px; border-bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 5.5px 0 -4px #C9B48A; }
+.ar-piste.actif { background: #FFFDF4; box-shadow: inset 0 0 0 2.5px #2A2118; }
+.ar-gros { font-family: var(--titre); font-size: 26px; font-weight: 700; line-height: 1; }
+.ar-gros.reussis { color: #1F6B3A; }
+.ar-gros.rates { color: #A3231A; }
+.ar-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ar-titre { font-size: 16px; font-weight: 700; }
+.ar-talons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ar-talon { box-sizing: border-box; height: 44px; min-width: 58px; padding: 0 10px 0 12px; border-radius: 6px; border-left: 3px dotted #C9B48A; background: #FFFDF4; box-shadow: inset 0 0 0 1px #C9B48A; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 20px; font-weight: 700; line-height: 1; color: #2A2118; }
+.ar-talon.reussis { color: #1F6B3A; }
+.ar-talon.rates { color: #A3231A; }
+.ar-talon.actif { box-shadow: inset 0 0 0 2.5px #2A2118; }
+.ar-ajout { width: 50px; height: 44px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px #2A2118; display: flex; align-items: center; justify-content: center; }
+.ar-ajout:active, .ar-talon:active { background: #C9B48A; }
+.ar-bonus { display: flex; flex-direction: column; gap: 8px; }
+.ar-ligne-bonus { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ar-interrupteur { flex: none; height: 44px; min-width: 108px; padding: 0 16px 0 5px; border-radius: 22px; background: #C9B48A; color: #2A2118; display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--titre); font-size: 18px; font-weight: 700; }
+.ar-interrupteur[aria-checked="true"] { flex-direction: row; padding: 0 5px 0 16px; background: #1F6B3A; color: #FFFFFF; }
+.ar-bouton { width: 34px; height: 34px; border-radius: 50%; background: #FFFDF4; }
+.ar-gares { flex: none; display: inline-flex; gap: 4px; }
+.ar-gares button { width: 44px; height: 44px; border-radius: 8px; text-align: center; box-shadow: inset 0 0 0 1.5px #C9B48A; font-family: var(--titre); font-size: 20px; font-weight: 700; }
+.ar-gares button[aria-pressed="true"] { background: #2A2118; color: #F7EBD0; box-shadow: none; }
+.jeu-aventuriers .pave button { background: #F7EBD0; color: #2A2118; }
+.jeu-aventuriers .pave button:active { background: #C9B48A; }
+.jeu-aventuriers .pave button.outil-pave { background: transparent; color: var(--texte); }
+/* Europe a un rang de plus (les gares) : la feuille et le pavé se resserrent pour tout montrer sans défiler. */
+.jeu-aventuriers.avec-gares .ar-rang { padding: 6px 14px 8px; }
+.jeu-aventuriers.avec-gares .ar-piste { padding: 5px 12px; min-height: 52px; }
+.jeu-aventuriers.avec-gares .ar-talons { margin-top: 6px; }
+.jeu-aventuriers.avec-gares .ar-bonus { gap: 4px; }
+.jeu-aventuriers.avec-gares .pave-plis button { height: 40px; }
+.ar-recompte { display: flex; flex-direction: column; }
+.ar-recompte .aide { margin: 0 0 6px; }
+.ar-route { min-height: 50px; display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 10px; }
+.ar-longueur { font-size: 15px; font-weight: 600; }
+.ar-longueur .num { font-family: var(--titre); font-size: 20px; font-weight: 700; }
+.ar-longueur small { display: block; font-size: 12.5px; font-weight: 500; color: var(--second); }
+.ar-points-routes { text-align: right; font-family: var(--titre); font-size: 18px; font-weight: 700; }
+.ar-total-routes { margin-top: 6px; padding: 12px 0; border-top: 1px solid var(--filet); display: flex; align-items: baseline; justify-content: space-between; font-size: 16px; font-weight: 700; }
+.ar-total-routes .num { font-family: var(--titre); font-size: 24px; }
+.detail-ar .ar-talons { margin-top: 0; gap: 4px; }
+.detail-ar .ar-talon { height: 30px; min-width: 44px; padding: 0 8px 0 9px; font-size: 15px; }
+
+/* Citadelles : « Cité » : les quartiers en cartes, une couleur puis un coût pour en ajouter, et trois rangs de bonus. */
+.jeu-citadelles [data-type="noble"] { --c: #E9B949; }
+.jeu-citadelles [data-type="religieux"] { --c: #5B9BEA; }
+.jeu-citadelles [data-type="marchand"] { --c: #58B36A; }
+.jeu-citadelles [data-type="militaire"] { --c: #E2604E; }
+.jeu-citadelles [data-type="merveille"] { --c: #B07AE0; }
+.ci-corps { padding-bottom: 6px; }
+.ci-cite { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: var(--ci-carte, 66px); gap: 5px; }
+.ci-carte { box-sizing: border-box; min-width: 0; border-radius: 8px; background: var(--c); box-shadow: inset 0 -14px 0 rgba(0, 0, 0, 0.16); display: flex; justify-content: center; padding-top: 6px; }
+.ci-carte.vide-ci { background: transparent; box-shadow: none; border: 1.5px dashed var(--filet); }
+.ci-piece { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #F6D46B; box-shadow: inset 0 0 0 2px #B9851A; color: #241703; display: flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 16px; font-weight: 700; line-height: 1; }
+.ci-piece.grande { width: 36px; height: 36px; font-size: 20px; }
+.ci-types { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ci-type { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; line-height: 16px; }
+.ci-pastille { width: 100%; height: 38px; border-radius: 8px; background: var(--c); }
+.ci-type[aria-pressed="true"] .ci-pastille { box-shadow: 0 0 0 2px var(--fond), 0 0 0 4.5px var(--or); }
+.ci-couts { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.ci-cout { height: 48px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; }
+.ci-cout:active { background: var(--filet); }
+.ci-rangs { flex: none; margin-top: 10px; }
+.ci-bonus { font-family: var(--titre); font-size: 22px; font-weight: 700; line-height: 1; color: var(--second); }
+.ci-bonus.acquis { color: var(--or); }
+.ci-segments { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.ci-segments button { height: 44px; min-width: 56px; padding: 0 12px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.ci-segments button[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.ci-cite.mini { display: flex; flex-wrap: wrap; gap: 4px; }
+.ci-cite.mini .ci-carte { width: 30px; height: 40px; padding-top: 4px; border-radius: 6px; box-shadow: inset 0 -9px 0 rgba(0, 0, 0, 0.16); }
+.ci-cite.mini .ci-piece { width: 22px; height: 22px; font-size: 13px; }
+
+/* Dominion : « Cartes Victoire » : une tuile par carte à points, coiffée du liseré de son type, puis le pavé. */
+.dm-corps { padding-bottom: 6px; }
+.dm-tuiles { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(var(--rangs), minmax(0, 80px)); gap: 6px; }
+.dm-tuile { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 8px; background: var(--surface); padding: 11px 7px 6px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.dm-tuile.actif::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--or); pointer-events: none; }
+.dm-lisere { position: absolute; inset: 0 0 auto 0; height: 7px; display: flex; }
+.dm-lisere > span { flex: 1; background: var(--c); }
+.dm-lisere [data-type="victoire"] { --c: #63B06A; }
+.dm-lisere [data-type="malediction"] { --c: #B08AE0; }
+.dm-lisere [data-type="tresor"] { --c: #E8C24E; }
+.dm-lisere [data-type="action"] { --c: #EDE6D2; }
+.dm-lisere [data-type="deck"] { --c: #8FA89A; }
+.dm-lisere [data-type="jetons"] { --c: #E8B84A; }
+.dm-nom { max-width: 100%; font-size: 12.5px; font-weight: 700; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-regle { max-width: 100%; font-size: 10.5px; line-height: 13px; color: var(--second); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-nombre { margin-top: auto; font-family: var(--titre); font-size: 24px; font-weight: 700; line-height: 1; }
+.dm-tuile.sans-carte .dm-nombre { opacity: 0.55; }
+.dm-points { position: absolute; right: 5px; bottom: 6px; min-width: 22px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--fond); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; line-height: 1; }
+.dm-lignes { display: flex; flex-direction: column; gap: 5px; }
+.dm-lignes > div { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
+.dm-lignes .dm-lisere { position: static; width: 14px; height: 14px; border-radius: 4px; overflow: hidden; }
+.dm-lignes .dm-nom { font-size: 14px; font-weight: 600; }
+.dm-lignes .num { font-weight: 700; }
+
+/* Lot D sur un écran étroit : le libellé « Symbole au choix » reste sur une ligne. */
+@media (max-width: 380px) {
+  .sw-nom-symbole { font-size: 15px; white-space: nowrap; }
+  .sw-symbole { gap: 8px; }
+  .sw-symbole .ld-nombre { min-width: 34px; }
+}
+
+/* Lot D sur un petit écran (iPhone SE) : on resserre ce qui n'est pas calculé. */
+@media (max-height: 700px) {
+  .ld-consigne { padding: 6px 4px 5px; }
+  .ld-consigne > :last-child { display: none; }
+  .ci-corps .ld-consigne > :last-child { display: inline; }
+  .ld-rang { min-height: 52px; }
+  .jeu-7w { --sw-zone: 232px; }
+  .sw-science { padding: 5px 12px; gap: 2px; margin-bottom: 4px; }
+  .sw-symbole { height: 42px; }
+  .sw-symbole .ld-pas { height: 40px; }
+  .sw-calcul { min-height: 34px; padding-top: 4px; }
+  .jeu-7w .pave-plis button { height: 40px; }
+  .jeu-kingdomino.duel { --kd-bord: 5px; --kd-joint: 3px; }
+  .jeu-kingdomino.duel .kd-pastille { height: 24px; }
+  .kd-pinceaux { margin-top: 6px; }
+  .kd-pastille { height: 28px; }
+  .kd-outils { margin-top: 6px; }
+  .kd-domaines { height: 28px; margin-top: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+  .kd-bonus { margin-top: 4px; }
+  .jeu-citadelles { --ci-carte: 50px; }
+  .ci-pastille { height: 30px; }
+  .ci-cout { height: 44px; }
+  .ci-rangs { margin-top: 6px; }
+  .jeu-citadelles .ld-sous { display: none; }
+  .dm-tuiles.dense .dm-regle { display: none; }
+  .ar-rang { padding: 6px 14px 8px; }
+  .ar-piste { min-height: 48px; padding: 4px 12px; }
+}

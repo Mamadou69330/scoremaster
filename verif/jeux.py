@@ -185,8 +185,8 @@ def principal():
     assert 'Abandonnée' in histo and 'Château Combo' in histo and 'Skyjo' in histo
     cap(page, 'j17-historique')
 
-    # ——— Un jeu encore au compteur d'essai (Kingdomino, écran sur mesure prévu à l'étape 7 : à remplacer alors) : menu et rappel « aide-mémoire » ———
-    ouvrir_jeu(page, 'kingdomino'); page.get_by_role('button', name='Nouvelle partie').click()
+    # ——— Un jeu encore au compteur d'essai (Qwixx, écran sur mesure prévu au lot B de l'étape 7 : à remplacer alors ; c'était Kingdomino jusqu'au lot D) : menu et rappel « aide-mémoire » ———
+    ouvrir_jeu(page, 'qwixx'); page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Camille', 'Hugo']: page.locator('.puce-joueur', has_text=nom).click()
     page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.score-ligne')
     assert page.evaluate("document.documentElement.dataset.jeu") is None

@@ -20,8 +20,14 @@ import { coloretto } from './coloretto.js';
 import { scout } from './scout.js';
 import { phase10 } from './phase-10.js';
 import { citesPerdues } from './les-cites-perdues.js';
+import { septMerveilles } from './7-wonders.js';
+import { kingdomino } from './kingdomino.js';
+import { BOITES_AVENTURIERS } from './aventuriers-du-rail.js';
+import { citadelles } from './citadelles.js';
+import { dominion } from './dominion.js';
 
-const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues].map((module) => [module.id, module]));
+const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
+  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);
