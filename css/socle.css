@@ -257,3 +257,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 /* Sur un écran de jeu, le bas porte les boutons : le message bref passe en haut. */
 .sans-onglets .message { bottom: auto; top: calc(var(--haut) + 58px); }
+
+/* Option d'un jeu au lancement d'une partie (longueur de la partie au Renard des Bois). */
+.option-jeu .segments button { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.option-jeu .segments small { font-size: 11.5px; font-weight: 500; opacity: 0.8; }

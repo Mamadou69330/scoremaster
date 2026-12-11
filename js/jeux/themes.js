@@ -19,7 +19,38 @@ export const THEMES = {
     titre: "'Grenze Gotisch', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '700',
     fete: 'liesse', // fin de partie : confettis, villageois et châtelains en liesse
   },
+  // « Pavillon noir » : nuit en mer, doublons d'or, rouge du pavillon. Fin de partie : un voilier passe.
+  'skull-king': {
+    jeu: 'skull-king', fond: '#12151C', surface: '#1F2430', filet: '#3B4354', texte: '#F4ECD8', second: '#B7B09D',
+    or: '#F2B632', accent: '#F2B632', plein: '#F2B632', surPlein: '#1A1407', alerte: '#FF8F7A',
+    titre: "'Pirata One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'navire',
+  },
+  // « Grimoire » : violet de nuit, or des étoiles. Fin de partie : feu d'artifice.
+  wizard: {
+    jeu: 'wizard', fond: '#1B1540', surface: '#2B2363', filet: '#4D4499', texte: '#F3EEFF', second: '#C0B8EA',
+    or: '#F6C445', accent: '#F6C445', plein: '#F6C445', surPlein: '#1B1540', alerte: '#FF9DB0',
+    titre: "'Almendra', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'artifice',
+  },
+  // « Conte » : vert de sous-bois, roux du renard. Fin de partie : chute de feuilles.
+  'le-renard-des-bois': {
+    jeu: 'le-renard-des-bois', fond: '#16342E', surface: '#21483F', filet: '#3F6F61', texte: '#F6EEDC', second: '#B9CDC0',
+    or: '#F5A45C', accent: '#F5A45C', plein: '#F08A3C', surPlein: '#1C1206', alerte: '#FFA08F',
+    titre: "'Playfair Display', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'feuilles',
+  },
+  // « Carnet d'expérience » : papier de laboratoire, encre noire, les quatre couleurs du plateau. Fin de partie : confettis.
+  'cat-in-the-box': {
+    jeu: 'cat-in-the-box', clair: true, fond: '#F1EADB', surface: '#FFFDF6', filet: '#CFC3A8', texte: '#1D1B1A', second: '#5C5446',
+    or: '#B3261E', accent: '#B3261E', plein: '#1D1B1A', surPlein: '#FFFDF6', alerte: '#B3261E',
+    titre: "'Kaisei Decol', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'confettis',
+  },
 };
+
+// Les quatre couleurs du plateau de Cat in the Box (rouge, bleu, jaune, vert) : décor de l'écran. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_CAT = ['#D5433B', '#3A6ED4', '#E5B000', '#3F9A60'];
 
 // Cartes de score de Skyjo : [fond, encre], du plus froid au plus chaud, comme les cartes du jeu.
 export const CARTES_SKYJO = [['#3147C9', '#FFFFFF'], ['#8FD3F4', '#10203A'], ['#63D48A', '#10203A'], ['#FFD24A', '#10203A'], ['#F0685A', '#10203A']];

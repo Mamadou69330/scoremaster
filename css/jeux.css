@@ -414,3 +414,309 @@
 .g-palier.atteint { background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); color: var(--texte); font-weight: 700; }
 .g-palier.atteint .num { color: var(--or); }
 .g-detail.g-commun { display: flex; flex-direction: column; }
+
+/* —— Étape 7, lot A : jeux de plis à paris (Skull King, Wizard, Le Renard des Bois, Cat in the Box) ——
+   Maquettes acceptées par Yanis le 11 décembre 2026. Préfixes : « pp- » (ce que Skull King et Wizard partagent),
+   « sk- », « wz- », « rb- », « cb- ». Les chiffres gardent la police commune, sauf au Renard des Bois et à Cat in the Box. */
+@font-face {
+  font-family: 'Pirata One';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('../polices/pirata-one-latin-400-normal.woff2') format('woff2');
+}
+:root[data-jeu="skull-king"] { --rayon-cadre: 10px; --rayon-touche: 8px; --rayon-bouton: 10px; --decor: #1F2430; }
+:root[data-jeu="wizard"] { --rayon-cadre: 14px; --rayon-touche: 14px; --rayon-bouton: 27px; --decor: #241C55; }
+:root[data-jeu="le-renard-des-bois"] { --rayon-cadre: 14px; --rayon-touche: 14px; --rayon-bouton: 14px; }
+:root[data-jeu="cat-in-the-box"] { --rayon-cadre: 8px; --rayon-touche: 8px; --rayon-bouton: 10px; }
+:root[data-jeu="skull-king"] .entete-jeu .titre { font-size: 34px; }
+:root[data-jeu="wizard"] .entete-jeu .titre { font-size: 33px; }
+:root[data-jeu="le-renard-des-bois"] .entete-jeu .titre, :root[data-jeu="le-renard-des-bois"] .entete-jeu .titre.long { font-size: 25px; }
+:root[data-jeu="cat-in-the-box"] .entete-jeu .titre { font-size: 27px; }
+:root[data-jeu="cat-in-the-box"] .bouton-contour, :root[data-jeu="cat-in-the-box"] .bouton-danger, :root[data-jeu="skull-king"] .bouton-contour, :root[data-jeu="skull-king"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.jeu-skull, .jeu-wizard, .jeu-renard, .jeu-cat { position: relative; }
+.jeu-skull > *, .jeu-wizard > *, .jeu-renard > *, .jeu-cat > * { position: relative; }
+.jeu-skull .titre-jeu .num, .jeu-wizard .titre-jeu .num { font-family: var(--titre); font-size: 0.84em; font-weight: 700; }
+.wz-controle.alerte, .sk-controle .alerte, .cb-etat.alerte, .cb-gain.alerte, .cb-pts.alerte { color: var(--alerte); }
+
+/* Pavé sans signe, et bascule « 1 Paris / 2 Plis ». */
+.pave-plis { padding: 6px 16px; }
+.pave-plis button { height: 44px; }
+.pave-plis .double { grid-column: span 2; }
+.pp-bascule { flex: none; align-self: center; display: inline-flex; padding: 2px; border-radius: 15px; box-shadow: inset 0 0 0 1px var(--filet); }
+.pp-bascule button { position: relative; height: 26px; padding: 0 11px; border-radius: 13px; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--second); }
+.pp-bascule button::before { content: ''; position: absolute; inset: -9px -2px; }
+.pp-bascule button[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); }
+.pp-bascule .num { font-family: var(--titre); }
+
+/* Feuille « une case par joueur et par manche » : le pari dans un rond, les plis sur une carte, les points dessous. */
+.pp-case { height: 50px; flex-direction: column; gap: 4px; }
+.pp-duo { display: flex; align-items: center; gap: 5px; }
+.pp-pari, .pp-pli { flex: none; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 15px; line-height: 1; }
+.pp-pari { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--or); color: var(--or); }
+.pp-pli { width: 20px; height: 26px; border-radius: 4px; background: var(--texte); color: var(--fond); }
+.pp-pari.vide { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.pp-pli.vide { background: transparent; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.pp-pari.actif { background: var(--surface); }
+.pp-pari.actif, .pp-pli.actif, .pp-pli.vide.actif { box-shadow: 0 0 0 2px var(--decor, var(--fond)), 0 0 0 4.5px var(--texte); }
+.pp-points { font-family: var(--titre); font-size: 13.5px; font-weight: 700; line-height: 1; color: var(--or); }
+.pp-points.moins { color: var(--alerte); }
+.pp-points.attente { font-family: inherit; font-weight: 500; color: var(--second); }
+.pp-points.avec-bonus::after { content: ''; display: inline-block; width: 4px; height: 4px; margin-left: 2px; border-radius: 50%; background: currentColor; vertical-align: 6px; }
+.pp-legende { flex: none; margin: 0; padding-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; font-size: 12.5px; font-weight: 600; color: var(--second); }
+.pp-legende > span { display: inline-flex; align-items: center; gap: 6px; }
+.pp-legende .pp-points { font-size: 12.5px; }
+.fs-total.en-tete { color: var(--or); }
+.serre .pp-pari { width: 22px; height: 22px; font-size: 13px; }
+.serre .pp-pli { width: 17px; height: 22px; font-size: 13px; }
+.serre .pp-duo { gap: 3px; }
+.serre .pp-points { font-size: 12px; }
+.pp-legende .pp-pari, .serre .pp-legende .pp-pari { width: 14px; height: 14px; }
+.pp-legende .pp-pli, .serre .pp-legende .pp-pli { width: 11px; height: 14px; border-radius: 3px; }
+.detail-plis, .detail-cat { display: flex; flex-direction: column; }
+.detail-plis .fs-rangs, .detail-cat .fs-rangs { overflow: visible; }
+.detail-plis .pp-legende { padding-top: 10px; justify-content: flex-start; }
+
+/* Wizard, « Grimoire » : quelques étoiles derrière le titre, les quatre couleurs du jeu dessous. */
+.wz-ciel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--or); }
+.wz-ciel svg { position: absolute; fill: currentColor; stroke: none; }
+.wz-ciel svg:nth-child(1) { left: 22px; top: calc(var(--haut) + 46px); width: 12px; opacity: 0.5; }
+.wz-ciel svg:nth-child(2) { left: 66px; top: calc(var(--haut) + 10px); width: 8px; opacity: 0.4; }
+.wz-ciel svg:nth-child(3) { left: 104px; top: calc(var(--haut) + 42px); width: 6px; opacity: 0.35; }
+.wz-ciel svg:nth-child(4) { right: 80px; top: calc(var(--haut) + 8px); width: 10px; opacity: 0.45; }
+.wz-ciel svg:nth-child(5) { right: 45px; top: calc(var(--haut) + 44px); width: 7px; opacity: 0.35; }
+.wz-ciel svg:nth-child(6) { right: 105px; top: calc(var(--haut) + 40px); width: 13px; opacity: 0.55; }
+.wz-tranche span:nth-child(1) { background: #4C8DF0; }
+.wz-tranche span:nth-child(2) { background: #E8554E; }
+.wz-tranche span:nth-child(3) { background: #4CBF7A; }
+.wz-tranche span:nth-child(4) { background: #F6C445; }
+.jeu-wizard .sous-titre-jeu .titre-jeu { font-size: 22px; }
+
+/* Skull King, « Pavillon noir » : une piste de dix doublons, un rang par joueur, les bonus en jetons à compteur. */
+.sk-pavillon { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sk-pavillon span { position: absolute; border-radius: 10px; }
+.sk-pavillon span:nth-child(1) { left: -40px; top: calc(var(--haut) - 80px); width: 200px; height: 150px; background: #C8352B; opacity: 0.2; transform: rotate(-16deg); }
+.sk-pavillon span:nth-child(2) { right: -60px; top: calc(var(--haut) - 66px); width: 190px; height: 120px; background: var(--or); opacity: 0.08; transform: rotate(18deg); }
+.sk-piste { flex: none; display: flex; justify-content: center; padding: 0 12px; }
+.sk-doublon { flex: 0 1 34px; min-width: 0; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.sk-doublon .num { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 12.5px; line-height: 1; color: var(--second); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.sk-doublon.jouee .num { background: var(--or); color: #1A1407; box-shadow: none; }
+.sk-doublon.vue .num { background: var(--fond); color: var(--or); box-shadow: 0 0 0 2px var(--or); }
+.sk-doublon.jouee.vue .num { background: var(--or); color: #1A1407; box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--texte); }
+.jeu-skull .sous-titre-jeu { padding-top: 0; align-items: center; }
+.jeu-skull .sous-titre-jeu .titre-jeu { font-size: 24px; }
+.sk-table { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sk-colonnes, .sk-rang { display: grid; grid-template-columns: minmax(0, 1fr) 54px 54px 58px 60px; align-items: center; padding: 0 16px; }
+.sk-colonnes { flex: none; align-items: end; padding-bottom: 5px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--second); text-align: center; }
+.sk-colonnes span:last-child { text-align: right; padding-right: 4px; }
+.sk-rangs { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; border-bottom: 1px solid var(--filet); }
+.sk-rangs::-webkit-scrollbar { display: none; }
+.sk-rang { height: 58px; border-top: 1px solid var(--filet); }
+.sk-rang.actif { background: var(--surface); }
+.sk-joueur { min-width: 0; height: 100%; display: flex; align-items: center; gap: 9px; text-align: left; }
+.sk-nom { min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 15.5px; font-weight: 600; }
+.sk-precision { font-size: 11.5px; font-weight: 600; color: var(--or); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-precision.perdu { color: var(--second); }
+.sk-jeton { height: 100%; display: flex; align-items: center; justify-content: center; }
+.sk-pari, .sk-pli { display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 21px; line-height: 1; color: #1A1407; }
+.sk-pari { --relief: inset 0 0 0 2px #C98F14, inset 0 0 0 4px var(--or), inset 0 0 0 5px rgba(26, 20, 7, 0.28); width: 40px; height: 40px; border-radius: 50%; background: var(--or); box-shadow: var(--relief); }
+.sk-pli { --relief: inset 0 0 0 1.5px #CDBF9C; width: 32px; height: 42px; border-radius: 6px; background: var(--texte); box-shadow: var(--relief); }
+.sk-pari.vide, .sk-pli.vide { --relief: inset 0 0 0 1.5px var(--filet); background: transparent; }
+.sk-jeton.actif .sk-pari, .sk-jeton.actif .sk-pli { box-shadow: var(--relief), 0 0 0 2px var(--surface), 0 0 0 4.5px var(--texte); }
+.sk-points { text-align: center; font-family: var(--titre); font-weight: 700; font-size: 17px; color: #7FDDB0; }
+.sk-points.moins { color: var(--alerte); }
+.sk-points.attente { font-family: inherit; font-weight: 500; color: var(--second); }
+.sk-total { text-align: right; padding-right: 4px; font-family: var(--titre); font-weight: 700; font-size: 26px; line-height: 1; }
+.sk-controle { flex: none; padding: 7px 20px 0; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--second); }
+.sk-bonus { flex: none; padding: 4px 16px 6px; display: flex; flex-direction: column; gap: 9px; }
+.sk-bonus-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 19px; }
+.sk-bonus-titre { font-size: 13.5px; font-weight: 600; color: var(--second); }
+.sk-bonus-total { font-family: var(--titre); font-size: 15px; font-weight: 700; color: var(--or); }
+.sk-bonus-total.perdu { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--second); }
+.sk-jetons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.sk-bonus.en-retrait .sk-jetons { opacity: 0.4; }
+.sk-prise { position: relative; min-width: 0; height: 64px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.sk-prise.prise { background: var(--or); color: #1A1407; box-shadow: none; }
+.sk-prise svg { display: block; }
+.sk-prise-nom { font-size: 11px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.sk-prise-points { font-family: var(--titre); font-size: 11.5px; font-weight: 700; opacity: 0.85; }
+.sk-fois { position: absolute; top: -7px; right: -5px; height: 22px; padding: 0 5px; border-radius: 11px; background: #C8352B; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 12.5px; font-weight: 700; box-shadow: 0 0 0 2px var(--fond); }
+.sk-carte14 { width: 20px; height: 24px; border-radius: 4px; background: #F4ECD8; color: #1A1407; box-shadow: inset 0 0 0 1.2px #CDBF9C; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-weight: 700; font-size: 11.5px; line-height: 1; }
+.sk-carte14.noir { background: #0B0D12; color: #F2B632; box-shadow: inset 0 0 0 1.2px #59617A; }
+:root[data-jeu="skull-king"] .pave button { box-shadow: inset 0 -2px 0 #151922; }
+:root[data-jeu="skull-king"] .pave button.outil-pave { box-shadow: inset 0 0 0 1px var(--filet); }
+.jeu-skull.serre .sk-rang { height: 48px; }
+.jeu-skull.serre .sk-pari { width: 34px; height: 34px; font-size: 18px; }
+.jeu-skull.serre .sk-pli { width: 27px; height: 36px; font-size: 18px; }
+.jeu-skull.serre .sk-total { font-size: 22px; }
+/* À cinq joueurs et plus, les jetons de bonus ne prennent leur place qu'au moment des plis : les rangs en profitent. */
+.jeu-skull.serre .sk-bonus.en-retrait .sk-jetons { display: none; }
+
+/* Le Renard des Bois, « Conte » : deux panneaux de score, une bande de 13 cartes à partager, trois 7 à attribuer. */
+.rb-sapins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.rb-sapins span { position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent transparent #1E453C; }
+.rb-sapins span:nth-child(1) { left: -6px; top: calc(var(--haut) - 16px); border-width: 0 27px 74px; }
+.rb-sapins span:nth-child(2) { left: 30px; top: calc(var(--haut) + 6px); border-width: 0 19px 52px; opacity: 0.8; }
+.rb-sapins span:nth-child(3) { right: 32px; top: calc(var(--haut) + 2px); border-width: 0 20px 56px; opacity: 0.8; }
+.rb-sapins span:nth-child(4) { right: -14px; top: calc(var(--haut) - 20px); border-width: 0 28px 78px; }
+.rb-trio { flex: none; display: flex; justify-content: center; gap: 14px; padding-bottom: 12px; color: var(--accent); }
+.rb-panneaux { flex: none; padding: 2px 16px 0; display: flex; gap: 10px; }
+.rb-panneau { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.rb-qui { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.rb-score { display: flex; align-items: baseline; gap: 6px; }
+.rb-panneau.droite .rb-qui, .rb-panneau.droite .rb-score { flex-direction: row-reverse; }
+.rb-nom { font-size: 15.5px; font-weight: 600; }
+.rb-vide { flex: 1; }
+.rb-gain { flex: none; height: 24px; padding: 0 8px; border-radius: 12px; background: var(--accent); color: #1C1206; display: inline-flex; align-items: center; font-family: var(--titre); font-size: 13.5px; font-weight: 700; }
+.rb-gain[hidden] { display: none; }
+.rb-total { font-family: var(--titre-jeu); font-variant-numeric: lining-nums; font-weight: 700; font-size: 46px; line-height: 44px; }
+.rb-sur { font-size: 13px; font-weight: 600; color: var(--second); }
+.rb-jauge { height: 6px; border-radius: 3px; background: var(--fond); overflow: hidden; display: flex; }
+.rb-panneau.droite .rb-jauge { justify-content: flex-end; }
+.rb-jauge span { border-radius: 3px; transition: width 0.3s ease; }
+.rb-reste { font-size: 12.5px; font-weight: 600; color: var(--second); }
+.rb-panneau.droite .rb-reste { text-align: right; }
+.rb-partage { flex: none; padding: 12px 16px 0; display: flex; flex-direction: column; gap: 9px; }
+.rb-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.rb-manche { font-variant-numeric: lining-nums; font-size: 21px; line-height: 24px; color: var(--accent); white-space: nowrap; }
+.rb-consigne, .rb-question { font-size: 13.5px; font-weight: 600; color: var(--second); }
+.rb-consigne { font-size: 13px; text-align: right; }
+.rb-bande { display: flex; gap: 4px; touch-action: none; -webkit-user-select: none; user-select: none; border-radius: 6px; }
+.rb-bande:focus-visible { outline: 2px solid var(--texte); outline-offset: 5px; }
+.rb-bande span { flex: 1; height: 48px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--filet); pointer-events: none; }
+.rb-bande span.a { background: var(--a); box-shadow: none; }
+.rb-bande span.b { background: var(--b); box-shadow: none; }
+.rb-bande span.bord { box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--texte); }
+.rb-parts { display: flex; justify-content: space-between; align-items: flex-start; min-height: 41px; }
+.rb-part { display: flex; flex-direction: column; gap: 1px; }
+.rb-part.droite { text-align: right; align-items: flex-end; }
+.rb-plis { font-family: var(--titre-jeu); font-variant-numeric: lining-nums; font-weight: 700; font-size: 20px; line-height: 22px; }
+.rb-palier { font-size: 13.5px; font-weight: 600; color: var(--second); }
+.rb-plus { display: flex; justify-content: space-between; }
+.rb-un { height: 44px; padding: 0 14px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.rb-septs { flex: none; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 9px; }
+.rb-sept { display: flex; gap: 8px; }
+.rb-tuile { flex: 1; min-width: 0; height: 84px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.rb-tuile.a { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--a); }
+.rb-tuile.b { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--b); }
+.rb-sept-haut { display: inline-flex; align-items: center; gap: 7px; color: var(--second); }
+.rb-tuile.a .rb-sept-haut, .rb-tuile.b .rb-sept-haut { color: var(--accent); }
+.rb-carte7 { width: 30px; height: 38px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-variant-numeric: lining-nums; font-weight: 700; font-size: 22px; line-height: 1; box-shadow: inset 0 0 0 1.5px var(--filet); color: var(--second); }
+.rb-tuile.a .rb-carte7, .rb-tuile.b .rb-carte7 { background: var(--texte); color: var(--fond); box-shadow: none; }
+.rb-sept-qui { max-width: 100%; padding: 0 6px; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--second); }
+.rb-tuile.a .rb-sept-qui, .rb-tuile.b .rb-sept-qui { font-weight: 700; color: var(--texte); }
+.rb-historique { flex: 1; min-height: 0; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.rb-passees { min-height: 0; overflow-y: auto; scrollbar-width: none; border-bottom: 1px solid var(--filet); }
+.rb-passees::-webkit-scrollbar { display: none; }
+.rb-passees:empty { border: 0; }
+.rb-ligne { width: 100%; height: 38px; display: flex; align-items: center; border-top: 1px solid var(--filet); text-align: left; }
+button.rb-ligne { height: 44px; }
+button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
+.rb-pts { flex: none; width: 38px; font-family: var(--titre); font-size: 20px; font-weight: 700; }
+.rb-resume { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--second); }
+.rb-pts.droite, .rb-resume.droite { text-align: right; }
+.rb-numero { flex: none; width: 76px; text-align: center; font-size: 12px; font-weight: 700; color: var(--second); }
+.jeu-renard .barre-action { padding-top: 10px; }
+.detail-renard { display: flex; flex-direction: column; gap: 12px; }
+.rb-duel { display: flex; gap: 10px; }
+.rb-camp { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); display: flex; align-items: center; gap: 8px; }
+.rb-camp.droite { flex-direction: row-reverse; }
+.rb-camp.gagne { box-shadow: inset 0 0 0 2px var(--or); }
+.rb-camp .rb-total { margin-left: auto; font-size: 34px; line-height: 36px; }
+.rb-camp.droite .rb-total { margin-left: 0; margin-right: auto; }
+.rb-note { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--second); }
+
+/* Cat in the Box, « Carnet d'expérience » (clair) : un rang par joueur, pari au toucher, plis et groupe au pavé. */
+.cb-jetons { position: absolute; left: -30px; top: calc(var(--haut) - 50px); display: grid; grid-template-columns: repeat(4, 15px); gap: 4px; transform: rotate(-10deg); pointer-events: none; }
+.cb-jetons.droite { left: auto; right: -30px; transform: rotate(12deg); }
+.cb-jetons span { width: 15px; height: 15px; border-radius: 4px; }
+.cb-jetons span:nth-child(1) { background: #D5433B; opacity: 0.13; }
+.cb-jetons span:nth-child(2) { background: #D5433B; opacity: 0.23; }
+.cb-jetons span:nth-child(3) { background: #3A6ED4; opacity: 0.28; }
+.cb-jetons span:nth-child(4) { background: #3A6ED4; opacity: 0.18; }
+.cb-jetons span:nth-child(5) { background: #E5B000; opacity: 0.23; }
+.cb-jetons span:nth-child(6) { background: #E5B000; opacity: 0.13; }
+.cb-jetons span:nth-child(7) { background: #3F9A60; opacity: 0.18; }
+.cb-jetons span:nth-child(8) { background: #3F9A60; opacity: 0.28; }
+.cb-tranche span:nth-child(1) { background: #D5433B; }
+.cb-tranche span:nth-child(2) { background: #3A6ED4; }
+.cb-tranche span:nth-child(3) { background: #E5B000; }
+.cb-tranche span:nth-child(4) { background: #3F9A60; }
+.jeu-cat .sous-titre-jeu { align-items: center; padding-bottom: 2px; }
+.jeu-cat .sous-titre-jeu .titre-jeu { font-size: 21px; }
+.cb-manches { flex: none; display: inline-flex; }
+.cb-puce-manche { width: 32px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.cb-puce-manche .num { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre); font-size: 12.5px; font-weight: 700; line-height: 1; color: var(--second); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.cb-puce-manche.jouee .num { background: var(--texte); color: var(--surface); box-shadow: none; }
+.cb-puce-manche.vue .num { background: var(--surface); color: var(--or); box-shadow: inset 0 0 0 2px var(--or); }
+.cb-puce-manche.jouee.vue .num { background: var(--texte); color: var(--surface); box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--or); }
+.cb-table { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.cb-colonnes, .cb-rang { display: grid; grid-template-columns: minmax(0, 1fr) 84px 42px 46px 46px; column-gap: 8px; align-items: center; padding: 0 16px; }
+.sans-pari .cb-colonnes, .sans-pari .cb-rang { grid-template-columns: minmax(0, 1fr) 56px 56px 56px; }
+.cb-colonnes { flex: none; align-items: end; padding-bottom: 5px; font-size: 12px; font-weight: 700; color: var(--second); text-align: center; }
+.cb-colonnes span:last-child { text-align: right; }
+.cb-rangs { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; border-bottom: 1px solid var(--filet); }
+.cb-rangs::-webkit-scrollbar { display: none; }
+.cb-rang { height: 62px; border-top: 1px solid var(--filet); }
+.cb-rang.paradoxe, .cb-case.paradoxe { background: #F6D9D2; }
+.cb-joueur { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.cb-nom { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15.5px; font-weight: 600; }
+.cb-etat { font-size: 11px; font-weight: 700; line-height: 1.1; color: var(--second); white-space: nowrap; }
+.cb-paris { position: relative; height: 100%; padding: 0 2px; display: flex; align-items: center; }
+.cb-paris::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 38px; transform: translateY(-50%); border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.cb-paris button { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cb-paris button span { width: 100%; height: 34px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 700; font-size: 18px; line-height: 1; color: var(--second); }
+.cb-paris button[aria-pressed="true"] span { background: var(--texte); color: var(--surface); }
+.cb-boite { height: 100%; display: flex; align-items: center; justify-content: center; }
+.cb-boite span { width: 100%; height: 38px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 700; font-size: 21px; line-height: 1; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.cb-boite.actif span { box-shadow: 0 0 0 2px var(--fond), 0 0 0 4.5px var(--texte); }
+.cb-boite.inutile span { background: transparent; opacity: 0.55; }
+.cb-total { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-family: var(--titre); font-weight: 700; font-size: 23px; line-height: 1; }
+.cb-gain { font-size: 12.5px; color: var(--second); }
+.cb-note { flex: none; margin: 0; padding: 8px 20px 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--second); }
+.jeu-cat .puce-clos { font-weight: 700; }
+.jeu-cat .puce-clos[aria-pressed="true"] { background: #C0362E; color: #FFFFFF; }
+.jeu-cat .pave button { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.jeu-cat .pave button.outil-pave { background: transparent; box-shadow: inset 0 0 0 1px var(--filet); }
+.jeu-cat .pave button:active { background: var(--filet); }
+.jeu-cat.serre .cb-rang { height: 54px; }
+.jeu-cat.serre .cb-note { display: none; }
+.cb-case { height: 46px; flex-direction: column; gap: 3px; border-radius: 6px; }
+.cb-pts { font-family: var(--titre); font-size: 17px; font-weight: 700; line-height: 1; }
+.cb-precision { font-size: 10.5px; font-weight: 600; line-height: 1; color: var(--second); white-space: nowrap; }
+.detail-cat .cb-note { padding: 10px 2px 0; }
+
+/* Lot A sur un petit écran (iPhone SE) : tout doit tenir au-dessus du pavé. */
+@media (max-height: 700px) {
+  .pave-plis button { height: 40px; }
+  .sk-rang { height: 48px; }
+  .sk-pari { width: 34px; height: 34px; font-size: 18px; }
+  .sk-pli { width: 27px; height: 36px; font-size: 18px; }
+  .sk-prise { height: 46px; }
+  .sk-prise-points { display: none; }
+  .sk-bonus { gap: 6px; }
+  .sk-bonus.en-retrait .sk-jetons { display: none; }
+  .pp-case { height: 44px; gap: 2px; }
+  .pp-pari { width: 22px; height: 22px; font-size: 13px; }
+  .pp-pli { width: 17px; height: 22px; font-size: 13px; }
+  .pp-legende .pp-pari { width: 14px; height: 14px; }
+  .pp-legende .pp-pli { width: 11px; height: 14px; }
+  .rb-trio { padding-bottom: 4px; }
+  .rb-panneau { padding: 8px 12px; gap: 4px; }
+  .rb-total { font-size: 32px; line-height: 32px; }
+  .rb-partage { padding-top: 8px; gap: 6px; }
+  .rb-bande span { height: 36px; }
+  .rb-septs { padding-top: 8px; gap: 6px; }
+  .rb-tuile { height: 62px; gap: 3px; }
+  .rb-carte7 { width: 24px; height: 30px; font-size: 18px; }
+  .rb-historique { padding-top: 8px; }
+  .cb-rang { height: 52px; }
+  .cb-note { display: none; }
+}
+@media (max-width: 380px) {
+  .rb-consigne { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .cb-colonnes, .cb-rang { grid-template-columns: minmax(0, 1fr) 72px 38px 42px 40px; column-gap: 6px; }
+  .cb-paris button span { font-size: 16.5px; }
+}

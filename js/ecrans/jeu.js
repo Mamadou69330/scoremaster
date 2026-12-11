@@ -4,7 +4,7 @@ import { nav } from '../navigation.js';
 import { h, icone, pastille, vignette, confirmer, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
 import { recordsJeu, filtrerParties } from '../socle/statistiques.js';
 import { jourCourt } from '../socle/dates.js';
-import { departDuJeu, moduleDe, blocage, rappelDuJeu, refusTablee, parEquipes as jeuParEquipes } from '../jeux/index.js';
+import { departDuJeu, moduleDe, blocage, rappelDuJeu, refusTablee, optionsDuJeu, optionsDe, parEquipes as jeuParEquipes } from '../jeux/index.js';
 import { tableDesEquipes } from '../socle/hasard.js';
 import { lignePartie } from './lignes.js';
 import { feuilleJoueur } from './joueurs.js';
@@ -112,6 +112,10 @@ export function pageLancement(idJeu, depart = null) {
   let parEquipes = derniere.length ? derniere.some((p) => p.joueurs.length > 1) : jeuParEquipes(jeu);
   let nbEquipes = Math.min(4, Math.max(2, parEquipes && derniere.length ? derniere.length : 2));
   const equipeDe = new Map(); // id du joueur → numéro d'équipe (0, 1, …)
+  // Options du jeu (la longueur de la partie au Renard des Bois) : celles de la dernière partie, sinon celles par défaut.
+  const options = optionsDuJeu(jeu);
+  const precedente = depot.parties().find((p) => p.jeu === idJeu && p.etat !== 'en-cours');
+  const choisies = { ...Object.fromEntries(options.map((o) => [o.id, o.defaut])), ...(precedente ? optionsDe(precedente) : {}) };
   derniere.forEach((p, i) => p.joueurs.forEach((id) => equipeDe.set(id, i)));
 
   const repartir = () => tablee.forEach((id, i) => equipeDe.set(id, i % nbEquipes));
@@ -185,7 +189,7 @@ export function pageLancement(idJeu, depart = null) {
 
   async function commencer() {
     const tablee = participants();
-    const { module, detail } = departDuJeu(jeu, tablee.length);
+    const { module, detail } = departDuJeu(jeu, tablee.length, choisies);
     const refus = refusTablee(jeu, tablee);
     if (refus) { dire(refus); return; }
     try {
@@ -228,6 +232,10 @@ export function pageLancement(idJeu, depart = null) {
           h('span', { class: 'pas-a-pas' },
             h('button', { type: 'button', 'aria-label': 'Une équipe de moins', disabled: nbEquipes <= 2, onclick: () => { nbEquipes -= 1; repartir(); nav.rafraichir(); } }, '−'),
             h('button', { type: 'button', 'aria-label': 'Une équipe de plus', disabled: nbEquipes >= 4, onclick: () => { nbEquipes += 1; repartir(); nav.rafraichir(); } }, '+'))),
+        options.map((o) => h('section', { class: 'option-jeu' },
+          titreSection(o.nom),
+          h('div', { class: 'segments', role: 'group', 'aria-label': o.nom }, o.choix.map((c) => h('button', { type: 'button', 'aria-pressed': String(choisies[o.id] === c.valeur), onclick: () => { choisies[o.id] = c.valeur; nav.rafraichir(); } },
+            h('span', { class: 'fort' }, c.nom), c.precision ? h('small', {}, c.precision) : null))))),
         h('section', {},
           titreSection(`À table${tablee.length ? ` · ${tablee.length}` : ''}`, tablee.length > 1 && h('button', { class: 'bouton-texte avec-icone', type: 'button', onclick: () => {
             for (let i = tablee.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [tablee[i], tablee[k]] = [tablee[k], tablee[i]]; }

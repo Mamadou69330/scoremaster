@@ -16,7 +16,7 @@ const COMPTEURS = {
   manches: 'Feuille de score, manche par manche', piste: 'Pavé d’ajout au fil de la partie', seuil: 'Boutons + et −, course à un seuil',
   categories: 'Tableau à lignes de score', commun: 'Score commun (coopératif)', total: 'Total de fin de partie',
 };
-const FAITS = ['skyjo', 'chateau-combo'];
+const FAITS = ['skyjo', 'chateau-combo', 'skull-king', 'wizard', 'le-renard-des-bois', 'cat-in-the-box'];
 // Jeux signalés dans les deux listes du haut de la page (tuile moins réussie ou fiche plus fragile) : ils portent un point doré.
 const A_REGARDER = ['Obsession', 'Pax Pamir', 'Lisboa', 'Hegemony',
   'Scythe', 'Glass Road', 'Forêt Mixte', 'Nidavellir', 'Teotihuacan', 'Terraforming Mars', 'Architectes du Royaume de l’Ouest', 'Alchimistes', 'Lorenzo', 'Paladins',
@@ -87,7 +87,7 @@ function poserGrille() {
 // --- Fiche d'un jeu, dans son thème ---
 const carte = (titre, ...contenu) => h('div', { class: 'pl-carte' }, h('h3', {}, titre), ...contenu);
 function compteur(jeu) {
-  if (FAITS.includes(jeu.id)) return 'Écran sur mesure, déjà fait (étape 5).';
+  if (FAITS.includes(jeu.id)) return 'Écran sur mesure, déjà fait.';
   if (jeu.surMesure) return 'Écran sur mesure prévu à l’étape 7. En attendant : total de fin de partie, thème provisoire.';
   const seuil = jeu.seuil == null ? '' : typeof jeu.seuil === 'object'
     ? ` Seuil selon la tablée : ${Object.entries(jeu.seuil).map(([n, v]) => `${v} ${n === 'defaut' ? 'sinon' : `à ${n}`}`).join(', ')}.`
@@ -110,7 +110,7 @@ function ouvrir(jeu) {
   $('pl-fiche-sous').textContent = [jeu.categorie, jeu.annee, tablee, jeu.equipes ? 'par équipes' : null].filter(Boolean).join(' · ');
   const f = jeu.theme ?? {};
   $('pl-corps').replaceChildren(...[
-    h('button', { class: 'pl-feter', type: 'button', onclick: () => { preparer({ victoire: true }); lancerFete(t); } }, `Rejouer la fête : ${SCENES[jeu.scene]}`),
+    h('button', { class: 'pl-feter', type: 'button', onclick: () => { preparer({ victoire: planFete(t.fete).son }); lancerFete(t); } }, `Rejouer la fête : ${SCENES[jeu.scene]}`),
     jeu.aRegarder ? h('div', { class: 'pl-carte pl-fragile' }, h('h3', {}, 'À regarder'), h('p', {}, 'Ce jeu figure dans une des deux listes du haut de la planche (tuile moins réussie ou fiche plus fragile).')) : null,
     carte('Compteur', h('p', {}, compteur(jeu))),
     Array.isArray(jeu.lignes) && jeu.lignes.length ? carte(`Lignes de score (${jeu.lignes.length})`, h('p', {}, jeu.lignes.map((l) => l.nom).join(' · '))) : null,
