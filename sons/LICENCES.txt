@@ -1,22 +1,29 @@
 Sons de victoire de ScoreMaster (fête de fin de partie)
 =======================================================
 
-Ces trois fichiers sont de vrais enregistrements, fournis par Yanis le 9 décembre 2026.
-Chacun est un passage de 2,35 secondes, passé en mono, avec une entrée courte et une sortie en fondu,
-mis au même niveau que les autres, puis allégé en MP3.
+Tous ces fichiers sont de vrais enregistrements, fournis par Yanis.
+Chacun est passé en mono, avec une entrée courte et une sortie en fondu, mis au même niveau que les autres, puis allégé en MP3.
+
+Durée : 3,35 secondes depuis le 11 décembre 2026 (la fête est passée de 2 à 3 secondes, et Yanis a demandé de rallonger
+les sons). Chaque son garde le départ et le niveau du passage de 2,35 secondes qu'il avait validé, et dure une seconde de plus.
+Deux exceptions restent à 2,35 secondes : artifice.mp3 (l'enregistrement d'origine n'est pas dans les fichiers du projet)
+et carillon.mp3 (l'enregistrement ne dure que 2,6 secondes). Les passages ci-dessous sont ceux de la version en place.
+Fabrication : atelier/sons-de-victoire.py (recettes, dosages, limiteur).
+
+Les trois premiers ont été fournis le 9 décembre 2026.
 
 applaudissements.mp3
   Source  : « Applause from 40 People #2 » (son n° 3518), Joseph SARDIN, BigSoundBank.com
             https://bigsoundbank.com/applause-from-40-people-2-s3518.html
   Licence : CC0 / WTFPL / domaine public (mention portée par le fichier d'origine et par sa page)
-  Passage : de 1,75 s à 4,10 s de l'enregistrement
+  Passage : de 1,75 s à 5,10 s de l'enregistrement
 
 artifice.mp3
   Source  : « Fireworks » (son n° 0831), Joseph SARDIN, BigSoundBank.com
             https://bigsoundbank.com/fireworks-s0831.html
   Licence : CC0 / WTFPL / domaine public (mention portée par le fichier d'origine et par sa page)
-  Passage : de 156,81 s à 159,16 s de l'enregistrement, choisi pour que les détonations tombent
-            sur les éclatements de l'animation
+  Passage : de 156,81 s à 159,16 s de l'enregistrement (2,35 s, pas rallongé), choisi pour que les détonations tombent
+            sur les cinq premiers éclatements de l'animation
 
 foule.mp3
   Source  : « Crowd Cheers » (n° 314919), storegraphic, fichier « storegraphic-crowd-cheers-314919.mp3 »,
@@ -24,79 +31,84 @@ foule.mp3
   Licence : le fichier d'origine ne porte aucune mention. D'après son nom, il vient de Pixabay, dont la licence
             de contenu permet l'usage gratuit et la modification, mais pas la redistribution du son tel quel.
             Décision de Yanis (9 décembre 2026) : app à usage personnel, jamais publiée sur un store ; son conservé.
-  Passage : de 1,35 s à 3,70 s de l'enregistrement
+  Passage : de 1,35 s à 4,70 s de l'enregistrement, sur les applaudissements de 1,75 s à 5,10 s
 
 Sons de l'étape 6 (scènes de fête par famille de jeux)
 ------------------------------------------------------
 
 Cinq enregistrements fournis par Yanis le 9 décembre 2026, tous de Joseph SARDIN, BigSoundBank.com.
 Licence de chacun : CC0 / WTFPL / domaine public (mention portée par le fichier d'origine).
-Même traitement que ci-dessus : 2,35 secondes, mono, entrée courte, sortie en fondu, même niveau, MP3.
+Même traitement que ci-dessus : mono, entrée courte, sortie en fondu, même niveau, MP3.
 
 train.mp3
   Source  : « Hiss of steam train 1 » (son n° 0227)
-  Passage : de 0 s à 2,35 s de l'enregistrement (le coup de sifflet, puis sa retombée)
+  Passage : deux coups de sifflet, parce qu'un seul ne dure qu'une seconde : le début de l'enregistrement (de 0 s à 1,45 s),
+            puis le même coup et sa retombée (de 0 s à 2,0 s) à partir de 1,35 s : un son composé pour l'app
 
 pieces.mp3
   Source  : « Coins 1 » (son n° 0193), https://bigsoundbank.com/coins-1-s0193.html
-  Passage : de 7,20 s à 9,55 s de l'enregistrement (la plus longue chute de pièces)
+  Passage : la plus longue chute de pièces (de 7,20 s à 9,17 s), puis une autre longue chute (de 11,95 s à 13,45 s)
+            à partir de 1,85 s : un son composé pour l'app
 
 rames.mp3
   Source  : « Rowing slowly » (son n° 1514)
-  Passage : de 57,10 s à 59,45 s de l'enregistrement (le passage le plus sonore)
+  Passage : les deux coups de rame du passage le plus sonore (de 57,10 s à 59,55 s), puis un troisième coup
+            (de 51,00 s à 52,15 s, un peu baissé) à partir de 2,2 s : un son composé pour l'app
 
 foret.mp3
   Source  : « Forest » (son n° 0100), https://bigsoundbank.com/foret-s0100.html
-  Passage : de 28,00 s à 30,35 s de l'enregistrement ; enregistrement très doux, remonté de 14 dB
+  Passage : de 28,00 s à 31,35 s de l'enregistrement ; enregistrement très doux, remonté de 10,5 dB
 
 oiseaux.mp3
   Source  : « Awakening birds » (son n° 0222), https://bigsoundbank.com/awakening-birds-s0222.html
-  Passage : de 24,60 s à 26,95 s de l'enregistrement (le passage où les chants sont les plus serrés)
+  Passage : de 24,60 s à 27,95 s de l'enregistrement (le passage où les chants sont les plus serrés, et sa suite)
 
 Sons des huit dernières scènes de fête (étape 7)
 ------------------------------------------------
 
 Douze enregistrements fournis par Yanis le 11 décembre 2026. Même traitement que ci-dessus :
-2,35 secondes, mono, entrée courte, sortie en fondu, même niveau, MP3.
+mono, entrée courte, sortie en fondu, même niveau, MP3.
 Les fichiers BigSoundBank.com sont de Joseph SARDIN ; licence CC0 / WTFPL / domaine public (mention portée par chaque fichier).
 Les autres ne portent aucune mention ; d'après leur nom, ils viennent de Pixabay (usage gratuit et modification permis,
 pas de redistribution du son tel quel). Décision de Yanis : app à usage personnel, sons conservés.
 
 bolide.mp3 (scène du bolide)
   Sources : « Ac cobra engine » (son n° 0534) et « Screeching tires 1 » (son n° 2368), BigSoundBank.com
-  Passage : le moteur de 0,50 s à 2,05 s (la montée en régime), puis le crissement entier à partir de 1,15 s :
-            un son composé pour l'app
+  Passage : le moteur de 0,50 s à 2,70 s (la montée en régime, puis le moteur qui s'éloigne), et le crissement entier
+            à partir de 1,45 s, quand le bolide a passé le drapeau : un son composé pour l'app
 
 fusee.mp3 (scène de la fusée)
   Source  : « Rocket launch », jci21, fichier « jci21-rocket-launch-sfx-253937.mp3 » (Pixabay d'après son nom)
-  Passage : de 0 s à 2,35 s de l'enregistrement (l'allumage)
+  Passage : de 0 s à 3,35 s de l'enregistrement (l'allumage)
 
 gong.mp3 (scène du lever de soleil)
   Source  : « Gong very strong » (son n° 1485), BigSoundBank.com
-  Passage : de 0,05 s à 2,40 s de l'enregistrement (le coup, puis sa résonance)
+  Passage : de 0,05 s à 3,40 s de l'enregistrement (le coup, puis sa résonance)
 
 rugissement.mp3 (scène de la grande bête)
   Sources : « Powerful lion roar », pwlpl, fichier « pwlpl-powerful-lion-roar-sound-effect-high-quality-sfx-444190.mp3 »,
             et « Elephant trumpets growls », freesound_community, fichier « freesound_community-elephant-trumpets-growls-6047.mp3 »
             (Pixabay d'après leur nom)
-  Passage : le rugissement de 0 s à 1,50 s, puis le barrissement (de 0,08 s à 1,13 s, remonté de 10 dB) à partir de 1,28 s :
+  Passage : le rugissement de 0 s à 1,50 s, puis le barrissement (de 0,08 s à 1,13 s, remonté de 10 dB) à partir de 1,28 s,
+            puis le grondement qui termine l'enregistrement du lion (de 1,55 s à 2,69 s, remonté de 9 dB) à partir de 2,2 s :
             un son composé pour l'app
 
 dragon.mp3 (scène du dragon)
   Sources : « Epic dragon roar », dragon-studio, fichier « dragon-studio-epic-dragon-roar-364481.mp3 » (Pixabay d'après son nom),
             sur « Blowtorch » (son n° 0930), BigSoundBank.com
-  Passage : le rugissement de 0,10 s à 2,45 s, sur le souffle du chalumeau de 2,75 s à 5,10 s (remonté de 13 dB) :
+  Passage : le rugissement de 0,10 s à 3,45 s (jusqu'à sa fin), sur le souffle du chalumeau de 2,75 s à 6,10 s (remonté de 13 dB) :
             un son composé pour l'app. Le second rugissement fourni (« dragon-studio-dragon-roar-364478.mp3 »),
             plus long et moins net à l'attaque, n'est pas employé.
 
 tonnerre.mp3 (scène du ver des sables)
   Source  : « Thunderbolt 2 » (son n° 3113), BigSoundBank.com
-  Passage : de 1,00 s à 3,35 s de l'enregistrement (l'éclat, puis le roulement)
+  Passage : de 1,00 s à 4,35 s de l'enregistrement (l'éclat, puis le roulement) ; sortie en fondu plus longue (0,85 s),
+            pour qu'un second éclat, vers 3 s, ne claque pas pendant que l'image s'efface
 
 carillon.mp3 (scène des lanternes)
   Source  : « Chimes dream 8 » (son n° 2086), BigSoundBank.com
-  Passage : de 0,05 s à 2,40 s de l'enregistrement (presque entier)
+  Passage : de 0,05 s à 2,40 s de l'enregistrement (presque entier : 2,35 s, pas rallongé)
 
 grelots.mp3 (scène de la neige)
   Source  : « Bells of santa claus » (son n° 0585), BigSoundBank.com
-  Passage : de 0 s à 2,35 s de l'enregistrement
+  Passage : de 0 s à 3,35 s de l'enregistrement

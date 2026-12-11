@@ -41,7 +41,9 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
 - `sons/` : les seize sons de victoire, un par scène de fête (applaudissements, foule, feu d'artifice ; train, rames, oiseaux, pièces, forêt ;
-  bolide, fusée, gong, rugissement, dragon, tonnerre, carillon, grelots), 2,35 s chacun, en MP3 mono ; origine et licence dans `sons/LICENCES.txt`.
+  bolide, fusée, gong, rugissement, dragon, tonnerre, carillon, grelots), en MP3 mono : 3,35 s chacun, comme la fête, sauf le feu d'artifice et le
+  carillon (2,35 s) ; origine, passages et licence dans `sons/LICENCES.txt`. Ils se refont avec `python3 atelier/sons-de-victoire.py SOURCES SORTIE`
+  (les enregistrements d'origine sont dans les fichiers du projet, pas dans le dépôt ; mode d'emploi en tête du fichier).
   Un écran ne charge que le son de son jeu (`preparerFete(jeu)`, `js/ecrans/fete.js`), dans le toucher qui termine la partie.
   Un bruit du monde réel ne se fabrique pas par synthèse (jugé « pas convaincant » par Yanis) : partir d'un enregistrement sous licence libre.
 - `donnees/catalogue.json` : les 300 jeux, un par ligne. C'est la référence du catalogue.

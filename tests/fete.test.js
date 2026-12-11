@@ -182,3 +182,13 @@ test('les traversées de l’écran suivent la durée de la fête (variable --f-
   }
   assert.ok(!/calque au premier plan, 2 s/.test(styles), 'le commentaire des styles parle encore de 2 s');
 });
+
+// Demande de Yanis (11 décembre 2026) : les sons rallongés avec la fête. À 96 kbit/s, un MP3 pèse 12 000 octets par seconde.
+test('les sons de victoire durent comme la fête (3,35 s) ; le feu d’artifice et le carillon restent à 2,35 s', () => {
+  const courts = new Set(['artifice', 'carillon']); // source absente du projet ; enregistrement trop bref
+  for (const scene of Object.values(SCENES)) {
+    const secondes = statSync(new URL(`../sons/${scene.son}.mp3`, import.meta.url)).size / 12_000;
+    const voulu = courts.has(scene.son) ? 2.35 : (DUREE + FONDU) / 1000 - 0.1;
+    assert.ok(Math.abs(secondes - voulu) <= 0.15, `${scene.son}.mp3 dure environ ${secondes.toFixed(2)} s, attendu ${voulu} s`);
+  }
+});

@@ -2,7 +2,7 @@
 # Les trois scènes (confettis par défaut, feu d'artifice de Skyjo, liesse de Château Combo) : la fête part à la fin d'une partie,
 # dure 3 secondes, s'efface et se retire ; elle ne part ni depuis l'historique, ni après une correction, ni avec
 # « Réduire les animations » ; elle ne bloque aucun bouton. Chaque écran ne charge que le son de victoire de son jeu ;
-# les seize enregistrements du dossier sons/ sont ensuite rendus hors écran et mesurés.
+# les seize enregistrements du dossier sons/ sont ensuite rendus hors écran et mesurés (quatorze durent 3,35 s, deux 2,35 s).
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 from playwright.sync_api import sync_playwright
 
@@ -61,6 +61,8 @@ def suivre_fete(page, scene, prefixe):
     page.screenshot(path=f'{CAP}{prefixe}-4-apres.png')
     return round(fondu), round(fin)
 
+COURTS = {'artifice', 'carillon'}
+
 def mesurer_sons(p):
     """Rend chaque son de victoire hors écran et mesure sa durée et son niveau."""
     nav = p.chromium.launch(channel='chrome'); page = nav.new_page()
@@ -78,7 +80,7 @@ def mesurer_sons(p):
         let crete = 0, dernier = 0, somme = 0;
         for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > crete) crete = a; if (a > 0.01) dernier = i; somme += a * a; }
         const tranche = (a, b) => { let s = 0; for (let i = Math.floor(a * 44100); i < Math.floor(b * 44100); i++) s += x[i] * x[i]; return Math.sqrt(s / ((b - a) * 44100)); };
-        sortie[nom] = { crete: +crete.toFixed(3), fin: +(dernier / 44100).toFixed(2), debut: +tranche(0, 0.5).toFixed(3), milieu: +tranche(0.8, 1.3).toFixed(3), queue: +tranche(2.5, 3.5).toFixed(4) };
+        sortie[nom] = { crete: +crete.toFixed(3), fin: +(dernier / 44100).toFixed(2), debut: +tranche(0, 0.5).toFixed(3), milieu: +tranche(0.8, 1.3).toFixed(3), suite: +tranche(2.3, 2.8).toFixed(3), queue: +tranche(3.45, 3.95).toFixed(4) };
       }
       return sortie;
     }""")
@@ -87,7 +89,11 @@ def mesurer_sons(p):
     reference = {nom: mesures.pop(nom) for nom in ['tirage', 'fin']}   # sons déjà validés par Yanis : repère de niveau
     for nom, m in mesures.items():
         assert 0.15 <= m['crete'] <= 1.0, f'{nom} : niveau de crête {m["crete"]}'
-        assert 1.5 <= m['fin'] <= 2.6, f'{nom} : se termine à {m["fin"]} s'
+        if nom in COURTS:   # pas rallongés : la source du feu d'artifice manque au projet, le carillon est pris presque en entier
+            assert 1.5 <= m['fin'] <= 2.6, f'{nom} : se termine à {m["fin"]} s'
+        else:               # rallongés d'une seconde avec la fête (11 décembre 2026) : le son vit encore après 2,3 s et s'éteint avec l'image
+            assert 2.9 <= m['fin'] <= 3.4, f'{nom} : se termine à {m["fin"]} s'
+            assert m['suite'] > 0.01, f'{nom} : plus rien après 2,3 s : {m}'
         assert m['milieu'] > 0.02 and m['queue'] < 0.005, f'{nom} : {m}'
     return mesures
 
