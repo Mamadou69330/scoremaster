@@ -11,8 +11,12 @@ import { commun } from '../gabarits/commun.js';
 import { regleDuJeu } from '../gabarits/regle.js';
 import { skyjo } from './skyjo.js';
 import { chateauCombo } from './chateau-combo.js';
+import { skullKing } from './skull-king.js';
+import { wizard } from './wizard.js';
+import { renard } from './renard-des-bois.js';
+import { catInTheBox } from './cat-in-the-box.js';
 
-const SUR_MESURE = { [skyjo.id]: skyjo, [chateauCombo.id]: chateauCombo };
+const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);
@@ -22,11 +26,18 @@ export const moduleDuJeu = (jeu) => propre(SUR_MESURE, jeu?.id) ?? propre(GABARI
 // Module d'une partie enregistrée.
 export const moduleDe = (partie) => propre(SUR_MESURE, partie?.module) ?? propre(GABARITS, partie?.module) ?? total;
 
-// Module et détail de départ d'une nouvelle partie : un gabarit embarque la règle du jeu dans le détail.
-export function departDuJeu(jeu, nbParticipants) {
+// Options qu'un jeu propose au lancement d'une partie (la longueur de la partie au Renard des Bois) :
+// [{ id, nom, defaut, choix: [{ valeur, nom, precision }] }]. La plupart des jeux n'en ont pas.
+export const optionsDuJeu = (jeu) => propre(SUR_MESURE, jeu?.id)?.options ?? [];
+// Options avec lesquelles une partie a été jouée, pour la relancer à l'identique.
+export const optionsDe = (partie) => propre(SUR_MESURE, partie?.module)?.optionsDe?.(partie.detail) ?? {};
+
+// Module et détail de départ d'une nouvelle partie : un gabarit embarque la règle du jeu dans le détail,
+// un jeu sur mesure reçoit les options choisies au lancement.
+export function departDuJeu(jeu, nbParticipants, options = {}) {
   const module = moduleDuJeu(jeu);
   const generique = propre(GABARITS, module.id) && module !== total;
-  return { module, detail: generique ? module.depart(regleDuJeu(jeu, nbParticipants)) : module.depart() };
+  return { module, detail: generique ? module.depart(regleDuJeu(jeu, nbParticipants)) : module.depart(options) };
 }
 
 // Message si la partie ne peut pas encore être terminée, sinon null.

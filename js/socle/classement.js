@@ -5,16 +5,19 @@
 // Les égalités partagent la place : 1er, 1er, 3e. La règle de départage propre à un jeu
 // se traite dans son module, avant d'appeler ce classement.
 
-export function classer(participants, scores, sens) {
+// « departage » (facultatif) : { id: nombre }, pour un jeu dont la règle départage les égalités (le plus grand
+// nombre passe devant, quel que soit le sens) ; à égalité là aussi, la place reste partagée.
+export function classer(participants, scores, sens, departage = null) {
   const ids = participants.map((p) => p.id);
   if (sens === 'commun') return { rangs: {}, vainqueurs: [], ordre: ids };
   const signe = sens === 'bas' ? 1 : -1;
   const place = new Map(ids.map((id, i) => [id, i]));
-  const ordre = [...ids].sort((a, b) => signe * (scores[a] - scores[b]) || place.get(a) - place.get(b));
+  const second = (id) => departage?.[id] ?? 0;
+  const ordre = [...ids].sort((a, b) => signe * (scores[a] - scores[b]) || second(b) - second(a) || place.get(a) - place.get(b));
   const rangs = {};
   ordre.forEach((id, i) => {
     const precedent = ordre[i - 1];
-    rangs[id] = i > 0 && scores[precedent] === scores[id] ? rangs[precedent] : i + 1;
+    rangs[id] = i > 0 && scores[precedent] === scores[id] && second(precedent) === second(id) ? rangs[precedent] : i + 1;
   });
   return { rangs, vainqueurs: ordre.filter((id) => rangs[id] === 1), ordre };
 }
