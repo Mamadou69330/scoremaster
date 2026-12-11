@@ -11,7 +11,7 @@
 // son dessin dans js/ecrans/fete.js, ses styles dans css/jeux.css (classes en « f- »), puis « fete: '<scène>' » dans le thème
 // du jeu (js/jeux/themes.js pour un écran sur mesure, donnees/catalogue.json pour une fiche).
 
-export const DUREE = 2000; // millisecondes d'animation
+export const DUREE = 3000; // millisecondes d'animation (2 000 jusqu'au 11 décembre 2026 : Yanis les trouvait un peu rapides)
 export const FONDU = 450;  // millisecondes de disparition
 
 export const SCENES = {
@@ -57,13 +57,17 @@ export const SALVES = [
   { depart: 0.5, x: 50, y: 42 },
   { depart: 0.8, x: 20, y: 54 },
   { depart: 1.1, x: 80, y: 48 },
+  // Trois salves de plus depuis que la fête dure 3 secondes. Les cinq premières ne bougent pas : le son est calé dessus.
+  { depart: 1.45, x: 40, y: 20 },
+  { depart: 1.8, x: 62, y: 56 },
+  { depart: 2.15, x: 24, y: 34 },
 ];
 
 // n confettis : position de départ (% de la largeur), dérive (px), tours, délai et durée de chute (s), numéro de couleur.
 export function confettis(n, alea = Math.random) {
   const fin = (DUREE + FONDU) / 1000;
   return Array.from({ length: n }, (_, i) => {
-    const delai = alea() * 0.95; // la pluie se renouvelle jusqu'au fondu
+    const delai = alea() * (DUREE / 1000 - 0.8); // la pluie se renouvelle jusqu'au fondu : les derniers confettis sont encore en l'air
     return {
       x: alea() * 100,
       derive: (alea() - 0.5) * 120,
@@ -104,8 +108,8 @@ export function lacher(n, alea = Math.random) {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [rangs[i], rangs[j]] = [rangs[j], rangs[i]]; }
   return rangs.map((rang, i) => ({
     x: 4 + pas * rang + pas * (0.2 + alea() * 0.6),
-    delai: (i / n) * 1.05,
-    duree: 2.2 + alea() * 1.6,
+    delai: (i / n) * (DUREE / 1000 - 0.95), // le lâcher s'étale sur toute la fête
+    duree: 2.6 + alea() * 1.6,
     taille: 0.72 + alea() * 0.6,
     balance: (alea() < 0.5 ? -1 : 1) * (6 + alea() * 12),
   }));

@@ -20,7 +20,7 @@ fin possible avant la phase 10 par le menu) et **Les Cités Perdues** (pas de pa
 à toucher ou à glisser, trois 7 à attribuer ; longueur de la partie choisie au lancement) et **Cat in the Box** (pari au toucher,
 plis et groupe au pavé, puces du paradoxe).
 Les deux premiers écrans sur mesure, dans leur thème : **Skyjo** (feuille de score, manche par manche) et **Château Combo** (grille 3 × 3 par joueur : chaque case est une carte, les points saisis s'affichent dans un sceau de cire, tous les chiffres dans la police du jeu).
-**Fête de fin de partie**, pour tous les jeux : quand le classement s'affiche, une animation de 2 secondes au premier plan, puis un fondu, avec un son de victoire. La scène suit le thème du jeu : seize scènes (confettis, feu d'artifice, foule en liesse, train, bolide, fusée, lever de soleil, grande bête, dragon, ver des sables, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, lanternes, neige). La fiche de chaque jeu dit la sienne (`theme.fete`).
+**Fête de fin de partie**, pour tous les jeux : quand le classement s'affiche, une animation de 3 secondes au premier plan (2 jusqu'au 11 décembre 2026), puis un fondu, avec un son de victoire. La scène suit le thème du jeu : seize scènes (confettis, feu d'artifice, foule en liesse, train, bolide, fusée, lever de soleil, grande bête, dragon, ver des sables, voilier, envol d'oiseaux, pluie de pièces, chute de feuilles, lanternes, neige). La fiche de chaque jeu dit la sienne (`theme.fete`).
 **Étape 6, en cours** : les cinq compteurs génériques sont construits (manches cumulées, piste de score avec décompte final, course à un seuil,
 feuille à catégories, score commun). Un jeu prend le sien quand sa fiche du catalogue porte un champ `gabarit`. Cinq jeux d'essai l'ont déjà
 (6 qui prend !, Carcassonne, Catan, Wingspan, Hanabi) ; **leurs fiches ne sont pas encore vérifiées sur la règle** (`source` absent).
@@ -92,7 +92,7 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 - `minuteur.js` : compte à rebours calculé sur l'heure du téléphone (prêt, en marche, en pause, fini).
 - `sons.js` : sons « Bois » des outils, fabriqués par synthèse, sans fichier ; et les sons de victoire de la fête, qui sont de vrais enregistrements
   (dossier `sons/`, chargés au toucher qui termine la partie). Tout est coupé par le réglage « Sons ».
-- `fete.js` : règles de la fête de fin de partie, les mêmes pour tous les jeux (déclenchement, durée de 2 s, fondu, scènes et leur son). **Pour donner une scène à un jeu : lire l'en-tête de ce fichier.**
+- `fete.js` : règles de la fête de fin de partie, les mêmes pour tous les jeux (déclenchement, durée de 3 s, fondu, scènes et leur son). **Pour donner une scène à un jeu : lire l'en-tête de ce fichier.**
 
 ### `js/ecrans/`
 

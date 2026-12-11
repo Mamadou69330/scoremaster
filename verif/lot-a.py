@@ -72,7 +72,7 @@ def tient(page, w, h, visibles):
 def fete_puis_fin(page, scene):
     page.wait_for_selector('.ecran-fin')
     assert page.locator(f'.fete.fete-{scene}').count() == 1, f'scène attendue : {scene}'
-    page.wait_for_selector('.fete', state='detached', timeout=4000)
+    page.wait_for_selector('.fete', state='detached', timeout=5000)
 
 def scores_fin(page):
     return page.evaluate("import('./js/contexte.js').then((m) => { const p = m.app.depot.parties()[0]; return { etat: p.etat, module: p.module, scores: p.resultat?.scores, vainqueurs: p.resultat?.vainqueurs, detail: p.detail }; })")

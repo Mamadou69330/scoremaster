@@ -8,8 +8,9 @@ import { THEMES, themeDuJeu } from '../js/jeux/themes.js';
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
 const jeux = Array.isArray(catalogue) ? catalogue : catalogue.jeux;
 
-test('la fête dure 2 secondes, puis disparaît en fondu, quel que soit le jeu', () => {
-  assert.equal(DUREE, 2000);
+// Demande de Yanis (11 décembre 2026) : une seconde de plus pour toutes les fêtes, qu'il trouvait un peu rapides.
+test('la fête dure 3 secondes, puis disparaît en fondu, quel que soit le jeu', () => {
+  assert.equal(DUREE, 3000);
   assert.ok(FONDU >= 300 && FONDU <= 600);
   assert.equal(jeux.length, 300);
   for (const jeu of jeux) {
@@ -67,7 +68,7 @@ test('la fête ne part qu’à la fin d’une partie qui vient d’être termin�
   assert.equal(feteVoulue(null, { vientDeFinir: true }), false);
 });
 
-test('feu d’artifice : toutes les salves éclatent dans les 2 secondes et s’éteignent avant la fin du fondu', () => {
+test('feu d’artifice : toutes les salves éclatent pendant la fête et s’éteignent avant la fin du fondu', () => {
   assert.ok(SALVES.length >= 4);
   for (const s of SALVES) {
     assert.ok(s.depart >= 0 && (s.depart + MONTEE) * 1000 < DUREE - 400, `salve à ${s.depart} s`);
@@ -142,4 +143,42 @@ test('semis (étoiles) et lâcher (lanternes) : le nombre demandé, dans l’éc
   // les lanternes sont réparties sur la largeur : pas deux voisines au même endroit
   const xs = lanternes.map((l) => l.x).sort((a, b) => a - b);
   for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 2, 'lanternes superposées');
+});
+
+// ——— Fête de 3 secondes : le mouvement remplit toute la durée, il ne s'arrête pas une seconde avant la fin ———
+
+test('confettis : la pluie se renouvelle jusqu’au fondu, sans trou à la fin', () => {
+  let graine = 3;
+  const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  const pieces = confettis(200, alea);
+  const fin = DUREE / 1000;
+  assert.ok(Math.max(...pieces.map((p) => p.delai)) >= fin - 1.2, 'aucun confetti ne part dans la dernière seconde');
+  assert.ok(pieces.filter((p) => p.delai + p.duree >= fin).length >= 40, 'trop peu de confettis encore en l’air au fondu');
+  assert.ok(pieces.filter((p) => p.delai <= 0.3).length >= 15, 'trop peu de confettis au départ');
+});
+
+test('feu d’artifice : des salves jusqu’à la dernière seconde ; les cinq premières ne bougent pas (le son est calé dessus)', () => {
+  assert.deepEqual(SALVES.slice(0, 5).map((s) => s.depart), [0, 0.24, 0.5, 0.8, 1.1]);
+  const dernier = Math.max(...SALVES.map((s) => s.depart + MONTEE));
+  assert.ok(dernier * 1000 >= DUREE - 1000, `dernier éclatement à ${dernier} s`);
+  const departs = SALVES.map((s) => s.depart);
+  for (let i = 1; i < departs.length; i++) assert.ok(departs[i] - departs[i - 1] >= 0.2 && departs[i] - departs[i - 1] <= 0.5, 'salves trop serrées ou trop espacées');
+});
+
+test('lanternes : le lâcher s’étale sur la fête, les dernières partent dans la seconde moitié', () => {
+  let graine = 5;
+  const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  const lanternes = lacher(14, alea);
+  assert.ok(Math.max(...lanternes.map((l) => l.delai)) * 1000 >= DUREE / 2);
+});
+
+test('les traversées de l’écran suivent la durée de la fête (variable --f-duree posée sur le calque)', () => {
+  const ecran = readFileSync(new URL('../js/ecrans/fete.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../css/jeux.css', import.meta.url), 'utf8');
+  assert.match(ecran, /'--f-duree': `\$\{plan\.duree\}ms`/);
+  const regle = (selecteur) => styles.split('\n').find((l) => l.startsWith(`${selecteur} {`)) ?? '';
+  for (const selecteur of ['.defile', '.fete-vaisseau .f-navette', '.fete-dragon .f-dragon', '.fete-vehicule .f-bolide', '.oiseau']) {
+    assert.ok(regle(selecteur).includes('var(--f-duree'), `${selecteur} ne suit pas la durée de la fête`);
+  }
+  assert.ok(!/calque au premier plan, 2 s/.test(styles), 'le commentaire des styles parle encore de 2 s');
 });

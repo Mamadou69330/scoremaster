@@ -116,7 +116,7 @@ def principal():
         page.wait_for_selector(f'.fete.fete-{scene}'); page.wait_for_timeout(1050); cap(page, f's-{scene}')
         nb = page.locator('.fete > *').count()
         assert nb > 0, f'{scene} : scène vide'
-        page.wait_for_selector('.fete', state='detached', timeout=4000)
+        page.wait_for_selector('.fete', state='detached', timeout=5000)
         page.goto(URL); page.wait_for_selector('.tuile')
     # Les huit scènes de la fin de l'étape 6 : chacune est bien celle du jeu, elle n'est pas vide, et rien ne déborde pendant qu'elle joue.
     for recherche, scene in FIN_ETAPE_6.values():
@@ -129,7 +129,7 @@ def principal():
             assert page.evaluate('document.documentElement.scrollWidth') <= 390, f'{scene} : la page déborde pendant la fête'
         assert page.locator('.fete > *').count() > 0, f'{scene} : scène vide'
         assert page.evaluate("getComputedStyle(document.querySelector('.fete')).pointerEvents") == 'none'
-        page.wait_for_selector('.fete', state='detached', timeout=4000)
+        page.wait_for_selector('.fete', state='detached', timeout=5000)
         page.goto(URL); page.wait_for_selector('.tuile')
     attendus = {'train.mp3', 'rames.mp3', 'oiseaux.mp3', 'pieces.mp3', 'foret.mp3'}
     recus = {f for f, code in sons if code in (200, 206, 304)}

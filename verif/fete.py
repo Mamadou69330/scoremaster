@@ -1,6 +1,6 @@
 # Vérification de la fête de fin de partie, jouée par Claude dans un navigateur à la taille d'un iPhone.
 # Les trois scènes (confettis par défaut, feu d'artifice de Skyjo, liesse de Château Combo) : la fête part à la fin d'une partie,
-# dure 2 secondes, s'efface et se retire ; elle ne part ni depuis l'historique, ni après une correction, ni avec
+# dure 3 secondes, s'efface et se retire ; elle ne part ni depuis l'historique, ni après une correction, ni avec
 # « Réduire les animations » ; elle ne bloque aucun bouton. Chaque écran ne charge que le son de victoire de son jeu ;
 # les seize enregistrements du dossier sons/ sont ensuite rendus hors écran et mesurés.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
@@ -49,14 +49,14 @@ def suivre_fete(page, scene, prefixe):
     assert page.locator('.fete').count() == 1, f'{prefixe} : pas de fête'
     assert page.locator(f'.fete.fete-{scene}').count() == 1, f'{prefixe} : scène attendue « {scene} »'
     assert page.evaluate("getComputedStyle(document.querySelector('.fete')).pointerEvents") == 'none'
-    for i, attente in enumerate([350, 450, 500]):       # vers 0,4 s, 1,0 s et 1,6 s
+    for i, attente in enumerate([450, 1000, 1000]):     # vers 0,5 s, 1,5 s et 2,6 s
         page.wait_for_timeout(attente); page.screenshot(path=f'{CAP}{prefixe}-{i + 1}.png')
-    page.wait_for_selector('.fete', state='detached', timeout=4000)
+    page.wait_for_selector('.fete', state='detached', timeout=5000)
     t = page.evaluate('window.__fete.at(-1)')
     fondu, fin = t['fondu'] - t['debut'], t['fin'] - t['debut']
     # « debut » est relevé à la fin de la tâche qui affiche l'écran de fin : quelques dizaines de ms après le vrai départ.
-    assert 1880 <= fondu <= 2150, f'{prefixe} : fondu à {fondu:.0f} ms'
-    assert 2330 <= fin <= 2650, f'{prefixe} : retirée à {fin:.0f} ms'
+    assert 2880 <= fondu <= 3150, f'{prefixe} : fondu à {fondu:.0f} ms'
+    assert 3330 <= fin <= 3650, f'{prefixe} : retirée à {fin:.0f} ms'
     assert 430 <= fin - fondu <= 520, f'{prefixe} : fondu de {fin - fondu:.0f} ms'
     page.screenshot(path=f'{CAP}{prefixe}-4-apres.png')
     return round(fondu), round(fin)

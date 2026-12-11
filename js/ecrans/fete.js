@@ -16,7 +16,7 @@ const COULEURS = {
   artifice: ['#FFD24A', '#8FD3F4', '#63D48A', '#F0685A', '#FFFFFF'],           // les cartes de Skyjo
 };
 
-function pluie(couleurs, nombre = 80) {
+function pluie(couleurs, nombre = 140) {
   return confettis(nombre).map((c) => h('span', {
     class: `confetti${c.large ? ' large' : ''}`,
     style: { left: `${c.x.toFixed(1)}%`, background: couleurs[c.couleur % couleurs.length], '--derive': px(c.derive), '--tours': `${c.tours.toFixed(2)}turn`, 'animation-delay': s(c.delai), 'animation-duration': s(c.duree) },
@@ -81,7 +81,7 @@ const foule = () => h('div', { class: 'cour' }, COUR.map((p, i) => {
 
 // ——— Familles de scènes de l'étape 6 : des dessins originaux, simples, en aplats ———
 
-// Un dessin qui traverse l'écran de gauche à droite pendant toute la fête.
+// Un dessin qui traverse l'écran de gauche à droite pendant toute la fête (sa durée suit --f-duree, posée sur le calque).
 function defile(classe, svg) {
   const boite = h('div', { class: `defile ${classe}` });
   boite.innerHTML = svg;
@@ -108,7 +108,7 @@ const OISEAU = '<svg viewBox="0 0 48 30" width="48" height="30"><path d="M2 14C9
 function nuee() {
   const teintes = ['#F4F1E8', '#8FD3F4', '#FFD24A', '#F0685A', '#63D48A'];
   return Array.from({ length: 15 }, (_, i) => {
-    const boite = h('span', { class: 'oiseau', style: { left: `${(i * 37) % 70 - 8}%`, top: `${58 + ((i * 23) % 34)}%`, color: teintes[i % teintes.length], '--taille': (0.9 + ((i * 7) % 5) * 0.22).toFixed(2), 'animation-delay': s((i % 8) * 0.12) } });
+    const boite = h('span', { class: 'oiseau', style: { left: `${(i * 37) % 70 - 8}%`, top: `${58 + ((i * 23) % 34)}%`, color: teintes[i % teintes.length], '--taille': (0.9 + ((i * 7) % 5) * 0.22).toFixed(2), 'animation-delay': s((i % 8) * 0.15) } });
     boite.innerHTML = OISEAU;
     return boite;
   });
@@ -185,7 +185,7 @@ const BETE = `<svg viewBox="0 0 220 330" width="220" height="330">
 const EMPREINTE = '<svg viewBox="0 0 44 48" width="44" height="48"><ellipse cx="22" cy="32" rx="13" ry="11.5"/><ellipse cx="7" cy="16" rx="5" ry="6.5" transform="rotate(-22 7 16)"/><ellipse cx="17" cy="8" rx="5" ry="6.8"/><ellipse cx="28" cy="8" rx="5" ry="6.8"/><ellipse cx="38" cy="16" rx="5" ry="6.5" transform="rotate(22 38 16)"/></svg>';
 // Huit pas, du bas à gauche vers le haut à droite, pied gauche puis pied droit.
 const piste = () => Array.from({ length: 8 }, (_, i) => pose('f-empreinte', EMPREINTE, {
-  left: `${6 + i * 8.5 + (i % 2 ? 9 : 0)}%`, top: `${80 - i * 8.6}%`, '--f-tour': `${i % 2 ? 34 : 14}deg`, 'animation-delay': s(0.05 + i * 0.2),
+  left: `${6 + i * 8.5 + (i % 2 ? 9 : 0)}%`, top: `${80 - i * 8.6}%`, '--f-tour': `${i % 2 ? 34 : 14}deg`, 'animation-delay': s(0.05 + i * 0.3),
 }));
 
 // Dragon : vu de profil, il traverse le ciel ; l'aile bat, la gueule crache.
@@ -236,7 +236,7 @@ const BLANCS = ['#FFFFFF', '#EAF4FF', '#D6E9FA'];
 const neige = (nombre, cristal) => confettis(nombre).map((c, i) => {
   const boite = h('span', {
     class: `confetti ${cristal ? 'f-cristal' : `f-flocon${c.large ? ' large' : ''}`}`,
-    style: { left: `${c.x.toFixed(1)}%`, background: cristal ? 'none' : BLANCS[i % BLANCS.length], '--derive': px(c.derive * 0.7), '--tours': `${(c.tours / 3).toFixed(2)}turn`, 'animation-delay': s(c.delai * 2 - 1.1), 'animation-duration': s(c.duree * 1.4) },
+    style: { left: `${c.x.toFixed(1)}%`, background: cristal ? 'none' : BLANCS[i % BLANCS.length], '--derive': px(c.derive * 0.7), '--tours': `${(c.tours / 3).toFixed(2)}turn`, 'animation-delay': s(c.delai * 0.9 - 1.1), 'animation-duration': s(c.duree * 1.4) },
   });
   if (cristal) boite.innerHTML = CRISTAL;
   return boite;
@@ -245,18 +245,18 @@ const neige = (nombre, cristal) => confettis(nombre).map((c, i) => {
 const DESSINS = {
   confettis: () => pluie(COULEURS.confettis),
   artifice: () => feu(),
-  liesse: () => [pluie(COULEURS.liesse, 70), foule()],
-  train: () => [pluie(COULEURS.confettis, 36), h('div', { class: 'voie' }), defile('convoi', LOCOMOTIVE)],
-  navire: () => [pluie(['#FFF5D6', '#8FD3F4', '#F0685A', '#EDB92E'], 30), defile('bateau', VOILIER), houle()],
-  envol: () => [pluie(['#FFD24A', '#63D48A', '#F4F1E8'], 24), nuee()],
-  pieces: () => chute('piece', ['#F2C14E', '#FFD86B', '#E0A82E'], 54),
-  feuilles: () => chute('feuille', ['#63D48A', '#3E9C55', '#EDB92E', '#E7812A', '#B5302C'], 54),
-  vehicule: () => [pluie(COULEURS.confettis, 30), h('div', { class: 'f-route' }), h('div', { class: 'f-damier' }), defile('f-bolide', BOLIDE)],
+  liesse: () => [pluie(COULEURS.liesse, 122), foule()],
+  train: () => [pluie(COULEURS.confettis, 64), h('div', { class: 'voie' }), defile('convoi', LOCOMOTIVE)],
+  navire: () => [pluie(['#FFF5D6', '#8FD3F4', '#F0685A', '#EDB92E'], 52), defile('bateau', VOILIER), houle()],
+  envol: () => [pluie(['#FFD24A', '#63D48A', '#F4F1E8'], 42), nuee()],
+  pieces: () => chute('piece', ['#F2C14E', '#FFD86B', '#E0A82E'], 94),
+  feuilles: () => chute('feuille', ['#63D48A', '#3E9C55', '#EDB92E', '#E7812A', '#B5302C'], 94),
+  vehicule: () => [pluie(COULEURS.confettis, 52), h('div', { class: 'f-route' }), h('div', { class: 'f-damier' }), defile('f-bolide', BOLIDE)],
   vaisseau: () => [ciel(), pose('f-planete', PLANETE), pose('f-navette', NAVETTE)],
-  soleil: () => [chute('f-paillette', ['#FFD86B', '#F7C948', '#FFE9A8'], 34), pose('f-astre', ASTRE), dunes()],
+  soleil: () => [chute('f-paillette', ['#FFD86B', '#F7C948', '#FFE9A8'], 60), pose('f-astre', ASTRE), dunes()],
   creature: (theme) => [piste(), pose('f-bete', BETE, { '--f-teinte': teinte(theme, '#63D48A') })],
-  dragon: (theme) => [chute('f-braise', ['#FFB23E', '#FF7A3A', '#FFE08A'], 34), pose('defile f-dragon', DRAGON, { '--f-teinte': teinte(theme, '#E0483A') })],
-  ver: () => [chute('f-grain', ['#E8C080', '#D9A04A', '#F4D7A0'], 46), pose('f-ver', VER), dunes()],
+  dragon: (theme) => [chute('f-braise', ['#FFB23E', '#FF7A3A', '#FFE08A'], 60), pose('defile f-dragon', DRAGON, { '--f-teinte': teinte(theme, '#E0483A') })],
+  ver: () => [chute('f-grain', ['#E8C080', '#D9A04A', '#F4D7A0'], 80), pose('f-ver', VER), dunes()],
   lanternes: () => lanternes(),
   neige: () => [neige(70, false), neige(10, true), h('div', { class: 'f-congere' }, h('i', {}), h('i', {}))],
 };
@@ -283,7 +283,7 @@ export function lancerFete(theme) {
   const plan = planFete(theme?.fete);
   const son = programmer(plan.son, 0);
   if (calme()) { enCours = { son, calque: null }; return; }
-  const calque = h('div', { class: `fete fete-${plan.scene}`, 'aria-hidden': 'true', style: { '--fondu': `${plan.fondu}ms` } }, DESSINS[plan.scene](theme));
+  const calque = h('div', { class: `fete fete-${plan.scene}`, 'aria-hidden': 'true', style: { '--fondu': `${plan.fondu}ms`, '--f-duree': `${plan.duree}ms` } }, DESSINS[plan.scene](theme));
   document.body.append(calque);
   enCours = {
     son, calque,

@@ -93,7 +93,7 @@ const SONS = {
   },
 };
 
-// Enregistrements : un fichier par son de victoire, coupé à la durée de la fête (2,35 s), mono, déjà mis au bon niveau.
+// Enregistrements : un fichier par son de victoire, coupé à 2,35 s (la durée de la fête quand ils ont été coupés ; elle dure 3 s depuis le 11 décembre 2026, les sons n'ont pas été rallongés), mono, déjà mis au bon niveau.
 const ENREGISTRES = {
   applaudissements: 'sons/applaudissements.mp3',
   foule: 'sons/foule.mp3',
