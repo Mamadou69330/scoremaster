@@ -209,6 +209,17 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .onglets button[aria-current="page"] { color: var(--texte); font-weight: 700; }
 .onglets button[aria-current="page"] svg.plein { fill: currentColor; }
 
+/* —— Fenêtre de confirmation : au centre, par-dessus tout (feuille comprise) —— */
+.voile-fenetre { position: fixed; inset: 0; z-index: 60; padding: 24px; background: var(--voile); display: flex; align-items: center; justify-content: center; overscroll-behavior: contain; animation: voile 0.18s ease; }
+.fenetre { width: 100%; max-width: 340px; padding: 22px 20px 18px; border-radius: 22px; background: var(--surface); color: var(--texte); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--filet); display: flex; flex-direction: column; gap: 8px; animation: fenetre 0.18s ease; }
+.fenetre:focus { outline: none; }
+.fenetre h2 { margin: 0; font-family: var(--titre); font-size: 20px; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.fenetre p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--second); }
+.fenetre-choix { display: flex; gap: 10px; margin-top: 12px; }
+.fenetre-choix button { flex: 1; height: 48px; padding: 0 12px; border-radius: 24px; font-size: 15.5px; font-weight: 600; }
+.fenetre-choix .fenetre-danger { background: #C81E1E; color: #FFFFFF; }
+@keyframes fenetre { from { transform: scale(0.96); opacity: 0; } }
+
 /* —— Menu d'appui long : feuille en bas d'écran —— */
 .voile { position: fixed; inset: 0; z-index: 40; background: var(--voile); display: flex; align-items: flex-end; justify-content: center; animation: voile 0.18s ease; }
 .feuille {

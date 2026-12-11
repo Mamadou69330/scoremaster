@@ -55,7 +55,6 @@
 
 /* —— Tous les jeux : menu et rappel —— */
 .feuille .feuille-corps .action.bouton-danger { height: auto; justify-content: flex-start; text-align: left; padding: 6px 8px; border-radius: 12px; box-shadow: none; font-size: 16px; font-weight: 500; }
-.feuille .feuille-corps .action.bouton-danger.arme { background: #C81E1E; color: #FFFFFF; }
 .rappel-decompte { display: flex; flex-direction: column; gap: 10px; padding: 0 4px 6px; font-size: 15.5px; line-height: 1.45; }
 .rappel-decompte p { margin: 0; }
 

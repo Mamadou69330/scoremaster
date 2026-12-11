@@ -178,7 +178,7 @@ def principal():
     saisir(page, [7])
     page.get_by_role('button', name='Menu du jeu').click()
     page.get_by_role('button', name='Abandonner la partie').click()
-    page.get_by_role('button', name='Toucher encore pour abandonner').click()
+    page.locator('.fenetre').get_by_role('button', name='Abandonner').click()
     attendre_message(page, 'Partie abandonnée')
     page.click('.onglets [data-onglet="historique"]')
     page.wait_for_timeout(300); histo = page.locator('body').inner_text()

@@ -6,7 +6,7 @@ import { feteVoulue } from '../socle/fete.js';
 import { lancerFete, arreterFete } from './fete.js';
 import { app, jeuDe, phraseSens } from '../contexte.js';
 import { nav } from '../navigation.js';
-import { h, icone, pastilles, ouvrirFeuille, deuxTouchers, dire, pluriel, nomAffiche } from '../ui.js';
+import { h, icone, pastilles, ouvrirFeuille, confirmer, dire, pluriel, nomAffiche } from '../ui.js';
 import { appuyer, valeur, versSaisie } from '../socle/pave.js';
 import { formePodium, rangEcrit } from '../socle/classement.js';
 import { jourCourt, duree } from '../socle/dates.js';
@@ -235,7 +235,8 @@ export function pageConsultation(idPartie) {
       const jeu = jeuDe(partie.jeu);
       const finie = partie.etat === 'terminee';
       const supprimer = h('button', { class: 'bouton-danger', type: 'button' }, h('span', { class: 'libelle' }, 'Supprimer la partie'));
-      deuxTouchers(supprimer, 'Toucher encore pour supprimer', async () => {
+      supprimer.addEventListener('click', async () => {
+        if (!await confirmer({ titre: 'Supprimer cette partie ?', texte: 'Elle disparaît de l’historique et des statistiques. C’est définitif.', action: 'Supprimer' })) return;
         await depot.supprimerPartie(idPartie);
         dire('Partie supprimée. Les statistiques sont recalculées.');
         while (nav.sommet()?.partie === idPartie) nav.fermer();

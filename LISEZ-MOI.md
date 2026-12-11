@@ -59,7 +59,7 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 
 - `app.js` : démarrage, accueil, onglets, menu d'appui long, mise à jour de l'app.
 - `contexte.js` : ce que tous les écrans partagent (dépôt, catalogue). `navigation.js` : onglets et pile de pages.
-- `ui.js` : briques d'interface (pastille d'un joueur, vignette d'un jeu, feuille, message, confirmation par second toucher).
+- `ui.js` : briques d'interface (pastille d'un joueur, vignette d'un jeu, feuille, message, fenêtre de confirmation `confirmer`).
 - `tri.js` : classement de A à Z et recherche.
 
 ### `js/socle/` – données et calculs, sans affichage

@@ -74,8 +74,8 @@ def theme_pose(page, quoi, police):
 
 def abandonner(page):
     page.get_by_role('button', name='Menu du jeu').click()
-    b = page.get_by_role('button', name='Abandonner la partie'); b.click()
-    page.get_by_role('button', name='Toucher encore pour abandonner').click() if page.get_by_role('button', name='Toucher encore pour abandonner').count() else b.click()
+    page.get_by_role('button', name='Abandonner la partie').click()
+    page.locator('.fenetre').get_by_role('button', name='Abandonner').click()
     page.wait_for_selector('.jeu-gabarit', state='detached')
 
 def principal():

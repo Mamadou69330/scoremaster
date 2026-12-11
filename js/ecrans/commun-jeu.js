@@ -2,7 +2,7 @@
 // menu du jeu (rappel du décompte, historique, favori, image, abandon).
 import { app, jeuDe } from '../contexte.js';
 import { nav } from '../navigation.js';
-import { h, icone, ouvrirFeuille, action, deuxTouchers, dire, nomAffiche } from '../ui.js';
+import { h, icone, ouvrirFeuille, action, confirmer, dire, nomAffiche } from '../ui.js';
 import { photoCarree, choisirFichier } from '../socle/photo.js';
 import { rappelDuJeu } from '../jeux/index.js';
 
@@ -77,7 +77,8 @@ export function ouvrirMenuJeu(idPartie, { terminer = null } = {}) {
       partie.etat === 'en-cours' && abandonner,
     ],
   });
-  deuxTouchers(abandonner, 'Toucher encore pour abandonner', async () => {
+  abandonner.addEventListener('click', async () => {
+    if (!await confirmer({ titre: 'Abandonner cette partie ?', texte: 'Elle reste dans l’historique, sans vainqueur.', action: 'Abandonner' })) return;
     feuille.fermer();
     await depot.abandonnerPartie(idPartie);
     dire('Partie abandonnée : elle reste dans l’historique, sans vainqueur.');

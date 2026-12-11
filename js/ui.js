@@ -1,5 +1,5 @@
 // Petits éléments d'interface communs à tous les écrans : création d'éléments, pictogrammes,
-// pastille d'un joueur, vignette d'un jeu, feuille en bas d'écran, message bref, confirmation par second toucher.
+// pastille d'un joueur, vignette d'un jeu, feuille en bas d'écran, message bref, fenêtre de confirmation.
 import { app, jeuDe } from './contexte.js';
 import { svgDeVignette } from './jeux/vignettes.js';
 
@@ -152,26 +152,48 @@ export function action(nomIcone, libelle, { precision = null, onclick, classe = 
     h('span', { class: 'texte' }, libelle, precision && h('small', {}, precision)));
 }
 
-// ——— Confirmation par second toucher ———
+// ——— Fenêtre de confirmation ———
 
-// Le bouton devient rouge quatre secondes (« Toucher encore pour… ») ; sans second toucher, il revient à la normale.
-export function deuxTouchers(bouton, libelleConfirmation, executer) {
-  const libelle = bouton.querySelector('.libelle') ?? bouton;
-  const initial = libelle.textContent;
-  let minuterie = null;
-  const desarmer = () => {
-    clearTimeout(minuterie);
-    minuterie = null;
-    bouton.classList.remove('arme');
-    libelle.textContent = initial;
-  };
-  bouton.addEventListener('click', () => {
-    if (minuterie) { desarmer(); executer(); return; }
-    bouton.classList.add('arme');
-    libelle.textContent = libelleConfirmation;
-    minuterie = setTimeout(desarmer, 4000);
+let fenetreOuverte = null;
+
+// confirmer({ titre, texte, action }) → promesse : vrai si l'on confirme, faux si l'on annule (bouton « Annuler »,
+// touche Échap, toucher à côté de la fenêtre). Elle s'ouvre par-dessus une feuille sans la fermer.
+// danger : le bouton d'action est rouge (abandon, suppression, archivage).
+export function confirmer({ titre, texte = null, action: libelleAction, annuler = 'Annuler', danger = true }) {
+  fenetreOuverte?.repondre(false);
+  return new Promise((resoudre) => {
+    const retourFocus = document.activeElement;
+    const ouverteA = Date.now();
+    const non = h('button', { class: 'bouton-contour', type: 'button', onclick: () => api.repondre(false) }, annuler);
+    const oui = h('button', { class: `bouton-plein${danger ? ' fenetre-danger' : ''}`, type: 'button', onclick: () => api.repondre(true) }, libelleAction);
+    const fenetre = h('div', { class: 'fenetre', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': titre, tabindex: '-1' },
+      h('h2', {}, titre),
+      texte && h('p', {}, texte),
+      h('div', { class: 'fenetre-choix' }, non, oui));
+    const voile = h('div', { class: 'voile-fenetre', onclick: (e) => { if (e.target === voile && Date.now() - ouverteA > 400) api.repondre(false); } }, fenetre);
+    // Tant que la fenêtre est ouverte, le clavier ne va ni à la feuille du dessous ni au pavé du jeu.
+    const clavier = (e) => {
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') { e.preventDefault(); api.repondre(false); return; }
+      if (e.key !== 'Tab') return;
+      e.preventDefault();
+      (document.activeElement === non ? oui : non).focus();
+    };
+    const api = {
+      repondre(reponse) {
+        if (fenetreOuverte !== api) return;
+        fenetreOuverte = null;
+        document.removeEventListener('keydown', clavier, true);
+        voile.remove();
+        if (retourFocus && document.body.contains(retourFocus)) retourFocus.focus({ preventScroll: true });
+        resoudre(reponse);
+      },
+    };
+    fenetreOuverte = api;
+    document.addEventListener('keydown', clavier, true);
+    document.body.append(voile);
+    non.focus({ preventScroll: true });
   });
-  return bouton;
 }
 
 // ——— Briques d'écran ———

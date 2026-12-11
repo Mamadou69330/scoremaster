@@ -48,9 +48,8 @@ def principal():
                 if etat['coupes']: soucis.append(f"{j['id']} : textes coupés {etat['coupes'][:4]}")
                 page.screenshot(path=f"{CAP}ouv-{j['id']}.png")
                 page.get_by_role('button', name='Menu du jeu').click()
-                b = page.get_by_role('button', name='Abandonner la partie'); b.click()
-                encore = page.get_by_role('button', name='Toucher encore pour abandonner')
-                encore.click() if encore.count() else b.click()
+                page.get_by_role('button', name='Abandonner la partie').click()
+                page.locator('.fenetre').get_by_role('button', name='Abandonner').click()
                 page.wait_for_selector('.entete-jeu', state='detached'); page.wait_for_timeout(150)
             except Exception as e:
                 soucis.append(f"{j['id']} : {str(e).splitlines()[0][:140]}")

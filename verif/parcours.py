@@ -188,9 +188,18 @@ def principal():
       page.wait_for_selector('.score-ligne')
       taper(page, '12')
       page.locator('.entete-jeu .bouton-icone').first.click()
+      # abandon : une fenêtre de confirmation ; « Annuler » ne change rien, « Abandonner » abandonne
       page.get_by_role('button', name='Abandonner').click()
-      cap(page, '24-abandon-arme')
-      page.get_by_role('button', name='Toucher encore').click()
+      fenetre = page.locator('.fenetre')
+      assert 'Abandonner cette partie' in fenetre.inner_text(), fenetre.inner_text()
+      cap(page, '24-abandon-fenetre')
+      fenetre.get_by_role('button', name='Annuler').click()
+      page.wait_for_selector('.fenetre', state='detached')
+      assert page.locator('.en-cours-carte').count() == 1, 'la partie doit rester en cours après « Annuler »'
+      page.get_by_role('button', name='Abandonner').click()
+      page.locator('.fenetre').get_by_role('button', name='Abandonner').click()
+      page.wait_for_selector('.en-cours-carte', state='detached')
+      assert page.locator('.fenetre').count() == 0
       cap(page, '25-jeu-apres-abandon')
 
       # Historique
@@ -223,7 +232,8 @@ def principal():
       page.locator('.ligne', has_text='Yanis').click()
       page.get_by_role('button', name='Modifier').click()
       page.get_by_role('button', name='Archiver ce joueur').click()
-      page.get_by_role('button', name='Toucher encore pour archiver').click()
+      assert 'Archiver Yanis' in page.locator('.fenetre').inner_text()
+      page.locator('.fenetre').get_by_role('button', name='Archiver').click()
       page.wait_for_timeout(200)
       assert page.locator('#vue-joueurs .ligne').count() == 3
       cap(page, '34-apres-archivage')
@@ -253,7 +263,11 @@ def principal():
       assert page.locator('.ligne-partie').count() == 6
       page.locator('.ligne-partie').first.click()
       page.get_by_role('button', name='Supprimer la partie').click()
-      page.get_by_role('button', name='Toucher encore pour supprimer').click()
+      assert 'Supprimer cette partie' in page.locator('.fenetre').inner_text()
+      page.locator('.fenetre').get_by_role('button', name='Annuler').click()
+      page.wait_for_selector('.fenetre', state='detached')
+      page.get_by_role('button', name='Supprimer la partie').click()
+      page.locator('.fenetre').get_by_role('button', name='Supprimer').click()
       page.wait_for_timeout(200)
       assert page.locator('.ligne-partie').count() == 5
       page.click('.onglets [data-onglet="reglages"]')
@@ -263,7 +277,6 @@ def principal():
       page.wait_for_selector('.feuille')
       cap(page, '38-import')
       page.get_by_role('button', name='Remplacer toutes les données').click()
-      page.get_by_role('button', name='Toucher encore pour remplacer').click()
       page.wait_for_selector('.voile', state='detached')
       apres = page.evaluate("import('./js/contexte.js').then(m => JSON.stringify(m.app.depot.exporter().donnees))")
       a, b = json.loads(avant), json.loads(apres)

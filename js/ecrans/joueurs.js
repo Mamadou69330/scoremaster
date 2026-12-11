@@ -1,7 +1,7 @@
 // Onglet Joueurs, fiche d'un joueur (maquette « A · Fiche à dérouler »), création et modification d'un profil.
 import { app, jeuDe } from '../contexte.js';
 import { nav } from '../navigation.js';
-import { h, icone, pastille, vignette, ouvrirFeuille, deuxTouchers, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
+import { h, icone, pastille, vignette, ouvrirFeuille, confirmer, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
 import { bilanJoueur, faceAFace, filtrerParties } from '../socle/statistiques.js';
 import { depuis } from '../socle/dates.js';
 import { COULEURS_JOUEURS } from '../socle/theme.js';
@@ -181,7 +181,8 @@ export function feuilleJoueur({ joueur = null, apres = () => {} } = {}) {
   ];
   if (joueur && !joueur.archiveLe) {
     const archiver = h('button', { class: 'bouton-danger large', type: 'button' }, h('span', { class: 'libelle' }, 'Archiver ce joueur'));
-    deuxTouchers(archiver, 'Toucher encore pour archiver', async () => {
+    archiver.addEventListener('click', async () => {
+      if (!await confirmer({ titre: `Archiver ${joueur.nom} ?`, texte: 'Ses parties restent dans l’historique. Ce profil ne sera plus proposé pour une nouvelle partie.', action: 'Archiver' })) return;
       await depot.archiverJoueur(joueur.id);
       feuille.fermer();
       dire(`${joueur.nom} est archivé. Ses parties restent dans l’historique.`);

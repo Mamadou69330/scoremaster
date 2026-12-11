@@ -1,7 +1,7 @@
 // Onglet Réglages : son, apparence, sauvegarde (export, import par remplacement, rappel), données, version.
 import { app } from '../contexte.js';
 import { nav } from '../navigation.js';
-import { h, icone, ouvrirFeuille, deuxTouchers, dire, pluriel } from '../ui.js';
+import { h, icone, ouvrirFeuille, dire, pluriel } from '../ui.js';
 import { lireSauvegarde, rappelSauvegarde } from '../socle/sauvegarde.js';
 import { jourCourt } from '../socle/dates.js';
 import { choisirFichier } from '../socle/photo.js';
@@ -59,7 +59,8 @@ async function importer() {
   }
   const ici = `${pluriel(depot.joueurs().length + depot.joueursArchives().length, 'joueur')} et ${pluriel(depot.parties().length, 'partie')}`;
   const remplacer = h('button', { class: 'bouton-danger large', type: 'button' }, h('span', { class: 'libelle' }, 'Remplacer toutes les données'));
-  deuxTouchers(remplacer, 'Toucher encore pour remplacer', async () => {
+  // La feuille « Restaurer cette sauvegarde ? » est déjà la fenêtre de confirmation : un seul toucher remplace.
+  remplacer.addEventListener('click', async () => {
     try {
       await depot.importer(donnees);
       feuille.fermer();

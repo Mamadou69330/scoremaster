@@ -158,7 +158,8 @@ def principal():
     plus('Yanis', 7); plus('Camille', 5); plus('Inès', 6); plus('Hugo', 9)
     page.get_by_role('button', name='Retirer un point à Inès').click()
     page.get_by_role('button', name='Terminer la partie').click()
-    assert page.get_by_role('button', name='Toucher encore pour terminer').count() == 1, 'second toucher avant le seuil'
+    assert 'Terminer maintenant' in page.locator('.fenetre').inner_text(), 'fenêtre de confirmation avant le seuil'
+    page.locator('.fenetre').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.fenetre', state='detached')
     plus('Hugo')
     assert 'Hugo atteint 10 points' in page.locator('.g-bandeau').inner_text()
     assert page.locator('.g-carte', has_text='Hugo').locator('.g-pions i.plein').count() == 10

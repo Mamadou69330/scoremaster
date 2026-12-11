@@ -1,7 +1,7 @@
 // Page d'un jeu (partie en cours, records, qui gagne le plus, dernières parties) et lancement d'une partie.
 import { app, jeuDe, phraseSens } from '../contexte.js';
 import { nav } from '../navigation.js';
-import { h, icone, pastille, vignette, deuxTouchers, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
+import { h, icone, pastille, vignette, confirmer, dire, entetePage, titreSection, barre, pluriel, nomAffiche } from '../ui.js';
 import { recordsJeu, filtrerParties } from '../socle/statistiques.js';
 import { jourCourt } from '../socle/dates.js';
 import { departDuJeu, moduleDe, blocage, rappelDuJeu, refusTablee, parEquipes as jeuParEquipes } from '../jeux/index.js';
@@ -42,7 +42,8 @@ export function pageJeu(idJeu) {
 
       if (enCours) {
         const abandonner = h('button', { class: 'bouton-danger', type: 'button' }, h('span', { class: 'libelle' }, 'Abandonner'));
-        deuxTouchers(abandonner, 'Toucher encore', async () => {
+        abandonner.addEventListener('click', async () => {
+          if (!await confirmer({ titre: 'Abandonner cette partie ?', texte: 'Elle reste dans l’historique, sans vainqueur.', action: 'Abandonner' })) return;
           await depot.abandonnerPartie(enCours.id);
           dire('Partie abandonnée : elle reste dans l’historique, sans vainqueur.');
           nav.rafraichir();

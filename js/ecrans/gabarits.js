@@ -4,7 +4,7 @@
 // La logique de score est dans js/gabarits/ ; ces écrans ne font qu'afficher et saisir.
 import { app, jeuDe } from '../contexte.js';
 import { nav } from '../navigation.js';
-import { h, icone, pastilles, dire, nomAffiche, ouvrirFeuille } from '../ui.js';
+import { h, icone, pastilles, dire, nomAffiche, ouvrirFeuille, confirmer } from '../ui.js';
 import { appuyer, valeur, versSaisie } from '../socle/pave.js';
 import { rangEcrit } from '../socle/classement.js';
 import { saisi } from '../gabarits/regle.js';
@@ -187,20 +187,18 @@ function bandeauSeuil(a, ids, n) {
   return h('p', { class: 'g-bandeau', role: 'status' }, icone('couronne', 22), h('span', {}, `${qui} ${n} points : la partie peut se terminer.`));
 }
 
-// Bouton « Terminer la partie » qui demande un second toucher tant que la règle ne dit pas que c'est fini.
+// Bouton « Terminer la partie » qui ouvre une fenêtre de confirmation tant que la règle ne dit pas que c'est fini.
 function boutonTerminer(executer, correction) {
   const bouton = h('button', { class: 'bouton-plein grand', type: 'button' }, correction ? 'Enregistrer la correction' : 'Terminer la partie');
-  let arme = false;
   let sur = true;
-  bouton.addEventListener('click', () => {
-    if (sur || arme) { executer(); return; }
-    arme = true;
-    bouton.textContent = 'Toucher encore pour terminer';
+  bouton.addEventListener('click', async () => {
+    if (sur) { executer(); return; }
+    const oui = await confirmer({ titre: 'Terminer maintenant ?', texte: 'La règle ne dit pas encore que la partie est finie. Le classement se fera sur les scores actuels.', action: 'Terminer', danger: false });
+    if (oui) executer();
   });
   // fini : la règle dit que la partie peut se terminer ; bloque : il manque de quoi la terminer (le toucher dit quoi).
   return { bouton, regler(fini, bloque) {
     sur = fini || bloque || correction;
-    arme = false;
     bouton.textContent = correction ? 'Enregistrer la correction' : 'Terminer la partie';
     bouton.classList.toggle('en-attente', !fini && !correction);
   } };
