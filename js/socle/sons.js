@@ -103,6 +103,14 @@ const ENREGISTRES = {
   oiseaux: 'sons/oiseaux.mp3',
   pieces: 'sons/pieces.mp3',
   foret: 'sons/foret.mp3',
+  bolide: 'sons/bolide.mp3',
+  fusee: 'sons/fusee.mp3',
+  gong: 'sons/gong.mp3',
+  rugissement: 'sons/rugissement.mp3',
+  dragon: 'sons/dragon.mp3',
+  tonnerre: 'sons/tonnerre.mp3',
+  carillon: 'sons/carillon.mp3',
+  grelots: 'sons/grelots.mp3',
 };
 const decodes = new Map(); // nom → promesse du son décodé (ou de null si le fichier manque : la fête reste alors muette)
 
@@ -151,10 +159,11 @@ export function jouer(nom) {
 }
 
 // Prépare le son pendant un toucher, pour qu'un son puisse être joué plus tard sans toucher (fin du minuteur).
-// « victoire » : charge aussi les enregistrements de la fête, pour qu'ils partent sans retard à la fin de la partie.
-export function preparer({ victoire = false } = {}) {
+// « victoire » : nom du son de victoire du jeu (planFete(...).son). Lui seul est chargé, pour qu'il parte sans retard
+// à la fin de la partie : le téléphone ne décode pas les seize enregistrements pour en jouer un.
+export function preparer({ victoire = null } = {}) {
   if (!actif() || !contexte()) return;
-  if (victoire) for (const nom of Object.keys(ENREGISTRES)) charger(nom);
+  if (victoire && ENREGISTRES[victoire]) charger(victoire);
 }
 
 // Programme un son dans « delai » secondes sur l'horloge du son elle-même : il part même si l'écran est occupé.

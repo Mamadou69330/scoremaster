@@ -10,7 +10,7 @@ import { chateauCombo } from '../jeux/chateau-combo.js';
 import { themeDuJeu } from '../jeux/themes.js';
 import { enteteJeu, paveNumerique, clavierDeSaisie, ouvrirMenuJeu } from './commun-jeu.js';
 import { pageFin } from './partie.js';
-import { preparer } from '../socle/sons.js';
+import { preparerFete } from './fete.js';
 
 const CLES = 9; // dixième case d'un joueur : ses clés restantes
 const nombre = (x) => typeof x === 'number';
@@ -72,7 +72,7 @@ export function pageComptageChateau(idPartie, { correction = false } = {}) {
   function ouvrirGrilles(id = choix.id) { mode = 'grilles'; choisir(id, premiereVide(id) ?? 0); }
 
   async function terminer() {
-    preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
+    preparerFete(jeu); // ce toucher autorise le son de la fête et charge celui de ce jeu
     const manque = chateauCombo.manquants(partie());
     if (manque) {
       dire(manque > 1 ? `Encore ${manque} saisies avant de terminer.` : 'Encore une saisie avant de terminer.');

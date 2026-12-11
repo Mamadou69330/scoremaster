@@ -1,9 +1,8 @@
 // Une partie : comptage (compteur d'essai « Total de fin de partie »), fin de partie
 // (maquette « A · Podium »), consultation d'une partie passée, correction.
 // Ces écrans prennent un thème provisoire tiré de la couleur de la tuile du jeu.
-import { preparer } from '../socle/sons.js';
 import { feteVoulue } from '../socle/fete.js';
-import { lancerFete, arreterFete } from './fete.js';
+import { lancerFete, arreterFete, preparerFete } from './fete.js';
 import { app, jeuDe, phraseSens } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, pastilles, ouvrirFeuille, confirmer, dire, pluriel, nomAffiche } from '../ui.js';
@@ -72,7 +71,7 @@ export function pageComptage(idPartie, { correction = false } = {}) {
   }
 
   async function conclure() {
-    preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
+    preparerFete(jeu); // ce toucher autorise le son de la fête et charge celui de ce jeu
     const manque = total.manquants(partie());
     if (manque) { dire(manque > 1 ? `Encore ${manque} scores à saisir.` : 'Encore un score à saisir.'); return; }
     const resultat = total.resultat(partie());

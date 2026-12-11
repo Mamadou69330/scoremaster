@@ -1,8 +1,8 @@
 # Vérification de la fête de fin de partie, jouée par Claude dans un navigateur à la taille d'un iPhone.
 # Les trois scènes (confettis par défaut, feu d'artifice de Skyjo, liesse de Château Combo) : la fête part à la fin d'une partie,
 # dure 2 secondes, s'efface et se retire ; elle ne part ni depuis l'historique, ni après une correction, ni avec
-# « Réduire les animations » ; elle ne bloque aucun bouton. Les trois sons de victoire (enregistrements du dossier sons/)
-# sont bien chargés par l'app, puis rendus hors écran et mesurés.
+# « Réduire les animations » ; elle ne bloque aucun bouton. Chaque écran ne charge que le son de victoire de son jeu ;
+# les seize enregistrements du dossier sons/ sont ensuite rendus hors écran et mesurés.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 from playwright.sync_api import sync_playwright
 
@@ -67,7 +67,7 @@ def mesurer_sons(p):
     page.goto(URL); page.wait_for_selector('.tuile')
     mesures = page.evaluate("""async () => {
       const sortie = {};
-      for (const nom of ['applaudissements', 'foule', 'artifice', 'train', 'rames', 'oiseaux', 'pieces', 'foret', 'tirage', 'fin']) {
+      for (const nom of ['applaudissements', 'foule', 'artifice', 'train', 'rames', 'oiseaux', 'pieces', 'foret', 'bolide', 'fusee', 'gong', 'rugissement', 'dragon', 'tonnerre', 'carillon', 'grelots', 'tirage', 'fin']) {
         let hors;
         window.AudioContext = function () { hors = new OfflineAudioContext(1, 44100 * 4, 44100); return hors; };
         const sons = await import('./js/socle/sons.js?mesure=' + nom);
@@ -162,7 +162,8 @@ def principal():
     ctx.close(); nav.close()
 
     mesurer_sons(p)
-    attendus = {'applaudissements.mp3', 'artifice.mp3', 'foule.mp3', 'train.mp3', 'rames.mp3', 'oiseaux.mp3', 'pieces.mp3', 'foret.mp3'}
+    # Un écran ne charge que le son de son jeu : ici Château Combo (foule), Skyjo (artifice) et Pickomino (applaudissements).
+    attendus = {'applaudissements.mp3', 'artifice.mp3', 'foule.mp3'}
     assert {nom for nom, code in sons_charges if code == 200} == attendus, sons_charges
     assert all(code == 200 for _, code in sons_charges), sons_charges
     assert not erreurs, erreurs

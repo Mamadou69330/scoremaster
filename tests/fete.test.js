@@ -1,7 +1,7 @@
 // Fête de fin de partie : même déclenchement et même durée pour tous les jeux, une scène par thème.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { DUREE, FONDU, SCENES, SCENE_PAR_DEFAUT, FAMILLES_FETE, planFete, feteVoulue, SALVES, MONTEE, VIE, confettis, eclats, semis, lacher } from '../js/socle/fete.js';
 import { THEMES, themeDuJeu } from '../js/jeux/themes.js';
 
@@ -40,6 +40,23 @@ test('chaque scène a pour son de victoire un enregistrement présent, léger, e
     assert.ok(sons.includes(`${scene.son}: '${fichier}'`), `${nom} : ${fichier} n’est pas déclaré dans sons.js`);
     assert.ok(licences.includes(`${scene.son}.mp3`), `${nom} : licence de ${fichier} non notée`);
   }
+});
+
+test('les huit scènes de la fin de l’étape 6 ont chacune leur enregistrement', () => {
+  const attendu = { vehicule: 'bolide', vaisseau: 'fusee', soleil: 'gong', creature: 'rugissement', dragon: 'dragon', ver: 'tonnerre', lanternes: 'carillon', neige: 'grelots' };
+  for (const [scene, son] of Object.entries(attendu)) assert.equal(planFete(scene).son, son, scene);
+  const sons = Object.values(SCENES).map((s) => s.son);
+  assert.equal(new Set(sons).size, sons.length, 'deux scènes partagent le même son');
+});
+
+test('un écran ne charge que le son de son jeu, pas tous les enregistrements', () => {
+  const dossier = new URL('../js/ecrans/', import.meta.url);
+  for (const fichier of readdirSync(dossier)) {
+    const texte = readFileSync(new URL(fichier, dossier), 'utf8');
+    assert.ok(!texte.includes('victoire: true'), `${fichier} charge encore tous les sons de victoire`);
+  }
+  const sons = readFileSync(new URL('../js/socle/sons.js', import.meta.url), 'utf8');
+  assert.ok(!/for \(const nom of Object\.keys\(ENREGISTRES\)\) charger/.test(sons), 'sons.js charge encore tous les enregistrements');
 });
 
 test('la fête ne part qu’à la fin d’une partie qui vient d’être terminée', () => {

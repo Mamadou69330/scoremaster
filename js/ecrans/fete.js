@@ -1,7 +1,8 @@
 // Fête de fin de partie – l'affichage. Les règles (déclenchement, durée, scène de chaque jeu) sont dans js/socle/fete.js.
 // Un calque au premier plan, qui ne capte aucun toucher, puis qui s'efface. Tous les dessins sont faits pour l'app.
 import { h } from '../ui.js';
-import { programmer } from '../socle/sons.js';
+import { programmer, preparer } from '../socle/sons.js';
+import { themeDuJeu } from '../jeux/themes.js';
 import { planFete, confettis, eclats, semis, lacher, SALVES, MONTEE, VIE } from '../socle/fete.js';
 
 const calme = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -269,6 +270,11 @@ export function arreterFete() {
   enCours.son.annuler();
   enCours.calque?.remove();
   enCours = null;
+}
+
+// À appeler dans le toucher qui termine une partie : il autorise le son sur iPhone et charge le son de victoire de ce jeu, lui seul.
+export function preparerFete(jeu) {
+  preparer({ victoire: planFete(themeDuJeu(jeu)?.fete).son });
 }
 
 // Lance la fête du jeu dont voici le thème (sa couleur vive teinte la bête et le dragon) : le son d'abord, puis le calque, retiré après la durée commune et le fondu.

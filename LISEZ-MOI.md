@@ -24,8 +24,9 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   Avant d'employer un nom de classe court, le chercher dans les quatre feuilles (`en-cours`, `marche`, `membre` existent déjà).
 - `sw.js` : service worker (hors ligne). **À chaque livraison, changer `VERSION`** et tenir `FICHIERS` à jour.
 - `manifest.json`, `img/` (icône de Yanis, 180, 192 et 512 px), `polices/` (licences SIL OFL 1.1 jointes).
-- `sons/` : les huit sons de victoire (applaudissements, foule, feu d'artifice ; train, rames, oiseaux, pièces, forêt pour les familles de scènes
-  de l'étape 6), 2,35 s chacun, en MP3 mono ; origine et licence dans `sons/LICENCES.txt`.
+- `sons/` : les seize sons de victoire, un par scène de fête (applaudissements, foule, feu d'artifice ; train, rames, oiseaux, pièces, forêt ;
+  bolide, fusée, gong, rugissement, dragon, tonnerre, carillon, grelots), 2,35 s chacun, en MP3 mono ; origine et licence dans `sons/LICENCES.txt`.
+  Un écran ne charge que le son de son jeu (`preparerFete(jeu)`, `js/ecrans/fete.js`), dans le toucher qui termine la partie.
   Un bruit du monde réel ne se fabrique pas par synthèse (jugé « pas convaincant » par Yanis) : partir d'un enregistrement sous licence libre.
 - `donnees/catalogue.json` : les 300 jeux, un par ligne. C'est la référence du catalogue.
   Fiche d'un jeu à compteur générique (champs facultatifs, lus par `js/gabarits/regle.js`, contrôlés par `controleFiche`) :

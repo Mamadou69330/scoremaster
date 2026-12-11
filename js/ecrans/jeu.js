@@ -9,7 +9,7 @@ import { tableDesEquipes } from '../socle/hasard.js';
 import { lignePartie } from './lignes.js';
 import { feuilleJoueur } from './joueurs.js';
 import { pageComptage, pageFin, pageConsultation } from './partie.js';
-import { preparer } from '../socle/sons.js';
+import { preparerFete } from './fete.js';
 
 const virgule = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 export const COULEURS_EQUIPES = ['#5AA6F0', '#F2C14E', '#4CC79A', '#F07A95'];
@@ -55,7 +55,7 @@ export function pageJeu(idJeu) {
           h('button', { class: 'bouton-plein large', type: 'button', onclick: () => nav.ouvrir(pageComptage(enCours.id)) }, 'Reprendre la partie'),
           h('div', { class: 'rangee egale' },
             h('button', { class: 'bouton-contour', type: 'button', onclick: async () => {
-              preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
+              preparerFete(jeu); // ce toucher autorise le son de la fête et charge celui de ce jeu
               const manque = blocage(enCours);
               if (manque) { dire(manque); nav.ouvrir(pageComptage(enCours.id)); return; }
               await depot.terminerPartie(enCours.id, moduleDe(enCours).resultat(enCours));

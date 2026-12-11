@@ -17,7 +17,7 @@ import { themeDuJeu } from '../jeux/themes.js';
 import { enteteJeu, paveNumerique, clavierDeSaisie, ouvrirMenuJeu } from './commun-jeu.js';
 import { classementEnLignes } from './lignes.js';
 import { pageFin } from './partie.js';
-import { preparer } from '../socle/sons.js';
+import { preparerFete } from './fete.js';
 
 const moins = (texte) => String(texte).replace('-', '−');
 const signe = (n) => (n < 0 ? `−${-n}` : `+${n}`);
@@ -40,7 +40,7 @@ function atelier(idPartie, module, correction) {
     enregistrer: () => (correction ? null : depot.enregistrerSaisie(idPartie, detail)),
     // Termine la partie (ou enregistre la correction) ; « garde » est le détail à conserver.
     async conclure(garde = detail) {
-      preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
+      preparerFete(jeuDe(depart.jeu)); // ce toucher autorise le son de la fête et charge celui de ce jeu
       const finale = { ...partie(), detail: garde };
       const manque = module.blocage(finale);
       if (manque) { dire(manque); return; }

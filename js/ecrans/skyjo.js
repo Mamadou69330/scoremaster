@@ -9,7 +9,7 @@ import { skyjo, SEUIL } from '../jeux/skyjo.js';
 import { themeDuJeu, palierSkyjo } from '../jeux/themes.js';
 import { enteteJeu, paveNumerique, clavierDeSaisie, ouvrirMenuJeu } from './commun-jeu.js';
 import { pageFin } from './partie.js';
-import { preparer } from '../socle/sons.js';
+import { preparerFete } from './fete.js';
 
 const moins = (texte) => String(texte).replace('-', '−');
 const colonnes = (n) => ({ '--colonnes': String(n) });
@@ -74,7 +74,7 @@ export function pageComptageSkyjo(idPartie, { correction = false } = {}) {
   const suivant = () => choisir(choix.m, ids[(ids.indexOf(choix.id) + 1) % ids.length]);
 
   async function valider() {
-    preparer({ victoire: true }); // ce toucher autorise le son de la fête et le charge
+    preparerFete(jeu); // ce toucher autorise le son de la fête et charge celui de ce jeu
     const n = derniere() + 1;
     const etat = skyjo.etatManche(detail.manches[derniere()], ids);
     if (!correction && etat.scores === ids.length && etat.clos) { dire(`Saisis d’abord les scores de la manche ${n}.`); return; }

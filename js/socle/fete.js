@@ -24,15 +24,15 @@ export const SCENES = {
   envol: { son: 'oiseaux' },     // une nuée d'oiseaux s'envole
   pieces: { son: 'pieces' },     // pluie de pièces d'or
   feuilles: { son: 'foret' },    // chute de feuilles
-  // Fin de l'étape 6. Ces scènes n'ont pas encore d'enregistrement à elles : elles empruntent un son existant.
-  vehicule: { son: 'foule' },             // un bolide passe la ligne d'arrivée
-  vaisseau: { son: 'applaudissements' },  // une fusée file entre les étoiles
-  soleil: { son: 'applaudissements' },    // le soleil se lève derrière les dunes
-  creature: { son: 'foule' },             // une grande bête surgit, des empreintes traversent l'écran
-  dragon: { son: 'foule' },               // un dragon traverse le ciel en crachant des braises
-  ver: { son: 'foule' },                  // un ver des sables jaillit des dunes
-  lanternes: { son: 'applaudissements' }, // un lâcher de lanternes
-  neige: { son: 'applaudissements' },     // il neige, la neige s'amasse en bas de l'écran
+  // Fin de l'étape 6 : enregistrements choisis par Yanis (11 décembre 2026).
+  vehicule: { son: 'bolide' },        // un bolide passe la ligne d'arrivée : moteur, puis crissement de pneus
+  vaisseau: { son: 'fusee' },         // une fusée file entre les étoiles : décollage
+  soleil: { son: 'gong' },            // le soleil se lève derrière les dunes : un coup de gong
+  creature: { son: 'rugissement' },   // une grande bête surgit : rugissement, puis barrissement
+  dragon: { son: 'dragon' },          // un dragon traverse le ciel en crachant des braises : rugissement sur souffle de flamme
+  ver: { son: 'tonnerre' },           // un ver des sables jaillit des dunes : roulement de tonnerre
+  lanternes: { son: 'carillon' },     // un lâcher de lanternes : carillon
+  neige: { son: 'grelots' },          // il neige : grelots
 };
 export const SCENE_PAR_DEFAUT = 'confettis';
 // Familles de scènes que la fiche d'un jeu peut demander (catalogue, theme.fete). Toutes sont dessinées depuis la séance 17.
