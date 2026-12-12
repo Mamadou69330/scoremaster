@@ -34,6 +34,10 @@ import { pageComptageKing, detailKing } from './king-of-tokyo.js';
 import { pageComptageYams, detailYams } from './yams.js';
 import { pageComptageQwixx, detailQwixx } from './qwixx.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
+import { pageComptageTichu, detailTichu } from './tichu.js';
+import { pageComptageBelote, detailBelote } from './belote-coinche.js';
+import { pageComptageBridge, detailBridge } from './bridge.js';
+import { pageComptageTarot, detailTarot } from './tarot.js';
 import { ECRANS_GABARITS } from './gabarits.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
@@ -65,6 +69,10 @@ const SUR_MESURE = {
   'tres-fute': { comptage: pageComptageTresFute, detail: detailTresFute },
   'king-of-tokyo': { comptage: pageComptageKing, detail: detailKing },
   'king-of-new-york': { comptage: pageComptageKing, detail: detailKing },
+  tichu: { comptage: pageComptageTichu, detail: detailTichu },
+  'belote-coinche': { comptage: pageComptageBelote, detail: detailBelote },
+  bridge: { comptage: pageComptageBridge, detail: detailBridge },
+  tarot: { comptage: pageComptageTarot, detail: detailTarot },
 };
 
 const partieAbsente = (id) => ({

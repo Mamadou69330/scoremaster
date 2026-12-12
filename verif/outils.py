@@ -157,14 +157,15 @@ with sync_playwright() as p:
     equipes = page.evaluate("[...document.querySelectorAll('.equipe-tiree')].map(e => [...e.querySelectorAll('.membre')].map(m => m.querySelector('.ell').innerText.trim()))")
     cap(page, 'o16-tirage-equipes')
     page.get_by_role('button', name='Jouer avec ces équipes').click(); cap(page, 'o17-choix-jeu-liste')
-    page.fill('.corps-page .champ', 'tichu'); page.locator('#page .liste .ligne').first.click(); page.wait_for_selector('.table-ligne')
+    # Time's Up! : un jeu par équipes à compteur générique (le Tichu, sur mesure, demande deux équipes de deux)
+    page.fill('.corps-page .champ', 'time'); page.locator('#page .liste .ligne', has_text='Time').first.click(); page.wait_for_selector('.table-ligne')
     assert '3 équipes' in page.locator('.lancement').inner_text()
     lignes = page.evaluate("[...document.querySelectorAll('.table-ligne')].map(l => [l.querySelector('.nom').innerText, l.querySelector('.puce-equipe').innerText])")
     for nom, eq in lignes:
         assert nom in equipes[int(eq.split()[-1]) - 1], (nom, eq, equipes)
     cap(page, 'o18-lancement-equipes')
-    page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.score-ligne')
-    assert page.locator('.score-ligne').count() == 3
+    page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.g-tete')
+    assert page.locator('.g-tete .g-joueur').count() == 3
     page.locator('.entete-jeu .bouton-icone').first.click(); page.wait_for_selector('.zone-tirage'); retour(page)
 
     # Sons coupés dans Réglages : les outils marchent pareil.

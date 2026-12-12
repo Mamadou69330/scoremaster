@@ -4,7 +4,7 @@
 // proposer la mise à jour sur le téléphone (« Une nouvelle version est prête »).
 // FICHIERS doit lister tous les fichiers de l'app : tests/hors-ligne.test.js le vérifie.
 // Tous les chemins sont relatifs : sur GitHub Pages, l'app vit dans le sous-dossier /scoremaster/.
-const VERSION = 'scoremaster-2026-12-12-1';
+const VERSION = 'scoremaster-2026-12-12-2';
 const FICHIERS = [
   './',
   'index.html',
@@ -44,6 +44,8 @@ const FICHIERS = [
   'js/ecrans/coloretto.js',
   'js/ecrans/7-wonders.js',
   'js/ecrans/aventuriers-du-rail.js',
+  'js/ecrans/belote-coinche.js',
+  'js/ecrans/bridge.js',
   'js/ecrans/citadelles.js',
   'js/ecrans/dominion.js',
   'js/ecrans/kingdomino.js',
@@ -64,6 +66,9 @@ const FICHIERS = [
   'js/gabarits/categories.js',
   'js/gabarits/commun.js',
   'js/ecrans/gabarits.js',
+  'js/ecrans/lot-e-commun.js',
+  'js/ecrans/tarot.js',
+  'js/ecrans/tichu.js',
   'js/jeux/chateau-combo.js',
   'js/jeux/index.js',
   'js/jeux/vignettes.js',
@@ -79,8 +84,11 @@ const FICHIERS = [
   'js/jeux/coloretto.js',
   'js/jeux/7-wonders.js',
   'js/jeux/aventuriers-du-rail.js',
+  'js/jeux/belote-coinche.js',
+  'js/jeux/bridge.js',
   'js/jeux/citadelles.js',
   'js/jeux/dominion.js',
+  'js/jeux/donnes.js',
   'js/jeux/kingdomino.js',
   'js/jeux/scout.js',
   'js/jeux/phase-10.js',
@@ -88,6 +96,8 @@ const FICHIERS = [
   'js/jeux/king-of-tokyo.js',
   'js/jeux/yams.js',
   'js/jeux/qwixx.js',
+  'js/jeux/tarot.js',
+  'js/jeux/tichu.js',
   'js/jeux/tres-fute.js',
   'js/socle/classement.js',
   'js/socle/dates.js',

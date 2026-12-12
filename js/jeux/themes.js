@@ -170,7 +170,42 @@ export const THEMES = {
     titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
     fete: 'creature',
   },
+  // Lot E de l'étape 7 (maquettes du 12 décembre 2026, acceptées par Yanis sans remarque).
+  // « Atouts » : violet profond, or des atouts. Fin de partie : lâcher de lanternes.
+  tarot: {
+    jeu: 'tarot', fond: '#241640', surface: '#35235C', filet: '#7A63AE', texte: '#F7F0E0', second: '#CFC3E6',
+    or: '#E8C15A', accent: '#E8C15A', plein: '#E8C15A', surPlein: '#231703', alerte: '#FFA08F',
+    titre: "'Almendra', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'lanternes',
+  },
+  // « Comptoir » : bordeaux du tapis de bistrot, or du laiton. Fin de partie : la salle en liesse.
+  'belote-coinche': {
+    jeu: 'belote-coinche', fond: '#3B0D16', surface: '#561827', filet: '#A0606B', texte: '#FBEFE2', second: '#E6C4C4',
+    or: '#F2C14E', accent: '#F2C14E', plein: '#F2C14E', surPlein: '#2A1903', alerte: '#FFB3A6',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'liesse',
+  },
+  // « Club » : vert du tapis de jeu, cartes ivoire. Fin de partie : confettis.
+  bridge: {
+    jeu: 'bridge', fond: '#10302B', surface: '#1B4740', filet: '#5E968B', texte: '#F6F1E1', second: '#C2D9D2',
+    or: '#E3B55A', accent: '#E3B55A', plein: '#E3B55A', surPlein: '#231803', alerte: '#FFA08F',
+    titre: "'Playfair Display', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'confettis',
+  },
+  // « Laque » : noir de laque, or. Fin de partie : le dragon passe.
+  tichu: {
+    jeu: 'tichu', fond: '#18110F', surface: '#2B1E19', filet: '#8A675A', texte: '#F8EBD7', second: '#D8C2B2',
+    or: '#E9B949', accent: '#E9B949', plein: '#E9B949', surPlein: '#241703', alerte: '#FF9A8A',
+    titre: "'Kaisei Decol', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'dragon',
+  },
 };
+
+// Lot E : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-e.test.js. Mêmes valeurs dans css/jeux.css.
+// Bridge : la carte ivoire, son encre, et les quatre couleurs (dessins de l'app).
+export const COULEURS_BRIDGE = { carte: '#F6F1E1', encre: '#1D1D24', trefle: '#1F7A3A', carreau: '#C96F0C', coeur: '#C8352B', pique: '#1D1D24' };
+// Tichu : une annonce réussie (vert), manquée (rouge), et l'encre qui se lit sur les deux.
+export const COULEURS_TICHU = { reussie: '#5CC79B', manquee: '#E0503C', encre: '#18110F', encreManquee: '#18110F' };
 
 // Lot B : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-b.test.js. Mêmes valeurs dans css/jeux.css.
 // Yam's : le dé d'ivoire et ses points.

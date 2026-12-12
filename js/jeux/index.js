@@ -29,9 +29,13 @@ import { BOITES_KING } from './king-of-tokyo.js';
 import { yams } from './yams.js';
 import { qwixx } from './qwixx.js';
 import { tresFute } from './tres-fute.js';
+import { tichu } from './tichu.js';
+import { beloteCoinche } from './belote-coinche.js';
+import { bridge } from './bridge.js';
+import { tarot } from './tarot.js';
 
 const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
-  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING].map((module) => [module.id, module]));
+  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);
@@ -78,7 +82,11 @@ export const parEquipes = (jeu) => Boolean(jeu?.equipes);
 // Message si la tablée ne convient pas au jeu, sinon null. Un écran sur mesure porte ses bornes ; sinon ce sont
 // celles de la fiche du catalogue (champ « joueurs » : [min, max]). On compte les joueurs, équipes comprises.
 export function refusTablee(jeu, participants) {
-  const bornes = propre(SUR_MESURE, jeu?.id)?.joueurs ?? jeu?.joueurs;
+  const module = propre(SUR_MESURE, jeu?.id);
+  // Un jeu qui impose ses équipes le dit lui-même (deux équipes de deux à la Belote, au Bridge, au Tichu).
+  const refus = module?.refus?.(participants);
+  if (refus) return refus;
+  const bornes = module?.joueurs ?? jeu?.joueurs;
   if (!Array.isArray(bornes) || bornes.length !== 2) return null;
   const [min, max] = bornes;
   const nb = participants.reduce((n, p) => n + p.joueurs.length, 0);

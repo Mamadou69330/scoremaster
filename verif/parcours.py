@@ -3,7 +3,7 @@
 # et adapter les chemins /home/claude/… à la session en cours. Sans effet sur l'app : ce dossier n'est pas mis en cache.
 # Parcours complet joué dans un navigateur, à la taille d'un iPhone. Usage : python3 parcours.py
 # Jeux joués ici : ceux qui gardent le compteur « Total de fin de partie » (fiche faite, sans gabarit). Depuis l'étape 6, Papayoo, Just One,
-# Azul ou Cascadia ont un autre compteur : ne pas y revenir. Tichu (par équipes) est encore au compteur d'essai : à remplacer à l'étape 7.
+# Azul ou Cascadia ont un autre compteur : ne pas y revenir. Tichu (par équipes) a son écran sur mesure depuis le lot E de l'étape 7 : on y joue une manche.
 import sys, json
 from playwright.sync_api import sync_playwright
 
@@ -157,11 +157,13 @@ def principal():
           page.locator('.puce-joueur', has_text=nom).click()
       cap(page, '19-lancement-equipes')
       page.get_by_role('button', name='Commencer la partie').click()
-      page.wait_for_selector('.score-ligne')
-      assert page.locator('.score-ligne .nom').all_inner_texts() == ['Camille et Hugo', 'Inès et Yanis'], page.locator('.score-ligne .nom').all_inner_texts()
-      taper(page, '1000'); page.get_by_role('button', name='Suivant').click(); taper(page, '400')
+      page.wait_for_selector('.jeu-tichu')
+      assert page.locator('.le-qui .ell').all_inner_texts() == ['Camille et Hugo', 'Inès et Yanis'], page.locator('.le-qui .ell').all_inner_texts()
+      page.locator('.ti-double .le-jeton', has_text='Camille et Hugo').click()  # un doublé : 200 à 0
+      page.get_by_role('button', name='Valider la manche').click()
       cap(page, '20-comptage-equipes')
-      page.get_by_role('button', name='Terminer la partie').click()
+      page.get_by_role('button', name='Terminer', exact=True).click()
+      page.locator('.fenetre').get_by_role('button', name='Terminer', exact=True).click()
       page.wait_for_selector('.classement')
       cap(page, '21-fin-equipes')
       assert page.locator('.fin-tete h1').inner_text() == 'Camille et Hugo gagnent'

@@ -1552,3 +1552,188 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .kg-carte { min-height: 84px; }
   .kg-cartes.serre .kg-carte { min-height: 54px; }
 }
+
+/* Étape 7, lot E : cartes à contrats et équipes (Tarot, Belote / Coinche, Bridge, Tichu). */
+/* Maquettes du 12 décembre 2026, acceptées par Yanis sans remarque. Préfixes : le- (ce que les écrans partagent),
+   ta- (Tarot), bc- (Belote et Coinche), br- (Bridge), ti- (Tichu). */
+:root[data-jeu="tarot"], :root[data-jeu="belote-coinche"], :root[data-jeu="bridge"], :root[data-jeu="tichu"] { --rayon-cadre: 12px; --rayon-touche: 9px; --rayon-bouton: 10px; }
+:root[data-jeu="tarot"] .entete-jeu .titre { font-size: 32px; letter-spacing: 0.02em; }
+:root[data-jeu="belote-coinche"] .entete-jeu .titre { font-size: 27px; }
+:root[data-jeu="belote-coinche"] .entete-jeu .titre.long { font-size: 20px; }
+:root[data-jeu="bridge"] .entete-jeu .titre { font-size: 31px; }
+:root[data-jeu="tichu"] .entete-jeu .titre { font-size: 30px; letter-spacing: 0.04em; }
+:root[data-jeu="tarot"] .bouton-contour, :root[data-jeu="tarot"] .bouton-danger, :root[data-jeu="belote-coinche"] .bouton-contour, :root[data-jeu="belote-coinche"] .bouton-danger,
+:root[data-jeu="bridge"] .bouton-contour, :root[data-jeu="bridge"] .bouton-danger, :root[data-jeu="tichu"] .bouton-contour, :root[data-jeu="tichu"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.jeu-donnes .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.jeu-donnes .barre-action { padding-top: 6px; }
+
+/* Tête de scores : une tuile par équipe (ou par joueur au Tarot), le camp qui mène cerclé d'or. */
+.le-tete { flex: none; display: grid; grid-template-columns: repeat(var(--nb), minmax(0, 1fr)); gap: 8px; padding: 8px 14px 0; }
+.le-tuile { min-width: 0; border-radius: 12px; background: var(--surface); padding: 7px 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+.le-tuile.en-tete { box-shadow: inset 0 0 0 2px var(--or); }
+.le-qui { min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.le-qui .pastilles > .pastille { box-shadow: 0 0 0 2px var(--surface); }
+.le-total { font-family: var(--titre); font-size: 26px; font-weight: 700; line-height: 1; }
+.le-tuile.en-tete .le-total { color: var(--or); }
+.le-jauge .barre { height: 5px; background: var(--fond); }
+.le-jauge .barre span { height: 5px; background: var(--or); }
+.le-etiquette { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--second); }
+.le-tete.joueurs { gap: 6px; }
+.le-tete.joueurs .le-tuile { padding: 7px 4px 8px; align-items: center; gap: 5px; }
+.le-tete.joueurs .le-qui { max-width: 100%; gap: 5px; }
+.le-tete.joueurs .le-total { font-size: 21px; }
+.le-tete.joueurs[style*="--nb: 5"] .le-qui .pastille { display: none; }
+.le-tete.joueurs[style*="--nb: 5"] .le-total { font-size: 19px; }
+
+/* Titre de la donne entre deux flèches. */
+.le-donne { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 14px 0; }
+.le-fleche { flex: none; width: 44px; height: 44px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; }
+.le-fleche:disabled { opacity: 0.32; }
+.le-ou { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.le-titre { font-size: 15px; font-weight: 700; }
+.le-sous { font-size: 11.5px; color: var(--second); }
+
+/* Bascule entre les deux temps d'une donne. */
+.le-bascule { flex: none; height: 44px; margin: 8px 14px 0; padding: 3px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.le-bascule button { border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 14px; font-weight: 700; }
+.le-bascule button[aria-pressed="true"] { background: var(--texte); color: var(--fond); }
+
+/* Corps de l'écran : il prend la hauteur qui reste, et défile sur un petit écran. */
+.le-corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; padding: 0 14px 2px; }
+.le-corps::-webkit-scrollbar { display: none; }
+.le-legende { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 4px 5px; font-size: 12.5px; font-weight: 700; color: var(--second); }
+.le-legende > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.le-note { font-weight: 500; text-align: right; }
+.le-rappel { flex: none; margin: 6px 4px 0; font-size: 13.5px; line-height: 1.2; color: var(--second); }
+.le-rappel b { color: var(--texte); }
+.le-groupe { flex: none; }
+.le-jetons { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); gap: 5px; }
+.le-jeton { min-width: 0; height: 44px; padding: 0 2px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12.5px; font-weight: 700; line-height: 1.1; }
+.le-jeton .le-nom { max-width: 100%; }
+.le-jeton small { font-size: 11px; font-weight: 500; color: var(--second); }
+.le-jeton[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.le-jeton[aria-pressed="true"] small { color: inherit; }
+.le-jeton:active, .le-fleche:active:not(:disabled) { background: var(--filet); }
+
+/* Cartouche de résultat : le calcul de la donne en toutes lettres. */
+.le-resultat { flex: none; margin-top: 8px; padding: 9px 12px; border-radius: 12px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.le-resultat p { margin: 0; }
+.le-resultat-titre { font-size: 13.5px; font-weight: 700; color: var(--or); }
+.le-resultat.attente .le-resultat-titre { font-weight: 600; color: var(--second); }
+.le-resultat-lignes { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.3; }
+
+/* Feuille de marque : les donnes passées, la plus récente en haut ; un toucher y revient. */
+.le-feuille { --largeur-col: 46px; flex: 1 1 auto; min-height: 84px; margin-top: 10px; padding: 3px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; overflow: hidden; }
+.le-feuille-rang { width: 100%; min-height: 38px; padding: 0 9px; border-radius: 9px; display: grid; grid-template-columns: 24px minmax(0, 1fr) repeat(var(--colonnes), var(--largeur-col)); align-items: center; text-align: left; font-size: 14px; }
+.le-feuille-tete { min-height: 30px; font-size: 11.5px; font-weight: 700; color: var(--second); }
+.le-feuille-rangs { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.le-feuille-rangs::-webkit-scrollbar { display: none; }
+.le-feuille-rang.vue { background: var(--surface); }
+.le-col { text-align: right; font-weight: 700; white-space: nowrap; }
+.le-num { font-size: 13px; font-weight: 700; color: var(--second); }
+.le-feuille-vide { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--second); }
+
+/* Champ saisi au pavé. */
+.le-champ { min-width: 0; height: 52px; padding: 0 12px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.le-champ-texte { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.le-champ-libelle { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.le-champ-precision { font-size: 11.5px; color: var(--second); white-space: nowrap; }
+.le-champ-valeur { font-family: var(--titre); font-size: 28px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.le-champ-valeur.attente { color: var(--second); }
+.le-champ.eteint { box-shadow: inset 0 0 0 1.5px var(--filet); opacity: 0.5; }
+.le-pave { padding: 6px 14px 0; }
+.le-pave button { height: 44px; border-radius: 9px; font-size: 22px; }
+
+/* Détail d'une partie passée. */
+.detail-donnes { display: flex; flex-direction: column; }
+.detail-donnes .fs-rangs { overflow: visible; }
+.le-detail-donne { border-top: 1px solid var(--filet); padding-top: 6px; }
+.le-detail-court { margin: 0; padding: 0 4px; display: flex; gap: 8px; font-size: 13px; color: var(--second); }
+.le-detail-court .num { font-weight: 700; }
+.detail-donnes .fs-rangs .fs-rang { border-top: 0; }
+.le-detail-points { height: 32px; font-size: 16px; font-weight: 700; }
+.le-detail-points.moins { color: var(--alerte); }
+
+/* Tichu, « Laque » : une carte par joueur, annonce réussie en vert, manquée en rouge. */
+.jeu-tichu { --ti-reussie: #5CC79B; --ti-manquee: #E0503C; --ti-encre: #18110F; }
+.ti-joueurs { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ti-joueur { min-width: 0; border-radius: 12px; background: var(--surface); padding: 0 8px 8px; display: flex; flex-direction: column; gap: 2px; }
+.ti-joueur.premier { box-shadow: inset 0 0 0 2px var(--or); }
+.ti-qui { width: 100%; height: 44px; display: flex; align-items: center; gap: 6px; text-align: left; }
+.ti-nom { flex: 1; font-size: 14px; font-weight: 700; }
+.ti-sort { flex: none; font-size: 11.5px; font-weight: 600; color: var(--second); white-space: nowrap; }
+.ti-joueur.premier .ti-sort { height: 22px; padding: 0 8px; border-radius: 11px; background: var(--or); color: var(--sur-plein); display: inline-flex; align-items: center; font-weight: 700; }
+.ti-annonces { display: flex; gap: 5px; }
+.ti-annonce { flex: 1; min-width: 0; height: 44px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; text-align: center; box-shadow: inset 0 0 0 1.5px var(--filet); color: var(--second); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.ti-annonce[aria-pressed="true"] { background: var(--texte); color: var(--fond); box-shadow: none; }
+.ti-annonce.reussie { background: var(--ti-reussie); color: var(--ti-encre); }
+.ti-annonce.manquee { background: var(--ti-manquee); color: var(--ti-encre); }
+.ti-cartes { flex: none; height: 64px; padding: 0 8px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; gap: 5px; }
+.ti-pas { flex: none; width: 50px; height: 48px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 16px; font-weight: 700; }
+.ti-pas:active { background: var(--filet); }
+.ti-centre { flex: 1; min-width: 0; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.ti-valeur { font-family: var(--titre); font-size: 28px; font-weight: 700; line-height: 1; }
+.ti-valeur.attente { color: var(--second); }
+.ti-reste { font-size: 11.5px; color: var(--second); }
+.ti-cartes.eteint .ti-pas { opacity: 0.32; }
+
+/* Belote et Coinche, « Comptoir » : les points des preneurs au pavé, le contrat en jetons. */
+.bc-points { flex: none; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.bc-points .le-jeton { height: 52px; border-radius: 10px; font-size: 14px; }
+.bc-contrat .le-jeton { height: 46px; font-family: var(--titre); font-size: 17px; }
+.bc-contrat .le-jetons { gap: 6px; }
+.jeu-belote .le-feuille { --largeur-col: 58px; }
+.jeu-belote .le-jeton { font-size: 13px; }
+.le-vide { flex: 1 1 0; min-height: 0; }
+.le-temps { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.le-temps[hidden], .le-pave[hidden] { display: none; }
+
+/* Bridge, « Club » : le contrat sur des cartes ivoire, les levées entre deux boutons. */
+.jeu-bridge { --br-carte: #F6F1E1; --br-encre: #1D1D24; --br-trefle: #1F7A3A; --br-carreau: #C96F0C; --br-coeur: #C8352B; --br-pique: #1D1D24; }
+.br-duo { flex: none; display: grid; gap: 8px; }
+.br-qui { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.br-issue-duo { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); }
+.jeu-bridge .le-jeton { font-size: 14px; }
+.br-niveaux .le-jeton { height: 46px; font-family: var(--titre); font-size: 19px; }
+.br-niveaux .le-jetons { gap: 6px; }
+.br-couleurs { margin-top: 8px; }
+.br-couleurs .le-jetons { gap: 6px; }
+.br-couleurs .le-jeton { height: 46px; background: var(--br-carte); color: var(--br-encre); box-shadow: none; filter: brightness(0.84); }
+.br-couleurs .le-jeton[aria-pressed="true"] { background: var(--br-carte); color: var(--br-encre); filter: none; box-shadow: 0 0 0 2px var(--fond), 0 0 0 4.5px var(--or); }
+.br-forme { display: block; stroke: none; }
+.br-T { fill: var(--br-trefle); }
+.br-K { fill: var(--br-carreau); }
+.br-C { fill: var(--br-coeur); }
+.br-P { fill: var(--br-pique); }
+.br-sa { font-family: var(--titre); font-size: 17px; font-weight: 700; }
+.br-contre .le-jeton { height: 60px; font-size: 15px; }
+.br-levees { height: 60px; padding: 0 8px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; gap: 6px; }
+.br-pas { flex: none; width: 44px; height: 44px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; -webkit-touch-callout: none; user-select: none; }
+.br-pas:active { background: var(--filet); }
+.br-compte { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.br-nb { font-size: 18px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.br-issue { font-size: 13px; font-weight: 700; color: var(--or); white-space: nowrap; }
+.br-issue.chute { color: var(--alerte); }
+.jeu-bridge .le-feuille { --largeur-col: 46px; min-height: 76px; }
+
+/* Tarot, « Atouts » : le contrat en grands jetons, les primes à faire tourner. */
+.ta-joueur { max-width: 100%; display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; }
+.ta-contrat .le-jetons { gap: 8px; }
+.ta-contrat .le-jeton { height: 52px; border-radius: 10px; font-size: 16px; gap: 3px; }
+.ta-contrat .le-jeton small { font-size: 11.5px; }
+.ta-duo { flex: none; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 8px; align-items: end; }
+.ta-bouts .le-jeton { height: 50px; font-family: var(--titre); font-size: 19px; }
+.ta-primes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ta-prime { min-width: 0; height: 48px; padding: 0 2px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.ta-prime.active { background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); }
+.ta-prime-nom { font-size: 11.5px; color: var(--second); }
+.ta-prime-valeur { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
+.ta-prime.active .ta-prime-valeur { color: var(--or); }
+.ta-prime:active { background: var(--filet); }
+.jeu-tarot .le-feuille { --largeur-col: 44px; }
+.jeu-tarot.a-cinq .le-feuille { --largeur-col: 38px; }
+.jeu-tarot.a-cinq .le-feuille-rang { padding: 0 5px; font-size: 13px; }
+.ta-appele .le-jeton:disabled { opacity: 0.3; }
+.jeu-tarot .le-champ { height: 50px; }
+.jeu-tarot .le-pave button { height: 42px; }
+.jeu-tarot.a-cinq .le-pave button { height: 40px; }
