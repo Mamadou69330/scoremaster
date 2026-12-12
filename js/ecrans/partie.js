@@ -30,6 +30,10 @@ import { pageComptageKingdomino, detailKingdomino } from './kingdomino.js';
 import { pageComptageAventuriers, detailAventuriers } from './aventuriers-du-rail.js';
 import { pageComptageCitadelles, detailCitadelles } from './citadelles.js';
 import { pageComptageDominion, detailDominion } from './dominion.js';
+import { pageComptageKing, detailKing } from './king-of-tokyo.js';
+import { pageComptageYams, detailYams } from './yams.js';
+import { pageComptageQwixx, detailQwixx } from './qwixx.js';
+import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { ECRANS_GABARITS } from './gabarits.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
@@ -56,6 +60,11 @@ const SUR_MESURE = {
   'les-aventuriers-du-rail-scandinavie': { comptage: pageComptageAventuriers, detail: detailAventuriers },
   citadelles: { comptage: pageComptageCitadelles, detail: detailCitadelles },
   dominion: { comptage: pageComptageDominion, detail: detailDominion },
+  'yam-s-yahtzee': { comptage: pageComptageYams, detail: detailYams },
+  qwixx: { comptage: pageComptageQwixx, detail: detailQwixx },
+  'tres-fute': { comptage: pageComptageTresFute, detail: detailTresFute },
+  'king-of-tokyo': { comptage: pageComptageKing, detail: detailKing },
+  'king-of-new-york': { comptage: pageComptageKing, detail: detailKing },
 };
 
 const partieAbsente = (id) => ({

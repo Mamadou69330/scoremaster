@@ -25,9 +25,13 @@ import { kingdomino } from './kingdomino.js';
 import { BOITES_AVENTURIERS } from './aventuriers-du-rail.js';
 import { citadelles } from './citadelles.js';
 import { dominion } from './dominion.js';
+import { BOITES_KING } from './king-of-tokyo.js';
+import { yams } from './yams.js';
+import { qwixx } from './qwixx.js';
+import { tresFute } from './tres-fute.js';
 
 const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
-  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion].map((module) => [module.id, module]));
+  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);

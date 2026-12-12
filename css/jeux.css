@@ -1296,3 +1296,259 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .ar-rang { padding: 6px 14px 8px; }
   .ar-piste { min-height: 48px; padding: 4px 12px; }
 }
+
+/* Étape 7, lot B : dés et feuilles (Yam's, Qwixx, Très Futé !, King of Tokyo et King of New York).
+   Maquettes acceptées par Yanis le 12 décembre 2026. Préfixes : « lb- » (ce que ces écrans partagent), « ym- » (Yam's),
+   « qx- » (Qwixx), « tf- » (Très Futé), « kg- » (King). Les couleurs fixes sont vérifiées dans tests/lot-b.test.js (mêmes
+   valeurs dans js/jeux/themes.js). Les onglets de joueurs et les fiches du détail viennent du lot C. La feuille de chaque
+   écran prend la hauteur qui reste : l'encoche et la barre du bas d'un iPhone la resserrent ; sur un très petit écran,
+   elle défile. */
+:root[data-jeu="yam-s-yahtzee"], :root[data-jeu="qwixx"], :root[data-jeu="tres-fute"], :root[data-jeu^="king-of-"] { --rayon-cadre: 12px; --rayon-touche: 8px; --rayon-bouton: 10px; }
+:root[data-jeu="yam-s-yahtzee"] .entete-jeu .titre, :root[data-jeu="qwixx"] .entete-jeu .titre { font-size: 31px; }
+:root[data-jeu="tres-fute"] .entete-jeu .titre { font-size: 29px; letter-spacing: 0.01em; }
+:root[data-jeu="king-of-tokyo"] .entete-jeu .titre { font-size: 25px; letter-spacing: 0.02em; }
+:root[data-jeu="king-of-new-york"] .entete-jeu .titre, :root[data-jeu="king-of-new-york"] .entete-jeu .titre.long { font-size: 22px; letter-spacing: 0.01em; }
+:root[data-jeu="yam-s-yahtzee"] .bouton-contour, :root[data-jeu="yam-s-yahtzee"] .bouton-danger, :root[data-jeu="qwixx"] .bouton-contour, :root[data-jeu="qwixx"] .bouton-danger,
+:root[data-jeu="tres-fute"] .bouton-contour, :root[data-jeu="tres-fute"] .bouton-danger, :root[data-jeu^="king-of-"] .bouton-contour, :root[data-jeu^="king-of-"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.jeu-yams .barre-action .bouton-contour, .jeu-qwixx .barre-action .bouton-contour, .jeu-tf .barre-action .bouton-contour, .jeu-king .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.jeu-qwixx .lc-onglet, .jeu-yams .lc-onglet { height: 60px; }
+.jeu-qwixx .lc-onglets.cinq .pastille, .jeu-qwixx .lc-onglets.cinq .pastilles { display: none; }
+
+/* Ce que le lot partage : bouton « Annuler », croix d'une case cochée, dé dessiné. */
+.lb-annuler.en-attente { opacity: 0.5; }
+.lb-croix { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #16181D; stroke-linecap: round; pointer-events: none; }
+.lb-de { flex: none; display: block; }
+.lb-de rect { fill: #FBF4E2; }
+.lb-de circle { fill: #1B1B1B; }
+.lb-de text { fill: #1B1B1B; font-family: var(--corps, inherit); letter-spacing: -0.02em; }
+
+/* Yam's, « Tapis vert » : la feuille en deux colonnes, le score de chaque case sur un dé d'ivoire, les jetons de saisie. */
+.ym-corps { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 12px; overflow-y: auto; }
+.ym-corps .ld-consigne { padding: 10px 8px 6px; }
+.ym-feuille { flex: 1 1 0; min-height: 290px; max-height: 374px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.jeu-yams.variante .ym-feuille { max-height: 318px; }
+.ym-colonne { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ym-milieu { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; padding-top: 4px; }
+.ym-milieu .ym-rang { height: 42px; }
+.ym-rang { min-width: 0; min-height: 0; border-radius: 10px; background: var(--surface); display: flex; align-items: center; gap: 7px; padding: 0 7px; text-align: left; }
+.ym-rang.actif { box-shadow: inset 0 0 0 2px var(--or); }
+.ym-libelle { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ym-nom { font-size: 13.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.ym-regle { font-size: 10.5px; line-height: 1.1; color: var(--second); white-space: nowrap; }
+.ym-case { flex: none; width: 42px; height: 32px; max-height: 84%; box-sizing: border-box; border-radius: 8px; background: #FBF4E2; color: #1B1B1B; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; line-height: 1; }
+.ym-case.vide-case { background: none; border: 1.5px dashed var(--filet); }
+.ym-rang.actif .ym-case.vide-case { border-color: var(--or); }
+.ym-case.barree { background: var(--fond); color: var(--second); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.ym-trait { fill: none; stroke: #1B1B1B; stroke-width: 2.2; stroke-linecap: round; }
+.ym-bonus { min-height: 0; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); padding: 0 9px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.ym-bonus-tete { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.ym-bonus-tete > :last-child { font-weight: 600; color: var(--second); }
+.ym-bonus.gagne { box-shadow: inset 0 0 0 1.5px var(--or); }
+.ym-bonus.gagne .ym-bonus-tete > :last-child { color: var(--or); }
+.ym-jauge { height: 5px; border-radius: 3px; background: #0B2E22; overflow: hidden; }
+.ym-jauge > span { display: block; height: 100%; border-radius: 3px; background: var(--or); }
+.ym-rappel { flex: none; margin-top: 8px; height: 38px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; font-size: 13px; color: var(--second); white-space: nowrap; }
+.ym-rappel b { color: var(--texte); }
+.ym-rappel .ym-total { color: var(--texte); font-weight: 700; }
+.ym-rappel .ym-total b { color: var(--or); font-size: 17px; }
+.jeu-yams.variante .ym-rappel { display: none; }
+.ym-saisie { flex: none; padding: 8px 16px 2px; }
+.ym-saisie.vide-saisie { min-height: 60px; display: flex; align-items: center; justify-content: center; }
+.ym-invite { margin: 0; font-size: 13.5px; color: var(--second); text-align: center; }
+.ym-consigne { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px 7px; font-size: 12px; color: var(--second); white-space: nowrap; }
+.ym-consigne .ld-titre { font-size: 14px; }
+.ym-jetons { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); gap: 6px; }
+.ym-saisie.sommes .ym-jetons { gap: 4px 5px; }
+.ym-jeton { height: 58px; border-radius: 9px; background: #FBF4E2; color: #1B1B1B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 21px; font-weight: 700; line-height: 1; }
+.ym-saisie.sommes .ym-jeton { height: 38px; font-size: 19px; }
+.ym-jeton.pale { background: none; color: var(--texte); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.ym-jeton.inscrit { box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--or); }
+.ym-jeton.pale.inscrit { box-shadow: inset 0 0 0 1.5px var(--filet), 0 0 0 2px var(--fond), 0 0 0 4px var(--or); }
+.ym-sous { font-size: 10.5px; font-weight: 600; opacity: 0.78; }
+.ym-lignes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }
+.ym-lignes > div { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 7px; font-size: 13.5px; }
+.ym-lignes .lb-de { width: 20px; height: 20px; }
+.ym-lignes .ym-nom { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.ym-lignes .num { font-weight: 700; }
+
+/* Qwixx, « Quatre rangs » : quatre bandeaux de couleur, chacun sur deux lignes de six cases. */
+.jeu-qwixx { --qx-croix: #16181D; }
+.qx-corps { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 10px 8px 0; overflow-y: auto; }
+.qx-feuille { flex: 1 1 0; min-height: 296px; max-height: 434px; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.qx-rang { min-height: 0; border-radius: 12px; background: var(--c); color: var(--sur); padding: 6px 6px 6px 0; display: flex; }
+.qx-rang[data-rang="rouge"], .qx-boite[data-rang="rouge"], .qx-pastille[data-rang="rouge"] { --c: #D8382E; --pale: #FBE3DF; --chiffre: #A1241C; --sur: #FFFFFF; }
+.qx-rang[data-rang="jaune"], .qx-boite[data-rang="jaune"], .qx-pastille[data-rang="jaune"] { --c: #F2C200; --pale: #FFF6CC; --chiffre: #6E5300; --sur: #231A00; }
+.qx-rang[data-rang="vert"], .qx-boite[data-rang="vert"], .qx-pastille[data-rang="vert"] { --c: #1B8236; --pale: #DDF2E0; --chiffre: #17642A; --sur: #FFFFFF; }
+.qx-rang[data-rang="bleu"], .qx-boite[data-rang="bleu"], .qx-pastille[data-rang="bleu"] { --c: #2B6FD6; --pale: #DCE8FA; --chiffre: #1B4A96; --sur: #FFFFFF; }
+.qx-marge { flex: none; width: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.qx-points { font-family: var(--titre-jeu); font-weight: 700; font-size: 27px; line-height: 1; }
+.qx-croix { font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.qx-ferme { margin-top: 2px; padding: 3px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.28); font-size: 10px; font-weight: 700; line-height: 1; }
+.qx-cases { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.qx-case, .qx-cadenas { position: relative; min-height: 0; border-radius: 8px; background: var(--pale); color: var(--chiffre); display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 700; font-size: 23px; line-height: 1; }
+.qx-case.cochee > .num, .qx-cadenas.cochee > .trace { opacity: 0.4; }
+.qx-case.passee { opacity: 0.3; }
+.qx-cadenas:not(.cochee) { background: none; border: 2px dashed var(--pale); color: var(--sur); box-sizing: border-box; }
+.qx-manques { flex: none; padding: 10px 8px 0; display: flex; align-items: center; gap: 8px; }
+.qx-manques-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--second); white-space: nowrap; }
+.qx-manques-texte .ld-titre { font-size: 14px; }
+.qx-manque { position: relative; flex: none; width: 44px; height: 44px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.qx-manque.cochee { background: var(--surface); }
+.qx-manque .lb-croix { stroke: var(--texte); }
+.qx-calcul { flex: none; margin: 10px 8px 6px; padding: 8px; border-radius: 12px; background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+.qx-boite { flex: none; min-width: 38px; height: 34px; box-sizing: border-box; padding: 0 4px; border-radius: 7px; background: var(--c); color: var(--sur); display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 700; font-size: 19px; line-height: 1; }
+.qx-boite.perdu { background: none; color: var(--texte); box-shadow: inset 0 0 0 1.5px var(--filet); }
+.qx-boite.total { background: var(--plein); color: var(--sur-plein); }
+.qx-signe { font-size: 17px; font-weight: 700; line-height: 1; color: var(--second); }
+.qx-lignes { display: flex; flex-direction: column; gap: 5px; }
+.qx-lignes > div { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
+.qx-pastille { width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+.qx-lignes .qx-nom { font-weight: 600; }
+.qx-lignes .num { font-weight: 700; }
+
+/* Très Futé !, « Feuille noire » : cinq zones de couleur aux cases blanches, comme la feuille du jeu. */
+.jeu-tf { --tf-encre: #17171C; --tf-case: #FAFAF5; }
+.jeu-tf .lc-onglet { height: 54px; gap: 3px; }
+.jeu-tf .lc-total { font-size: 22px; }
+.jeu-tf [data-zone="jaune"], .tf-prime[data-genre="xJ"] { --z: #F2C81E; --z-fond: #3B3207; --z-clair: #F7E7A6; }
+.jeu-tf [data-zone="bleu"], .tf-prime[data-genre="xB"] { --z: #3D94EA; --z-fond: #0E2A4A; --z-clair: #D6E7FA; }
+.jeu-tf [data-zone="vert"], .tf-prime[data-genre="xG"] { --z: #3BAA4A; --z-fond: #0F3317; --z-clair: #A9DDB1; }
+.jeu-tf [data-zone="orange"], .tf-prime[data-genre^="o"] { --z: #F08A24; --z-fond: #3E2206; --z-clair: #F7CFA3; }
+.jeu-tf [data-zone="violet"], .tf-prime[data-genre="v6"] { --z: #A57BE0; --z-fond: #27143F; --z-clair: #DCCBF5; }
+.tf-corps { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 8px; overflow-y: auto; }
+.tf-prime { --z: #000000; flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 4.5px; background: var(--z); color: var(--tf-encre); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55); display: inline-flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 11px; line-height: 1; }
+.tf-prime[data-genre="relance"], .tf-prime[data-genre="plus"], .tf-prime[data-genre="x6"] { color: #FFFFFF; }
+.tf-prime[data-genre="plus"] { font-size: 10px; letter-spacing: -0.04em; }
+.tf-prime[data-genre="x6"] { width: 30px; font-size: 10px; }
+.tf-prime[data-genre="renard"] { width: 20px; height: 20px; background: none; box-shadow: none; }
+.tf-prime svg { width: 72%; height: 72%; }
+.tf-prime[data-genre="renard"] svg { width: 100%; height: 100%; }
+.tf-prime.gagnee { opacity: 0.45; }
+.tf-poil { fill: #E5372C; stroke: #FFFFFF; stroke-width: 1.2; stroke-linejoin: round; }
+.tf-yeux { fill: none; stroke: #FFFFFF; stroke-width: 1.7; stroke-linecap: round; }
+.tf-truffe { fill: #17171C; }
+.tf-bande { flex: none; padding: 8px 4px 0; display: flex; align-items: center; gap: 5px; }
+.tf-libelle { margin-right: 3px; font-size: 13px; font-weight: 700; }
+.tf-manche { height: 30px; padding: 0 7px 0 9px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; gap: 6px; }
+.tf-manche.jouee { opacity: 0.55; }
+.tf-manche.en-jeu { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.tf-chiffre { font-family: var(--titre-jeu); font-weight: 800; font-size: 17px; line-height: 1; }
+.tf-renards { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.tf-pistes { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 7px; }
+.tf-piste { height: 44px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: space-between; padding: 0 9px 0 8px; }
+.tf-piste .tf-prime { width: 24px; height: 24px; border-radius: 6px; font-size: 13px; }
+.tf-ronds { display: inline-flex; align-items: center; gap: 5px; }
+.tf-rond { position: relative; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--filet); }
+.tf-rond.gagne, .tf-rond.utilise { border: 0; background: var(--tf-case); }
+.tf-rond.utilise { opacity: 0.45; }
+.tf-duo { flex: 1 1 0; min-height: 200px; max-height: 246px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 6px; }
+.tf-zone { min-height: 0; border-radius: 12px; background: var(--z-fond); box-shadow: inset 0 0 0 2px var(--z); padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+.tf-zone-tete { flex: none; height: 22px; padding: 0 2px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--z-clair); }
+.tf-score { min-width: 30px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; background: var(--z); color: var(--tf-encre); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; line-height: 1; }
+.tf-grille { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 20px; grid-template-rows: repeat(var(--rangs), minmax(0, 1fr)); gap: 3px; }
+.tf-case { position: relative; min-height: 0; border-radius: 8px; background: var(--tf-case); color: var(--tf-encre); display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 22px; line-height: 1; }
+.tf-case.cochee > span { opacity: 0.3; }
+.tf-case .lb-croix, .tf-petite .lb-croix, .tf-rond .lb-croix { stroke: var(--tf-encre); }
+.tf-des { display: flex; align-items: center; justify-content: center; gap: 1px; font-size: 12px; font-weight: 700; color: var(--z-clair); }
+.tf-de-bleu, .tf-de-blanc { width: 13px; height: 13px; border-radius: 3.5px; background: #FFFFFF; }
+.tf-de-bleu { background: var(--z); box-shadow: 0 0 0 1px #FFFFFF; }
+.tf-prime-bord { display: flex; align-items: center; justify-content: center; }
+.tf-pied { flex: none; height: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 20px; gap: 3px; }
+.tf-colonne { justify-self: center; align-self: center; min-width: 28px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid var(--z); color: var(--z); display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; line-height: 1; }
+.tf-colonne.faite { background: var(--z); color: var(--tf-encre); }
+.tf-aide { flex: none; height: 13px; padding: 0 3px; font-size: 10px; line-height: 13px; color: var(--z-clair); white-space: nowrap; overflow: hidden; }
+.tf-bareme { display: flex; justify-content: space-between; }
+.tf-bareme .atteint, .tf-dessus .atteint { color: #FFFFFF; font-weight: 700; }
+.tf-rangees { flex: none; display: grid; gap: 6px; padding: 6px 0 0; }
+.tf-rangee { display: block; width: 100%; box-sizing: border-box; border-radius: 12px; background: var(--z-fond); box-shadow: inset 0 0 0 2px var(--z); padding: 6px 6px 3px; text-align: left; }
+.tf-rangee[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #FFFFFF; }
+.tf-dessus { height: 13px; margin-left: 34px; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; font-size: 10px; line-height: 13px; font-weight: 500; text-align: center; color: var(--z-clair); }
+.tf-ligne { display: flex; gap: 4px; }
+.tf-total { flex: none; width: 30px; border-radius: 8px; background: var(--z); color: var(--tf-encre); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; line-height: 1; }
+.tf-cases { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; }
+.tf-petite { position: relative; height: 32px; border-radius: 6px; background: var(--tf-case); color: var(--tf-encre); display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 17px; line-height: 1; letter-spacing: -0.03em; }
+.tf-petite.seuil { font-size: 13px; }
+.tf-petite.cochee > span { opacity: 0.32; }
+.tf-petite.prochaine { box-shadow: inset 0 0 0 3px var(--z); }
+.tf-fois { font-size: 12px; color: #9A4D00; }
+.tf-monte { position: absolute; left: -6.5px; top: 50%; transform: translateY(-50%); z-index: 1; padding: 1px 0.5px; border-radius: 3px; background: var(--tf-case); color: #6B3BB0; font-family: var(--corps, inherit); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; }
+.tf-dessous { position: relative; height: 17px; margin: -4px 0 0 34px; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; }
+.tf-dessous > span { display: flex; justify-content: center; align-items: flex-start; }
+.tf-dessous .tf-prime { width: 16px; height: 16px; font-size: 10px; }
+.tf-dessous .tf-prime[data-genre="plus"] { font-size: 9px; }
+.tf-dessous .tf-prime[data-genre="renard"] { width: 18px; height: 18px; }
+.tf-saisie { flex: none; min-height: 52px; margin: 8px 8px 0; padding: 4px 6px 4px 10px; box-sizing: border-box; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--z, transparent); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.tf-quoi { flex: none; display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; color: var(--second); white-space: nowrap; }
+.tf-quoi b { font-size: 13.5px; color: var(--texte); }
+.tf-faces { display: inline-flex; gap: 2px; }
+.tf-face { width: 38px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.tf-face .lb-de rect { fill: var(--tf-case); }
+.tf-face.refusee { opacity: 0.3; }
+.tf-effacer { flex: none; width: 38px; height: 44px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; }
+.tf-effacer:disabled { opacity: 0.35; }
+.tf-cocher { flex: 1; min-width: 0; height: 44px; border-radius: 8px; background: var(--z); color: var(--tf-encre); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.tf-cocher:disabled { opacity: 0.5; }
+.tf-attente { flex: 1; min-width: 0; display: flex; justify-content: flex-end; gap: 6px; overflow-x: auto; }
+.tf-en-attente { flex: none; height: 44px; padding: 0 10px 0 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.tf-invite { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--second); text-align: center; }
+.tf-lignes { display: flex; flex-direction: column; gap: 5px; }
+.tf-lignes > div { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
+.tf-pastille { justify-self: center; width: 14px; height: 14px; border-radius: 4px; background: var(--z); }
+.tf-lignes .tf-nom { font-weight: 600; }
+.tf-lignes .num { font-weight: 700; }
+.tf-lignes .tf-prime[data-genre="renard"] { width: 18px; height: 18px; }
+
+/* King of Tokyo et King of New York, « Kaiju » : une carte par monstre, l'étoile des points et le cœur de la vie. */
+.jeu-king { --kg-etoile: #FFD21F; --kg-encre: #1F1700; --kg-coeur: #F0483E; }
+.kg-ville { flex: none; display: block; width: 100%; height: 34px; margin-top: -6px; }
+.kg-immeubles { fill: var(--surface); }
+.kg-fenetre { fill: var(--kg-etoile); opacity: 0.85; }
+.kg-regle { flex: none; padding: 6px 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 18px; color: var(--second); }
+.kg-lice { flex: none; font-weight: 700; color: var(--texte); white-space: nowrap; }
+.kg-cartes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 6px; overflow-y: auto; }
+.kg-carte { position: relative; flex: 1 1 0; min-height: 96px; max-height: 190px; overflow: hidden; border-radius: 14px; background: var(--surface); padding: 6px 10px 6px 16px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.kg-lisere { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+.kg-tete { flex: none; height: 28px; display: flex; align-items: center; gap: 8px; }
+.kg-nom { flex: 1; font-size: 17px; font-weight: 700; }
+.kg-puce { flex: none; height: 24px; padding: 0 9px; border-radius: 12px; background: var(--fond); color: var(--texte); box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.kg-puce[hidden] { display: none; }
+.kg-puce.tete { background: var(--kg-etoile); color: var(--kg-encre); box-shadow: none; }
+.kg-compteurs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kg-carte.ko .kg-compteurs { opacity: 0.38; }
+.kg-compteur { display: flex; align-items: center; justify-content: space-between; }
+.kg-pas { flex: none; width: 44px; height: 44px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; -webkit-touch-callout: none; user-select: none; }
+.kg-pas:active { background: var(--filet); }
+.kg-etoile, .kg-coeur { position: relative; flex: none; width: var(--kg-forme, 78px); height: calc(var(--kg-forme, 78px) - 2px); display: inline-flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; line-height: 1; }
+.kg-forme { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kg-etoile .kg-forme { fill: var(--kg-etoile); stroke: var(--kg-etoile); stroke-width: 1.6; stroke-linejoin: round; }
+.kg-coeur .kg-forme { fill: var(--kg-coeur); }
+.kg-etoile .num { position: relative; top: 2px; color: var(--kg-encre); }
+.kg-coeur .num { position: relative; top: -2px; color: #FFFFFF; }
+/* À cinq ou six monstres : la carte tient sur une ligne, le nom à gauche. */
+.kg-cartes.serre { gap: 6px; }
+.kg-cartes.serre .kg-carte { --kg-forme: 44px; min-height: 60px; max-height: 96px; flex-direction: row; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; }
+.kg-cartes.serre .kg-tete { flex: none; width: 58px; height: auto; flex-direction: column; align-items: flex-start; gap: 2px; }
+.kg-cartes.serre .kg-tete .pastille, .kg-cartes.serre .kg-tete .pastilles { display: none; }
+.kg-cartes.serre .kg-nom { flex: none; max-width: 100%; font-size: 13.5px; }
+.kg-cartes.serre .kg-puce { height: 18px; padding: 0 6px; font-size: 10.5px; }
+.kg-cartes.serre .kg-compteurs { flex: 1; min-width: 0; gap: 6px; }
+.kg-cartes.serre .kg-etoile, .kg-cartes.serre .kg-coeur { font-size: 18px; }
+
+/* Lot B sur un petit écran (iPhone SE) : on resserre ce qui ne se calcule pas ; les feuilles défilent si besoin. */
+@media (max-height: 700px) {
+  .jeu-qwixx .lc-onglet, .jeu-yams .lc-onglet, .jeu-tf .lc-onglet { height: 48px; gap: 2px; }
+  .ym-corps .ld-consigne { padding: 6px 8px 4px; }
+  .ym-corps .ld-consigne > :last-child { display: inline; }
+  .ym-rappel { display: none; }
+  .ym-jeton { height: 48px; }
+  .ym-saisie.sommes .ym-jeton { height: 34px; }
+  .ym-saisie.vide-saisie { min-height: 44px; }
+  .qx-manques { padding-top: 6px; }
+  .qx-calcul { margin-top: 6px; padding: 5px 8px; }
+  .tf-aide, .tf-zone-tete > :first-child { display: none; }
+  .tf-zone-tete { justify-content: flex-end; }
+  .tf-piste { height: 36px; }
+  .tf-petite { height: 28px; }
+  .kg-carte { min-height: 84px; }
+  .kg-cartes.serre .kg-carte { min-height: 54px; }
+}

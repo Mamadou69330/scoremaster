@@ -134,7 +134,59 @@ export const THEMES = {
     titre: "'Almendra', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
     fete: 'artifice',
   },
+  // Lot B (maquettes acceptées par Yanis le 12 décembre 2026).
+  // « Tapis vert » : feutre vert, dés d'ivoire, or. Fin de partie : la foule en liesse.
+  'yam-s-yahtzee': {
+    jeu: 'yam-s-yahtzee', fond: '#0F3D2E', surface: '#17523E', filet: '#4F8C74', texte: '#FBF4E2', second: '#BFD8CB',
+    or: '#F2C14E', accent: '#F2C14E', plein: '#F2C14E', surPlein: '#221803', alerte: '#FFB3A7',
+    titre: "'Playfair Display', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
+    fete: 'liesse',
+  },
+  // « Quatre rangs » : fond presque noir, les quatre bandeaux de couleur de la feuille. Fin de partie : feu d'artifice.
+  qwixx: {
+    jeu: 'qwixx', fond: '#16181D', surface: '#22252C', filet: '#555B6A', texte: '#F7F5EF', second: '#B9BDC8',
+    or: '#F7F5EF', accent: '#F7F5EF', plein: '#F7F5EF', surPlein: '#16181D', alerte: '#FF9A8A',
+    titre: "'Bricolage Grotesque', system-ui, sans-serif", graisse: '700',
+    fete: 'artifice',
+  },
+  // « Feuille noire » : le noir de la feuille, cinq zones aux couleurs vives, cases blanches. Fin de partie : confettis.
+  'tres-fute': {
+    jeu: 'tres-fute', fond: '#121216', surface: '#22222A', filet: '#5A5A6B', texte: '#FAFAF5', second: '#BDBDCB',
+    or: '#FAFAF5', accent: '#FAFAF5', plein: '#FAFAF5', surPlein: '#121216', alerte: '#FF9A8A',
+    titre: "'Grandstander', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '800',
+    fete: 'confettis',
+  },
+  // « Kaiju » : nuit sur la ville, jaune des étoiles, rouge des cœurs. Fin de partie : une grande bête surgit.
+  // Les deux jeux partagent l'écran ; New York tire sur le violet.
+  'king-of-tokyo': {
+    jeu: 'king-of-tokyo', fond: '#141A33', surface: '#222B4F', filet: '#5567A3', texte: '#FFF8E1', second: '#C7CEEA',
+    or: '#FFD21F', accent: '#FFD21F', plein: '#FFD21F', surPlein: '#1F1700', alerte: '#FFA08F',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'creature',
+  },
+  'king-of-new-york': {
+    jeu: 'king-of-new-york', fond: '#1F1733', surface: '#31264F', filet: '#7563A8', texte: '#FFF8E1', second: '#D3CBEC',
+    or: '#FFD21F', accent: '#FFD21F', plein: '#FFD21F', surPlein: '#1F1700', alerte: '#FFA08F',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'creature',
+  },
 };
+
+// Lot B : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-b.test.js. Mêmes valeurs dans css/jeux.css.
+// Yam's : le dé d'ivoire et ses points.
+export const COULEURS_YAMS = { ivoire: '#FBF4E2', points: '#1B1B1B' };
+// Qwixx, par rang : [bandeau, case, chiffre de la case, encre sur le bandeau]. La croix est en #16181D.
+export const COULEURS_QWIXX = {
+  rouge: ['#D8382E', '#FBE3DF', '#A1241C', '#FFFFFF'], jaune: ['#F2C200', '#FFF6CC', '#6E5300', '#231A00'],
+  vert: ['#1B8236', '#DDF2E0', '#17642A', '#FFFFFF'], bleu: ['#2B6FD6', '#DCE8FA', '#1B4A96', '#FFFFFF'],
+};
+// Très Futé, par zone : [couleur, fond de la zone]. Encre sombre sur toutes les couleurs ; « fois » : les ×2 et ×3 de l'orange.
+export const COULEURS_TRES_FUTE = {
+  jaune: ['#F2C81E', '#3B3207'], bleu: ['#3D94EA', '#0E2A4A'], vert: ['#3BAA4A', '#0F3317'], orange: ['#F08A24', '#3E2206'], violet: ['#A57BE0', '#27143F'],
+  encre: '#17171C', case: '#FAFAF5', fois: '#9A4D00', renard: '#E5372C',
+};
+// King of Tokyo et King of New York : l'étoile des points de victoire et son encre, le cœur de la vie.
+export const COULEURS_KING = { etoile: '#FFD21F', encre: '#1F1700', coeur: '#F0483E' };
 
 // Lot D : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-d.test.js. Mêmes valeurs dans css/jeux.css.
 // 7 Wonders : la pastille de chaque ligne du carnet (pictogramme blanc dessus).

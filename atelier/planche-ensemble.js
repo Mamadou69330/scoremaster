@@ -17,7 +17,8 @@ const COMPTEURS = {
   categories: 'Tableau à lignes de score', commun: 'Score commun (coopératif)', total: 'Total de fin de partie',
 };
 const FAITS = ['skyjo', 'chateau-combo', 'skull-king', 'wizard', 'le-renard-des-bois', 'cat-in-the-box', 'non-merci', 'coloretto', 'scout', 'phase-10', 'les-cites-perdues',
-  '7-wonders', 'kingdomino', 'les-aventuriers-du-rail', 'les-aventuriers-du-rail-europe', 'les-aventuriers-du-rail-scandinavie', 'citadelles', 'dominion'];
+  '7-wonders', 'kingdomino', 'les-aventuriers-du-rail', 'les-aventuriers-du-rail-europe', 'les-aventuriers-du-rail-scandinavie', 'citadelles', 'dominion',
+  'yam-s-yahtzee', 'qwixx', 'tres-fute', 'king-of-tokyo', 'king-of-new-york'];
 // Jeux signalés dans les deux listes du haut de la page (tuile moins réussie ou fiche plus fragile) : ils portent un point doré.
 const A_REGARDER = ['Obsession', 'Pax Pamir', 'Lisboa', 'Hegemony',
   'Scythe', 'Glass Road', 'Forêt Mixte', 'Nidavellir', 'Teotihuacan', 'Terraforming Mars', 'Architectes du Royaume de l’Ouest', 'Alchimistes', 'Lorenzo', 'Paladins',
