@@ -437,7 +437,7 @@
 :root[data-jeu="cat-in-the-box"] .bouton-contour, :root[data-jeu="cat-in-the-box"] .bouton-danger, :root[data-jeu="skull-king"] .bouton-contour, :root[data-jeu="skull-king"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
 .jeu-skull, .jeu-wizard, .jeu-renard, .jeu-cat { position: relative; }
 .jeu-skull > *, .jeu-wizard > *, .jeu-renard > *, .jeu-cat > * { position: relative; }
-.jeu-skull .titre-jeu .num, .jeu-wizard .titre-jeu .num { font-family: var(--titre); font-size: 0.84em; font-weight: 700; }
+.jeu-skull .titre-jeu .num, .jeu-wizard .titre-jeu .num, .sous-titre-jeu .titre-jeu .num { font-family: var(--titre); font-size: 0.84em; font-weight: 700; }
 .wz-controle.alerte, .sk-controle .alerte, .cb-etat.alerte, .cb-gain.alerte, .cb-pts.alerte { color: var(--alerte); }
 
 /* Pavé sans signe, et bascule « 1 Paris / 2 Plis ». */

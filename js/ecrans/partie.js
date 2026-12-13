@@ -265,11 +265,11 @@ export function pageFin(idPartie, { fete = false } = {}) {
           resultat,
           partie.note && h('p', { class: 'note-partie' }, partie.note)),
         h('footer', { class: 'fin-actions' },
-          h('button', { class: 'bouton-texte avec-icone centre', type: 'button', onclick: () => feuilleNote(partie, () => nav.rafraichir()) }, icone('note', 18, 1.8), partie.note ? 'Modifier la note' : 'Ajouter une note'),
+          h('button', { class: 'bouton-texte avec-icone centre', type: 'button', onclick: () => { arreterFete(); feuilleNote(partie, () => nav.rafraichir()); } }, icone('note', 18, 1.8), partie.note ? 'Modifier la note' : 'Ajouter une note'),
           h('button', { class: 'bouton-plein grand avec-icone', type: 'button', onclick: rejouer }, icone('rejouer', 20, 2.2), 'Rejouer avec les mêmes joueurs'),
           h('div', { class: 'rangee egale' },
-            h('button', { class: 'bouton-contour', type: 'button', onclick: () => nav.ouvrir(pageConsultation(idPartie)) }, 'Voir le détail'),
-            h('button', { class: 'bouton-contour', type: 'button', onclick: () => nav.ouvrir(pageComptage(idPartie, { correction: true })) }, 'Corriger'))));
+            h('button', { class: 'bouton-contour', type: 'button', onclick: () => { arreterFete(); nav.ouvrir(pageConsultation(idPartie)); } }, 'Voir le détail'),
+            h('button', { class: 'bouton-contour', type: 'button', onclick: () => { arreterFete(); nav.ouvrir(pageComptage(idPartie, { correction: true })); } }, 'Corriger'))));
     },
   };
 }
@@ -309,7 +309,7 @@ export function pageConsultation(idPartie) {
             h('p', { class: 'aide petit centre' }, `${pluriel(partie.participants.length, 'participant')} · compteur d’essai : seuls les totaux sont gardés.`)],
           partie.note && h('p', { class: 'note-partie' }, partie.note)),
         h('footer', { class: 'fin-actions' },
-          h('button', { class: 'bouton-texte avec-icone centre', type: 'button', onclick: () => feuilleNote(partie, () => nav.rafraichir()) }, icone('note', 18, 1.8), partie.note ? 'Modifier la note' : 'Ajouter une note'),
+          h('button', { class: 'bouton-texte avec-icone centre', type: 'button', onclick: () => { arreterFete(); feuilleNote(partie, () => nav.rafraichir()); } }, icone('note', 18, 1.8), partie.note ? 'Modifier la note' : 'Ajouter une note'),
           h('div', { class: 'rangee egale' },
             finie && h('button', { class: 'bouton-contour', type: 'button', onclick: () => nav.ouvrir(pageComptage(idPartie, { correction: true })) }, 'Corriger'),
             supprimer)));

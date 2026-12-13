@@ -61,7 +61,7 @@ export function pageComptageMilleBornes(idPartie, { correction = false } = {}) {
     rendre() {
       const tete = teteDeJoueurs(atelier, {
         choisi: () => qui, surChoix: (id) => { qui = id; atelier.repeindre(); },
-        manche: (id) => { const total = milleBornes.compte(atelier.donne(), id).total; return total ? `+${total}` : ''; },
+        manche: (id) => { const total = milleBornes.compte(atelier.donne(), id, ids).total; return total ? `+${total}` : ''; },
       });
       const titre = titreDeDonne(atelier, sousTitreDe(atelier));
       const legendes = { bornes: h('span', {}), bottes: h('span', {}) };
@@ -88,7 +88,7 @@ export function pageComptageMilleBornes(idPartie, { correction = false } = {}) {
       atelier.brancher(() => {
         const d = atelier.donne();
         const c = camp();
-        const compte = milleBornes.compte(d, qui);
+        const compte = milleBornes.compte(d, qui, ids);
         tete.peindre(); titre.peindre(); barre.peindre();
         legendes.bornes.textContent = `Bornes ${de(nom(qui))}`;
         legendes.bottes.textContent = `Bottes ${de(nom(qui))}`;

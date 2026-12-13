@@ -90,9 +90,10 @@ export function pageComptageSkyjo(idPartie, { correction = false } = {}) {
       await depot.terminerPartie(idPartie, skyjo.resultat(partie()));
       nav.remplacer(pageFin(idPartie, { fete: true }));
     } else {
+      // La manche suivante s'affiche d'abord : une touche tapée aussitôt ne tombe pas dans la manche validée.
       detail.manches.push({ scores: {}, clos: null });
-      await depot.enregistrerSaisie(idPartie, detail);
       choisir(derniere(), ids[0]);
+      await depot.enregistrerSaisie(idPartie, detail);
     }
   }
 

@@ -155,11 +155,13 @@ def rummikub(p):
 BOTTES = ['As du volant', 'Increvable', 'Citerne', 'Prioritaire']
 PRIMES = {'Voyage terminé': 400, 'Allonge': 200, 'Sans les 200': 300, 'Capot': 500, 'Couronnement': 300}
 
-def mb_points(camp):
-    """Recalcul à part. camp : { cartes: [km…] ou bornes, bottes: { nom: 'posee' | 'coup' }, primes: [noms] }."""
+def mb_bornes(camp): return camp.get('bornes', sum(camp.get('cartes', [])))
+
+def mb_points(camp, capots=1):
+    """Recalcul à part. camp : { cartes: [km…] ou bornes, bottes: { nom: 'posee' | 'coup' }, primes: [noms] } ; capots : adversaires restés sans borne."""
     bottes = camp.get('bottes', {})
     pts = camp.get('bornes', sum(camp.get('cartes', []))) + 100 * len(bottes) + 300 * sum(1 for x in bottes.values() if x == 'coup') + (300 if len(bottes) == 4 else 0)
-    return pts + sum(PRIMES[p] for p in camp.get('primes', []))
+    return pts + sum(PRIMES[p] * (max(1, capots) if p == 'Capot' else 1) for p in camp.get('primes', []))
 
 def mb_saisir(page, nom, camp):
     choisir(page, nom)
@@ -171,7 +173,7 @@ def mb_saisir(page, nom, camp):
 
 def mb_manche(page, camps, noms):
     for nom, camp in camps.items(): mb_saisir(page, nom, camp)
-    return [mb_points(camps.get(n, {})) for n in noms]
+    return [mb_points(camps.get(n, {}), sum(1 for a in noms if a != n and mb_bornes(camps.get(a, {})) == 0)) for n in noms]
 
 def mille_bornes(p):
     nav, ctx, page = lancer(p)
@@ -223,12 +225,13 @@ def mille_bornes(p):
     valider(page, 'manche'); attendre_titre(page, 'Manche 2')
     attendu = pts
     assert totaux(page) == attendu and choisi(page) == 'Camille'
-    # Manche 2 : capot, sans les 200. Manche 3 : les quatre bottes en coup-fourré chez Hugo, couronnement de Camille.
+    # Manche 2 : deux capots (ni Camille ni Hugo n'ont de borne), sans les 200. Manche 3 : les quatre bottes en coup-fourré chez Hugo, couronnement de Camille.
     pts = mb_manche(page, {'Yanis': {'bornes': 1000, 'primes': ['Voyage terminé', 'Sans les 200', 'Capot']}}, TROIS)
-    assert pts == [0, 0, 2200] and resultat(page) == 'Manche de Yanis : 2200 points'
+    assert pts == [0, 0, 2700] and resultat(page) == 'Manche de Yanis : 2700 points', 'deux adversaires sans borne : deux capots'
+    assert lignes(page) == ['1000 de bornes + 400 de voyage terminé + 300 sans les 200 + 1000 de capot, deux adversaires']
     # Reprise après rechargement.
     recharger(page, 'mille bornes', '.jeu-mille-bornes'); insets(page)
-    assert titre(page) == 'Manche 2' and totaux(page) == attendu and manche_ecrite(page) == ['', '', '+2200']
+    assert titre(page) == 'Manche 2' and totaux(page) == attendu and manche_ecrite(page) == ['', '', '+2700']
     valider(page, 'manche'); attendre_titre(page, 'Manche 3')
     attendu = [a + b for a, b in zip(attendu, pts)]
     pts = mb_manche(page, {
@@ -249,8 +252,8 @@ def mille_bornes(p):
     # Au seuil : l'app propose de terminer ; on continue, puis on termine à la manche suivante.
     valider(page, 'manche')
     attendu = [a + b for a, b in zip(attendu, pts)]
-    assert attendu == [2175, 3400, 5050]
-    texte = page.locator('.fenetre').inner_text(); assert 'Yanis : 5050 points' in texte and '5000 points' in texte, texte
+    assert attendu == [2175, 3400, 5550]
+    texte = page.locator('.fenetre').inner_text(); assert 'Yanis : 5550 points' in texte and '5000 points' in texte, texte
     confirmer(page, 'Continuer'); assert titre(page) == 'Manche 4' and totaux(page) == attendu
     pts = mb_manche(page, {'Hugo': {'bornes': 700, 'primes': ['Voyage terminé', 'Allonge']}, 'Camille': {'bornes': 700}}, TROIS)
     assert pts == [700, 1300, 0]
@@ -258,7 +261,7 @@ def mille_bornes(p):
     fete_puis_fin(page, 'vehicule')
     attendu = [a + b for a, b in zip(attendu, pts)]
     fin = scores_fin(page)
-    assert fin['module'] == 'mille-bornes' and len(fin['detail']['donnes']) == 4 and list(fin['scores'].values()) == attendu == [2875, 4700, 5050], fin
+    assert fin['module'] == 'mille-bornes' and len(fin['detail']['donnes']) == 4 and list(fin['scores'].values()) == attendu == [2875, 4700, 5550], fin
     assert fin['vainqueurs'] == [fin['participants'][2]]
     cap(page, 'f-mille-bornes-04-fin')
     bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-donnes')
@@ -271,7 +274,7 @@ def mille_bornes(p):
     choisir(page, 'Hugo'); page.locator('.mb-prime', has_text='Allonge').click()
     choisir(page, 'Camille'); page.locator('.mb-prime', has_text='Allonge').click()
     bouton(page, 'Enregistrer la correction').click(); message(page, 'Correction enregistrée')
-    assert list(scores_fin(page)['scores'].values()) == [3075, 4500, 5050]
+    assert list(scores_fin(page)['scores'].values()) == [3075, 4500, 5550]
     # Par équipes, à quatre : deux camps ; petit écran.
     accueil(page); page.set_viewport_size({'width': 375, 'height': 667})
     nouvelle_partie(page, 'mille bornes', ['Camille', 'Inès', 'Hugo', 'Yanis'], '.jeu-mille-bornes', avant=lambda: page.get_by_role('switch').click())

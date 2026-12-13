@@ -61,8 +61,8 @@ export const milleBornes = jeuDeDonnes({
     if (ids.filter((id) => campDe(donne, id).primes?.voyage).length > 1) return 'Un seul camp termine son voyage dans une manche.';
     // Capot : aucun adversaire n'a posé de borne (ses bottes ne l'empêchent pas).
     const capot = ids.find((id) => campDe(donne, id).primes?.capot);
-    const roule = capot && ids.find((id) => id !== capot && bornesDe(campDe(donne, id)) > 0);
-    if (roule) return `Capot : ${nom(roule)} a posé des bornes. Le capot ne vaut que si l’adversaire n’en a aucune.`;
+    const autres = ids.filter((id) => id !== capot);
+    if (capot && autres.every((id) => bornesDe(campDe(donne, id)) > 0)) return `Capot : ${nom(autres[0])} a posé des bornes. Le capot ne vaut que contre un adversaire qui n’en a aucune.`;
     for (const botte of Object.keys(BOTTES)) {
       if (ids.filter((id) => ['posee', 'coup'].includes(campDe(donne, id).bottes?.[botte])).length > 1) return `« ${BOTTES[botte]} » : il n’y en a qu’une dans le jeu.`;
     }
@@ -70,20 +70,26 @@ export const milleBornes = jeuDeDonnes({
   },
 
   // Décompte d'un camp : { total, parts: [[points, libellé], …] }.
-  compte(donne, id) {
+  // « ids » : tous les camps de la partie (un camp sans saisie n'a pas de borne), pour compter les capots.
+  compte(donne, id, ids = Object.keys(donne.camps ?? {})) {
     const camp = campDe(donne, id);
+    const capots = ids.filter((autre) => autre !== id && bornesDe(campDe(donne, autre)) === 0).length;
     const bottes = bottesDe(camp);
     const coups = bottes.filter(([, etat]) => etat === 'coup').length;
     const parts = [[bornesDe(camp), 'de bornes']];
     const pointsBottes = bottes.length * 100 + coups * 300 + (bottes.length === 4 ? 300 : 0);
     if (pointsBottes) parts.push([pointsBottes, bottes.length === 4 ? 'de bottes, les quatre' : 'de bottes']);
-    for (const cle of primesDe(camp)) parts.push([PRIMES[cle].points, PRIMES[cle].texte]);
+    for (const cle of primesDe(camp)) {
+      // Un capot par adversaire resté sans borne (deux sont possibles à trois camps).
+      if (cle === 'capot') parts.push([PRIMES.capot.points * Math.max(1, capots), capots > 1 ? `de capot, ${['', '', 'deux', 'trois'][capots]} adversaires` : PRIMES.capot.texte]);
+      else parts.push([PRIMES[cle].points, PRIMES[cle].texte]);
+    }
     return { total: parts.reduce((n, [v]) => n + v, 0), parts, bottes: bottes.length, coups };
   },
 
   marque(donne, partie, nom = (id) => id) {
     const ids = partie.participants.map((p) => p.id);
-    const comptes = Object.fromEntries(ids.map((id) => [id, this.compte(donne, id)]));
+    const comptes = Object.fromEntries(ids.map((id) => [id, this.compte(donne, id, ids)]));
     const arrive = ids.find((id) => campDe(donne, id).primes?.voyage);
     return {
       points: Object.fromEntries(ids.map((id) => [id, comptes[id].total])),
@@ -96,7 +102,7 @@ export const milleBornes = jeuDeDonnes({
 
   rappel: [
     'À chaque manche, un camp marque 1 point par borne posée, 100 points par botte, et 300 de plus pour une botte posée en coup-fourré. Les quatre bottes dans le même camp : 300 de plus.',
-    'Le camp qui termine son voyage marque 400 points. S’y ajoutent, selon le cas : 300 sans aucune carte de 200 bornes, 500 pour un capot (l’adversaire n’a posé aucune borne), 300 pour le coup du couronnement (voyage terminé après la fin de la pioche).',
+    'Le camp qui termine son voyage marque 400 points. S’y ajoutent, selon le cas : 300 sans aucune carte de 200 bornes, 500 pour un capot (par adversaire qui n’a posé aucune borne), 300 pour le coup du couronnement (voyage terminé après la fin de la pioche).',
     'Allonge : quand le voyage est de 700 bornes, le premier arrivé peut le prolonger jusqu’à 1000. S’il gagne la manche, il marque 200 points de plus ; sinon ce sont ses adversaires qui les marquent.',
     'La partie se joue en 5000 points. Si deux camps les passent à la même manche, le plus haut total gagne.',
   ],

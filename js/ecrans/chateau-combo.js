@@ -139,9 +139,12 @@ export function pageComptageChateau(idPartie, { correction = false } = {}) {
         corps.replaceChildren(
           h('div', { class: 'onglets-cc' }, depart.participants.map((x) => {
             const on = x.id === choix.id;
-            return h('button', { class: 'onglet-cc', type: 'button', 'aria-pressed': String(on), onclick: () => choisir(x.id, premiereVide(x.id) ?? 0) },
+            // À cinq joueurs, l'onglet est trop étroit pour le rang et le nom : il garde le nom, le rang passe dans son libellé.
+            const rang = rangEcrit(rangs[x.id]);
+            const nomJoueur = depot.nomParticipant(x);
+            return h('button', { class: 'onglet-cc', type: 'button', 'aria-pressed': String(on), 'aria-label': `${nomJoueur}, ${rang}, ${totaux[x.id]} points`, onclick: () => choisir(x.id, premiereVide(x.id) ?? 0) },
               h('span', { class: 'haut' }, pastilles(x, 24), h('span', { class: 'num' }, String(totaux[x.id]))),
-              h('span', { class: 'ell bas' }, `${rangEcrit(rangs[x.id])} · ${depot.nomParticipant(x)}`));
+              h('span', { class: 'ell bas' }, depart.participants.length >= 5 ? nomJoueur : `${rang} · ${nomJoueur}`));
           })),
           h('div', { class: 'plateau-cc' },
             h('div', { class: 'grille-cc' }, chateauCombo.cases(detail, choix.id).map((v, i) => {

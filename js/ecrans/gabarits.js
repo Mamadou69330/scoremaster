@@ -268,7 +268,8 @@ export function pageManches(idPartie, { correction = false } = {}) {
         const tete = manches.enTete(p);
         const s = detail.regle?.seuil;
         totaux.replaceChildren(ligneTotaux(ids, sommes, { devant: tete, precision: (id) => (tete.includes(id) ? 'en tête' : saisi(s) ? `sur ${s}` : '') }));
-        titre.textContent = correction ? 'Correction' : `Manche ${derniere() + 1}`;
+        // Le numéro s'écrit dans la police commune : le 1 de certaines polices de titre se lit comme un I.
+        titre.replaceChildren(...(correction ? ['Correction'] : ['Manche ', h('span', { class: 'num' }, String(derniere() + 1))]));
         const n = detail.regle?.nbManches;
         droite.replaceChildren(correction ? fin()
           : saisi(s) ? boutonSeuil(fin(), a, peindre)

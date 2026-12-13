@@ -162,8 +162,9 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
   50% { box-shadow: 0 0 0 1.5px #FF8A80, 0 0 14px 4px rgba(255, 64, 64, 0.85); }
 }
 
-.vide { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 24px; }
-.vide p { margin: 0; overflow-wrap: anywhere; }
+/* « Aucun jeu trouvé » sur l'accueil. Nom propre à ce bloc : « vide » sert ailleurs de simple état d'une case de score. */
+.etat-vide { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 24px; }
+.etat-vide p { margin: 0; overflow-wrap: anywhere; }
 .bouton-plein { height: 44px; padding: 0 20px; border-radius: 22px; background: var(--plein); color: var(--sur-plein); font-size: 15px; font-weight: 600; }
 
 /* --- Index # A-Z, bord droit --- */

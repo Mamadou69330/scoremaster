@@ -133,6 +133,17 @@ test('Mille Bornes : partie en 5000 points, de 2 à 4 camps', () => {
   assert.ok(refusTablee(jeu, table(1)));
 });
 
+test('Mille Bornes : le capot se compte par adversaire resté sans borne', () => {
+  const p = partieDe(milleBornes, 3, []);
+  const arrive = camp(1000, { primes: { voyage: true, capot: true } });
+  const points = (c2, c3) => milleBornes.marque({ camps: { p1: arrive, p2: c2, p3: c3 } }, p).points.p1;
+  assert.equal(points(camp(0), camp(200)), 1000 + 400 + 500, 'un seul adversaire sans borne');
+  assert.equal(points(camp(0), camp(0)), 1000 + 400 + 1000, 'deux adversaires sans borne : deux capots');
+  assert.equal(milleBornes.manque({ camps: { p1: arrive, p2: camp(0), p3: camp(200) } }, p), null);
+  assert.match(milleBornes.manque({ camps: { p1: arrive, p2: camp(25), p3: camp(200) } }, p, nom), /Capot : Hugo a posé des bornes/);
+  assert.deepEqual(milleBornes.compte({ camps: { p1: arrive } }, 'p1', ['p1', 'p2', 'p3']).parts.at(-1), [1000, 'de capot, deux adversaires']);
+});
+
 // --- Sushi Go! ---
 
 const sushi = (n, donnes) => partieDe(sushiGo, n, donnes);
