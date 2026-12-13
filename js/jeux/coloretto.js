@@ -1,4 +1,4 @@
-// Coloretto – logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/coloretto.js.
+// Coloretto - logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/coloretto.js.
 //
 // Règle (vérifiée, voir le journal de bord) : 2 à 5 joueurs, 7 couleurs de 9 cartes, 3 jokers, 10 cartes « +2 ».
 // À la fin, chacun compte ses cartes par couleur, donne à chaque joker la couleur de son choix, choisit trois couleurs

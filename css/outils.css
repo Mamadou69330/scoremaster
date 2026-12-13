@@ -1,4 +1,4 @@
-/* ScoreMaster – outils de table (étape 4) : tirage au sort, lancer de dés, pile ou face, minuteur.
+/* ScoreMaster - outils de table (étape 4) : tirage au sort, lancer de dés, pile ou face, minuteur.
    Les couleurs viennent des variables de coquille.css et de socle.css. Animations d'une seconde environ,
    coupées par la règle commune quand l'iPhone réduit les animations. */
 
@@ -9,7 +9,7 @@
 .resultat-outil { font-family: var(--titre); font-size: 34px; line-height: 1.1; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
 .zone-outil { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 
-/* —— Lancer de dés : dés ivoire à points bleu nuit (apparence A, choisie par Yanis) —— */
+/* --- Lancer de dés : dés ivoire à points bleu nuit (apparence A, choisie par Yanis) --- */
 .plateau-des { flex: 1; width: 100%; min-height: 236px; padding: 22px 12px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--filet); display: flex; align-items: center; justify-content: center; }
 .des { --cote: 84px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: calc(var(--cote) * 3 + 28px); }
 .des[data-nb="1"], .des[data-nb="2"] { --cote: 108px; }
@@ -31,7 +31,7 @@
 .somme-des { display: flex; align-items: baseline; justify-content: center; gap: 12px; }
 .somme-des .num { font-family: var(--titre); font-size: 56px; line-height: 1; font-weight: 700; min-width: 1.2em; text-align: center; }
 
-/* —— Pile ou face —— */
+/* --- Pile ou face --- */
 .plateau-piece { flex: 1; width: 100%; min-height: 250px; display: flex; align-items: center; justify-content: center; }
 .saut { display: block; perspective: 800px; }
 .saut.vol { animation: vol 0.9s cubic-bezier(0.3, 0.6, 0.4, 1); }
@@ -41,7 +41,7 @@
 .piece .cote.pile { transform: rotateX(180deg); }
 .piece svg { display: block; width: 100%; height: 100%; }
 
-/* —— Minuteur : sablier et temps lisibles de loin —— */
+/* --- Minuteur : sablier et temps lisibles de loin --- */
 .sablier { display: block; width: 150px; height: 225px; }
 .sablier svg { display: block; width: 100%; height: 100%; }
 .sablier .verre { fill: none; stroke: var(--texte); stroke-width: 3; stroke-linejoin: round; }
@@ -54,7 +54,7 @@
 .minuteur.etat-fini .zone-outil .temps { animation: alarme-texte 0.6s ease 3; }
 @keyframes alarme-texte { 50% { color: #FFFFFF; } }
 
-/* —— Tirage au sort —— */
+/* --- Tirage au sort --- */
 .zone-tirage { min-height: 176px; padding: 16px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .roue { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .roue .pastille { opacity: 0.3; }

@@ -59,7 +59,7 @@ def principal():
     page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Camille', 'Hugo', 'Inès', 'Yanis']: joueur(page, nom)
 
-    # ——— Skyjo ———
+    # --- Skyjo ---
     ouvrir_jeu(page, 'skyjo')
     fiche = page.locator('#page').inner_text()
     assert 'doublé' in fiche and 'Compteur d’essai' not in fiche, 'la page de Skyjo doit montrer son rappel rédigé'
@@ -132,7 +132,7 @@ def principal():
     assert 'Inès gagne' in page.locator('.fin-tete h1').inner_text()
     page.get_by_role('button', name='Retour').click(); page.get_by_role('button', name='Fermer').click()
 
-    # ——— Château Combo ———
+    # --- Château Combo ---
     ouvrir_jeu(page, 'chateau combo')
     assert 'clé' in page.locator('#page').inner_text()
     page.get_by_role('button', name='Nouvelle partie').click()
@@ -185,7 +185,7 @@ def principal():
     assert 'Abandonnée' in histo and 'Château Combo' in histo and 'Skyjo' in histo
     cap(page, 'j17-historique')
 
-    # ——— Rummikub (au compteur d'essai jusqu'au lot F de l'étape 7 ; depuis, plus aucun jeu n'y est) : son écran, son menu, son rappel vérifié ———
+    # --- Rummikub (au compteur d'essai jusqu'au lot F de l'étape 7 ; depuis, plus aucun jeu n'y est) : son écran, son menu, son rappel vérifié ---
     ouvrir_jeu(page, 'rummikub'); page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Camille', 'Hugo']: page.locator('.puce-joueur', has_text=nom).click()
     page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.jeu-rummikub')
@@ -200,7 +200,7 @@ def principal():
     page.locator('.fenetre').get_by_role('button', name='Terminer', exact=True).click(); page.wait_for_selector('.ecran-fin')
     page.get_by_role('button', name='Fermer').click()
 
-    # ——— Skyjo à huit, puis un petit écran ———
+    # --- Skyjo à huit, puis un petit écran ---
     page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Léa', 'Tom', 'Zoé', 'Max']: joueur(page, nom)
     ouvrir_jeu(page, 'skyjo'); page.get_by_role('button', name='Nouvelle partie').click()

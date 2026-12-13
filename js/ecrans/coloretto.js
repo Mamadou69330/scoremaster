@@ -1,4 +1,4 @@
-// Coloretto – écran de comptage (maquette « Caméléon », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// Coloretto - écran de comptage (maquette « Caméléon », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/coloretto.js. Une carte par couleur : on la touche, on tape le nombre de cartes
 // de cette couleur, et l'on passe à la suivante. L'app place les jokers et choisit les trois couleurs au mieux.
 import { app, jeuDe } from '../contexte.js';

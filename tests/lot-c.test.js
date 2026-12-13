@@ -13,7 +13,7 @@ const table = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, jou
 const partie = (n, detail) => ({ participants: table(n), detail });
 const ids = (n) => table(n).map((p) => p.id);
 
-// ——— Non Merci ! ———
+// --- Non Merci ! ---
 
 // La maquette : Camille 60, Hugo 56, Inès 39, Yanis 49 ; 21 cartes placées sur 24, 44 jetons.
 const maquetteNM = () => ({
@@ -80,7 +80,7 @@ test('Non Merci ! : égalité = victoire partagée', () => {
   assert.deepEqual(r.vainqueurs, ['p1', 'p2']);
 });
 
-// ——— Coloretto ———
+// --- Coloretto ---
 
 test('Coloretto : deux barèmes, 6 cartes et plus comptent comme 6', () => {
   assert.deepEqual(BAREMES_COLORETTO.classique, [0, 1, 3, 6, 10, 15, 21]);
@@ -154,7 +154,7 @@ test('Coloretto : totaux, blocages et résultat', () => {
   assert.equal(coloretto.saisi(coloretto.depart(), 'p1'), false);
 });
 
-// ——— SCOUT ———
+// --- SCOUT ---
 
 test('SCOUT : une manche par joueur ; +1 par carte gagnée et par jeton, -1 par carte en main, sauf pour qui a clos', () => {
   assert.deepEqual(scout.joueurs, [2, 5]);
@@ -206,7 +206,7 @@ test('SCOUT : totaux, fin après la dernière manche, égalité partagée', () =
   assert.match(scout.blocage(partie(3, scout.depart())), /Aucune manche/);
 });
 
-// ——— Phase 10 ———
+// --- Phase 10 ---
 
 test('Phase 10 : les dix phases et le barème des cartes restées en main', () => {
   assert.equal(PHASES_10.length, 10);
@@ -278,7 +278,7 @@ test('Phase 10 : terminée avant la phase 10, la partie classe par phases réuss
   assert.match(phase10.blocage(partie(3, phase10.depart())), /Aucune manche/);
 });
 
-// ——— Les Cités Perdues ———
+// --- Les Cités Perdues ---
 
 test('Les Cités Perdues : score d’une expédition', () => {
   const e = (paris, cartes) => citesPerdues.expedition({ paris, cartes }).points;
@@ -348,7 +348,7 @@ test('Les Cités Perdues : fin après trois manches, le plus grand total gagne, 
   assert.match(citesPerdues.blocage(partie(2, citesPerdues.depart())), /Aucune manche/);
 });
 
-// ——— Branchement ———
+// --- Branchement ---
 
 test('les cinq jeux du lot C ont leur module, leurs bornes de joueurs et leur rappel rédigé', () => {
   const attendus = { 'non-merci': [3, 7], coloretto: [2, 5], scout: [2, 5], 'phase-10': [2, 6], 'les-cites-perdues': [2, 2] };
@@ -360,7 +360,7 @@ test('les cinq jeux du lot C ont leur module, leurs bornes de joueurs et leur ra
     const rappel = rappelDuJeu({ id, nom: id });
     assert.equal(rappel.verifie, true);
     assert.ok(rappel.lignes.length >= 3, id);
-    for (const ligne of rappel.lignes) assert.ok(!/[–—]/.test(ligne), `pas de tiret long dans le rappel de ${id}`);
+    for (const ligne of rappel.lignes) assert.ok(!/[\u2014\u2013]/.test(ligne), `pas de tiret long dans le rappel de ${id}`);
     assert.ok(departDuJeu({ id }, bornes[0]).detail);
   }
   assert.match(refusTablee({ id: 'non-merci', nom: 'Non Merci !' }, table(2)), /de 3 à 7 joueurs/);

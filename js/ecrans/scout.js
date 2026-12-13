@@ -1,4 +1,4 @@
-// SCOUT – écran de comptage (maquette « Chapiteau », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// SCOUT - écran de comptage (maquette « Chapiteau », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/scout.js. Un rang par joueur : cartes gagnées, jetons, cartes en main, au pavé ;
 // des puces pour dire qui a clos la manche, sur le modèle de « Qui a clos » à Skyjo. Une guirlande de fanions
 // numérotés sert à revenir sur une manche passée.

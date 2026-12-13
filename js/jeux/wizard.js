@@ -1,4 +1,4 @@
-// Wizard – logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/wizard.js.
+// Wizard - logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/wizard.js.
 //
 // Règle (édition 2024, vérifiée, voir le journal de bord) : 3 à 6 joueurs, 60 cartes. La manche n se joue à n cartes,
 // jusqu'à épuisement du paquet : 20 manches à 3, 15 à 4, 12 à 5, 10 à 6. Pari tenu : 20 points, plus 10 par pli gagné.

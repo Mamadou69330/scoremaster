@@ -10,7 +10,7 @@ def debordement(page):
     return page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
 
 with sync_playwright() as p:
-    # ——— Mode clair, 390 × 844 ———
+    # --- Mode clair, 390 × 844 ---
     nav, ctx, page = lancer(p, 'light')
     page.goto(URL); page.wait_for_selector('.tuile')
     page.click('.onglets [data-onglet="joueurs"]')
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     page.click('.onglets [data-onglet="reglages"]'); cap(page, 'c8-clair-reglages')
     nav.close()
 
-    # ——— Petit écran, 375 × 667, six joueurs ———
+    # --- Petit écran, 375 × 667, six joueurs ---
     nav, ctx, page = lancer(p, 'dark', 375, 667)
     page.goto(URL); page.wait_for_selector('.tuile')
     page.click('.onglets [data-onglet="joueurs"]')
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     assert debordement(page) <= 0
     nav.close()
 
-    # ——— Hors ligne, puis mise à jour ———
+    # --- Hors ligne, puis mise à jour ---
     nav, ctx, page = lancer(p)
     page.goto(URL); page.wait_for_selector('.tuile')
     page.evaluate("navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 800)))")
@@ -106,7 +106,7 @@ with sync_playwright() as p:
         shutil.copy('/tmp/sw.js.orig', sw)
     nav.close()
 
-    # ——— Favoris de l'étape 2 repris ———
+    # --- Favoris de l'étape 2 repris ---
     nav, ctx, page = lancer(p)
     page.goto(URL); page.wait_for_selector('.tuile')
     page.evaluate("localStorage.setItem('scoremaster.favoris', JSON.stringify(['skyjo', 'azul'])); localStorage.setItem('scoremaster.demoEnCours', 'true')")

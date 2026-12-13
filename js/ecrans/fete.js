@@ -1,4 +1,4 @@
-// Fête de fin de partie – l'affichage. Les règles (déclenchement, durée, scène de chaque jeu) sont dans js/socle/fete.js.
+// Fête de fin de partie - l'affichage. Les règles (déclenchement, durée, scène de chaque jeu) sont dans js/socle/fete.js.
 // Un calque au premier plan, qui ne capte aucun toucher, puis qui s'efface. Tous les dessins sont faits pour l'app.
 import { h } from '../ui.js';
 import { programmer, preparer } from '../socle/sons.js';
@@ -79,7 +79,7 @@ const foule = () => h('div', { class: 'cour' }, COUR.map((p, i) => {
   return e;
 }));
 
-// ——— Familles de scènes de l'étape 6 : des dessins originaux, simples, en aplats ———
+// --- Familles de scènes de l'étape 6 : des dessins originaux, simples, en aplats ---
 
 // Un dessin qui traverse l'écran de gauche à droite pendant toute la fête (sa durée suit --f-duree, posée sur le calque).
 function defile(classe, svg) {

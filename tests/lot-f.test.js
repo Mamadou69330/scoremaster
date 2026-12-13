@@ -330,7 +330,7 @@ test('lot F : les quatre fiches ont leur module, leurs bornes et leur rappel', (
     const rappel = rappelDuJeu(jeu);
     assert.equal(rappel.verifie, true);
     assert.ok(rappel.lignes.length >= 4, id);
-    for (const ligne of rappel.lignes) assert.ok(!/[—–]/.test(ligne), `${id} : tiret long dans le rappel`);
+    for (const ligne of rappel.lignes) assert.ok(!/[\u2014\u2013]/.test(ligne), `${id} : tiret long dans le rappel`);
   }
 });
 
@@ -340,7 +340,7 @@ test('lot F : les textes de la marque n’emploient pas de tiret long', () => {
     milleBornes.marque({ camps: { p1: camp(1000, { bottes: { as: 'coup' }, primes: { voyage: true, sans200: true } }), p2: camp(0) } }, partieDe(milleBornes, 2, []), nom),
     sushiGo.marque({ cartes: { p1: { maki: 2, tempura: 1 }, p2: { gyoza: 1 } } }, sushi(2, []), nom),
   ];
-  for (const m of marques) for (const t of [m.titre, m.court, ...m.lignes]) { assert.equal(typeof t, 'string'); assert.ok(t.length > 0); assert.ok(!/[—–]/.test(t), t); }
+  for (const m of marques) for (const t of [m.titre, m.court, ...m.lignes]) { assert.equal(typeof t, 'string'); assert.ok(t.length > 0); assert.ok(!/[\u2014\u2013]/.test(t), t); }
   assert.equal(marques[1].lignes[0], 'Camille : 1000 de bornes + 400 de bottes + 400 de voyage terminé + 300 sans les 200');
 });
 

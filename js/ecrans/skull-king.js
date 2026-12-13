@@ -1,4 +1,4 @@
-// Skull King – écran de comptage (maquette « Pavillon noir », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// Skull King - écran de comptage (maquette « Pavillon noir », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/skull-king.js ; la saisie en deux temps est partagée avec Wizard (plis-a-paris.js).
 // Une manche à l'écran : un rang par joueur, son pari sur un doublon, ses plis sur une carte. La piste de dix doublons
 // montre les manches et permet de revenir sur l'une d'elles.

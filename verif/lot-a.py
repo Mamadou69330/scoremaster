@@ -86,7 +86,7 @@ def abandonner(page):
     page.locator('.fenetre').get_by_role('button', name='Abandonner').click()
     message(page, 'Partie abandonnée')
 
-# ——— Skull King ———
+# --- Skull King ---
 
 def points_skull(pari, plis, cartes, bonus=0):
     if pari == 0: return 10 * cartes if plis == 0 else -10 * cartes
@@ -238,7 +238,7 @@ def skull_king(p):
     assert nombres(page, '.sk-total') == [10, 20, 10, 10, 10, 10, 10, 10]
     ctx.close(); nav.close()
 
-# ——— Wizard ———
+# --- Wizard ---
 
 def points_wizard(pari, plis):
     return 20 + 10 * plis if pari == plis else -10 * abs(plis - pari)
@@ -332,7 +332,7 @@ def wizard(p):
     cap(page, 'b5-wizard-six-petit')
     ctx.close(); nav.close()
 
-# ——— Le Renard des Bois ———
+# --- Le Renard des Bois ---
 
 def bande(page, plis, glisser_depuis=None):
     b = page.locator('.rb-bande').bounding_box()
@@ -448,7 +448,7 @@ def renard(p):
     cap(page, 'c7-renard-petit')
     ctx.close(); nav.close()
 
-# ——— Cat in the Box ———
+# --- Cat in the Box ---
 
 def parier(page, nom, n):
     page.get_by_role('button', name=f'Pari de {n} pour {nom}').click()

@@ -397,7 +397,7 @@ test('lot B : chaque jeu a son module, ses bornes de tablée et un rappel sans t
     const rappel = rappelDuJeu(jeu);
     assert.equal(rappel.verifie, true);
     assert.ok(rappel.lignes.length >= 3);
-    for (const ligne of rappel.lignes) assert.ok(!/[—–]/.test(ligne), `${id} : tiret long dans le rappel`);
+    for (const ligne of rappel.lignes) assert.ok(!/[\u2014\u2013]/.test(ligne), `${id} : tiret long dans le rappel`);
   }
 });
 

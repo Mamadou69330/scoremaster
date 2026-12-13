@@ -87,7 +87,7 @@ const partieAbsente = (id) => ({
   rendre: () => [enteteJeu({ gauche: 'retour', libelleGauche: 'Retour', surGauche: () => nav.fermer(), titre: 'Partie' }), h('main', { class: 'corps-page' }, h('p', { class: 'aide' }, 'Cette partie n’existe plus.'))],
 });
 
-// ——— Comptage ———
+// --- Comptage ---
 
 export function pageComptage(idPartie, { correction = false } = {}) {
   const depot = app.depot;
@@ -154,7 +154,7 @@ export function pageComptage(idPartie, { correction = false } = {}) {
           const p = depart.participants.find((x) => x.id === l.id);
           const score = detail.scores[l.id];
           const actif = l.id === choix;
-          const affiche = actif && !frais ? (saisie === '' ? '–' : saisie) : typeof score === 'number' ? String(score) : '–';
+          const affiche = actif && !frais ? (saisie === '' ? '-' : saisie) : typeof score === 'number' ? String(score) : '-';
           return h('button', { class: `score-ligne${actif ? ' actif' : ''}`, type: 'button', 'aria-pressed': String(actif), onclick: () => choisir(l.id) },
             p ? pastilles(p, 40) : h('span', { class: 'pastilles' }, depart.participants.slice(0, 3).map((x) => pastilles(x, 28))),
             h('span', { class: 'ell nom' }, p ? depot.nomParticipant(p) : 'Score commun'),
@@ -180,7 +180,7 @@ export function pageComptage(idPartie, { correction = false } = {}) {
   };
 }
 
-// ——— Fin de partie ———
+// --- Fin de partie ---
 
 function titreFin(partie) {
   const depot = app.depot;
@@ -274,7 +274,7 @@ export function pageFin(idPartie, { fete = false } = {}) {
   };
 }
 
-// ——— Consultation d'une partie passée ———
+// --- Consultation d'une partie passée ---
 
 export function pageConsultation(idPartie) {
   const depot = app.depot;

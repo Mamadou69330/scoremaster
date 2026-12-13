@@ -304,7 +304,7 @@ test('lot E : les quatre jeux ont leur module, leurs bornes et leur rappel', () 
     const rappel = rappelDuJeu(jeu);
     assert.equal(rappel.verifie, true);
     assert.ok(rappel.lignes.length >= 3, id);
-    for (const ligne of rappel.lignes) assert.ok(!/[—–]/.test(ligne), `${id} : tiret long dans le rappel`);
+    for (const ligne of rappel.lignes) assert.ok(!/[\u2014\u2013]/.test(ligne), `${id} : tiret long dans le rappel`);
   }
   const jeuTarot = { id: 'tarot', nom: 'Tarot' };
   assert.equal(refusTablee(jeuTarot, table(4)), null);
@@ -337,7 +337,7 @@ test('lot E : les textes de la marque n’emploient pas de tiret long', () => {
     tarot.marque(prise({ petit: 'attaque', poignee: 'simple' }), tarotA(4, []), nom),
   ];
   for (const m of textes) {
-    for (const t of [m.titre, m.court, ...m.lignes]) { assert.equal(typeof t, 'string'); assert.ok(t.length > 0); assert.ok(!/[—–]/.test(t), t); }
+    for (const t of [m.titre, m.court, ...m.lignes]) { assert.equal(typeof t, 'string'); assert.ok(t.length > 0); assert.ok(!/[\u2014\u2013]/.test(t), t); }
   }
   assert.equal(textes[0].titre, 'Camille et Hugo −135, Inès et Yanis +135');
   assert.deepEqual(textes[0].lignes, ['65 de cartes - 200 de Grand Tichu manqué (Hugo)', '35 de cartes + 100 de Tichu réussi (Yanis)']);

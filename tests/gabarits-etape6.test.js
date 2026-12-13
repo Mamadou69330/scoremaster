@@ -16,7 +16,7 @@ const partie = (sens, detail, n = 3) => ({
   detail,
 });
 
-// ——— Fiche de règle ———
+// --- Fiche de règle ---
 
 test('la fiche de règle reprend le gabarit, le seuil, les manches et les lignes du catalogue', () => {
   const jeu = { id: 'x', gabarit: 'manches', seuil: 66, nbManches: 4, lignes: [{ id: 'a', nom: 'A' }] };
@@ -37,7 +37,7 @@ test('la fiche de règle est une copie : changer le catalogue ne change pas une 
   assert.equal(regle.lignes[0].nom, 'A');
 });
 
-// ——— Manches cumulées ———
+// --- Manches cumulées ---
 
 const partieManches = (sens, regle, lignes) => partie(sens, { regle, manches: lignes.map((scores) => ({ scores })) });
 
@@ -96,7 +96,7 @@ test('manches : « en tête » désigne les meilleurs totaux, personne tant que 
   assert.deepEqual(manches.enTete(partieManches('haut', {}, [{ p1: 4, p2: 4, p3: 9 }])), ['p3']);
 });
 
-// ——— Piste de score ———
+// --- Piste de score ---
 
 const LIGNES = [{ id: 'routes', nom: 'Routes' }, { id: 'champs', nom: 'Champs' }, { id: 'malus', nom: 'Malus', moins: true }];
 const partiePiste = (ajouts, final = {}, regle = { lignes: LIGNES }) => partie('haut', { regle, ajouts, final });
@@ -135,7 +135,7 @@ test('piste : avec un seuil, les joueurs qui l’ont atteint sont signalés', ()
   assert.deepEqual(piste.auSeuil(partiePiste([{ p: 'p1', n: 480 }])), [], 'pas de seuil dans la règle');
 });
 
-// ——— Course à un seuil ———
+// --- Course à un seuil ---
 
 const partieSeuil = (points, valeur = 10) => partie('haut', { regle: { seuil: valeur }, points });
 
@@ -161,7 +161,7 @@ test('seuil : la partie se termine même avant le seuil, mais pas à zéro parto
   assert.deepEqual(seuil.resultat(partieSeuil({ p1: 7, p2: 10, p3: 5 })), { scores: { p1: 7, p2: 10, p3: 5 }, rangs: { p1: 2, p2: 1, p3: 3 }, vainqueurs: ['p2'] });
 });
 
-// ——— Feuille à catégories ———
+// --- Feuille à catégories ---
 
 const partieCategories = (cases, sens = 'haut') => partie(sens, { regle: { lignes: LIGNES }, cases });
 
@@ -186,7 +186,7 @@ test('catégories : le résultat classe selon le sens du jeu', () => {
   assert.throws(() => categories.resultat(partieCategories({})), (e) => e.code === 'scores-manquants');
 });
 
-// ——— Score commun ———
+// --- Score commun ---
 
 const BAREME = { max: 25, paliers: [{ min: 0, nom: 'Timide' }, { min: 6, nom: 'Correct' }, { min: 21, nom: 'Superbe' }, { min: 25, nom: 'Parfait' }] };
 const partieCommune = (score, regle = BAREME) => partie('commun', { regle, score }, 2);
@@ -219,7 +219,7 @@ test('commun : le résultat attribue le score à tous, sans rang ni vainqueur', 
   assert.deepEqual(commun.resultat(partieCommune(21)), { scores: { p1: 21, p2: 21 }, rangs: {}, vainqueurs: [] });
 });
 
-// ——— Aiguillage ———
+// --- Aiguillage ---
 
 test('un jeu du catalogue reçoit le gabarit de sa fiche, sinon le total de fin de partie', () => {
   assert.equal(moduleDuJeu({ id: 'x', gabarit: 'manches' }).id, 'manches');
@@ -246,7 +246,7 @@ test('le rappel d’un jeu à fiche vérifiée est celui de la fiche', () => {
   assert.deepEqual(rappelDuJeu({ id: 'x', decompte: 'Aide-mémoire' }), { verifie: false, lignes: ['Aide-mémoire'] });
 });
 
-// ——— Contrôle des fiches du catalogue ———
+// --- Contrôle des fiches du catalogue ---
 
 import { readFileSync } from 'node:fs';
 import { controleFiche } from '../js/gabarits/regle.js';

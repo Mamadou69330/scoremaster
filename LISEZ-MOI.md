@@ -1,4 +1,4 @@
-# ScoreMaster – code de l'app
+# ScoreMaster - code de l'app
 
 Web app statique, sans compilation : les fichiers publiés sont les fichiers sources.
 Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prompt.md` (prompt) et `claude/scoremaster-journal.md` (journal de bord).
@@ -105,7 +105,7 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 - `ui.js` : briques d'interface (pastille d'un joueur, vignette d'un jeu, feuille, message, fenêtre de confirmation `confirmer`).
 - `tri.js` : classement de A à Z et recherche.
 
-### `js/socle/` – données et calculs, sans affichage
+### `js/socle/` - données et calculs, sans affichage
 
 - `depot.js` : toutes les données (joueurs, parties, favoris, images, réglages) ; chaque changement est écrit aussitôt.
   Les écrans et les modules de jeu passent toujours par lui.
@@ -174,7 +174,7 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
 - `outils.js` : les quatre outils de table et le choix du jeu après un tirage. Le minuteur vit en dehors de son écran :
   il continue si l'on change d'écran. Le dernier résultat de chaque outil reste en mémoire tant que l'app est ouverte.
 
-### `js/gabarits/` et `js/jeux/` – logique de score, sans affichage
+### `js/gabarits/` et `js/jeux/` - logique de score, sans affichage
 
 - `gabarits/total.js` : gabarit « Total de fin de partie ».
 - `gabarits/manches.js`, `piste.js`, `seuil.js`, `categories.js`, `commun.js` : les cinq gabarits de l'étape 6.

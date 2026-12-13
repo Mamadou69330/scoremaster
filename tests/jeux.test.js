@@ -11,7 +11,7 @@ const ids = (n) => tablee(n).map((p) => p.id);
 const manche = (scores, clos) => ({ scores: Object.fromEntries(scores.map((v, i) => [`p${i + 1}`, v]).filter(([, v]) => v !== null)), clos });
 const partieSkyjo = (manches, n = 4) => ({ sens: 'bas', module: 'skyjo', participants: tablee(n), detail: { manches } });
 
-// ——— Skyjo ———
+// --- Skyjo ---
 
 test('Skyjo : au départ, une manche vide, de 2 à 8 joueurs, fin à 100', () => {
   assert.deepEqual(skyjo.depart(), { manches: [{ scores: {}, clos: null }] });
@@ -92,7 +92,7 @@ test('Skyjo : pas de résultat tant qu’une manche est incomplète ou qu’aucu
   assert.equal(skyjo.blocage(partieSkyjo([manche([60, 50, 3, 10], 'p4'), { scores: {}, clos: null }])), null);
 });
 
-// ——— Château Combo ———
+// --- Château Combo ---
 
 const partieCC = (grilles, cles, or = {}) => ({
   sens: 'haut', module: 'chateau-combo', participants: tablee(grilles.length),
@@ -163,7 +163,7 @@ test('Château Combo : un or saisi puis devenu inutile après correction est ign
   assert.deepEqual(chateauCombo.resultat(p).vainqueurs, ['p1']);
 });
 
-// ——— Aiguillage ———
+// --- Aiguillage ---
 
 test('chaque jeu a son module ; les autres gardent le compteur d’essai', () => {
   assert.equal(moduleDuJeu({ id: 'skyjo' }).id, 'skyjo');

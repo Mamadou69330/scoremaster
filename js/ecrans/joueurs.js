@@ -9,7 +9,7 @@ import { photoCarree, choisirFichier } from '../socle/photo.js';
 import { lignePartie } from './lignes.js';
 import { pageConsultation } from './partie.js';
 
-// ——— Onglet ———
+// --- Onglet ---
 
 export function rendreOngletJoueurs() {
   const depot = app.depot;
@@ -38,7 +38,7 @@ export function rendreOngletJoueurs() {
   return contenu;
 }
 
-// ——— Joueurs archivés ———
+// --- Joueurs archivés ---
 
 function pageArchives() {
   return {
@@ -65,7 +65,7 @@ function pageArchives() {
   };
 }
 
-// ——— Fiche d'un joueur ———
+// --- Fiche d'un joueur ---
 
 export function pageFiche(idJoueur) {
   return {
@@ -79,7 +79,7 @@ export function pageFiche(idJoueur) {
       const duels = faceAFace(parties, idJoueur).filter((d) => depot.joueur(d.adversaire));
       const dernieres = filtrerParties(parties, { joueur: idJoueur }).slice(0, 3);
       const modifier = h('button', { class: 'action-entete', type: 'button', onclick: () => feuilleJoueur({ joueur, apres: (resultat) => (resultat === 'archive' ? nav.fermer() : nav.rafraichir()) }) }, icone('crayon', 18, 1.8), 'Modifier');
-      const taux = bilan.taux === null ? '–' : `${Math.round(bilan.taux * 100)} %`;
+      const taux = bilan.taux === null ? '-' : `${Math.round(bilan.taux * 100)} %`;
 
       const corps = [
         h('div', { class: 'identite' },
@@ -107,7 +107,7 @@ export function pageFiche(idJoueur) {
               return h('div', { class: 'ligne-barre duel' },
                 pastille(autre, 36),
                 h('div', { class: 'corps' },
-                  h('div', { class: 'haut' }, h('span', { class: 'ell nom' }, `contre ${autre.nom}`), h('span', { class: 'bilan num' }, `${d.moi} – ${d.lui}`)),
+                  h('div', { class: 'haut' }, h('span', { class: 'ell nom' }, `contre ${autre.nom}`), h('span', { class: 'bilan num' }, `${d.moi} - ${d.lui}`)),
                   d.moi + d.lui === 0
                     ? h('span', { class: 'barre', 'aria-hidden': 'true' })
                     : h('span', { class: 'barre-duel', 'aria-hidden': 'true' },
@@ -124,7 +124,7 @@ export function pageFiche(idJoueur) {
   };
 }
 
-// ——— Création et modification d'un profil ———
+// --- Création et modification d'un profil ---
 
 // feuilleJoueur({ joueur?, apres(resultat) }) : sans « joueur », crée un profil. « apres » reçoit le joueur enregistré, ou « archive ».
 export function feuilleJoueur({ joueur = null, apres = () => {} } = {}) {

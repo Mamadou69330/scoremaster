@@ -1,4 +1,4 @@
-// Skyjo – écran de comptage (maquette « B · Feuille de score », ambiance « Cartes sur table ») et détail d'une partie.
+// Skyjo - écran de comptage (maquette « B · Feuille de score », ambiance « Cartes sur table ») et détail d'une partie.
 // La logique de score est dans js/jeux/skyjo.js ; cet écran ne fait qu'afficher et saisir.
 import { app, jeuDe } from '../contexte.js';
 import { nav } from '../navigation.js';
@@ -20,7 +20,7 @@ const tranche = () => h('div', { class: 'tranche', 'aria-hidden': 'true' }, [0, 
 
 // Une carte de score : la couleur suit le score, « ×2 » si le score a été doublé, un point si le joueur a clos sans être doublé.
 function carte({ texte, points, double, clos, actif }) {
-  const vide = texte === '–';
+  const vide = texte === '-';
   return h('span', { class: `carte-score num${vide ? ' vide' : ` palier-${palierSkyjo(points)}`}${actif ? ' actif' : ''}` },
     moins(texte),
     double ? h('span', { class: 'fois-deux' }, '×2') : clos && !vide ? h('span', { class: 'a-clos', role: 'img', 'aria-label': 'a clos la manche' }) : null);
@@ -120,7 +120,7 @@ export function pageComptageSkyjo(idPartie, { correction = false } = {}) {
             ids.map((id) => {
               const actif = m === choix.m && id === choix.id;
               const points = calcul.points[id];
-              const texte = actif && !frais ? (saisie === '' ? '–' : saisie) : typeof points === 'number' ? String(points) : '–';
+              const texte = actif && !frais ? (saisie === '' ? '-' : saisie) : typeof points === 'number' ? String(points) : '-';
               return h('button', { class: 'fs-case', type: 'button', 'aria-pressed': String(actif), 'aria-label': `Manche ${m + 1}, ${depot.nomParticipant(depart.participants.find((x) => x.id === id))}`, onclick: () => choisir(m, id) },
                 carte({ texte, points: actif && !frais ? valeur(saisie) ?? 0 : points ?? 0, double: calcul.double && manche.clos === id && !(actif && !frais), clos: manche.clos === id, actif }));
             }));
@@ -168,7 +168,7 @@ export function detailSkyjo(partie) {
     h('div', { class: 'fs-rangs' }, manches.map((manche, m) => {
       const calcul = skyjo.manche(manche, ids);
       return h('div', { class: 'fs-rang' }, h('span', { class: 'fs-num num' }, String(m + 1)),
-        ids.map((id) => h('span', { class: 'fs-case' }, carte({ texte: typeof calcul.points[id] === 'number' ? String(calcul.points[id]) : '–', points: calcul.points[id] ?? 0, double: calcul.double && manche.clos === id, clos: manche.clos === id }))));
+        ids.map((id) => h('span', { class: 'fs-case' }, carte({ texte: typeof calcul.points[id] === 'number' ? String(calcul.points[id]) : '-', points: calcul.points[id] ?? 0, double: calcul.double && manche.clos === id, clos: manche.clos === id }))));
     })),
     h('div', { class: 'fs-rang fs-totaux' }, h('span', { class: 'fs-libelle' }, 'Total'), ids.map((id) => h('span', { class: `num fs-total${gagnants.includes(id) ? ' gagne' : ''}` }, moins(sommes[id])))),
     Object.keys(rangs).length ? h('div', { class: 'fs-rang fs-places' }, h('span', {}), ids.map((id) => h('span', {}, rangEcrit(rangs[id])))) : null,

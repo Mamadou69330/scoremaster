@@ -92,7 +92,7 @@ test('confettis et éclats : le nombre demandé, dans l’écran, et finis avant
   for (const m of morceaux) assert.ok(Math.hypot(m.dx, m.dy) <= 80 * 1.2 + 1e-9);
 });
 
-// ——— Fin de l'étape 6 : toutes les familles de scènes sont dessinées ———
+// --- Fin de l'étape 6 : toutes les familles de scènes sont dessinées ---
 
 test('chaque famille de scène est dessinée : règle, dessin et styles', () => {
   const ecran = readFileSync(new URL('../js/ecrans/fete.js', import.meta.url), 'utf8');
@@ -145,7 +145,7 @@ test('semis (étoiles) et lâcher (lanternes) : le nombre demandé, dans l’éc
   for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 2, 'lanternes superposées');
 });
 
-// ——— Fête de 3 secondes : le mouvement remplit toute la durée, il ne s'arrête pas une seconde avant la fin ———
+// --- Fête de 3 secondes : le mouvement remplit toute la durée, il ne s'arrête pas une seconde avant la fin ---
 
 test('confettis : la pluie se renouvelle jusqu’au fondu, sans trou à la fin', () => {
   let graine = 3;

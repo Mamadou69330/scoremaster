@@ -1,4 +1,4 @@
-// Cat in the Box – logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/cat-in-the-box.js.
+// Cat in the Box - logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/cat-in-the-box.js.
 //
 // Règle (édition Deluxe, vérifiée sur la règle de l'éditeur, voir le journal de bord) : 2 à 5 joueurs, autant de manches
 // que de joueurs. Chacun parie son nombre de plis : 1, 2 ou 3 à quatre et cinq joueurs ; 1, 3 ou 4 à trois joueurs.

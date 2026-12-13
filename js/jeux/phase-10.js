@@ -1,4 +1,4 @@
-// Phase 10 – logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/phase-10.js.
+// Phase 10 - logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/phase-10.js.
 //
 // Règle (règle Mattel, vérifiée, voir le journal de bord ; règle classique seule : décision de Yanis, 11 décembre 2026) :
 // 2 à 6 joueurs. Chacun doit réussir dix phases, dans l'ordre. À chaque manche, qui réussit sa phase passe à la

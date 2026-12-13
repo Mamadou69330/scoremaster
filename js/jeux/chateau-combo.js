@@ -1,4 +1,4 @@
-// Château Combo – logique de score. Fonctions pures, testées dans tests/jeux.test.js ; l'écran est js/ecrans/chateau-combo.js.
+// Château Combo - logique de score. Fonctions pures, testées dans tests/jeux.test.js ; l'écran est js/ecrans/chateau-combo.js.
 //
 // Règle (vérifiée, voir le journal de bord) : chacun finit avec 9 cartes en grille de 3 × 3 ; son score est la somme
 // des points de ses 9 cartes, plus 1 point par clé restante (avec l'extension « Au Cachot ! », les clés encore posées

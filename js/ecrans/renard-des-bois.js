@@ -1,4 +1,4 @@
-// Le Renard des Bois – écran de comptage (maquette « Conte », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// Le Renard des Bois - écran de comptage (maquette « Conte », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/renard-des-bois.js. Pas de pavé : une bande de 13 cartes qu'on touche ou qu'on
 // glisse pour partager les plis entre les deux joueurs, et trois tuiles pour dire qui a ramassé chaque 7.
 import { app, jeuDe } from '../contexte.js';

@@ -1,4 +1,4 @@
-// Skyjo – logique de score. Fonctions pures, testées dans tests/jeux.test.js ; l'écran est js/ecrans/skyjo.js.
+// Skyjo - logique de score. Fonctions pures, testées dans tests/jeux.test.js ; l'écran est js/ecrans/skyjo.js.
 //
 // Règle (vérifiée sur la règle de l'éditeur, voir le journal de bord) : plusieurs manches ; à chaque manche,
 // chacun annonce le total de ses cartes ; celui qui a clos la manche voit son score doublé s'il est positif

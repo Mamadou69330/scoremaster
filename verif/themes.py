@@ -90,7 +90,7 @@ def principal():
     page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Ana', 'Hugo', 'Lina']: joueur(page, nom)
 
-    # ——— Les cinq jeux d'essai, dans le thème de leur fiche ———
+    # --- Les cinq jeux d'essai, dans le thème de leur fiche ---
     for recherche, police, nom in [('6 qui', 'Grandstander', 't1-6-qui-prend'), ('Carcassonne', 'Almendra', 't2-carcassonne'), ('Catan', 'Playfair Display', 't3-catan'),
                                    ('Wingspan', 'Playfair Display', 't4-wingspan'), ('Hanabi', 'Kaisei Decol', 't5-hanabi')]:
         if recherche == 'Catan':  # Catan se joue à 3 ou 4 : une tablée de deux est refusée, avec les bornes du catalogue
@@ -104,7 +104,7 @@ def principal():
         page.click('.onglets [data-onglet="jeux"]') if page.locator('.onglets').is_visible() else page.go_back()
         page.goto(URL); page.wait_for_selector('.tuile')
 
-    # ——— Catalogue retouché : scènes de fête et nombre de manches ———
+    # --- Catalogue retouché : scènes de fête et nombre de manches ---
     page.route('**/donnees/catalogue.json', retoucher)
     page.goto(URL); page.wait_for_selector('.tuile')
     for recherche, police, scene in [('Colt Express', 'Alfa Slab One', 'train'), ('Abyss', 'Almendra', 'navire'), ('Wyrmspan', 'Playfair Display', 'envol'),

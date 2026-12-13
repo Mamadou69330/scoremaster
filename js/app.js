@@ -1,4 +1,4 @@
-// ScoreMaster – démarrage, accueil et onglets.
+// ScoreMaster - démarrage, accueil et onglets.
 // Accueil : recherche, quatre outils, favoris, 300 jeux de A à Z, index latéral, menu d'appui long.
 // Les autres écrans sont dans js/ecrans/, les données dans js/socle/ (voir LISEZ-MOI.md).
 import { grouperParLettre, comparerJeux, chercher } from './tri.js';
@@ -44,7 +44,7 @@ const etat = {
   defilementJeux: 0,
 };
 
-// ——— Construction des éléments ———
+// --- Construction des éléments ---
 
 // Noms longs : classe « serre », « serre tres-serre » ou « serre tres-serre mini » retenue par jeu, pour tenir sur deux lignes.
 const largeurDesNoms = new Map();
@@ -123,7 +123,7 @@ function creerOutil(outil) {
   return b;
 }
 
-// ——— Affichage de l'onglet Jeux ———
+// --- Affichage de l'onglet Jeux ---
 
 function afficher() {
   if (guetteur) guetteur.disconnect(); // les tuiles sont refaites : on ne guette plus les anciennes
@@ -188,7 +188,7 @@ function construireIndex() {
   }));
 }
 
-// ——— Recherche ———
+// --- Recherche ---
 
 function chercherMaintenant(texte) {
   etat.requete = texte;
@@ -210,7 +210,7 @@ el.champ.addEventListener('keydown', (e) => {
 el.effacer.addEventListener('click', () => viderRecherche({ focus: true }));
 el.retourListe.addEventListener('click', () => viderRecherche());
 
-// ——— Index # A–Z : toucher ou glisser ———
+// --- Index # A-Z : toucher ou glisser ---
 
 function allerA(lettre) {
   const rang = LETTRES.indexOf(lettre);
@@ -260,7 +260,7 @@ el.index.addEventListener('keydown', (e) => {
   if (bouton && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); allerA(bouton.dataset.lettre); }
 });
 
-// ——— Toucher et appui long sur une tuile ———
+// --- Toucher et appui long sur une tuile ---
 
 let minuterieAppui = null;
 let departAppui = null;
@@ -318,7 +318,7 @@ el.vueJeux.addEventListener('click', (e) => {
   }
 });
 
-// ——— Menu d'appui long ———
+// --- Menu d'appui long ---
 
 function ouvrirMenu(id) {
   const jeu = etat.parId.get(id);
@@ -348,7 +348,7 @@ function ouvrirMenu(id) {
   });
 }
 
-// ——— Onglets et pages ———
+// --- Onglets et pages ---
 
 const VUES = { jeux: el.vueJeux, joueurs: $('vue-joueurs'), historique: $('vue-historique'), reglages: $('vue-reglages') };
 const RENDUS = { joueurs: rendreOngletJoueurs, historique: rendreOngletHistorique, reglages: rendreOngletReglages };
@@ -399,7 +399,7 @@ app.ouvrirHistorique = (filtre) => {
 };
 app.surDonneesRemplacees = () => { largeurDesNoms.clear(); filtrerHistorique(); };
 
-// ——— Hors ligne et mises à jour ———
+// --- Hors ligne et mises à jour ---
 
 async function installerHorsLigne() {
   if (app.dansUnCadre || !('serviceWorker' in navigator) || !/^https?:$/.test(window.location.protocol)) return;
@@ -433,7 +433,7 @@ async function installerHorsLigne() {
   }
 }
 
-// ——— Démarrage ———
+// --- Démarrage ---
 
 function declarerManifeste() {
   // Seulement hors d'un cadre : un vrai hébergement, pas la page d'aperçu.

@@ -12,7 +12,7 @@ const table = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, jou
 const partie = (n, detail) => ({ participants: table(n), detail });
 const ids = (n) => table(n).map((p) => p.id);
 
-// ——— Skull King (barème 2022 seul : décision de Yanis) ———
+// --- Skull King (barème 2022 seul : décision de Yanis) ---
 
 test('Skull King : 20 points par pli parié et tenu, 10 de moins par pli d’écart', () => {
   assert.equal(skullKing.points({ pari: 2, plis: 2, cartes: 4 }), 40);
@@ -82,7 +82,7 @@ test('Skull King : la partie se termine après la dixième manche ; le plus gran
   assert.throws(() => skullKing.resultat(partie(3, skullKing.depart())), { code: 'scores-manquants' });
 });
 
-// ——— Wizard (paris libres : décision de Yanis) ———
+// --- Wizard (paris libres : décision de Yanis) ---
 
 test('Wizard : 20 points et 10 par pli pour un pari tenu, 10 de moins par pli d’écart', () => {
   assert.equal(wizard.points({ pari: 0, plis: 0 }), 20);
@@ -125,7 +125,7 @@ test('Wizard : le total des plis d’une manche est le nombre de cartes ; les pa
   assert.equal(wizard.finie(p), false);
 });
 
-// ——— Le Renard des Bois ———
+// --- Le Renard des Bois ---
 
 test('Le Renard des Bois : points selon les plis gagnés', () => {
   assert.equal(PLIS_RENARD, 13);
@@ -189,7 +189,7 @@ test('Le Renard des Bois : à égalité, gagne qui a marqué le plus à la derni
   assert.deepEqual(renard.resultat(partage), { scores: { p1: 21, p2: 21 }, rangs: { p1: 1, p2: 1 }, vainqueurs: ['p1', 'p2'] });
 });
 
-// ——— Cat in the Box ———
+// --- Cat in the Box ---
 
 test('Cat in the Box : paris permis selon la tablée, une manche par joueur', () => {
   assert.deepEqual(catInTheBox.joueurs, [2, 5]);
@@ -264,7 +264,7 @@ test('Cat in the Box : fin après une manche par joueur ; à égalité, la derni
   assert.equal(catInTheBox.finie(partie(3, { manches: p.detail.manches.slice(0, 2) })), false);
 });
 
-// ——— Branchement sur le socle ———
+// --- Branchement sur le socle ---
 
 test('les quatre jeux du lot A ont leur module, leurs bornes de joueurs et leur rappel rédigé', () => {
   for (const [id, module] of [['skull-king', skullKing], ['wizard', wizard], ['le-renard-des-bois', renard], ['cat-in-the-box', catInTheBox]]) {
@@ -275,7 +275,7 @@ test('les quatre jeux du lot A ont leur module, leurs bornes de joueurs et leur 
     const rappel = rappelDuJeu({ id, nom: module.nom });
     assert.equal(rappel.verifie, true);
     assert.ok(rappel.lignes.length >= 3, id);
-    for (const ligne of rappel.lignes) assert.ok(!/[–—]/.test(ligne), `${id} : tiret long dans le rappel`);
+    for (const ligne of rappel.lignes) assert.ok(!/[\u2014\u2013]/.test(ligne), `${id} : tiret long dans le rappel`);
   }
   assert.match(refusTablee({ id: 'le-renard-des-bois', nom: 'Le Renard des Bois' }, table(3)), /2 joueurs/);
   assert.match(refusTablee({ id: 'wizard', nom: 'Wizard' }, table(2)), /de 3 à 6/);
@@ -294,7 +294,7 @@ test('options de lancement : seul Le Renard des Bois en propose, et le détail d
   assert.deepEqual(departDuJeu({ id: 'skull-king' }, 4, { seuil: 16 }).detail, skullKing.depart());
 });
 
-// ——— Lisibilité des couleurs propres aux quatre écrans (hors palette du thème) : calculée, pas jugée à l'œil ———
+// --- Lisibilité des couleurs propres aux quatre écrans (hors palette du thème) : calculée, pas jugée à l'œil ---
 
 test('lot A : les couleurs fixes des écrans restent lisibles', async () => {
   const { contraste } = await import('../js/socle/theme.js');

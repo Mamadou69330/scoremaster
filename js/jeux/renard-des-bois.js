@@ -1,4 +1,4 @@
-// Le Renard des Bois – logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/renard-des-bois.js.
+// Le Renard des Bois - logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/renard-des-bois.js.
 //
 // Règle (vérifiée sur la règle française, voir le journal de bord) : 2 joueurs, 13 plis par manche.
 // Points selon les plis gagnés : 0 à 3 plis, 6 points ; 4 plis, 1 ; 5 plis, 2 ; 6 plis, 3 ; 7 à 9 plis, 6 ; 10 plis et plus, 0.

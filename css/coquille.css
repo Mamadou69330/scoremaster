@@ -1,4 +1,4 @@
-/* ScoreMaster – coquille (accueil, onglets, feuille, message). Les écrans du socle sont dans socle.css. Variante B « Table de nuit », bleu nuit de l'icône.
+/* ScoreMaster - coquille (accueil, onglets, feuille, message). Les écrans du socle sont dans socle.css. Variante B « Table de nuit », bleu nuit de l'icône.
    Sombre ou clair selon le réglage de l'iPhone. Contrastes vérifiés par calcul (textes > 4,5:1). */
 
 @font-face {
@@ -78,7 +78,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 
 .app { max-width: var(--largeur); margin: 0 auto; }
 
-/* —— Recherche, fixe en haut —— */
+/* --- Recherche, fixe en haut --- */
 .entete {
   position: sticky; top: 0; z-index: 20;
   padding: calc(var(--haut) + 10px) 16px 12px;
@@ -102,7 +102,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .recherche input::placeholder { color: var(--second); opacity: 1; }
 .effacer { flex: none; width: 44px; height: 44px; margin-right: -6px; display: flex; align-items: center; justify-content: center; border-radius: 22px; }
 
-/* —— Onglet Jeux —— */
+/* --- Onglet Jeux --- */
 .vue-jeux {
   display: flex; flex-direction: column; gap: 24px;
   padding: 6px 28px calc(var(--h-onglets) + 28px) 16px;
@@ -166,7 +166,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .vide p { margin: 0; overflow-wrap: anywhere; }
 .bouton-plein { height: 44px; padding: 0 20px; border-radius: 22px; background: var(--plein); color: var(--sur-plein); font-size: 15px; font-weight: 600; }
 
-/* —— Index # A–Z, bord droit —— */
+/* --- Index # A-Z, bord droit --- */
 .index {
   position: fixed; z-index: 15;
   right: calc(var(--bord) + 2px);
@@ -187,7 +187,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
   pointer-events: none; transform: translateY(-50%);
 }
 
-/* —— Lignes de réglage et interrupteurs —— */
+/* --- Lignes de réglage et interrupteurs --- */
 .ligne-reglage { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 10px 14px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
 .ligne-reglage .libelle { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ligne-reglage .libelle small { font-size: 13px; color: var(--second); }
@@ -196,7 +196,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .bascule[aria-checked="true"] { background: #2A9D5C; }
 .bascule[aria-checked="true"]::after { transform: translateX(20px); }
 
-/* —— Barre d'onglets, fixe en bas —— */
+/* --- Barre d'onglets, fixe en bas --- */
 .onglets {
   position: fixed; z-index: 30; left: var(--bord); right: var(--bord); bottom: 0;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -209,7 +209,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .onglets button[aria-current="page"] { color: var(--texte); font-weight: 700; }
 .onglets button[aria-current="page"] svg.plein { fill: currentColor; }
 
-/* —— Fenêtre de confirmation : au centre, par-dessus tout (feuille comprise) —— */
+/* --- Fenêtre de confirmation : au centre, par-dessus tout (feuille comprise) --- */
 .voile-fenetre { position: fixed; inset: 0; z-index: 60; padding: 24px; background: var(--voile); display: flex; align-items: center; justify-content: center; overscroll-behavior: contain; animation: voile 0.18s ease; }
 .fenetre { width: 100%; max-width: 340px; padding: 22px 20px 18px; border-radius: 22px; background: var(--surface); color: var(--texte); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--filet); display: flex; flex-direction: column; gap: 8px; animation: fenetre 0.18s ease; }
 .fenetre:focus { outline: none; }
@@ -220,7 +220,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .fenetre-choix .fenetre-danger { background: #C81E1E; color: #FFFFFF; }
 @keyframes fenetre { from { transform: scale(0.96); opacity: 0; } }
 
-/* —— Menu d'appui long : feuille en bas d'écran —— */
+/* --- Menu d'appui long : feuille en bas d'écran --- */
 .voile { position: fixed; inset: 0; z-index: 40; background: var(--voile); display: flex; align-items: flex-end; justify-content: center; animation: voile 0.18s ease; }
 .feuille {
   width: 100%; max-width: var(--largeur);
@@ -244,7 +244,7 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 @keyframes voile { from { opacity: 0; } }
 @keyframes feuille { from { transform: translateY(40%); opacity: 0; } }
 
-/* —— Message bref au-dessus des onglets —— */
+/* --- Message bref au-dessus des onglets --- */
 .message {
   position: fixed; z-index: 35; left: 50%; bottom: calc(var(--h-onglets) + 14px);
   transform: translateX(-50%);

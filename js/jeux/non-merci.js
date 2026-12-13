@@ -1,4 +1,4 @@
-// Non Merci ! – logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/non-merci.js.
+// Non Merci ! - logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/non-merci.js.
 //
 // Règle (vérifiée, voir le journal de bord) : 3 à 7 joueurs. 33 cartes de 3 à 35, dont 9 écartées sans être vues :
 // 24 cartes sont prises pendant la partie. Jetons au départ : 11 chacun de 3 à 5 joueurs, 9 à 6, 7 à 7.

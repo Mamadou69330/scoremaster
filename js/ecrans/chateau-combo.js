@@ -1,4 +1,4 @@
-// Château Combo – écran de comptage (maquette « A · Onglets », ambiance « Parchemin ») et détail d'une partie.
+// Château Combo - écran de comptage (maquette « A · Onglets », ambiance « Parchemin ») et détail d'une partie.
 // Chaque case est une carte ; les points saisis s'y affichent dans un sceau de cire rouge (retouche demandée par Yanis).
 // La logique de score est dans js/jeux/chateau-combo.js ; cet écran ne fait qu'afficher et saisir.
 import { app, jeuDe } from '../contexte.js';
@@ -17,7 +17,7 @@ const nombre = (x) => typeof x === 'number';
 
 // Ornement : six blasons aux couleurs du jeu, sous le titre.
 // Sceau de cire : les points d'une carte, gravés dans la police du jeu. Sans valeur : l'empreinte vide du sceau.
-const sceau = (texte, classe = '') => (texte === '–' || texte === null
+const sceau = (texte, classe = '') => (texte === '-' || texte === null
   ? h('span', { class: `sceau empreinte ${classe}`.trim(), 'aria-hidden': 'true' })
   : h('span', { class: `sceau num ${classe}`.trim() }, h('span', {}, String(texte))));
 
@@ -99,7 +99,7 @@ export function pageComptageChateau(idPartie, { correction = false } = {}) {
   }
 
   const clavier = clavierDeSaisie(taper, suivant);
-  const affiche = (actif, v) => (actif && !frais ? (saisie === '' ? '–' : saisie) : v === null ? '–' : String(v));
+  const affiche = (actif, v) => (actif && !frais ? (saisie === '' ? '-' : saisie) : v === null ? '-' : String(v));
 
   return {
     partie: idPartie, onglets: false, theme: themeDuJeu(jeu),
@@ -147,7 +147,7 @@ export function pageComptageChateau(idPartie, { correction = false } = {}) {
             h('div', { class: 'grille-cc' }, chateauCombo.cases(detail, choix.id).map((v, i) => {
               const actif = i === choix.i;
               const texte = affiche(actif, v);
-              return h('button', { class: `case-cc${texte === '–' ? ' sans-valeur' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `Carte ${i + 1} de ${nom(choix.id)}`, onclick: () => choisir(choix.id, i) },
+              return h('button', { class: `case-cc${texte === '-' ? ' sans-valeur' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `Carte ${i + 1} de ${nom(choix.id)}`, onclick: () => choisir(choix.id, i) },
                 sceau(texte, actif && !frais ? 'frappe' : ''));
             })),
             h('div', { class: 'cote-cc' },
@@ -161,7 +161,7 @@ export function pageComptageChateau(idPartie, { correction = false } = {}) {
                 return h('button', { class: 'cles-cc', type: 'button', 'aria-pressed': String(actif), onclick: () => choisir(choix.id, CLES) },
                   icone('cle', 22, 2),
                   h('span', { class: 'texte' }, h('span', {}, 'Clés restantes'), h('small', {}, 'avec celles posées sur des cartes')),
-                  h('span', { class: `num valeur${affiche(actif, v) === '–' ? ' sans-valeur' : ''}` }, affiche(actif, v)));
+                  h('span', { class: `num valeur${affiche(actif, v) === '-' ? ' sans-valeur' : ''}` }, affiche(actif, v)));
               })())));
         secondaire.textContent = 'Suivant';
         secondaire.onclick = suivant;
@@ -196,7 +196,7 @@ export function detailChateau(partie) {
   return h('div', { class: 'jeu-chateau detail-cc' },
     h('div', { class: 'grilles-cc' }, ordre.map((p) => {
       const gagne = gagnants.includes(p.id);
-      const cles = nombre(detail.cles[p.id]) ? detail.cles[p.id] : '–';
+      const cles = nombre(detail.cles[p.id]) ? detail.cles[p.id] : '-';
       return h('div', { class: `mini-cc${gagne ? ' gagne' : ''}` },
         h('div', { class: 'tete' }, pastilles(p, 22), h('span', { class: 'ell nom' }, depot.nomParticipant(p)),
           rangs[p.id] ? h('span', { class: 'rang' }, rangEcrit(rangs[p.id])) : null,

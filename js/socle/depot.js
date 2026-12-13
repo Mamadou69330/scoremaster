@@ -79,7 +79,7 @@ export async function ouvrirDepot(magasin, options = {}) {
     charger(entrees);
   }
 
-  // ——— Joueurs ———
+  // --- Joueurs ---
 
   const actifs = () => [...joueurs.values()].filter((j) => !j.archiveLe);
   const parNom = (a, b) => parDate(normaliser(a.nom), normaliser(b.nom)) || parDate(a.id, b.id);
@@ -109,7 +109,7 @@ export async function ouvrirDepot(magasin, options = {}) {
     return joueur;
   }
 
-  // ——— Parties ———
+  // --- Parties ---
 
   function partieConnue(id) {
     const partie = parties.get(id);

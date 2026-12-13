@@ -1,4 +1,4 @@
-/* ScoreMaster – écrans de jeu à thème propre (étape 5 : Skyjo, Château Combo) et ce que tous les jeux partagent
+/* ScoreMaster - écrans de jeu à thème propre (étape 5 : Skyjo, Château Combo) et ce que tous les jeux partagent
    (menu « … », rappel du décompte). Les couleurs viennent du thème du jeu (js/jeux/themes.js), posé sur :root
    avec l'attribut data-jeu. Contrastes vérifiés par calcul : tests/jeux-themes.test.js. */
 
@@ -53,15 +53,15 @@
   src: url('../polices/orbitron-latin-700-normal.woff2') format('woff2');
 }
 
-/* —— Tous les jeux : menu et rappel —— */
+/* --- Tous les jeux : menu et rappel --- */
 .feuille .feuille-corps .action.bouton-danger { height: auto; justify-content: flex-start; text-align: left; padding: 6px 8px; border-radius: 12px; box-shadow: none; font-size: 16px; font-weight: 500; }
 .rappel-decompte { display: flex; flex-direction: column; gap: 10px; padding: 0 4px 6px; font-size: 15.5px; line-height: 1.45; }
 .rappel-decompte p { margin: 0; }
 
-/* —— Thème clair d'un jeu —— */
+/* --- Thème clair d'un jeu --- */
 :root.theme-jeu.theme-clair { color-scheme: light; --bord-tuile: rgba(42, 26, 16, 0.16); --voile: rgba(42, 26, 16, 0.5); }
 
-/* —— Jeux à thème propre : titres dans la police du jeu, formes du jeu —— */
+/* --- Jeux à thème propre : titres dans la police du jeu, formes du jeu --- */
 :root[data-jeu] .entete-jeu .titre { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); font-size: 25px; line-height: 44px; letter-spacing: 0; }
 :root[data-jeu] .entete-jeu .titre.long { font-size: 19px; }
 :root[data-jeu] .fin-tete h1, .titre-jeu { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); }
@@ -80,7 +80,7 @@
 .sous-titre-jeu { flex: none; padding: 8px 20px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; color: var(--second); }
 .sous-titre-jeu .titre-jeu { font-size: 20px; line-height: 24px; color: var(--or); }
 
-/* —— Skyjo : « Cartes sur table » —— */
+/* --- Skyjo : « Cartes sur table » --- */
 .palier-0 { background: #3147C9; color: #FFFFFF; }
 .palier-1 { background: #8FD3F4; color: #10203A; }
 .palier-2 { background: #63D48A; color: #10203A; }
@@ -140,7 +140,7 @@
 .legende-skyjo > span { display: inline-flex; align-items: center; gap: 6px; }
 .legende-skyjo .a-clos, .legende-skyjo .fois-deux { color: var(--texte); }
 
-/* —— Château Combo : « Parchemin » —— 
+/* --- Château Combo : « Parchemin » --- 
    Tous les chiffres de cet écran sont dans la police du jeu (choix de Yanis) ; le pavé garde la police commune. */
 .blasons { flex: none; display: flex; justify-content: center; gap: 7px; padding-bottom: 2px; }
 .blasons span { width: 11px; height: 13px; clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
@@ -212,7 +212,7 @@
 .carte-mini::before { height: 7px; }
 .mini-cc .pied { margin: 0; min-height: 22px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--second); }
 
-/* —— Petits écrans (iPhone SE) : tout doit tenir au-dessus du pavé —— */
+/* --- Petits écrans (iPhone SE) : tout doit tenir au-dessus du pavé --- */
 @media (max-height: 700px) {
   .jeu-chateau .pave button { height: 44px; }
   .jeu-chateau { --carte-h: 64px; }
@@ -222,8 +222,8 @@
   .jeu-skyjo .pave button { height: 44px; }
 }
 
-/* —— Fête de fin de partie (tous les jeux) : calque au premier plan, 3 s puis fondu. Règles : js/socle/fete.js.
-   Les traversées (train, voilier, bolide, fusée, dragon, oiseaux) se règlent sur --f-duree, la durée posée sur le calque. —— */
+/* --- Fête de fin de partie (tous les jeux) : calque au premier plan, 3 s puis fondu. Règles : js/socle/fete.js.
+   Les traversées (train, voilier, bolide, fusée, dragon, oiseaux) se règlent sur --f-duree, la durée posée sur le calque. --- */
 .fete { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; opacity: 1; transition: opacity var(--fondu, 450ms) ease; }
 .fete.fondu { opacity: 0; }
 /* Confettis : scène par défaut, et fond de la liesse. */
@@ -326,7 +326,7 @@
 @keyframes fete-entree { to { transform: translateY(0); } }
 @keyframes fete-saut { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-17px) rotate(3deg); } }
 
-/* —— Compteurs génériques (étape 6) : manches, piste de score, course à un seuil, catégories, score commun ——
+/* --- Compteurs génériques (étape 6) : manches, piste de score, course à un seuil, catégories, score commun ---
    Écrans de js/ecrans/gabarits.js. Toutes les classes commencent par « g- ». L'accent est la couleur « or » du thème. */
 .jeu-gabarit { --plein: var(--or); --sur-plein: var(--fond); }
 .jeu-gabarit .pave { padding: 6px 16px; }
@@ -416,7 +416,7 @@
 .g-palier.atteint .num { color: var(--or); }
 .g-detail.g-commun { display: flex; flex-direction: column; }
 
-/* —— Étape 7, lot A : jeux de plis à paris (Skull King, Wizard, Le Renard des Bois, Cat in the Box) ——
+/* --- Étape 7, lot A : jeux de plis à paris (Skull King, Wizard, Le Renard des Bois, Cat in the Box) ---
    Maquettes acceptées par Yanis le 11 décembre 2026. Préfixes : « pp- » (ce que Skull King et Wizard partagent),
    « sk- », « wz- », « rb- », « cb- ». Les chiffres gardent la police commune, sauf au Renard des Bois et à Cat in the Box. */
 @font-face {
@@ -722,7 +722,7 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .cb-paris button span { font-size: 16.5px; }
 }
 
-/* —— Étape 7, lot C : petits jeux de cartes (Non Merci !, Coloretto, SCOUT, Phase 10, Les Cités Perdues) ——
+/* --- Étape 7, lot C : petits jeux de cartes (Non Merci !, Coloretto, SCOUT, Phase 10, Les Cités Perdues) ---
    Maquettes acceptées par Yanis le 11 décembre 2026. Préfixes : « lc- » (ce que ces écrans partagent), « nm- », « co- »,
    « sc- », « p10- », « cp- ». Les couleurs fixes sont vérifiées dans tests/lot-c.test.js (mêmes valeurs dans js/jeux/themes.js).
    Les hauteurs qui dépendent de l'écran (cartes, rangs) sont calculées : sur un iPhone, l'encoche et la barre du bas

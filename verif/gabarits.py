@@ -77,7 +77,7 @@ def principal():
     QUATRE = ['Camille', 'Hugo', 'Inès', 'Yanis']
     for nom in QUATRE + ['Léa', 'Marc']: joueur(page, nom)
 
-    # ——— Manches : 6 qui prend ! (fin après 66, le plus bas gagne) ———
+    # --- Manches : 6 qui prend ! (fin après 66, le plus bas gagne) ---
     partie(page, '6 qui', QUATRE)
     assert 'Fin après 66' in page.locator('.sous-titre-jeu').inner_text()
     page.get_by_role('button', name='Valider la manche 1').click(); message(page, 'Aucune manche')
@@ -110,7 +110,7 @@ def principal():
     page.get_by_role('button', name='Enregistrer la correction').click(); message(page, 'Correction enregistrée')
     fin(page, 'Camille gagne'); fermer(page)
 
-    # ——— Piste de score : Carcassonne ———
+    # --- Piste de score : Carcassonne ---
     partie(page, 'carcassonne', QUATRE)
     assert 'Décompte final à la fin' in page.locator('.sous-titre-jeu').inner_text()
     page.get_by_role('button', name='Ajouter à Camille').click(); message(page, 'Tape d’abord')
@@ -150,7 +150,7 @@ def principal():
     cap(page, 'g06-piste-detail')
     page.get_by_role('button', name='Retour', exact=True).click(); fermer(page)
 
-    # ——— Course à un seuil : Catan (premier à 10) ———
+    # --- Course à un seuil : Catan (premier à 10) ---
     partie(page, 'catan', QUATRE)
     assert 'Premier à 10 points' in page.locator('.sous-titre-jeu').inner_text()
     page.get_by_role('button', name='Terminer la partie').click(); message(page, 'Aucun point')
@@ -177,7 +177,7 @@ def principal():
     assert 'Course à 12 points' in page.locator('#page').inner_text()
     page.get_by_role('button', name='Retour', exact=True).click(); fermer(page)
 
-    # ——— Feuille à catégories : Wingspan ———
+    # --- Feuille à catégories : Wingspan ---
     partie(page, 'wingspan', QUATRE)
     page.get_by_role('button', name='Terminer la partie').click(); message(page, '4 joueurs n’ont encore aucun point')
     saisir(page, [38, 31, 42, 35, 7, 12, 4, 9, 14, 17, 11, 13, 12, 9, 15])
@@ -189,7 +189,7 @@ def principal():
     assert page.locator('.g-detail .g-rangs .g-rang').count() == 6; cap(page, 'g10-categories-detail')
     page.get_by_role('button', name='Retour', exact=True).click(); fermer(page)
 
-    # ——— Score commun : Hanabi ———
+    # --- Score commun : Hanabi ---
     partie(page, 'hanabi', QUATRE)
     page.get_by_role('button', name='Terminer la partie').click(); message(page, 'Saisis le score commun')
     page.keyboard.press('2'); page.keyboard.press('6')
@@ -203,12 +203,12 @@ def principal():
     assert 'Éblouissant' in page.locator('.g-detail .g-palier.atteint').inner_text(); cap(page, 'g12-commun-detail')
     page.get_by_role('button', name='Retour', exact=True).click(); fermer(page)
 
-    # ——— Historique : les cinq parties, chacune avec son module ———
+    # --- Historique : les cinq parties, chacune avec son module ---
     modules = page.evaluate("(async () => (await import('./js/contexte.js')).app.depot.parties().map((x) => x.module).sort())()")
     assert modules == ['categories', 'commun', 'manches', 'piste', 'seuil'], modules
     nav.close()
 
-    # ——— Petit écran, six joueurs ———
+    # --- Petit écran, six joueurs ---
     nav, ctx, page = lancer(p, 320, 568)
     page.goto(URL); page.wait_for_selector('.tuile')
     page.click('.onglets [data-onglet="joueurs"]')

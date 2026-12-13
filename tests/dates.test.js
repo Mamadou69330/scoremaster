@@ -42,7 +42,7 @@ test('« depuis » donne le mois et l’année', () => {
   assert.equal(depuis(d(2026, 3, 14)), 'mars 2026');
 });
 
-// ——— Thème provisoire ———
+// --- Thème provisoire ---
 
 test('le contraste se calcule selon la formule des WCAG', () => {
   assert.equal(Math.round(contraste('#000000', '#FFFFFF')), 21);

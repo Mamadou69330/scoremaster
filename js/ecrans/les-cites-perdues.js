@@ -1,4 +1,4 @@
-// Les Cités Perdues – écran de comptage (maquette « Carnet d'expédition », acceptée par Yanis le 11 décembre 2026)
+// Les Cités Perdues - écran de comptage (maquette « Carnet d'expédition », acceptée par Yanis le 11 décembre 2026)
 // et détail d'une partie. La logique de score est dans js/jeux/les-cites-perdues.js. Pas de pavé : une colonne par
 // expédition, on touche les cartes posées par le joueur choisi et son bouton « Paris » ; le score de chaque expédition
 // s'affiche au-dessus de sa colonne.

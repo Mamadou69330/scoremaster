@@ -1,4 +1,4 @@
-// Non Merci ! – écran de comptage (maquette « Jetons rouges », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// Non Merci ! - écran de comptage (maquette « Jetons rouges », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/non-merci.js. Pas de pavé : on touche les cartes prises par le joueur choisi
 // sur une grille de 3 à 35 (l'app repère les suites), puis on règle ses jetons avec « - » et « + ».
 import { app, jeuDe } from '../contexte.js';

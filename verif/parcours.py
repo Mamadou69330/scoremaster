@@ -113,7 +113,7 @@ def principal():
       page.locator('.tuile[data-id="gloom"]').first.click()
       page.get_by_role('button', name='Reprendre la partie').click()
       valeurs = page.locator('.score-ligne .valeur').all_inner_texts()
-      assert valeurs == ['104', '67', '41', '–'], valeurs
+      assert valeurs == ['104', '67', '41', '-'], valeurs
       taper(page, '58')
       page.get_by_role('button', name='Terminer la partie').click()
       page.wait_for_selector('.podium')

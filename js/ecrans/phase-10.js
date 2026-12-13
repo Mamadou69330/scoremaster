@@ -1,4 +1,4 @@
-// Phase 10 – écran de comptage (maquette « Dix phases », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// Phase 10 - écran de comptage (maquette « Dix phases », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/phase-10.js. Pas de pavé : un rang par joueur (sa phase, un bouton « Réussie »),
 // puis un toucher par carte restée en main du joueur choisi. Une piste des dix phases porte les pions des joueurs.
 import { app, jeuDe } from '../contexte.js';

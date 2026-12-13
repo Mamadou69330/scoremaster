@@ -1,4 +1,4 @@
-// Cat in the Box – écran de comptage (maquette « Carnet d'expérience », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// Cat in the Box - écran de comptage (maquette « Carnet d'expérience », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/cat-in-the-box.js. Un rang par joueur : son pari au toucher, ses plis et son groupe
 // au pavé ; des puces pour dire qui a provoqué un paradoxe, sur le modèle de « Qui a clos » à Skyjo.
 import { app, jeuDe } from '../contexte.js';

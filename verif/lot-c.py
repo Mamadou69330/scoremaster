@@ -108,7 +108,7 @@ def sans_defilement(page, selecteur):
     reste = page.evaluate('(s) => { const e = document.querySelector(s); return e.scrollHeight - e.clientHeight; }', selecteur)
     assert reste <= 1, f'{selecteur} défile de {reste} px'
 
-# ——— Non Merci ! ———
+# --- Non Merci ! ---
 
 def points_nm(cartes):
     c = sorted(cartes)
@@ -212,7 +212,7 @@ def non_merci(p):
     cap(page, 'c4-nonmerci-sept-petit')
     ctx.close(); nav.close()
 
-# ——— Coloretto ———
+# --- Coloretto ---
 
 CLASSIQUE = [0, 1, 3, 6, 10, 15, 21]
 
@@ -292,7 +292,7 @@ def coloretto(p):
     cap(page, 'c8-coloretto-cinq-petit')
     ctx.close(); nav.close()
 
-# ——— SCOUT ———
+# --- SCOUT ---
 
 def scout(p):
     nav, ctx, page = lancer(p)
@@ -385,7 +385,7 @@ def scout(p):
     cap(page, 'c12-scout-cinq-petit')
     ctx.close(); nav.close()
 
-# ——— Phase 10 ———
+# --- Phase 10 ---
 
 POINTS_P10 = {'petites': 5, 'grandes': 10, 'passer': 15, 'joker': 25}
 
@@ -489,7 +489,7 @@ def phase10(p):
     cap(page, 'c16-phase10-six-petit')
     ctx.close(); nav.close()
 
-# ——— Les Cités Perdues ———
+# --- Les Cités Perdues ---
 
 def expedition(cartes, paris):
     if not cartes and not paris: return 0

@@ -91,7 +91,7 @@ export function vignette(idJeu, taille = 44) {
 // Espace insécable avant « : », « ! » et « ? ».
 export const nomAffiche = (nom) => String(nom).replace(/ ([:!?])/g, ' $1');
 
-// ——— Message bref ———
+// --- Message bref ---
 
 let minuterieMessage = null;
 export function dire(texte) {
@@ -102,7 +102,7 @@ export function dire(texte) {
   minuterieMessage = setTimeout(() => { zone.hidden = true; }, 2800);
 }
 
-// ——— Feuille en bas d'écran ———
+// --- Feuille en bas d'écran ---
 
 let feuilleOuverte = null;
 
@@ -153,7 +153,7 @@ export function action(nomIcone, libelle, { precision = null, onclick, classe = 
     h('span', { class: 'texte' }, libelle, precision && h('small', {}, precision)));
 }
 
-// ——— Fenêtre de confirmation ———
+// --- Fenêtre de confirmation ---
 
 let fenetreOuverte = null;
 
@@ -197,7 +197,7 @@ export function confirmer({ titre, texte = null, action: libelleAction, annuler 
   });
 }
 
-// ——— Briques d'écran ———
+// --- Briques d'écran ---
 
 // En-tête d'une page : retour à gauche, action facultative à droite.
 export function entetePage({ retour, surRetour, droite = null, centre = null }) {

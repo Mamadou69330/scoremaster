@@ -14,7 +14,7 @@ import { preparerFete } from './fete.js';
 const virgule = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 export const COULEURS_EQUIPES = ['#5AA6F0', '#F2C14E', '#4CC79A', '#F07A95'];
 
-// ——— Page d'un jeu ———
+// --- Page d'un jeu ---
 
 export function pageJeu(idJeu) {
   return {
@@ -100,7 +100,7 @@ export function pageJeu(idJeu) {
   };
 }
 
-// ——— Lancement d'une partie ———
+// --- Lancement d'une partie ---
 
 // « depart » vient d'un tirage au sort : { equipes: [[ids], …] } ou { tablee: [ids] } (le premier joueur en tête).
 export function pageLancement(idJeu, depart = null) {

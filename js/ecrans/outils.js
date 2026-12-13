@@ -29,7 +29,7 @@ const page = (corps, pied) => [
   h('footer', { class: 'barre-bas' }, pied),
 ];
 
-// ——— Lancer de dés ———
+// --- Lancer de dés ---
 
 const FACES = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const creerDe = (v) => h('span', { class: 'de' }, Array.from({ length: 9 }, (_, i) => h('i', { class: FACES[v].includes(i) ? 'p' : null })));
@@ -49,7 +49,7 @@ function pageDes() {
       const { nbDes } = prefs();
       const valeurs = dernier.des?.length === nbDes ? dernier.des : null;
       const des = Array.from({ length: nbDes }, (_, i) => creerDe(valeurs?.[i] ?? 0));
-      const total = h('span', { class: 'num' }, valeurs ? String(somme(valeurs)) : '–');
+      const total = h('span', { class: 'num' }, valeurs ? String(somme(valeurs)) : '-');
       const aide = h('p', { class: 'aide centre' }, valeurs ? 'Dernier lancer. Touche les dés pour relancer.' : 'Touche les dés pour lancer.');
 
       function lancer() {
@@ -92,7 +92,7 @@ function pageDes() {
   };
 }
 
-// ——— Pile ou face ———
+// --- Pile ou face ---
 
 // Pièce dessinée pour l'app : le pion côté face, le podium côté pile. Aucune monnaie réelle n'est reprise.
 const FOND_PIECE = '<circle cx="50" cy="50" r="49" fill="#C9972B"/><circle cx="50" cy="50" r="45" fill="#F2C14E"/><circle cx="50" cy="50" r="38.5" fill="none" stroke="#C9972B" stroke-width="1.5" stroke-dasharray="1.5 4" stroke-linecap="round"/>';
@@ -121,7 +121,7 @@ function pagePiece() {
       angle = dernier.piece === 'pile' ? 180 : 0;
       const piece = h('span', { class: 'piece', style: { transform: `rotateX(${angle}deg)` } }, coteDePiece('face'), coteDePiece('pile'));
       const saut = h('span', { class: 'saut' }, piece);
-      const resultat = h('p', { class: 'resultat-outil', 'aria-live': 'polite' }, dernier.piece ? NOMS_COTES[dernier.piece] : '–');
+      const resultat = h('p', { class: 'resultat-outil', 'aria-live': 'polite' }, dernier.piece ? NOMS_COTES[dernier.piece] : '-');
       const aide = h('p', { class: 'aide centre' }, dernier.piece ? 'Dernier lancer. Touche la pièce pour relancer.' : 'Touche la pièce pour la lancer.');
 
       function lancer() {
@@ -153,7 +153,7 @@ function pagePiece() {
   };
 }
 
-// ——— Minuteur ———
+// --- Minuteur ---
 // Le minuteur vit en dehors de son écran : il continue si l'on va voir un autre écran de l'app.
 
 let minuteur = null;
@@ -331,7 +331,7 @@ function pageMinuteur() {
   return cettePage;
 }
 
-// ——— Tirage au sort ———
+// --- Tirage au sort ---
 
 function pageTirage() {
   const depot = app.depot;
@@ -445,7 +445,7 @@ function pageTirage() {
   };
 }
 
-// ——— Choix du jeu, après un tirage ———
+// --- Choix du jeu, après un tirage ---
 
 function pageChoixJeu(depart) {
   let requete = '';

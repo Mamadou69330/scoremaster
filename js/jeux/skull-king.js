@@ -1,4 +1,4 @@
-// Skull King – logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/skull-king.js.
+// Skull King - logique de score. Fonctions pures, testées dans tests/lot-a.test.js ; l'écran est js/ecrans/skull-king.js.
 //
 // Règle (édition 2022, vérifiée sur la règle française et la règle de l'éditeur, voir le journal de bord) :
 // 10 manches, la manche n se joue à n cartes. Pari d'au moins un pli tenu : 20 points par pli ; manqué : 10 points

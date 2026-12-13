@@ -1,4 +1,4 @@
-// Les Cités Perdues – logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/les-cites-perdues.js.
+// Les Cités Perdues - logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/les-cites-perdues.js.
 //
 // Règle (vérifiée, voir le journal de bord) : 2 joueurs, 3 manches cumulées. 5 expéditions ; l'édition récente en
 // ajoute une sixième, pourpre (choix au lancement : décision de Yanis, 11 décembre 2026).

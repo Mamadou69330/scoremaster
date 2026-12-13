@@ -105,7 +105,7 @@ def principal():
     for nom in ['Camille', 'Hugo', 'Inès']: joueur(page, nom)
     assert page.locator('.fete').count() == 0
 
-    # ——— Château Combo : liesse ———
+    # --- Château Combo : liesse ---
     nouvelle_partie(page, 'chateau combo', ['Camille', 'Hugo', 'Inès'], '.grille-cc')
     saisir(page, [6, 4, 8, 3, 10, 5, 7, 4, 2, 2]); saisir(page, [5, 9, 4, 7, 6, 8, 3, 5, 4, 1]); saisir(page, [3, 3, 6, 2, 7, 5, 4, 4, 2]); page.keyboard.press('0')
     page.get_by_role('button', name='Terminer la partie').click()
@@ -125,7 +125,7 @@ def principal():
     page.get_by_role('button', name='Fermer').click(); page.wait_for_timeout(200)
     assert page.locator('.fete').count() == 0, 'la fête reste après la fermeture de l’écran de fin'
 
-    # ——— Skyjo : feu d'artifice ———
+    # --- Skyjo : feu d'artifice ---
     nouvelle_partie(page, 'skyjo', ['Camille', 'Hugo'], '.feuille-score')
     for n in range(1, 4):
         saisir(page, [40, 12]); page.locator('.puce-clos', has_text='Hugo').click()
@@ -136,19 +136,19 @@ def principal():
     print('Skyjo :', suivre_fete(page, 'artifice', 'f2-skyjo'))
     page.get_by_role('button', name='Fermer').click()
 
-    # ——— Un jeu au total de fin de partie dont la fiche demande les confettis (Pickomino) ———
+    # --- Un jeu au total de fin de partie dont la fiche demande les confettis (Pickomino) ---
     nouvelle_partie(page, 'pickomino', ['Camille', 'Hugo'], '.scores')
     saisir(page, [41, 58]); page.get_by_role('button', name='Terminer la partie').click()
     print('Pickomino :', suivre_fete(page, 'confettis', 'f3-confettis'))
 
-    # ——— Depuis l'historique : pas de fête ———
+    # --- Depuis l'historique : pas de fête ---
     page.get_by_role('button', name='Fermer').click()
     page.click('.onglets [data-onglet="historique"]'); page.locator('.ligne-partie').first.click(); page.wait_for_timeout(400)
     assert page.locator('.fete').count() == 0, 'la fête part depuis l’historique'
     assert page.evaluate('document.documentElement.scrollWidth') <= 390
     ctx.close(); nav.close()
 
-    # ——— « Réduire les animations » : le son seulement, pas d'animation ———
+    # --- « Réduire les animations » : le son seulement, pas d'animation ---
     nav, ctx, page = lancer(p, calme=True)
     page.goto(URL); page.wait_for_selector('.tuile'); page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Camille', 'Hugo']: joueur(page, nom)
@@ -157,7 +157,7 @@ def principal():
     assert page.locator('.fete').count() == 0, 'animations réduites : la fête s’affiche quand même'
     ctx.close(); nav.close()
 
-    # ——— Petit écran ———
+    # --- Petit écran ---
     nav, ctx, page = lancer(p, 375, 667)
     page.goto(URL); page.wait_for_selector('.tuile'); page.click('.onglets [data-onglet="joueurs"]')
     for nom in ['Camille', 'Hugo']: joueur(page, nom)

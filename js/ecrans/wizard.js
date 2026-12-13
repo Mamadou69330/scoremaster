@@ -1,4 +1,4 @@
-// Wizard – écran de comptage (maquette « Grimoire », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
+// Wizard - écran de comptage (maquette « Grimoire », acceptée par Yanis le 11 décembre 2026) et détail d'une partie.
 // La logique de score est dans js/jeux/wizard.js ; la saisie en deux temps est partagée avec Skull King (plis-a-paris.js).
 // Une feuille de score comme celle de Skyjo : une case par joueur et par manche, avec le pari, les plis et les points.
 import { nav } from '../navigation.js';

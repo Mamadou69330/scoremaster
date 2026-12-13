@@ -48,5 +48,5 @@ export function classementEnLignes(partie, scores = partie.resultat?.scores ?? {
     h('span', { class: 'rang num' }, rangs[p.id] ? rangEcrit(rangs[p.id]) : ''),
     pastilles(p, 36),
     h('span', { class: 'ell nom' }, app.depot.nomParticipant(p)),
-    typeof scores[p.id] === 'number' ? h('span', { class: 'score num' }, String(scores[p.id])) : h('span', { class: 'score vide' }, '–'))));
+    typeof scores[p.id] === 'number' ? h('span', { class: 'score num' }, String(scores[p.id])) : h('span', { class: 'score vide' }, '-'))));
 }

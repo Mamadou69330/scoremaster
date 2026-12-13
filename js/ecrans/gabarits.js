@@ -24,7 +24,7 @@ const signe = (n) => (n < 0 ? `−${-n}` : `+${n}`);
 const SENS_COURT = { bas: 'le plus bas gagne', haut: 'le plus haut gagne', commun: 'tous ensemble' };
 const PIONS_MAX = 20; // au-delà, une jauge remplace les pions
 
-// ——— Ce que partagent les cinq écrans ———
+// --- Ce que partagent les cinq écrans ---
 
 // Données d'une page de comptage : la partie, une copie de travail de son détail, l'enregistrement, la fin.
 function atelier(idPartie, module, correction) {
@@ -114,7 +114,7 @@ function tableDeSaisie({ a, rangs, boucle, depart, apres }) {
         if (rang.fige) return h('span', { class: 'g-case g-fige num' }, moins(rang.fige(id)));
         const actif = r === choix.r && id === choix.id;
         const v = rang.lire(id);
-        const texte = actif && !frais ? (saisie === '' ? '–' : saisie) : saisi(v) ? String(v) : '';
+        const texte = actif && !frais ? (saisie === '' ? '-' : saisie) : saisi(v) ? String(v) : '';
         return h('button', { class: `g-case num${texte === '' ? ' g-vide' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `${rang.libelle}, ${a.nom(id)}`, onclick: () => choisir(r, id) }, moins(texte));
       }))));
     corps.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -152,12 +152,12 @@ function modifierRegle(a, apres, champ = 'seuil', min = 1) {
   const textes = REGLAGES[champ];
   let saisie = versSaisie(a.detail.regle?.[champ]);
   let frais = true;
-  const nombre = h('span', { class: 'g-seuil-saisi num' }, saisie || '–');
+  const nombre = h('span', { class: 'g-seuil-saisi num' }, saisie || '-');
   const taper = (touche) => {
     if (touche === '-') return;
     saisie = frais && /^[0-9]$/.test(touche) ? appuyer('', touche) : appuyer(saisie, touche);
     frais = false;
-    nombre.textContent = saisie || '–';
+    nombre.textContent = saisie || '-';
   };
   const feuille = ouvrirFeuille({
     titre: textes.titre, fermer: 'Annuler',
@@ -204,7 +204,7 @@ function boutonTerminer(executer, correction) {
   } };
 }
 
-// ——— Manches cumulées : feuille de score ———
+// --- Manches cumulées : feuille de score ---
 
 export function pageManches(idPartie, { correction = false } = {}) {
   const a = atelier(idPartie, manches, correction);
@@ -297,7 +297,7 @@ export function detailManches(partie) {
   return tableLue(partie, jouees.map((m, i) => ({ libelle: `M${i + 1}`, lire: (id) => m.scores?.[id] })), manches.totaux(partie));
 }
 
-// ——— Feuille à catégories : tableau ———
+// --- Feuille à catégories : tableau ---
 
 export function pageCategories(idPartie, { correction = false } = {}) {
   const a = atelier(idPartie, categories, correction);
@@ -350,7 +350,7 @@ export function detailCategories(partie) {
   return tableLue(partie, lignes.map((l) => ({ libelle: l.moins ? `${l.nom} (−)` : l.nom, lire: (id) => partie.detail.cases?.[l.id]?.[id] })), categories.totaux(partie));
 }
 
-// ——— Piste de score : pavé d'ajout, puis décompte final ———
+// --- Piste de score : pavé d'ajout, puis décompte final ---
 
 export function pagePiste(idPartie, { correction = false } = {}) {
   const a = atelier(idPartie, piste, correction);
@@ -506,7 +506,7 @@ export function detailPiste(partie) {
   ];
 }
 
-// ——— Course à un seuil : boutons + et − ———
+// --- Course à un seuil : boutons + et − ---
 
 // Pions jusqu'au seuil, ou jauge quand le seuil est grand.
 function jauge(points, cible) {
@@ -577,7 +577,7 @@ export function detailSeuil(partie) {
   ];
 }
 
-// ——— Score commun : grand score et barème ———
+// --- Score commun : grand score et barème ---
 
 function bareme(regle, rang) {
   const paliers = regle?.paliers ?? [];
@@ -618,7 +618,7 @@ export function pageCommun(idPartie, { correction = false } = {}) {
       peindre = () => {
         const p = a.partie();
         const max = detail.regle?.max;
-        score.replaceChildren(h('span', { class: `num valeur${saisi(detail.score) ? '' : ' g-vide'}` }, saisi(detail.score) ? String(detail.score) : '–'), ...(saisi(max) ? [h('span', { class: 'num sur' }, `/ ${max}`)] : []));
+        score.replaceChildren(h('span', { class: `num valeur${saisi(detail.score) ? '' : ' g-vide'}` }, saisi(detail.score) ? String(detail.score) : '-'), ...(saisi(max) ? [h('span', { class: 'num sur' }, `/ ${max}`)] : []));
         paliers.replaceChildren(bareme(detail.regle, commun.palier(p)) ?? '');
         terminer.classList.toggle('en-attente', commun.blocage(p) !== null);
       };
@@ -636,7 +636,7 @@ export function pageCommun(idPartie, { correction = false } = {}) {
 export function detailCommun(partie) {
   const max = partie.detail.regle?.max;
   return h('div', { class: 'g-commun g-detail' },
-    h('div', { class: 'g-grand-score' }, h('span', { class: 'num valeur' }, String(partie.detail.score ?? '–')), saisi(max) ? h('span', { class: 'num sur' }, `/ ${max}`) : null),
+    h('div', { class: 'g-grand-score' }, h('span', { class: 'num valeur' }, String(partie.detail.score ?? '-')), saisi(max) ? h('span', { class: 'num sur' }, `/ ${max}`) : null),
     tablee(partie.participants),
     bareme(partie.detail.regle, commun.palier(partie)));
 }

@@ -31,7 +31,7 @@ async function avecTrois() {
 const seuls = (...joueurs) => joueurs.map((j) => ({ joueurs: [j.id] }));
 const codeDe = async (promesse) => { try { await promesse; return null; } catch (e) { return e.code; } };
 
-// ——— Joueurs ———
+// --- Joueurs ---
 
 test('un joueur créé reçoit un identifiant, un nom nettoyé et la première couleur libre', async () => {
   const d = await depot_();
@@ -100,7 +100,7 @@ test('une équipe se nomme d’après ses membres, sauf si elle porte un nom', a
   assert.equal(depot.nomParticipant({ joueurs: [camille.id, hugo.id], nom: 'Les Rouges' }), 'Les Rouges');
 });
 
-// ——— Parties ———
+// --- Parties ---
 
 test('une partie lancée est en cours, avec ses participants dans l’ordre de table', async () => {
   const { depot, camille, hugo, ines } = await avecTrois();
@@ -205,7 +205,7 @@ test('la dernière tablée garde les équipes et leur nom', async () => {
   assert.deepEqual(depot.derniereTablee('tichu'), [{ joueurs: [camille.id, hugo.id], nom: 'Nord-Sud' }, { joueurs: [ines.id, yanis.id] }]);
 });
 
-// ——— Favoris, images, réglages ———
+// --- Favoris, images, réglages ---
 
 test('un favori s’ajoute, se retire et survit à une fermeture', async () => {
   const a = atelier();
@@ -233,7 +233,7 @@ test('les réglages ont des valeurs de départ et se modifient un à un', async 
   assert.deepEqual((await a.ouvrir()).reglages(), { son: false, derniereSauvegarde: null });
 });
 
-// ——— Échec d'enregistrement ———
+// --- Échec d'enregistrement ---
 
 test('si l’enregistrement échoue, l’app est prévenue et la saisie reste en mémoire', async () => {
   const magasin = magasinMemoire();
@@ -247,7 +247,7 @@ test('si l’enregistrement échoue, l’app est prévenue et la saisie reste en
   assert.deepEqual(depot.partie(p.id).detail, { scores: { p1: 12 } });
 });
 
-// ——— Sauvegarde ———
+// --- Sauvegarde ---
 
 async function depotGarni() {
   const a = await avecTrois();

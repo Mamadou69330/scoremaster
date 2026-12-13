@@ -1,4 +1,4 @@
-// SCOUT – logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/scout.js.
+// SCOUT - logique de score. Fonctions pures, testées dans tests/lot-c.test.js ; l'écran est js/ecrans/scout.js.
 //
 // Règle (vérifiée, voir le journal de bord) : 2 à 5 joueurs, autant de manches que de joueurs.
 // À la fin d'une manche : +1 par carte gagnée, +1 par jeton, -1 par carte restée en main. Le joueur qui a clos

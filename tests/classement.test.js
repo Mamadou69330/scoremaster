@@ -57,7 +57,7 @@ test('le rang s’écrit sans genre', () => {
   assert.equal(rangEcrit(11), '11e');
 });
 
-// ——— Pavé numérique ———
+// --- Pavé numérique ---
 
 test('les chiffres se suivent, sans zéro de tête', () => {
   assert.equal(appuyer('', '4'), '4');

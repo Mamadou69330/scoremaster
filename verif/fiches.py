@@ -1,5 +1,5 @@
 # Outil de production des fiches (étape 6) : fusionne des champs dans donnees/catalogue.json, sans toucher au reste.
-# Usage : python3 verif/fiches.py lot.json   — lot.json = { "id-du-jeu": { "gabarit": …, "theme": {…}, … }, … }
+# Usage : python3 verif/fiches.py lot.json   : lot.json = { "id-du-jeu": { "gabarit": …, "theme": {…}, … }, … }
 # Une valeur null retire le champ. Le catalogue reste écrit un jeu par ligne. Lancer « npm test » ensuite :
 # tests/fiches.test.js contrôle chaque fiche (champs, thème lisible, police, motif et scène connus).
 # Ne fait pas partie de l'app.
