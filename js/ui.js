@@ -202,7 +202,7 @@ export function confirmer({ titre, texte = null, action: libelleAction, annuler 
 // En-tête d'une page : retour à gauche, action facultative à droite.
 export function entetePage({ retour, surRetour, droite = null, centre = null }) {
   return h('header', { class: 'entete-page' },
-    h('button', { class: 'retour', type: 'button', onclick: surRetour, 'aria-label': retour ? null : 'Retour' }, icone('retour'), retour),
+    h('button', { class: 'retour', type: 'button', 'data-retour': 'oui', onclick: surRetour, 'aria-label': retour ? null : 'Retour' }, icone('retour'), retour),
     centre && h('span', { class: 'centre' }, centre),
     droite ?? h('span', {}));
 }

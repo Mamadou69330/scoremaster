@@ -257,3 +257,8 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
   animation: message 0.2s ease;
 }
 @keyframes message { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* Geste « retour » (étape 8) : un témoin rond sort du bord gauche pendant qu'on glisse ; il se remplit quand lâcher validera le retour. */
+.geste-retour { position: fixed; z-index: 80; left: 0; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--texte); box-shadow: 0 0 0 1.5px var(--filet); opacity: 0; pointer-events: none; transform: translateX(calc(-48px + var(--avance, 0) * 60px)); transition: opacity 120ms; }
+.geste-retour.suivi { opacity: 1; }
+.geste-retour.pret { background: var(--plein, var(--texte)); color: var(--sur-plein, var(--fond)); box-shadow: none; }

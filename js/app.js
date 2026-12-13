@@ -4,6 +4,7 @@
 import { grouperParLettre, comparerJeux, chercher } from './tri.js';
 import { app } from './contexte.js';
 import { nav } from './navigation.js';
+import { brancherGesteRetour } from './geste-retour.js';
 import { h, dire, ouvrirFeuille, action, nomAffiche } from './ui.js';
 import { svgDeVignette } from './jeux/vignettes.js';
 import { ouvrirDepot } from './socle/depot.js';
@@ -372,6 +373,7 @@ function surPage(page) {
   if (!ouverte) rendreOnglet(etat.onglet);
 }
 nav.brancher(surPage);
+brancherGesteRetour();
 
 function ouvrirOnglet(nom) {
   if (!VUES[nom]) return;
