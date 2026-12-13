@@ -113,3 +113,15 @@ test('à table, les équipes alternent leurs joueurs', () => {
   assert.deepEqual(tableDesEquipes([['a'], ['b'], ['c']]), ['a', 'b', 'c']);
   assert.deepEqual(tableDesEquipes([]), []);
 });
+
+test('dernier résultat des outils : ce qui est relu du téléphone est contrôlé avant de servir', async () => {
+  const { dernierValide } = await import('../js/socle/hasard.js');
+  const vide = { des: null, piece: null, tirage: null };
+  for (const brut of [undefined, null, 'x', 3, [], {}]) assert.deepEqual(dernierValide(brut), vide);
+  assert.deepEqual(dernierValide({ des: [1, 6, 3], piece: 'pile', tirage: { mode: 'premier', premier: 'b', ordre: ['b', 'c', 'a'] } }),
+    { des: [1, 6, 3], piece: 'pile', tirage: { mode: 'premier', premier: 'b', ordre: ['b', 'c', 'a'] } });
+  assert.deepEqual(dernierValide({ tirage: { mode: 'equipes', equipes: [['a', 'b'], ['c']] }, piece: 'face' }), { des: null, piece: 'face', tirage: { mode: 'equipes', equipes: [['a', 'b'], ['c']] } });
+  assert.deepEqual(dernierValide({ des: [0, 7], piece: 'tranche', tirage: { mode: 'premier', premier: 'z', ordre: ['a', 'b'] } }), vide, 'dés hors de 1 à 6, côté inconnu, premier joueur absent de la table');
+  assert.deepEqual(dernierValide({ des: [1, 2, 3, 4, 5, 6, 1], tirage: { mode: 'equipes', equipes: [['a'], 'b'] } }), vide, 'plus de six dés, équipe mal formée');
+  assert.deepEqual(dernierValide({ des: [2.5], tirage: { mode: 'autre' } }), vide);
+});

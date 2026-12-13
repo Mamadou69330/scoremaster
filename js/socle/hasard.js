@@ -69,3 +69,18 @@ export function tableDesEquipes(equipes) {
   for (let i = 0; i < plusGrande; i++) for (const equipe of equipes) if (i < equipe.length) table.push(equipe[i]);
   return table;
 }
+
+// Dernier résultat des outils, relu des réglages du téléphone : on ne garde que ce qui a la bonne forme.
+// { des: [1 à 6, …] (six dés au plus), piece: 'pile' | 'face', tirage: { mode: 'premier', premier, ordre } ou { mode: 'equipes', equipes } }.
+export function dernierValide(brut) {
+  const texte = (v) => typeof v === 'string' && v.length > 0;
+  const ids = (liste) => Array.isArray(liste) && liste.length > 0 && liste.every(texte);
+  const source = brut && typeof brut === 'object' && !Array.isArray(brut) ? brut : {};
+  const des = Array.isArray(source.des) && source.des.length >= 1 && source.des.length <= 6 && source.des.every((v) => Number.isInteger(v) && v >= 1 && v <= 6) ? [...source.des] : null;
+  const piece = source.piece === 'pile' || source.piece === 'face' ? source.piece : null;
+  const t = source.tirage;
+  let tirage = null;
+  if (t?.mode === 'premier' && ids(t.ordre) && t.ordre.includes(t.premier)) tirage = { mode: 'premier', premier: t.premier, ordre: [...t.ordre] };
+  if (t?.mode === 'equipes' && Array.isArray(t.equipes) && t.equipes.length >= 2 && t.equipes.every(ids)) tirage = { mode: 'equipes', equipes: t.equipes.map((e) => [...e]) };
+  return { des, piece, tirage };
+}

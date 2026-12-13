@@ -6,20 +6,27 @@ import { app } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, pastille, vignette, dire, entetePage, titreSection, ouvrirFeuille, pluriel, nomAffiche } from '../ui.js';
 import { chercher } from '../tri.js';
-import { MAX_DES, lancerDes, pileOuFace, premierJoueur, formerEquipes, ordreDeTable } from '../socle/hasard.js';
+import { MAX_DES, lancerDes, pileOuFace, premierJoueur, formerEquipes, ordreDeTable, dernierValide } from '../socle/hasard.js';
 import * as M from '../socle/minuteur.js';
 import { jouer, preparer, programmer, PAS_TIRAGE } from '../socle/sons.js';
 import { feuilleJoueur } from './joueurs.js';
 import { pageLancement, COULEURS_EQUIPES } from './jeu.js';
 
-// Derniers résultats : gardés tant que l'app reste ouverte, remplacés au tirage suivant.
-const dernier = { des: null, piece: null, tirage: null };
 
 // Habitudes des outils (nombre de dés, durée, joueurs cochés) : rangées avec les réglages, sur le téléphone.
 const DEPART = { nbDes: 2, duree: 60, mode: 'premier', nbEquipes: 2, coches: [] };
 const prefs = () => ({ ...DEPART, ...(app.depot.reglages().outils ?? {}) });
 function retenir(changements) {
   Promise.resolve(app.depot.regler({ outils: { ...prefs(), ...changements } })).catch(() => {});
+}
+
+// Derniers résultats : remplacés au tirage suivant, et rangés avec les habitudes des outils (choix de Yanis, étape 8) :
+// on les retrouve après une fermeture complète de l'app. Relus une fois, contrôlés par dernierValide.
+let souvenir = null;
+const dernier = () => (souvenir ??= dernierValide(app.depot.reglages().outils?.dernier));
+function garder(changement) {
+  Object.assign(dernier(), changement);
+  retenir({ dernier: { ...dernier() } });
 }
 
 const calme = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -47,7 +54,7 @@ function pageDes() {
     rendre() {
       arreter();
       const { nbDes } = prefs();
-      const valeurs = dernier.des?.length === nbDes ? dernier.des : null;
+      const valeurs = dernier().des?.length === nbDes ? dernier().des : null;
       const des = Array.from({ length: nbDes }, (_, i) => creerDe(valeurs?.[i] ?? 0));
       const total = h('span', { class: 'num' }, valeurs ? String(somme(valeurs)) : '-');
       const aide = h('p', { class: 'aide centre' }, valeurs ? 'Dernier lancer. Touche les dés pour relancer.' : 'Touche les dés pour lancer.');
@@ -56,7 +63,7 @@ function pageDes() {
         if (occupe) return;
         jouer('des');
         const tirage = lancerDes(nbDes);
-        dernier.des = tirage;
+        garder({ des: tirage });
         const poser = () => {
           des.forEach((de, i) => { poserFace(de, tirage[i]); de.classList.remove('roule'); });
           total.textContent = String(somme(tirage));
@@ -75,7 +82,7 @@ function pageDes() {
         tic = setInterval(() => des.forEach((de) => poserFace(de, 1 + Math.floor(Math.random() * 6))), 70); // faces de passage : le vrai tirage est déjà fait
         fin = setTimeout(() => { clearInterval(tic); poser(); }, 620 + nbDes * 35);
       }
-      const changer = (n) => { dernier.des = null; retenir({ nbDes: n }); nav.rafraichir(); };
+      const changer = (n) => { garder({ des: null }); retenir({ nbDes: n }); nav.rafraichir(); };
 
       return page([
         h('h1', {}, 'Lancer de dés'),
@@ -118,17 +125,17 @@ function pagePiece() {
     quitter: arreter,
     rendre() {
       arreter();
-      angle = dernier.piece === 'pile' ? 180 : 0;
+      angle = dernier().piece === 'pile' ? 180 : 0;
       const piece = h('span', { class: 'piece', style: { transform: `rotateX(${angle}deg)` } }, coteDePiece('face'), coteDePiece('pile'));
       const saut = h('span', { class: 'saut' }, piece);
-      const resultat = h('p', { class: 'resultat-outil', 'aria-live': 'polite' }, dernier.piece ? NOMS_COTES[dernier.piece] : '-');
-      const aide = h('p', { class: 'aide centre' }, dernier.piece ? 'Dernier lancer. Touche la pièce pour relancer.' : 'Touche la pièce pour la lancer.');
+      const resultat = h('p', { class: 'resultat-outil', 'aria-live': 'polite' }, dernier().piece ? NOMS_COTES[dernier().piece] : '-');
+      const aide = h('p', { class: 'aide centre' }, dernier().piece ? 'Dernier lancer. Touche la pièce pour relancer.' : 'Touche la pièce pour la lancer.');
 
       function lancer() {
         if (occupe) return;
         jouer('piece');
         const cote = pileOuFace();
-        dernier.piece = cote;
+        garder({ piece: cote });
         const tours = angle + 1800; // cinq tours de plus, puis le bon côté vers le haut
         angle = tours - (tours % 360) + (cote === 'pile' ? 180 : 0);
         piece.style.transform = `rotateX(${angle}deg)`;
@@ -365,7 +372,7 @@ function pageTirage() {
       const nb = Math.min(nbEquipes, Math.max(2, Math.min(4, participants.length)));
       const manque = participants.length < 2 ? 'Coche au moins deux joueurs.' : '';
 
-      const garde = dernier.tirage;
+      const garde = dernier().tirage;
       const idsGardes = garde ? (garde.mode === 'premier' ? garde.ordre : garde.equipes.flat()) : [];
       const resultat = garde && garde.mode === mode && idsGardes.every((id) => depot.joueur(id)) ? garde : null;
       const anime = vientDeTirer;
@@ -383,13 +390,13 @@ function pageTirage() {
         jouer('tirage');
         window.scrollTo({ top: 0, behavior: calme() ? 'auto' : 'smooth' });
         if (mode === 'equipes') {
-          dernier.tirage = { mode, equipes: formerEquipes(participants, nb) };
+          garder({ tirage: { mode, equipes: formerEquipes(participants, nb) } });
           vientDeTirer = true;
           nav.rafraichir();
           return;
         }
         const elu = premierJoueur(participants);
-        dernier.tirage = { mode, premier: elu, ordre: ordreDeTable(participants, elu) };
+        garder({ tirage: { mode, premier: elu, ordre: ordreDeTable(participants, elu) } });
         if (calme()) { nav.rafraichir(); return; }
         // La roue : la lumière passe d'un joueur à l'autre en ralentissant, au rythme du son, et s'arrête sur le joueur tiré.
         enCours = true;

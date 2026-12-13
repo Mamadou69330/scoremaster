@@ -174,10 +174,17 @@ with sync_playwright() as p:
     cap(page, 'o19-reglages')
     page.click('.onglets [data-onglet="jeux"]'); outil(page, 'des'); page.locator('.plateau-des').click(); page.wait_for_timeout(900)
     assert 1 <= points(page)[0] <= 6
-    retour(page)
+    de = points(page)[0]
+    retour(page); page.wait_for_timeout(300)
     # Les habitudes sont gardées après rechargement (un dé, joueurs cochés, mode équipes).
     page.reload(); page.wait_for_selector('.tuile'); outil(page, 'tirage')
     assert page.locator('.puce-joueur.coche').count() == 5 and page.locator('.segments button[aria-pressed="true"]').inner_text() == 'Équipes'
+    # Étape 8 : les derniers résultats aussi (équipes tirées, dé, pièce), comme après une fermeture complète de l'app.
+    assert page.locator('.equipe-tiree').count() >= 2, 'les dernières équipes tirées devaient rester affichées'
+    retour(page); outil(page, 'des')
+    assert points(page) == [de] and 'Dernier lancer' in page.locator('.outil-page').inner_text()
+    retour(page); outil(page, 'piece')
+    assert page.locator('.resultat-outil').inner_text() == cote and 'Dernier lancer' in page.locator('.outil-page').inner_text()
     nav.close()
 
     # --- Mode clair ---
