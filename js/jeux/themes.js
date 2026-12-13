@@ -199,6 +199,35 @@ export const THEMES = {
     titre: "'Kaisei Decol', 'Bricolage Grotesque', system-ui, serif", graisse: '700',
     fete: 'dragon',
   },
+  // Lot F de l'étape 7 (maquettes du 12 décembre 2026, acceptées par Yanis : « continue »).
+  // « Nationale » : bitume, jaune de signalisation, borne à chapeau rouge. Fin de partie : le bolide passe le drapeau.
+  'mille-bornes': {
+    jeu: 'mille-bornes', fond: '#1E2B33', surface: '#2C3D48', filet: '#64808F', texte: '#FDF6E3', second: '#C7D4DA',
+    or: '#F6C63C', accent: '#F6C63C', plein: '#F6C63C', surPlein: '#221A00', alerte: '#FFA08F',
+    titre: "'Bricolage Grotesque', system-ui, sans-serif", graisse: '700',
+    fete: 'vehicule',
+  },
+  // « Chevalet » : bleu profond, tuiles ivoire sur un chevalet de bois. Fin de partie : confettis.
+  rummikub: {
+    jeu: 'rummikub', fond: '#14324F', surface: '#1F4770', filet: '#6C99C6', texte: '#FFF8EA', second: '#C8DAEC',
+    or: '#FFB04A', accent: '#FFB04A', plein: '#FFB04A', surPlein: '#231300', alerte: '#FFB3A6',
+    titre: "'Alfa Slab One', 'Bricolage Grotesque', system-ui, serif", graisse: '400',
+    fete: 'confettis',
+  },
+  // « Comptoir » : bleu canard du comptoir à sushis, saumon. Fin de partie : lâcher de lanternes.
+  'sushi-go': {
+    jeu: 'sushi-go', fond: '#12424A', surface: '#1B5761', filet: '#63A6AF', texte: '#FFF7E8', second: '#C9E4E4',
+    or: '#FFB89A', accent: '#FFB89A', plein: '#FFB89A', surPlein: '#2B1005', alerte: '#FFC2B0',
+    titre: "'Grandstander', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '800',
+    fete: 'lanternes',
+  },
+  // « Soirée » : prune, orange des lampions. Fin de partie : feu d'artifice.
+  'sushi-go-party': {
+    jeu: 'sushi-go-party', fond: '#3A1B47', surface: '#502762', filet: '#9F78B4', texte: '#FFF6E9', second: '#DECBE8',
+    or: '#FFB23E', accent: '#FFB23E', plein: '#FFB23E', surPlein: '#2A1700', alerte: '#FFB3A6',
+    titre: "'Grandstander', 'Bricolage Grotesque', system-ui, sans-serif", graisse: '800',
+    fete: 'artifice',
+  },
 };
 
 // Lot E : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-e.test.js. Mêmes valeurs dans css/jeux.css.
@@ -295,3 +324,11 @@ export function themeDuJeu(jeu) {
   const motif = urlMotif(fiche.motif, palette.filet);
   return { jeu: jeu.id, ...palette, ...police, ...(fiche.fete ? { fete: fiche.fete } : {}), ...(motif ? { motif } : {}) };
 }
+
+// Lot F : couleurs fixes des écrans, lisibilité vérifiée dans tests/lot-f.test.js. Mêmes valeurs dans css/jeux.css.
+// Mille Bornes : la carte ivoire, son encre, les chiffres des cinq cartes de bornes (25, 50, 75, 100, 200), le chapeau de la borne.
+export const COULEURS_MILLE_BORNES = { carte: '#FBF5E4', encre: '#1B242A', chiffres: ['#1B6B3E', '#1F5FBF', '#8A5A00', '#B83227', '#1B242A'], rouge: '#D8372B' };
+// Rummikub : la tuile ivoire, les quatre couleurs de chiffres, le bois du chevalet et l'encre qui s'y lit.
+export const COULEURS_RUMMIKUB = { tuile: '#FBF3DF', chiffres: ['#1D1D24', '#C8352B', '#1F5FBF', '#A35200'], bois: '#C89B5E', boisFonce: '#8F6A38', encreBois: '#1D1408' };
+// Sushi Go! et Party : le liseré de chaque famille de cartes (un repère, doublé par l'ordre des cases).
+export const COULEURS_SUSHI = { familles: { nigiri: '#F2C14E', rouleau: '#F0705A', entree: '#7BCB6A', special: '#6FB7EE', dessert: '#F4A3C4' } };

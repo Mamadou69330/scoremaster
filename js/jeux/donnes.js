@@ -7,6 +7,8 @@
 // « regle » : {
 //   id, nom, joueurs: [min, max], enEquipes (deux équipes de deux), mot (« donne » ou « manche »),
 //   reglage(options) → réglages rangés dans le détail, seuil(detail) → points à atteindre, ou null,
+//   nbManches (partie en un nombre fixe de manches), final(partie) → points comptés à la fin seulement,
+//   departage(partie) → { id: n } pour départager une égalité, refuse(participants) → message si la tablée ne convient pas,
 //   nouvelleDonne(), vide(donne), manque(donne, partie) → message ou null,
 //   marque(donne, partie, nom) → { points: { id: n }, titre, lignes, court } (« nom » rend le nom d'un participant ou d'un joueur),
 //   rappel }.
@@ -17,8 +19,8 @@ export const nombre = (x) => typeof x === 'number' && Number.isFinite(x);
 export const idsDe = (partie) => partie.participants.map((p) => p.id);
 export const signe = (n) => (n < 0 ? `−${-n}` : `+${n}`);
 export const moins = (n) => String(n).replace('-', '−');
-// « de Camille », « d’Inès » (un prénom en H garde « de » : « de Hugo »).
-export const de = (nom) => (/^[aeiouyàâäéèêëîïôöùûü]/i.test(String(nom)) ? `d’${nom}` : `de ${nom}`);
+// « de Camille », « d’Inès » (un prénom en H garde « de » : « de Hugo » ; un Y suivi d'une voyelle aussi : « de Yanis », mais « d’Yves »).
+export const de = (nom) => (/^([aeiouàâäéèêëîïôöùûü]|y(?![aeiouàâäéèêëîïôöùûü]))/i.test(String(nom)) ? `d’${nom}` : `de ${nom}`);
 const majuscule = (mot) => mot.charAt(0).toUpperCase() + mot.slice(1);
 
 export function jeuDeDonnes(regle) {
@@ -50,30 +52,40 @@ export function jeuDeDonnes(regle) {
       return totaux;
     },
 
-    // La partie a-t-elle atteint son seuil ? (jamais pour un jeu sans fin fixée)
+    // La partie est-elle arrivée à sa fin ? Un seuil atteint, ou toutes les manches jouées (jamais pour un jeu sans fin fixée).
     finie(partie) {
+      if (nombre(regle.nbManches)) return this.jouees(partie).filter((donne) => !regle.manque(donne, partie)).length >= regle.nbManches;
       const seuil = (regle.seuil ?? (() => null))(partie.detail ?? {});
       return nombre(seuil) && Object.values(this.totaux(partie)).some((t) => t >= seuil);
     },
 
+    // Scores de fin de partie : les totaux des manches, plus ce qui ne se compte qu'à la fin (les desserts de Sushi Go!).
+    scores(partie) {
+      const scores = this.totaux(partie);
+      for (const [id, v] of Object.entries(regle.final?.(partie) ?? {})) scores[id] = (scores[id] ?? 0) + v;
+      return scores;
+    },
+
     // Message si la partie ne peut pas être terminée, sinon null.
-    blocage(partie) {
+    // « nom » (facultatif) rend le nom d'un participant, pour les messages qui en citent un.
+    blocage(partie, nom = undefined) {
       const jouees = this.jouees(partie);
       if (!jouees.length) return `Aucune ${mot} jouée : saisis-en une, ou abandonne la partie depuis le menu.`;
       const fautive = jouees.findIndex((donne) => regle.manque(donne, partie));
-      return fautive >= 0 ? `${majuscule(mot)} ${fautive + 1} : ${regle.manque(jouees[fautive], partie)}` : null;
+      return fautive >= 0 ? `${majuscule(mot)} ${fautive + 1} : ${regle.manque(jouees[fautive], partie, nom)}` : null;
     },
 
     resultat(partie) {
       const manque = this.blocage(partie);
       if (manque) throw new ErreurSocle('scores-manquants', manque);
-      const scores = this.totaux(partie);
-      const { rangs, vainqueurs } = classer(partie.participants, scores, 'haut');
+      const scores = this.scores(partie);
+      const { rangs, vainqueurs } = classer(partie.participants, scores, 'haut', regle.departage?.(partie) ?? null);
       return { scores, rangs, vainqueurs };
     },
 
     // Message si la tablée ne convient pas (deux équipes de deux joueurs), sinon null.
     refus(participants) {
+      if (regle.refuse) return regle.refuse(participants);
       if (!regle.enEquipes) return null;
       const ok = participants.length === 2 && participants.every((p) => p.joueurs.length === 2);
       return ok ? null : `${regle.nom} se joue à deux équipes de deux joueurs : active « Par équipes » et répartis les quatre joueurs.`;

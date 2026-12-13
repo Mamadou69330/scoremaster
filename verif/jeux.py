@@ -185,15 +185,19 @@ def principal():
     assert 'Abandonnée' in histo and 'Château Combo' in histo and 'Skyjo' in histo
     cap(page, 'j17-historique')
 
-    # ——— Un jeu encore au compteur d'essai (Rummikub, écran sur mesure prévu au lot F de l'étape 7 : à remplacer alors ; c'était Qwixx jusqu'au lot B) : menu et rappel « aide-mémoire » ———
+    # ——— Rummikub (au compteur d'essai jusqu'au lot F de l'étape 7 ; depuis, plus aucun jeu n'y est) : son écran, son menu, son rappel vérifié ———
     ouvrir_jeu(page, 'rummikub'); page.get_by_role('button', name='Nouvelle partie').click()
     for nom in ['Camille', 'Hugo']: page.locator('.puce-joueur', has_text=nom).click()
-    page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.score-ligne')
-    assert page.evaluate("document.documentElement.dataset.jeu") is None
+    page.get_by_role('button', name='Commencer la partie').click(); page.wait_for_selector('.jeu-rummikub')
+    assert page.evaluate("document.documentElement.dataset.jeu") == 'rummikub'
     page.get_by_role('button', name='Menu du jeu').click(); page.get_by_role('button', name='Rappel du décompte').click()
-    assert 'non vérifié' in page.locator('.rappel-decompte').inner_text(); cap(page, 'j18-essai-rappel')
+    rappel = page.locator('.rappel-decompte').inner_text()
+    assert 'non vérifié' not in rappel and 'un joker vaut 30' in rappel; cap(page, 'j18-rummikub-rappel')
     page.get_by_role('button', name='Fermer').click(); page.wait_for_selector('.voile', state='detached')
-    saisir(page, [41, 58]); page.get_by_role('button', name='Terminer la partie').click(); page.wait_for_selector('.ecran-fin')
+    page.locator('.rk-gagnant .le-jeton', has_text='Camille').click(); page.locator('.rk-tuile').nth(6).click()
+    page.get_by_role('button', name='Valider la manche').click()
+    page.get_by_role('button', name='Terminer', exact=True).click()
+    page.locator('.fenetre').get_by_role('button', name='Terminer', exact=True).click(); page.wait_for_selector('.ecran-fin')
     page.get_by_role('button', name='Fermer').click()
 
     # ——— Skyjo à huit, puis un petit écran ———

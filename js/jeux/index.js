@@ -33,9 +33,12 @@ import { tichu } from './tichu.js';
 import { beloteCoinche } from './belote-coinche.js';
 import { bridge } from './bridge.js';
 import { tarot } from './tarot.js';
+import { rummikub } from './rummikub.js';
+import { milleBornes } from './mille-bornes.js';
+import { sushiGo, sushiGoParty } from './sushi-go.js';
 
 const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
-  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot].map((module) => [module.id, module]));
+  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot, rummikub, milleBornes, sushiGo, sushiGoParty].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);

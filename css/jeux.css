@@ -1737,3 +1737,103 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 .jeu-tarot .le-champ { height: 50px; }
 .jeu-tarot .le-pave button { height: 42px; }
 .jeu-tarot.a-cinq .le-pave button { height: 40px; }
+
+/* --- Lot F de l'étape 7 : Mille Bornes, Rummikub, Sushi Go! et Sushi Go Party! (maquettes du 12 décembre 2026) --- */
+:root[data-jeu="mille-bornes"] .entete-jeu .titre { font-size: 27px; }
+:root[data-jeu="rummikub"] .entete-jeu .titre { font-size: 27px; }
+:root[data-jeu="sushi-go"] .entete-jeu .titre { font-size: 30px; }
+:root[data-jeu="sushi-go-party"] .entete-jeu .titre { font-size: 25px; }
+/* Ce que partagent les quatre écrans : la tête de joueurs à toucher, les pastilles de compte, les outils. */
+.lf-tuile { text-align: center; }
+.lf-tuile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--or); }
+.lf-tuile.meneur .le-total { color: var(--or); }
+.lf-tuile .le-jauge { align-self: stretch; }
+.lf-manche { min-height: 12px; font-size: 11.5px; line-height: 1; color: var(--second); white-space: pre; }
+.lf-tete.deux-rangs .lf-tuile { padding: 5px 4px 6px; gap: 3px; }
+.lf-tete.deux-rangs .le-total { font-size: 18px; }
+.lf-manque { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--second); }
+.lf-manque[hidden], .lf-compte[hidden] { display: none; }
+.lf-compte { position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: var(--plein); color: var(--sur-plein); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.lf-outils { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+
+/* Mille Bornes, « Nationale ». */
+.jeu-mille-bornes { --mb-carte: #FBF5E4; --mb-encre: #1B242A; --mb-rouge: #D8372B; }
+.mb-bornes { flex: none; display: flex; align-items: center; gap: 10px; }
+.mb-borne { flex: none; width: 78px; height: 60px; padding-bottom: 5px; border-radius: 30px 30px 8px 8px; background: var(--mb-carte); color: var(--mb-encre); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.mb-chapeau { position: absolute; left: 0; right: 0; top: 0; height: 20px; background: var(--mb-rouge); }
+.mb-total { font-size: 22px; font-weight: 700; line-height: 1; }
+.mb-unite { font-size: 10.5px; font-weight: 700; line-height: 1.1; }
+.mb-cartes { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.mb-carte { min-width: 0; height: 60px; border-radius: 8px; background: var(--mb-carte); color: var(--mb-encre); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.mb-carte:active, .rk-tuile:active { filter: brightness(0.88); }
+.mb-km { font-size: 19px; font-weight: 700; line-height: 1; }
+.mb-sous { font-size: 10px; font-weight: 700; line-height: 1; }
+.mb-carte.c0 .mb-km { color: #1B6B3E; }
+.mb-carte.c1 .mb-km { color: #1F5FBF; }
+.mb-carte.c2 .mb-km { color: #8A5A00; }
+.mb-carte.c3 .mb-km { color: #B83227; }
+.mb-outils { grid-template-columns: 1.5fr 1fr 1fr; }
+.mb-outils .num { font-size: 15px; }
+.mb-bottes { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.mb-botte { min-width: 0; height: 56px; padding: 0 3px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
+.mb-botte-nom { font-size: 12.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.mb-botte small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; color: var(--second); }
+.mb-botte[data-etat="posee"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--or); }
+.mb-botte[data-etat="posee"] small { color: var(--or); }
+.mb-botte[data-etat="coup"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.mb-botte[data-etat="coup"] small { color: inherit; }
+.mb-botte[data-etat="ailleurs"] { opacity: 0.45; }
+.mb-prime { height: 46px; }
+.mb-auto { opacity: 0.4; }
+.mb-auto[aria-pressed="true"] { opacity: 1; }
+
+/* Rummikub, « Chevalet ». */
+.jeu-rummikub { --rk-tuile: #FBF3DF; --rk-bois: #C89B5E; --rk-bois-fonce: #8F6A38; --rk-encre: #1D1408; }
+.rk-chevalet { flex: none; height: 58px; padding: 0 10px 7px; border-radius: 10px; background: var(--rk-bois); box-shadow: inset 0 -9px 0 var(--rk-bois-fonce); color: var(--rk-encre); display: flex; align-items: center; gap: 8px; }
+.rk-rangee { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.rk-rangee::-webkit-scrollbar { display: none; }
+.rk-somme { flex: none; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.rk-somme b { margin-right: 3px; font-size: 20px; }
+.rk-pose { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.rk-petite, .rk-tuile { border-radius: 7px; background: var(--rk-tuile); display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12); font-weight: 700; line-height: 1; }
+.rk-petite { flex: none; width: 30px; height: 40px; font-size: 17px; }
+.rk-petite svg { width: 20px; height: 20px; }
+.rk-tuiles { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+.rk-tuiles.eteint { opacity: 0.4; }
+.rk-tuile { min-width: 0; height: 54px; position: relative; font-size: 21px; }
+.rk-tuile svg { width: 26px; height: 26px; }
+.rk-petite.c0, .rk-tuile.c0 { color: #1D1D24; }
+.rk-petite.c1, .rk-tuile.c1 { color: #C8352B; }
+.rk-petite.c2, .rk-tuile.c2 { color: #1F5FBF; }
+.rk-petite.c3, .rk-tuile.c3 { color: #A35200; }
+
+/* Sushi Go! « Comptoir » et Sushi Go Party! « Soirée ». */
+.jeu-sushi { --su-nigiri: #F2C14E; --su-rouleau: #F0705A; --su-entree: #7BCB6A; --su-special: #6FB7EE; --su-dessert: #F4A3C4; }
+.su-cartes { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.su-carte { min-width: 0; height: 76px; padding: 5px 3px 4px; border-radius: 10px; background: var(--surface); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.su-cartes.serre .su-carte { height: 64px; padding-top: 3px; }
+.su-carte:active { background: var(--filet); }
+.su-carte.f-nigiri { box-shadow: inset 0 3px 0 var(--su-nigiri); }
+.su-carte.f-rouleau { box-shadow: inset 0 3px 0 var(--su-rouleau); }
+.su-carte.f-entree { box-shadow: inset 0 3px 0 var(--su-entree); }
+.su-carte.f-special { box-shadow: inset 0 3px 0 var(--su-special); }
+.su-carte.f-dessert { box-shadow: inset 0 3px 0 var(--su-dessert); }
+.su-dessin { margin-top: 3px; display: inline-flex; align-items: center; gap: 2px; }
+.su-dessin svg { flex: none; display: block; }
+.su-nom { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.su-aide-carte { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; color: var(--second); }
+.su-aide-carte.vif { color: var(--or); }
+.su-carte .lf-compte { top: 6px; right: 5px; font-size: 13px; }
+.su-retirer { background: none; box-shadow: inset 0 0 0 1.5px var(--filet); justify-content: center; gap: 5px; }
+.su-retirer[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.su-notes { margin-top: 10px; font-size: 12.5px; line-height: 1.35; }
+.su-tete-menu { flex: none; padding: 6px 18px 0; }
+.su-tete-menu h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.su-tete-menu p { margin: 2px 0 0; font-size: 12.5px; color: var(--second); }
+.su-menus { flex: none; margin: 0 -14px; padding: 0 14px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.su-menus::-webkit-scrollbar { display: none; }
+.su-menu { flex: none; height: 44px; padding: 0 12px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.su-menu[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.jeu-sushi .le-jeton.estompe { opacity: 0.4; }
+.su-aide { margin-top: 12px; font-size: 12.5px; line-height: 1.35; }
+.su-menu-joue { margin: 0 0 8px; padding: 0 4px; font-size: 13px; line-height: 1.3; color: var(--second); }

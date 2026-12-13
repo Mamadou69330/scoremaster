@@ -35,6 +35,9 @@ import { pageComptageYams, detailYams } from './yams.js';
 import { pageComptageQwixx, detailQwixx } from './qwixx.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
+import { pageComptageRummikub, detailRummikub } from './rummikub.js';
+import { pageComptageMilleBornes, detailMilleBornes } from './mille-bornes.js';
+import { pageComptageSushiGo, detailSushiGo, pageComptageSushiGoParty, detailSushiGoParty } from './sushi-go.js';
 import { pageComptageBelote, detailBelote } from './belote-coinche.js';
 import { pageComptageBridge, detailBridge } from './bridge.js';
 import { pageComptageTarot, detailTarot } from './tarot.js';
@@ -70,6 +73,10 @@ const SUR_MESURE = {
   'king-of-tokyo': { comptage: pageComptageKing, detail: detailKing },
   'king-of-new-york': { comptage: pageComptageKing, detail: detailKing },
   tichu: { comptage: pageComptageTichu, detail: detailTichu },
+  rummikub: { comptage: pageComptageRummikub, detail: detailRummikub },
+  'mille-bornes': { comptage: pageComptageMilleBornes, detail: detailMilleBornes },
+  'sushi-go': { comptage: pageComptageSushiGo, detail: detailSushiGo },
+  'sushi-go-party': { comptage: pageComptageSushiGoParty, detail: detailSushiGoParty },
   'belote-coinche': { comptage: pageComptageBelote, detail: detailBelote },
   bridge: { comptage: pageComptageBridge, detail: detailBridge },
   tarot: { comptage: pageComptageTarot, detail: detailTarot },

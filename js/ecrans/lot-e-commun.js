@@ -54,6 +54,11 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
     await enregistrer();
   }
   const marque = (d = donne()) => (regles.manque(d, partie()) ? null : regles.marque(d, partie(), nom));
+  // Ce qui manque à une donne, avec les noms des joueurs dans le message.
+  const manqueA = (d = donne()) => regles.manque(d, partie(), nom);
+  // Partie en un nombre fixe de manches (Sushi Go!) : la dernière se valide par « Terminer la partie ».
+  const fixe = nombre(regles.nbManches) ? regles.nbManches : null;
+  const derniere = () => fixe !== null && !correction && detail.donnes.length >= fixe;
   // Totaux affichés : les donnes validées (toutes pendant une correction) ; la donne en cours s'ajoute à sa validation.
   const totaux = () => regles.totaux(partie(), correction ? Infinity : enCours());
   const validees = () => (correction ? detail.donnes.length : enCours());
@@ -66,7 +71,7 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
     const gardees = regles.jouees(p).filter((d, m) => !(abandonnee && m === enCours()));
     const garde = { ...detail, donnes: gardees };
     const fige = { ...p, detail: garde };
-    const manque = regles.blocage(fige);
+    const manque = regles.blocage(fige, nom);
     if (manque) {
       dire(manque);
       const fautive = gardees.findIndex((d) => regles.manque(d, p));
@@ -77,6 +82,7 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
       const phrases = [`${pluriel(gardees.length, mot)} jouée${gardees.length > 1 ? 's' : ''}.`];
       if (abandonnee) phrases.push(`La ${mot} ${enCours() + 1}, incomplète, ne sera pas comptée.`);
       if (nombre(seuil) && !regles.finie(fige)) phrases.push(`Les ${seuil} points ne sont pas atteints.`);
+      if (fixe !== null && gardees.length < fixe) phrases.push(`La partie se joue en ${fixe} ${mot}s.`);
       if (!await confirmer({ titre: 'Terminer la partie ?', texte: phrases.join(' '), action: 'Terminer', danger: false })) return;
     }
     await conclure({ idPartie, detail: garde, resultat: regles.resultat(fige), correction });
@@ -86,8 +92,9 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
     preparerFete(jeu);
     if (correction) { await terminer(); return; }
     if (vue.m < enCours()) { aller(enCours()); return; }
-    const manque = regles.manque(detail.donnes[enCours()], partie());
+    const manque = manqueA(detail.donnes[enCours()]);
     if (manque) { dire(manque); return; }
+    if (derniere()) { await conclure({ idPartie, detail, resultat: regles.resultat(partie()), correction }); return; }
     if (regles.finie(partie())) {
       const sommes = regles.totaux(partie());
       const meneur = ids.reduce((a, b) => (sommes[b] > sommes[a] ? b : a));
@@ -110,12 +117,12 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
       const manque = regles.manqueContrat(donne(), partie());
       return { libelle: 'Passer au décompte', attente: manque !== null, action: () => { if (manque) dire(manque); else passer(2); } };
     }
-    return { libelle: `Valider la ${mot}`, attente: regles.manque(donne(), partie()) !== null, action: valider };
+    return { libelle: derniere() ? 'Terminer la partie' : `Valider la ${mot}`, attente: regles.manque(donne(), partie()) !== null, action: valider };
   }
 
   return {
     depot, depart, jeu, ids, detail, partie, participant, nom, mot, seuil, correction, deuxTemps, vue, regles,
-    enCours, donne, aller, passer, changer, marque, totaux, validees, terminer, valider, principal,
+    enCours, donne, aller, passer, changer, marque, manqueA, totaux, validees, terminer, valider, principal, fixe,
     brancher(fonction, arrivee = () => {}) { peindre = fonction; surArrivee = arrivee; },
     repeindre: () => peindre(),
   };
@@ -158,7 +165,7 @@ export function titreDeDonne(atelier, sousTitre) {
   return {
     bloc: h('div', { class: 'le-donne' }, avant, h('span', { class: 'le-ou' }, titre, sous), apres),
     peindre() {
-      titre.replaceChildren(`${majuscule(atelier.mot)} `, h('span', { class: 'num' }, String(atelier.vue.m + 1)));
+      titre.replaceChildren(`${majuscule(atelier.mot)} `, h('span', { class: 'num' }, String(atelier.vue.m + 1)), atelier.fixe !== null ? ` sur ${atelier.fixe}` : '');
       sous.textContent = sousTitre();
       avant.disabled = atelier.vue.m <= 0;
       apres.disabled = atelier.vue.m >= atelier.enCours();
@@ -210,7 +217,7 @@ export function cartoucheDeResultat(atelier) {
     peindre() {
       const m = atelier.marque();
       bloc.classList.toggle('attente', !m);
-      titre.textContent = m ? m.titre : atelier.regles.manque(atelier.donne(), atelier.partie());
+      titre.textContent = m ? m.titre : atelier.manqueA();
       lignes.replaceChildren(...(m ? m.lignes.map((l) => h('p', {}, l)) : []));
     },
   };
@@ -309,7 +316,9 @@ export function detailDeDonnes(partie, regles, { classe, signes = false, totauxS
   const ids = partie.participants.map((p) => p.id);
   const nom = (id) => { const p = partie.participants.find((x) => x.id === id); return p ? depot.nomParticipant(p) : depot.joueur(id)?.nom ?? 'Joueur retiré'; };
   const donnes = regles.jouees(partie).filter((d) => !regles.manque(d, partie));
-  const sommes = regles.totaux({ ...partie, detail: { ...partie.detail, donnes } });
+  const fige = { ...partie, detail: { ...partie.detail, donnes } };
+  const fin = regles.final ? regles.final(fige) : null;
+  const sommes = regles.scores(fige);
   const gagnants = partie.resultat?.vainqueurs ?? [];
   const rangs = partie.resultat?.rangs ?? {};
   const ecrire = (n) => (signes ? signe(n) : moins(n));
@@ -321,6 +330,8 @@ export function detailDeDonnes(partie, regles, { classe, signes = false, totauxS
         h('p', { class: 'le-detail-court' }, h('span', { class: 'num' }, String(m + 1)), marque.court),
         h('div', { class: 'fs-rang' }, h('span', {}), ids.map((id) => h('span', { class: `fs-case num le-detail-points${(marque.points[id] ?? 0) < 0 ? ' moins' : ''}` }, ecrire(marque.points[id] ?? 0)))));
     })),
+    fin ? h('div', { class: 'le-detail-donne' }, h('p', { class: 'le-detail-court' }, regles.libelleFinal ?? 'Comptés à la fin'),
+      h('div', { class: 'fs-rang' }, h('span', {}), ids.map((id) => h('span', { class: `fs-case num le-detail-points${(fin[id] ?? 0) < 0 ? ' moins' : ''}` }, signe(fin[id] ?? 0))))) : null,
     h('div', { class: 'fs-rang fs-totaux' }, h('span', { class: 'fs-libelle' }, 'Total'), ids.map((id) => h('span', { class: `num fs-total${gagnants.includes(id) ? ' gagne' : ''}` }, totauxSignes ? signe(sommes[id]) : moins(sommes[id])))),
     Object.keys(rangs).length ? h('div', { class: 'fs-rang fs-places' }, h('span', {}), ids.map((id) => h('span', {}, rangEcrit(rangs[id])))) : null);
 }
