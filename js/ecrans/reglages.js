@@ -10,7 +10,7 @@ import { jouer } from '../socle/sons.js';
 import { couperSonPrevu } from './outils.js';
 
 // La version de la livraison : la même que VERSION dans sw.js, à changer avec elle (tests/dates.test.js le vérifie).
-export const VERSION = 'scoremaster-2026-12-13-1';
+export const VERSION = 'scoremaster-2026-12-14-1';
 
 export const sauvegardeEnRetard = () => rappelSauvegarde({ derniereSauvegarde: app.depot.reglages().derniereSauvegarde, premiereDonnee: app.depot.premiereDonnee() });
 

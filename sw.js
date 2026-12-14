@@ -1,10 +1,11 @@
 // Service worker de ScoreMaster : met tous les fichiers de l'app en cache pour qu'elle s'ouvre sans réseau.
 //
-// À CHAQUE LIVRAISON : changer VERSION (date du jour, puis un numéro). C'est ce changement qui fait
-// proposer la mise à jour sur le téléphone (« Une nouvelle version est prête »).
+// À CHAQUE LIVRAISON : changer VERSION (date du jour, puis un numéro), ici et dans js/ecrans/reglages.js (la version
+// affichée ; tests/dates.test.js vérifie qu'elles sont égales). C'est ce changement qui fait proposer la mise à jour sur
+// le téléphone (« Une nouvelle version est prête »).
 // FICHIERS doit lister tous les fichiers de l'app : tests/hors-ligne.test.js le vérifie.
 // Tous les chemins sont relatifs : sur GitHub Pages, l'app vit dans le sous-dossier /scoremaster/.
-const VERSION = 'scoremaster-2026-12-13-1';
+const VERSION = 'scoremaster-2026-12-14-1';
 const FICHIERS = [
   './',
   'index.html',

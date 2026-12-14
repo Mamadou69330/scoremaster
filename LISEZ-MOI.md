@@ -5,7 +5,9 @@ Le cadrage est dans le projet « Jeux de société » : `claude/scoremaster-prom
 
 ## État : étape 8 (finitions) en cours ; étapes 1 à 7 closes, vingt-neuf écrans sur mesure
 
-**Étape 8, finitions** : geste « retour » de l'iPhone, outils qui gardent leur dernier résultat, et le **marqueur à bascule**
+**Étape 8, finitions** : geste « retour » de l'iPhone, outils qui gardent leur dernier résultat, **photo cadrée à la main** (profil d'un
+joueur et image d'une boîte : glisser, deux doigts, réglette ; `js/cadrage.js`), version affichée dans les réglages (la même que dans `sw.js`, un test le vérifie),
+compteurs génériques resserrés sous 620 points de haut, planche d'ensemble retirée du site, et le **marqueur à bascule**
 (choisi par Yanis le 13 décembre 2026) : **Twilight Struggle** (un seul marqueur de points de victoire, de 20 côté USA à 20 côté
 URSS ; on tape les points puis le camp qui les gagne, les deux boutons de camp encadrent le pavé ; victoire à 20 ; à la fin, une
 feuille dit comment la partie finit : au marqueur, par l'Europe contrôlée ou par le DEFCON 1) et **Rajas of the Ganges** (une ligne
