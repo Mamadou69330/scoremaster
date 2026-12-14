@@ -90,7 +90,7 @@ export function pageComptageRajas(idPartie, { correction = false } = {}) {
       choisir(ids.find((id) => regles.valeur(detail, id) === null) ?? qui);
       return;
     }
-    if (!regles.finie(p) && !await terminerAvantLaFin('Personne n’a encore croisé ses marqueurs : le plus petit écart l’emporte.')) return;
+    if (!correction && !regles.finie(p) && !await terminerAvantLaFin('Personne n’a encore croisé ses marqueurs : le plus petit écart l’emporte.')) return;
     const egaux = regles.aDepartager(p);
     if (!egaux.length) { await finir(); return; }
     const feuille = ouvrirFeuille({
