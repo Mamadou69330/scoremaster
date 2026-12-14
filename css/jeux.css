@@ -1837,3 +1837,141 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 .jeu-sushi .le-jeton.estompe { opacity: 0.4; }
 .su-aide { margin-top: 12px; font-size: 12.5px; line-height: 1.35; }
 .su-menu-joue { margin: 0 0 8px; padding: 0 4px; font-size: 13px; line-height: 1.3; color: var(--second); }
+
+/* Étape 8, finition choisie par Yanis le 13 décembre 2026 : le marqueur à bascule.
+   Twilight Struggle (préfixe ts-) : un seul marqueur de points de victoire, USA à gauche, URSS à droite ;
+   les deux boutons de camp encadrent le pavé. Rajas of the Ganges (préfixe rj-) : pour chaque joueur, ses deux
+   marqueurs qui se rapprochent puis se croisent, et l'écart. */
+.jeu-twilight { --ts-usa: #3466CC; --ts-usa-clair: #9DBAF5; --ts-urss: #C8102E; --ts-urss-clair: #FF9AA3; }
+.ts-corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 16px 4px; display: flex; flex-direction: column; gap: 12px; }
+/* L'espace libre se partage autour de chaque bloc ; s'il manque de place, rien n'est rogné en haut. */
+.ts-corps > * { margin-top: auto; margin-bottom: auto; }
+.ts-camps { flex: none; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ts-camp { min-width: 0; height: 56px; border-radius: 14px; background: var(--surface); display: flex; align-items: center; gap: 8px; }
+.ts-camp-usa { padding: 0 28px 0 12px; box-shadow: inset 4px 0 0 var(--ts-usa); }
+.ts-camp-urss { padding: 0 12px 0 28px; box-shadow: inset -4px 0 0 var(--ts-urss); justify-content: flex-end; text-align: right; }
+.ts-qui { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ts-etiquette { font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; line-height: 14px; }
+.ts-camp-usa .ts-etiquette { color: var(--ts-usa-clair); }
+.ts-camp-urss .ts-etiquette { color: var(--ts-urss-clair); }
+.ts-nom { font-size: 16px; font-weight: 700; line-height: 20px; }
+.ts-pastille { flex: none; display: inline-flex; }
+.ts-echanger { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 22px; background: var(--fond); box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; }
+.ts-echanger:active { background: var(--filet); }
+.ts-piste { flex: none; padding: 0 6px; }
+.ts-lecture { min-height: 52px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.ts-valeur { font-family: var(--titre-jeu, var(--titre)); font-size: 46px; line-height: 1; }
+.ts-sens { font-size: 15px; font-weight: 700; color: var(--second); }
+.ts-piste[data-camp="usa"] .ts-valeur, .ts-piste[data-camp="usa"] .ts-sens { color: var(--ts-usa-clair); }
+.ts-piste[data-camp="urss"] .ts-valeur, .ts-piste[data-camp="urss"] .ts-sens { color: var(--ts-urss-clair); }
+.ts-victoire { align-self: center; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--or); color: var(--fond); display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 800; }
+.ts-victoire[hidden] { display: none; }
+.ts-rail { position: relative; height: 34px; margin: 10px 14px 0; }
+.ts-moitie { position: absolute; top: 11px; width: 50%; height: 12px; }
+.ts-moitie.usa { left: 0; border-radius: 6px 0 0 6px; background: var(--ts-usa); }
+.ts-moitie.urss { right: 0; border-radius: 0 6px 6px 0; background: var(--ts-urss); }
+.ts-cran { position: absolute; top: 8px; width: 2px; height: 18px; margin-left: -1px; border-radius: 1px; background: var(--texte); opacity: 0.5; }
+.ts-cran.zero { top: 3px; height: 28px; opacity: 0.9; }
+.ts-pion { position: absolute; top: 0; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--texte); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; transition: left 260ms cubic-bezier(0.3, 0.7, 0.3, 1); }
+.ts-etoile { width: 20px; height: 20px; fill: var(--fond); }
+.ts-graduations { position: relative; height: 18px; margin: 4px 14px 0; font-size: 11.5px; font-weight: 700; line-height: 18px; color: var(--second); }
+.ts-graduations span { position: absolute; transform: translateX(-50%); }
+.ts-bouts { margin-top: 2px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; }
+.ts-bouts .usa { color: var(--ts-usa-clair); }
+.ts-bouts .urss { color: var(--ts-urss-clair); }
+.ts-coups { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.ts-coups::-webkit-scrollbar { display: none; }
+.ts-coup { flex: none; height: 26px; padding: 0 9px; border-radius: 13px; background: var(--surface); display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700; }
+.ts-coup.usa { color: var(--ts-usa-clair); }
+.ts-coup.urss { color: var(--ts-urss-clair); }
+.ts-aucun { height: 26px; display: inline-flex; align-items: center; font-size: 12.5px; color: var(--second); }
+.ts-pave { grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr); }
+.ts-pave .ts-pour { grid-row: 1 / span 4; height: auto; flex-direction: column; gap: 6px; color: #FFFFFF; }
+.ts-pave .ts-pour-usa { grid-column: 1; background: var(--ts-usa); }
+.ts-pave .ts-pour-urss { grid-column: 5; background: var(--ts-urss); }
+.ts-pave .ts-pour:active { background: var(--ts-usa); filter: brightness(1.2); }
+.ts-pave .ts-pour-urss:active { background: var(--ts-urss); }
+.ts-fleche { font-size: 22px; line-height: 1; }
+.ts-pour-nom { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+.ts-plus { min-height: 24px; font-size: 22px; }
+.ts-ecran { border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; }
+.ts-saisie { font-family: var(--titre); font-size: 26px; font-weight: 700; line-height: 1; }
+.ts-saisie:empty::before { content: 'points'; font-family: var(--texte-police); font-size: 12.5px; font-weight: 600; color: var(--second); }
+.detail-ts .ts-piste { padding: 6px 0 0; }
+.ts-issue { margin: 0; text-align: center; font-size: 15px; line-height: 1.35; font-weight: 700; }
+
+.jeu-rajas { --rj-gloire: #F2C230; --rj-argent: #E9E4D8; --rj-encre: #501E10; }
+.rj-corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 16px 6px; display: flex; flex-direction: column; gap: 8px; }
+.rj-regle { flex: none; margin: 0; text-align: center; font-size: 13px; line-height: 18px; color: var(--second); }
+.rj-lignes { display: flex; flex-direction: column; gap: 6px; }
+.rj-ligne { position: relative; flex: none; width: 100%; min-height: 56px; padding: 6px 10px 6px 14px; border-radius: 14px; background: var(--surface); display: flex; align-items: center; gap: 8px; text-align: left; overflow: hidden; }
+.rj-ligne[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--texte); }
+.rj-lisere { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+.rj-qui { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rj-nom { font-size: 15.5px; font-weight: 700; }
+.rj-etat { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--second); }
+.rj-ligne.croises .rj-etat, .rj-ligne.croises .rj-valeur { color: var(--or); }
+.rj-dessin { flex: none; display: inline-flex; }
+.rj-bascule { display: block; width: 96px; height: 23px; overflow: visible; }
+.rj-bascule.petit { width: 84px; height: 20px; }
+.rj-rail { fill: none; stroke: var(--filet); stroke-width: 3; stroke-linecap: round; }
+.rj-milieu { stroke: var(--second); stroke-width: 2; stroke-linecap: round; }
+.rj-gloire { fill: var(--rj-gloire); }
+.rj-gloire-etoile { fill: var(--rj-encre); }
+.rj-argent { fill: var(--rj-argent); }
+.rj-argent-creux { fill: none; stroke: var(--rj-encre); stroke-width: 1.6; }
+.rj-bascule.attente g { opacity: 0.35; }
+.rj-valeur { flex: none; min-width: 40px; text-align: right; font-family: var(--titre-jeu, var(--titre)); font-size: 24px; font-weight: 700; line-height: 1; }
+.rj-choix { flex: none; padding: 6px 16px 0; display: flex; flex-direction: column; gap: 6px; }
+.rj-legende { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+.rj-note { flex: none; font-size: 12.5px; font-weight: 600; color: var(--second); }
+.rj-deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rj-sens { height: 44px; padding: 0 8px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; font-weight: 700; }
+.rj-sens[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.rj-pave.eteint button { opacity: 0.4; }
+.rj-ecran { border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1; }
+.rj-saisie { min-height: 24px; font-family: var(--titre); font-size: 24px; font-weight: 700; }
+.rj-unite { font-size: 11px; font-weight: 600; color: var(--second); }
+.rj-pied { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 360px) { .rj-bascule { width: 70px; height: 17px; } .rj-valeur { min-width: 34px; font-size: 22px; } }
+
+/* Grands écrans : la piste et les lignes prennent de l'ampleur. */
+@media (min-height: 780px) {
+  .rj-ligne { min-height: 68px; }
+  .rj-bascule { width: 116px; height: 28px; }
+  .rj-valeur { font-size: 28px; }
+  .ts-camp { height: 60px; }
+  .ts-lecture { min-height: 66px; }
+  .ts-valeur { font-size: 60px; }
+  .ts-sens { font-size: 17px; }
+  .ts-rail { height: 42px; }
+  .ts-moitie { top: 14px; height: 14px; }
+  .ts-cran { top: 10px; height: 22px; }
+  .ts-cran.zero { top: 4px; height: 34px; }
+  .ts-pion { width: 42px; height: 42px; margin-left: -21px; }
+  .ts-etoile { width: 24px; height: 24px; }
+}
+/* Petits écrans : on resserre ; la piste et le pavé restent entiers, les coups de Twilight Struggle se lisent au détail. */
+@media (max-height: 700px) {
+  .ts-camp { height: 46px; }
+  .ts-lecture { min-height: 40px; }
+  .ts-valeur { font-size: 36px; }
+  .ts-pave button, .ts-ecran { height: 44px; }
+  .rj-regle { display: none; }
+  .rj-ligne { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }
+  .rj-sens { height: 40px; }
+  .rj-pave button, .rj-ecran { height: 44px; }
+}
+@media (max-height: 600px) {
+  .ts-corps { gap: 8px; }
+  .ts-camp { height: 40px; }
+  .ts-camp .pastille { display: none; }
+  .ts-rail { height: 30px; margin-top: 4px; }
+  .ts-pion { width: 30px; height: 30px; margin-left: -15px; }
+  .ts-moitie { top: 9px; }
+  .ts-cran { top: 6px; }
+  .ts-cran.zero { top: 2px; height: 26px; }
+  .ts-bouts, .ts-coups { display: none; }
+  .ts-pave button, .ts-ecran { height: 40px; }
+  .rj-pave button, .rj-ecran { height: 40px; }
+}

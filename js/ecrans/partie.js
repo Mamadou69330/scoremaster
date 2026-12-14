@@ -41,6 +41,8 @@ import { pageComptageSushiGo, detailSushiGo, pageComptageSushiGoParty, detailSus
 import { pageComptageBelote, detailBelote } from './belote-coinche.js';
 import { pageComptageBridge, detailBridge } from './bridge.js';
 import { pageComptageTarot, detailTarot } from './tarot.js';
+import { pageComptageTwilight, detailTwilight } from './twilight-struggle.js';
+import { pageComptageRajas, detailRajas } from './rajas-of-the-ganges.js';
 import { ECRANS_GABARITS } from './gabarits.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
@@ -80,6 +82,8 @@ const SUR_MESURE = {
   'belote-coinche': { comptage: pageComptageBelote, detail: detailBelote },
   bridge: { comptage: pageComptageBridge, detail: detailBridge },
   tarot: { comptage: pageComptageTarot, detail: detailTarot },
+  'twilight-struggle': { comptage: pageComptageTwilight, detail: detailTwilight },
+  'rajas-of-the-ganges': { comptage: pageComptageRajas, detail: detailRajas },
 };
 
 const partieAbsente = (id) => ({

@@ -1,6 +1,7 @@
 # Vérification des finitions de l'étape 8, jouée par Claude dans un navigateur à la taille d'un iPhone :
 # geste « retour » (glisser du bord gauche), fête arrêtée quand on ouvre le détail, numéro de manche lisible
-# dans une police de titre, onglets de Château Combo à cinq joueurs, valeurs vides écrites sans tiret long.
+# dans une police de titre, onglets de Château Combo à cinq joueurs, valeurs vides écrites sans tiret long ;
+# marqueur à bascule de Twilight Struggle et de Rajas of the Ganges (arguments : twilight, rajas).
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys, pathlib, importlib.util
 sys.dont_write_bytecode = True
@@ -9,6 +10,7 @@ from playwright.sync_api import sync_playwright
 _spec = importlib.util.spec_from_file_location('lot_e', pathlib.Path(__file__).with_name('lot-e.py'))
 e = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(e)
 lancer, cap, joueurs, ouvrir_jeu, table, nouvelle_partie, message, bouton, accueil, erreurs = e.lancer, e.cap, e.joueurs, e.ouvrir_jeu, e.table, e.nouvelle_partie, e.message, e.bouton, e.accueil, e.erreurs
+taper, tient, insets, fete_puis_fin, scores_fin, recharger, confirmer = e.taper, e.tient, e.insets, e.fete_puis_fin, e.scores_fin, e.recharger, e.confirmer
 
 GLISSER = """async ([x0, y0, x1, y1, lacher]) => {
   const cible = document.elementFromPoint(Math.max(1, x0), y0) ?? document.body;
@@ -100,7 +102,170 @@ def petits_defauts(p):
     assert longs is False
     nav.close()
 
-JEUX = {'geste': geste_retour, 'defauts': petits_defauts}
+def pion(page):
+    return page.evaluate("(() => { const v = document.querySelector('.ts-valeur'); return { valeur: v.textContent, sens: document.querySelector('.ts-sens').textContent, gauche: parseFloat(document.querySelector('.ts-pion').style.left) }; })()")
+
+def coups(page):
+    return page.locator('.ts-coup').all_inner_texts()
+
+def jouer_ts(page, n, camp):
+    taper(page, n); assert page.locator('.ts-saisie').inner_text() == str(n)
+    page.locator(f'.ts-pour-{camp}').click(); page.wait_for_timeout(120)
+
+def twilight(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, ['Camille', 'Hugo', 'Inès'])
+    # Trois joueurs : refusé.
+    ouvrir_jeu(page, 'twilight struggle'); bouton(page, 'Nouvelle partie').click(); page.wait_for_selector('.lancement')
+    table(page, ['Camille', 'Hugo', 'Inès']); bouton(page, 'Commencer la partie').click(); message(page, 'Twilight Struggle se joue à 2 joueurs.')
+    accueil(page)
+    nouvelle_partie(page, 'twilight struggle', ['Camille', 'Hugo'], '.jeu-twilight')
+    assert page.locator('.ts-camp-usa .ts-nom').inner_text() == 'Camille' and page.locator('.ts-camp-urss .ts-nom').inner_text() == 'Hugo'
+    assert pion(page) == {'valeur': '0', 'sens': 'Égalité', 'gauche': 50}
+    assert page.locator('.lb-annuler').get_attribute('class').find('en-attente') >= 0, 'rien à annuler au départ'
+    # Sans nombre tapé, un camp ne marque rien.
+    page.locator('.ts-pour-usa').click(); message(page, 'Tape d’abord le nombre de points')
+    jouer_ts(page, 3, 'urss')
+    assert pion(page) == {'valeur': '3', 'sens': 'vers l’URSS', 'gauche': 50 + 3 * 2.5}, pion(page)
+    assert page.locator('.ts-saisie').inner_text() == '', 'la saisie se vide après le coup'
+    jouer_ts(page, 5, 'usa')
+    assert pion(page) == {'valeur': '2', 'sens': 'vers les USA', 'gauche': 50 - 2 * 2.5}
+    assert coups(page) == ['URSS +3', 'USA +5'], coups(page)
+    cap(page, 'fin-10-twilight')
+    # Échanger les camps : les noms changent de côté, le marqueur reste.
+    bouton(page, 'Échanger les camps').click(); message(page, 'Hugo tient maintenant les USA')
+    assert page.locator('.ts-camp-usa .ts-nom').inner_text() == 'Hugo' and pion(page)['valeur'] == '2'
+    bouton(page, 'Échanger les camps').click()
+    assert page.locator('.ts-camp-usa .ts-nom').inner_text() == 'Camille'
+    # Annuler retire le dernier coup, même après un rechargement.
+    page.locator('.lb-annuler').click(); page.wait_for_timeout(120)
+    assert pion(page)['valeur'] == '3' and coups(page) == ['URSS +3']
+    recharger(page, 'twilight struggle', '.jeu-twilight')
+    assert pion(page) == {'valeur': '3', 'sens': 'vers l’URSS', 'gauche': 57.5} and coups(page) == ['URSS +3']
+    assert page.locator('.ts-camp-usa .ts-nom').inner_text() == 'Camille'
+    # Fin : la feuille propose le marqueur, l'Europe et le DEFCON ; « Annuler » la referme sans rien changer.
+    bouton(page, 'Terminer la partie').click(); page.wait_for_selector('.feuille')
+    actions = page.locator('.feuille .action .texte').all_inner_texts()
+    assert len(actions) == 5 and 'Hugo gagne' in actions[0], actions
+    cap(page, 'fin-11-twilight-fin')
+    page.locator('.feuille').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.voile', state='detached')
+    assert page.locator('.jeu-twilight').count() == 1
+    # Le DEFCON 1 tombé du fait de l'URSS : Camille (USA) gagne, malgré le marqueur.
+    bouton(page, 'Terminer la partie').click()
+    page.locator('.feuille .action', has_text='DEFCON 1 par l’URSS').click()
+    fete_puis_fin(page, 'artifice')
+    r = scores_fin(page)
+    assert r['scores'] == {'p1': -3, 'p2': 3} and r['vainqueurs'] == ['p1'] and r['detail']['fin'] == {'type': 'defcon', 'camp': 'urss'}, r
+    assert page.locator('.fin-tete h1').inner_text() == 'Camille gagne'
+    bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-ts')
+    texte = page.locator('.detail-ts').inner_text()
+    assert 'DEFCON' in texte and 'Camille' in texte and 'URSS +3' in texte, texte
+    cap(page, 'fin-12-twilight-detail')
+    # Correction : fin au marqueur, c'est Hugo (URSS) qui gagne.
+    page.locator('.entete-jeu .bouton-icone').first.click(); page.wait_for_selector('.ecran-fin')
+    bouton(page, 'Corriger').click(); page.wait_for_selector('.jeu-twilight')
+    bouton(page, 'Enregistrer la correction').click()
+    page.locator('.feuille .action', has_text='Fin au marqueur').click(); message(page, 'Correction enregistrée')
+    r = scores_fin(page)
+    assert r['vainqueurs'] == ['p2'] and r['detail']['fin'] == {'type': 'marqueur'}, r
+    accueil(page)
+    # Vingt points : victoire immédiate, plus aucun coup, « Terminer » sans feuille.
+    nouvelle_partie(page, 'twilight struggle', ['Camille', 'Hugo'], '.jeu-twilight')
+    jouer_ts(page, 15, 'usa'); jouer_ts(page, 9, 'usa'); message(page, '20 points : les USA gagnent')
+    assert pion(page) == {'valeur': '20', 'sens': 'vers les USA', 'gauche': 0}
+    assert 'en-attente' not in page.locator('.barre-action .bouton-plein').get_attribute('class')
+    jouer_ts(page, 1, 'urss'); message(page, 'La partie est finie')
+    assert coups(page) == ['USA +15', 'USA +9']
+    bouton(page, 'Terminer la partie').click()
+    fete_puis_fin(page, 'artifice')
+    assert scores_fin(page)['scores'] == {'p1': 20, 'p2': -20}
+    accueil(page)
+    # Petit écran avec encoche : tout tient, rien ne déborde, aucun tiret long.
+    nav.close()
+    nav, ctx, page = lancer(p, 320, 568)
+    insets(page)
+    joueurs(page, ['Camille', 'Maximilien'])
+    nouvelle_partie(page, 'twilight struggle', ['Camille', 'Maximilien'], '.jeu-twilight')
+    for n, camp in [(2, 'urss'), (4, 'usa'), (1, 'urss'), (3, 'urss'), (6, 'usa'), (2, 'usa'), (7, 'urss')]: jouer_ts(page, n, camp)
+    tient(page, 320, 568, ['.ts-piste', '.ts-pour-usa', '.ts-pour-urss', '.pave', '.barre-action'])
+    assert page.evaluate("/[\\u2014\\u2013]/.test(document.body.innerText)") is False
+    cap(page, 'fin-13-twilight-petit')
+    nav.close()
+
+def ligne_rj(page, nom):
+    return page.locator('.rj-ligne', has_text=nom)
+
+def saisir_rj(page, nom, croise, ecart):
+    ligne_rj(page, nom).click()
+    bouton(page, 'Croisés' if croise else 'Pas encore croisés').click()
+    taper(page, ecart)
+
+def rajas(p):
+    nav, ctx, page = lancer(p)
+    noms = ['Camille', 'Hugo', 'Inès']
+    joueurs(page, noms + ['Yanis', 'Lou'])
+    nouvelle_partie(page, 'rajas', noms, '.jeu-rajas')
+    assert page.locator('.rj-ligne').count() == 3
+    assert ligne_rj(page, 'Camille').get_attribute('aria-pressed') == 'true', 'le premier joueur est choisi'
+    # Sans dire « croisés » ou non, les chiffres ne s'écrivent pas.
+    taper(page, 4); message(page, 'Dis d’abord si les marqueurs de Camille se sont croisés')
+    bouton(page, 'Croisés').click(); taper(page, 2)
+    assert page.locator('.rj-saisie').inner_text() == '2'
+    assert 'Croisés de 2' in ligne_rj(page, 'Camille').inner_text()
+    bouton(page, 'Suivant').click()
+    assert ligne_rj(page, 'Hugo').get_attribute('aria-pressed') == 'true'
+    bouton(page, 'Pas encore croisés').click(); taper(page, 5)
+    assert 'À 5 de se croiser' in ligne_rj(page, 'Hugo').inner_text()
+    # Il manque Inès : on ne termine pas, et Inès est choisie.
+    bouton(page, 'Terminer la partie').click(); message(page, 'Il manque l’écart d’Inès.')
+    assert ligne_rj(page, 'Inès').get_attribute('aria-pressed') == 'true'
+    bouton(page, 'Croisés').click(); taper(page, 4)
+    cap(page, 'fin-14-rajas')
+    recharger(page, 'rajas', '.jeu-rajas')
+    assert 'Croisés de 4' in ligne_rj(page, 'Inès').inner_text() and 'À 5 de se croiser' in ligne_rj(page, 'Hugo').inner_text()
+    bouton(page, 'Terminer la partie').click()
+    fete_puis_fin(page, 'liesse')
+    r = scores_fin(page)
+    assert r['scores'] == {'p1': 2, 'p2': -5, 'p3': 4} and r['vainqueurs'] == ['p3'] and r['rangs'] == {'p3': 1, 'p1': 2, 'p2': 3}, r
+    # Correction : Camille à 4 aussi, égalité en tête ; l'app demande qui a croisé le premier.
+    bouton(page, 'Corriger').click(); page.wait_for_selector('.jeu-rajas')
+    ligne_rj(page, 'Camille').click()
+    for _ in range(3): page.keyboard.press('Backspace')
+    taper(page, 4)
+    bouton(page, 'Enregistrer la correction').click(); page.wait_for_selector('.feuille')
+    assert page.locator('.feuille h2').inner_text() == 'Qui a croisé en premier ?'
+    cap(page, 'fin-15-rajas-premier')
+    page.locator('.feuille .action', has_text='Camille').click(); message(page, 'Correction enregistrée')
+    r = scores_fin(page)
+    assert r['vainqueurs'] == ['p1'] and r['detail']['premier'] == 'p1' and r['rangs'] == {'p1': 1, 'p3': 2, 'p2': 3}, r
+    bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-rj')
+    texte = page.locator('.detail-rj').inner_text()
+    assert 'Camille a croisé en premier' in texte and 'Pas encore croisés' in texte, texte
+    accueil(page)
+    # Pas encore croisés à 0 : refusé. Personne n'a croisé : on demande avant de terminer.
+    nouvelle_partie(page, 'rajas', ['Camille', 'Hugo'], '.jeu-rajas')
+    bouton(page, 'Pas encore croisés').click(); taper(page, 0)
+    bouton(page, 'Suivant').click(); bouton(page, 'Pas encore croisés').click(); taper(page, 3)
+    bouton(page, 'Terminer la partie').click(); message(page, 'Marqueurs de Camille pas encore croisés : l’écart est d’au moins 1.')
+    ligne_rj(page, 'Camille').click(); page.keyboard.press('Backspace'); taper(page, 1)
+    bouton(page, 'Terminer la partie').click(); page.wait_for_selector('.fenetre')
+    assert 'avant la fin' in page.locator('.fenetre h2').inner_text()
+    confirmer(page, 'Annuler')
+    assert page.locator('.jeu-rajas').count() == 1
+    nav.close()
+    # Petit écran, quatre joueurs, encoche simulée : tout tient.
+    nav, ctx, page = lancer(p, 320, 568)
+    insets(page)
+    quatre = ['Camille', 'Maximilien', 'Inès', 'Hugo']
+    joueurs(page, quatre)
+    nouvelle_partie(page, 'rajas', quatre, '.jeu-rajas')
+    for i, nom in enumerate(quatre): saisir_rj(page, nom, i % 2 == 0, 3 + i)
+    tient(page, 320, 568, ['.rj-choix', '.pave', '.barre-action'])
+    assert page.evaluate("/[\\u2014\\u2013]/.test(document.body.innerText)") is False
+    cap(page, 'fin-16-rajas-petit')
+    nav.close()
+
+JEUX = {'geste': geste_retour, 'defauts': petits_defauts, 'twilight': twilight, 'rajas': rajas}
 
 if __name__ == '__main__':
     choix = sys.argv[1:] or list(JEUX)
