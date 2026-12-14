@@ -10,7 +10,7 @@ const RACINE = new URL('..', import.meta.url).pathname;
 const LONGS = new RegExp(`[${String.fromCharCode(0x2014, 0x2013)}]`);
 const TEXTES = new Set(['.js', '.css', '.html', '.json', '.md', '.py', '.txt']);
 const DOSSIERS = ['js', 'css', 'donnees', 'atelier', 'tests', 'verif', 'sons'];
-const FICHIERS = ['index.html', 'planche.html', 'sw.js', 'manifest.json', 'LISEZ-MOI.md', 'package.json'];
+const FICHIERS = ['index.html', 'sw.js', 'manifest.json', 'LISEZ-MOI.md', 'package.json'];
 
 function fichiersDe(dossier) {
   return readdirSync(dossier).flatMap((nom) => {

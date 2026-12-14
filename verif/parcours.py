@@ -299,8 +299,17 @@ def principal():
       with page.expect_file_chooser() as fc:
           page.locator('.feuille .action', has_text='Changer l’image').click()
       fc.value.set_files('/home/claude/scoremaster/img/icone-512.png')
+      # depuis l'étape 8, la photo se cadre à la main avant d'être gardée
+      page.wait_for_selector('.cadrage .cadrage-toile')
+      page.get_by_role('button', name='Utiliser la photo').click()
       page.wait_for_selector('.tuile[data-id="gloom"] .visuel img')
       cap(page, '40-accueil-image')
+      # le visuel d'origine se rétablit
+      page.locator('.tuile[data-id="gloom"]').first.click(button='right')
+      page.locator('.feuille .action', has_text='Revenir à l’illustration').click()
+      page.wait_for_selector('.voile', state='detached')
+      page.wait_for_selector('.tuile[data-id="gloom"] .visuel svg')
+      assert page.locator('.tuile[data-id="gloom"] .visuel img').count() == 0, 'illustration rétablie'
       page.locator('.tuile[data-id="gloom"]').first.click(button='right')
       page.locator('.feuille .action', has_text='Historique du jeu').click()
       page.wait_for_selector('#vue-historique:not([hidden])')
