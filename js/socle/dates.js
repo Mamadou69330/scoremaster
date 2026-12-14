@@ -52,3 +52,12 @@ export function depuis(iso) {
   const d = new Date(iso);
   return `${MOIS[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+// Version d'une livraison (« scoremaster-2026-12-14-1 », celle de sw.js) en toutes lettres : « version du 14 décembre 2026 » ;
+// le numéro ne s'écrit qu'à partir de la deuxième livraison du jour.
+export function versionLisible(version) {
+  const m = /(\d{4})-(\d{2})-(\d{2})-(\d+)$/.exec(String(version));
+  if (!m) return String(version);
+  const [, annee, mois, jour, numero] = m.map(Number);
+  return `version du ${jour === 1 ? '1er' : jour} ${MOIS[mois - 1]} ${annee}${numero > 1 ? `, n° ${numero}` : ''}`;
+}

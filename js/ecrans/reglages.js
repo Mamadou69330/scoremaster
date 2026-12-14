@@ -3,13 +3,14 @@ import { app } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, ouvrirFeuille, dire, pluriel } from '../ui.js';
 import { lireSauvegarde, rappelSauvegarde } from '../socle/sauvegarde.js';
-import { jourCourt } from '../socle/dates.js';
+import { jourCourt, versionLisible } from '../socle/dates.js';
 import { choisirFichier } from '../socle/photo.js';
 import { filtrerParties } from '../socle/statistiques.js';
 import { jouer } from '../socle/sons.js';
 import { couperSonPrevu } from './outils.js';
 
-export const VERSION = 'Étape 5 : Skyjo et Château Combo · 9 décembre 2026';
+// La version de la livraison : la même que VERSION dans sw.js, à changer avec elle (tests/dates.test.js le vérifie).
+export const VERSION = 'scoremaster-2026-12-13-1';
 
 export const sauvegardeEnRetard = () => rappelSauvegarde({ derniereSauvegarde: app.depot.reglages().derniereSauvegarde, premiereDonnee: app.depot.premiereDonnee() });
 
@@ -110,6 +111,6 @@ export function rendreOngletReglages() {
       ligne('Contenu', `${pluriel(depot.joueurs().length, 'joueur')} · ${pluriel(parties, 'partie')} · 300 jeux au catalogue`),
       ligne('Disponible hors ligne', horsLigne),
       app.horsLigne.verifier && h('button', { class: 'bouton-contour large', type: 'button', onclick: app.horsLigne.verifier }, 'Chercher une mise à jour')),
-    h('p', { class: 'version' }, `ScoreMaster · ${VERSION}`),
+    h('p', { class: 'version' }, `ScoreMaster · ${versionLisible(VERSION)}`),
   ];
 }

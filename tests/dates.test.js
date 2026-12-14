@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { jourCourt, moisAnnee, cleMois, ilYA, duree, depuis } from '../js/socle/dates.js';
+import { jourCourt, moisAnnee, cleMois, ilYA, duree, depuis, versionLisible } from '../js/socle/dates.js';
 import { contraste, themeProvisoire, COULEURS_JOUEURS } from '../js/socle/theme.js';
 
 const d = (a, m, j, h = 12, min = 0) => new Date(a, m - 1, j, h, min).toISOString();
@@ -74,4 +74,18 @@ test('chaque couleur de joueur porte une initiale bleu nuit lisible', () => {
   assert.ok(COULEURS_JOUEURS.length >= 10);
   assert.equal(new Set(COULEURS_JOUEURS).size, COULEURS_JOUEURS.length);
   for (const c of COULEURS_JOUEURS) assert.ok(contraste(c, '#0B1F45') >= 4.5, c);
+});
+
+// Étape 8 : les réglages affichaient encore « Étape 5 … 9 décembre 2026 ». La version affichée se lit désormais
+// dans celle du service worker, la seule qu'on change à chaque livraison.
+test('la version d’une livraison s’écrit en toutes lettres', () => {
+  assert.equal(versionLisible('scoremaster-2026-12-14-1'), 'version du 14 décembre 2026');
+  assert.equal(versionLisible('scoremaster-2026-12-01-3'), 'version du 1er décembre 2026, n° 3');
+  assert.equal(versionLisible('n’importe quoi'), 'n’importe quoi');
+});
+
+test('la version affichée dans les réglages est celle du service worker', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8').match(/const VERSION = '([^']+)';/)[1];
+  const reglages = readFileSync(new URL('../js/ecrans/reglages.js', import.meta.url), 'utf8').match(/export const VERSION = '([^']+)';/)[1];
+  assert.equal(reglages, sw);
 });
