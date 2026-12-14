@@ -1,7 +1,8 @@
 # Vérification des finitions de l'étape 8, jouée par Claude dans un navigateur à la taille d'un iPhone :
 # geste « retour » (glisser du bord gauche), fête arrêtée quand on ouvre le détail, numéro de manche lisible
 # dans une police de titre, onglets de Château Combo à cinq joueurs, valeurs vides écrites sans tiret long ;
-# marqueur à bascule de Twilight Struggle et de Rajas of the Ganges (arguments : twilight, rajas).
+# marqueur à bascule de Twilight Struggle et de Rajas of the Ganges (arguments : twilight, rajas) ;
+# photo cadrée à la main, d'un joueur et d'une boîte de jeu (argument : photo).
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys, pathlib, importlib.util
 sys.dont_write_bytecode = True
@@ -265,7 +266,112 @@ def rajas(p):
     cap(page, 'fin-16-rajas-petit')
     nav.close()
 
-JEUX = {'geste': geste_retour, 'defauts': petits_defauts, 'twilight': twilight, 'rajas': rajas}
+BANDES = '/home/claude/verif/bandes.png'
+
+def bandes():
+    """Une photo en largeur, 600 x 300, en trois bandes : rouge, verte, bleue (le centre est vert)."""
+    from PIL import Image
+    image = Image.new('RGB', (600, 300))
+    for x in range(600):
+        for y in range(300): image.putpixel((x, y), [(220, 30, 30), (30, 170, 60), (30, 60, 220)][x // 200])
+    image.save(BANDES)
+
+CENTRE = """async (url) => {
+  const img = new Image(); img.src = url; await img.decode();
+  const t = document.createElement('canvas'); t.width = img.width; t.height = img.height;
+  const c = t.getContext('2d'); c.drawImage(img, 0, 0);
+  const [r, v, b] = c.getImageData(img.width >> 1, img.height >> 1, 1, 1).data;
+  return { cote: img.width, teinte: r > v && r > b ? 'rouge' : v > r && v > b ? 'vert' : 'bleu' };
+}"""
+
+def photo_de(page, nom):
+    url = page.evaluate(f"import('./js/contexte.js').then((m) => m.app.depot.joueurs().find((j) => j.nom === '{nom}')?.photo ?? null)")
+    return page.evaluate(CENTRE, url) if url else None
+
+def choisir_photo(page, libelle='Choisir une photo'):
+    with page.expect_file_chooser() as choix: bouton(page, libelle, exact=False).first.click()
+    choix.value.set_files(BANDES)
+    page.wait_for_selector('.cadrage .cadrage-toile')
+
+def glisser_souris(page, dx, dy):
+    b = page.locator('.cadrage-toile').bounding_box()
+    x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+    page.mouse.move(x, y); page.mouse.down()
+    for i in range(1, 11): page.mouse.move(x + dx * i / 10, y + dy * i / 10)
+    page.mouse.up()
+
+def nouveau_joueur(page, nom):
+    bouton(page, 'Nouveau joueur', exact=False).first.click(); page.fill('#nom-joueur', nom)
+
+def creer(page):
+    bouton(page, 'Créer le joueur').click(); page.wait_for_selector('.voile', state='detached')
+
+PINCER = """async ([dx]) => {
+  const t = document.querySelector('.cadrage-toile'); const r = t.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const ev = (type, id, x, y) => t.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+  ev('pointerdown', 1, cx - 20, cy); ev('pointerdown', 2, cx + 20, cy);
+  for (let i = 1; i <= 8; i++) { ev('pointermove', 2, cx + 20 + dx * i / 8, cy); await new Promise((f) => setTimeout(f, 10)); }
+  ev('pointerup', 2, cx + 20 + dx, cy); ev('pointerup', 1, cx - 20, cy);
+  return document.querySelector('.cadrage-reglette').value;
+}"""
+
+def photo(p):
+    bandes()
+    nav, ctx, page = lancer(p)
+    page.click('.onglets [data-onglet="joueurs"]')
+    # Sans toucher au cadrage : le carré du centre, comme avant.
+    nouveau_joueur(page, 'Camille'); choisir_photo(page)
+    assert page.locator('.cadrage .fenetre h2').inner_text() == 'Cadrer la photo'
+    assert page.locator('.cadrage-reglette').input_value() == '1'
+    cap(page, 'fin-20-cadrage')
+    # Le geste « retour » se tait par-dessus la fenêtre.
+    assert glisser(page, 4, 400, 200, 402) == {'suivi': False, 'pret': False}
+    bouton(page, 'Utiliser la photo').click(); page.wait_for_selector('.cadrage', state='detached')
+    assert page.locator('.profil-edition .apercu img').count() == 1
+    creer(page)
+    assert photo_de(page, 'Camille') == {'cote': 256, 'teinte': 'vert'}
+    # Glisser la photo vers la gauche jusqu'au bout : on garde sa partie droite, bleue.
+    nouveau_joueur(page, 'Hugo'); choisir_photo(page)
+    glisser_souris(page, -300, 0)
+    bouton(page, 'Utiliser la photo').click(); creer(page)
+    assert photo_de(page, 'Hugo')['teinte'] == 'bleu'
+    # Zoomer à fond à la réglette, puis glisser vers la droite : un coin de la bande rouge.
+    nouveau_joueur(page, 'Inès'); choisir_photo(page)
+    page.evaluate("(() => { const r = document.querySelector('.cadrage-reglette'); r.value = '4'; r.dispatchEvent(new Event('input', { bubbles: true })); })()")
+    glisser_souris(page, 600, 0)
+    bouton(page, 'Utiliser la photo').click(); creer(page)
+    assert photo_de(page, 'Inès')['teinte'] == 'rouge'
+    # Deux doigts qui s'écartent du double : zoom double.
+    nouveau_joueur(page, 'Lou'); choisir_photo(page)
+    assert page.evaluate(PINCER, [40]) == '2'
+    # « Annuler » (et Échap) referment sans rien changer.
+    page.locator('.cadrage').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.cadrage', state='detached')
+    assert page.locator('.profil-edition .apercu img').count() == 0
+    choisir_photo(page); page.keyboard.press('Escape'); page.wait_for_selector('.cadrage', state='detached')
+    assert page.locator('.voile').count() == 1, 'la feuille du joueur reste ouverte'
+    creer(page)
+    assert photo_de(page, 'Lou') is None
+    # L'image d'une boîte, depuis l'appui long sur une tuile : un carré, 360 points.
+    page.click('.onglets [data-onglet="jeux"]'); page.fill('#recherche', 'skyjo')
+    page.locator('.tuile').first.click(button='right'); page.wait_for_selector('.voile')
+    choisir_photo(page, 'Changer l’image')
+    assert page.locator('.cadrage .fenetre h2').inner_text() == 'Cadrer l’image'
+    glisser_souris(page, 300, 0)
+    bouton(page, 'Utiliser la photo').click(); message(page, 'Image de Skyjo changée.')
+    image = page.evaluate("import('./js/contexte.js').then((m) => m.app.depot.image('skyjo'))")
+    assert page.evaluate(CENTRE, image) == {'cote': 360, 'teinte': 'rouge'}
+    nav.close()
+    # Petit écran : la fenêtre tient, la photo et les deux boutons sont entiers.
+    nav, ctx, page = lancer(p, 320, 568)
+    insets(page)
+    page.click('.onglets [data-onglet="joueurs"]')
+    nouveau_joueur(page, 'Maximilien'); choisir_photo(page)
+    tient(page, 320, 568, ['.cadrage-toile', '.cadrage .fenetre-choix'])
+    cap(page, 'fin-21-cadrage-petit')
+    nav.close()
+
+JEUX = {'geste': geste_retour, 'defauts': petits_defauts, 'twilight': twilight, 'rajas': rajas, 'photo': photo}
 
 if __name__ == '__main__':
     choix = sys.argv[1:] or list(JEUX)

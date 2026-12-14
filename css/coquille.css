@@ -262,3 +262,15 @@ button:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 .geste-retour { position: fixed; z-index: 80; left: 0; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 22px; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--texte); box-shadow: 0 0 0 1.5px var(--filet); opacity: 0; pointer-events: none; transform: translateX(calc(-48px + var(--avance, 0) * 60px)); transition: opacity 120ms; }
 .geste-retour.suivi { opacity: 1; }
 .geste-retour.pret { background: var(--plein, var(--texte)); color: var(--sur-plein, var(--fond)); box-shadow: none; }
+
+/* Cadrer une photo à la main (étape 8) : la fenêtre s'ouvre par-dessus la feuille d'un joueur ou le menu d'un jeu. */
+.cadrage .cadrage-fenetre { align-items: center; gap: 10px; }
+.cadrage-fenetre h2, .cadrage-fenetre p { align-self: stretch; }
+.cadrage-toile { display: block; border-radius: 16px; background: #000000; touch-action: none; cursor: grab; }
+.cadrage-toile:active { cursor: grabbing; }
+.cadrage-zoom { align-self: stretch; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--second); }
+.cadrage-reglette { flex: 1; min-width: 0; accent-color: var(--plein); }
+.cadrage .fenetre-choix { align-self: stretch; margin-top: 4px; }
+.cadrage .fenetre-choix button { padding: 0 8px; white-space: nowrap; }
+.cadrage .fenetre-choix .bouton-contour { flex: 0 1 40%; }
+@media (max-width: 360px) { .cadrage .fenetre-choix button { font-size: 14px; } }

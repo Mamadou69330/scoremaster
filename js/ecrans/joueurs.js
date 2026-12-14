@@ -5,7 +5,8 @@ import { h, icone, pastille, vignette, ouvrirFeuille, confirmer, dire, entetePag
 import { bilanJoueur, faceAFace, filtrerParties } from '../socle/statistiques.js';
 import { depuis } from '../socle/dates.js';
 import { COULEURS_JOUEURS } from '../socle/theme.js';
-import { photoCarree, choisirFichier } from '../socle/photo.js';
+import { choisirFichier } from '../socle/photo.js';
+import { cadrerPhoto } from '../cadrage.js';
 import { lignePartie } from './lignes.js';
 import { pageConsultation } from './partie.js';
 
@@ -151,8 +152,10 @@ export function feuilleJoueur({ joueur = null, apres = () => {} } = {}) {
   async function choisirPhoto() {
     const fichier = await choisirFichier('image/*');
     if (!fichier) return;
-    try { photo = await photoCarree(fichier, 256); peindre(); }
-    catch { dire('Cette image n’a pas pu être lue.'); }
+    try {
+      const cadree = await cadrerPhoto(fichier, { cote: 256, rond: true, titre: 'Cadrer la photo' });
+      if (cadree) { photo = cadree; peindre(); }
+    } catch { dire('Cette image n’a pas pu être lue.'); }
   }
 
   async function enregistrer() {

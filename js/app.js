@@ -9,7 +9,8 @@ import { h, dire, ouvrirFeuille, action, nomAffiche } from './ui.js';
 import { svgDeVignette } from './jeux/vignettes.js';
 import { ouvrirDepot } from './socle/depot.js';
 import { ouvrirMagasin, demanderStockageDurable, reprendreAncienStockage } from './socle/stockage.js';
-import { photoCarree, choisirFichier } from './socle/photo.js';
+import { choisirFichier } from './socle/photo.js';
+import { cadrerPhoto } from './cadrage.js';
 import { rendreOngletJoueurs } from './ecrans/joueurs.js';
 import { rendreOngletHistorique, filtrerHistorique } from './ecrans/historique.js';
 import { rendreOngletReglages, sauvegardeEnRetard } from './ecrans/reglages.js';
@@ -336,12 +337,14 @@ function ouvrirMenu(id) {
         afficher();
         dire(ajoute ? `${jeu.nom} ajouté aux favoris.` : `${jeu.nom} retiré des favoris.`);
       } }),
-      action('image', 'Changer l’image', { precision: 'Ta photo de la boîte, recadrée en carré', onclick: async () => {
+      action('image', 'Changer l’image', { precision: 'Ta photo de la boîte, cadrée en carré', onclick: async () => {
         feuille.fermer();
         const fichier = await choisirFichier('image/*');
         if (!fichier) return;
-        try { await depot.definirImage(id, await photoCarree(fichier, 360)); afficher(); dire(`Image de ${jeu.nom} changée.`); }
-        catch { dire('Cette image n’a pas pu être lue.'); }
+        try {
+          const cadree = await cadrerPhoto(fichier, { cote: 360, titre: 'Cadrer l’image' });
+          if (cadree) { await depot.definirImage(id, cadree); afficher(); dire(`Image de ${jeu.nom} changée.`); }
+        } catch { dire('Cette image n’a pas pu être lue.'); }
       } }),
       image && action('rejouer', 'Revenir à l’illustration', { onclick: async () => { feuille.fermer(); await depot.definirImage(id, null); afficher(); } }),
       action('horloge', 'Historique du jeu', { onclick: () => { feuille.fermer(); app.ouvrirHistorique({ jeu: id }); } }),

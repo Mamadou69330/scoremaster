@@ -3,7 +3,8 @@
 import { app, jeuDe } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, ouvrirFeuille, action, confirmer, dire, nomAffiche } from '../ui.js';
-import { photoCarree, choisirFichier } from '../socle/photo.js';
+import { choisirFichier } from '../socle/photo.js';
+import { cadrerPhoto } from '../cadrage.js';
 import { rappelDuJeu } from '../jeux/index.js';
 
 export function enteteJeu({ gauche, surGauche, libelleGauche, titre, menu = null }) {
@@ -69,12 +70,14 @@ export function ouvrirMenuJeu(idPartie, { terminer = null, actions = [] } = {}) 
         const ajoute = await depot.basculerFavori(jeu.id);
         dire(ajoute ? `${jeu.nom} ajouté aux favoris.` : `${jeu.nom} retiré des favoris.`);
       } }),
-      action('image', 'Changer l’image', { precision: 'Ta photo de la boîte, recadrée en carré', onclick: async () => {
+      action('image', 'Changer l’image', { precision: 'Ta photo de la boîte, cadrée en carré', onclick: async () => {
         feuille.fermer();
         const fichier = await choisirFichier('image/*');
         if (!fichier) return;
-        try { await depot.definirImage(jeu.id, await photoCarree(fichier, 360)); dire(`Image de ${jeu.nom} changée.`); }
-        catch { dire('Cette image n’a pas pu être lue.'); }
+        try {
+          const cadree = await cadrerPhoto(fichier, { cote: 360, titre: 'Cadrer l’image' });
+          if (cadree) { await depot.definirImage(jeu.id, cadree); dire(`Image de ${jeu.nom} changée.`); }
+        } catch { dire('Cette image n’a pas pu être lue.'); }
       } }),
       image && action('rejouer', 'Revenir à l’illustration', { onclick: async () => { feuille.fermer(); await depot.definirImage(jeu.id, null); dire('Illustration rétablie.'); } }),
       partie.etat === 'en-cours' && abandonner,
