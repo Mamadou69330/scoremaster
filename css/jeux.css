@@ -363,6 +363,20 @@
 .g-detail .g-rangs { overflow: visible; }
 .g-detail .g-case { height: 36px; font-size: 17px; }
 .g-detail .g-totaux { margin-top: 4px; }
+/* Très petit écran (568 points de haut, iPhone SE de première génération) : pavé, cases et tête resserrés, pour garder
+   plusieurs lignes du tableau au-dessus du pavé (étape 8 ; avant, une ligne et demie seulement à quatre catégories). */
+@media (max-height: 620px) {
+  .jeu-gabarit .pave { gap: 5px; padding: 4px 16px; }
+  .jeu-gabarit .pave button { height: 38px; font-size: 21px; }
+  .jeu-gabarit .sous-titre-jeu { padding-top: 2px; padding-bottom: 2px; }
+  .jeu-gabarit .sous-titre-jeu .titre-jeu { font-size: 18px; line-height: 22px; }
+  .g-tete { padding-bottom: 4px; }
+  .g-tete .pastille, .g-tete .pastilles { display: none; }
+  .g-rangs { gap: 4px; }
+  .g-case { height: 36px; }
+  .g-totaux { padding-top: 4px; }
+  .jeu-gabarit .barre-action .grand { height: 46px; }
+}
 
 /* Précision de droite du sous-titre quand elle se modifie (seuil) ou ramène à l'écran précédent. */
 .g-modifiable { min-height: 44px; margin: -10px 0; display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; font-size: 14px; font-weight: 500; color: var(--second); }
