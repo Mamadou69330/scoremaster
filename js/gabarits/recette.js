@@ -1,0 +1,106 @@
+// Écran calculé (extension du catalogue, étape 10) : la recette d'une ligne du bloc de score.
+// On saisit ce qu'on compte sur la table (sbires, pièces, cartes d'une couleur...), l'app applique le barème de la règle.
+// La ligne est celle du gabarit « categories » : { id, nom, moins?, calcul? }. Sans `calcul`, la valeur saisie est
+// le nombre de points, comme avant. La recette est copiée dans la partie au lancement (detail.regle.lignes) :
+// une partie se relit toujours avec la recette du jour où elle a été jouée. Logique pure, testée dans tests/recette.test.js.
+//
+// Recettes (`calcul.type`) :
+// - `fois` : nombre × `valeur` (5 points par sbire) ;
+// - `par` : `valeur` (1 par défaut) par paquet complet de `taille` (1 point par 3 pièces) ;
+// - `bareme` : `points[n]` (série de n cartes), au-delà le dernier, ou + `audela` par unité en plus ;
+// - `case` : on saisit 1 (oui) ou 0 (non), 1 vaut `valeur` (prime de la plus longue route) ;
+// - `majorite` : primes `points` par rang entre les joueurs, au plus grand nombre (`ordre: 'bas'` : au plus petit) ;
+//   à égalité, `egalite` : `partage` (par défaut : les primes couvertes sont partagées, arrondi au plancher),
+//   `plein` (chacun prend la prime du rang), `aucun` (personne ne prend la prime disputée). Qui n'a rien
+//   (0, au plus grand nombre) ne prend rien.
+// Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
+// Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
+const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
+
+export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite'];
+const EGALITES = ['partage', 'plein', 'aucun'];
+
+const borner = (pts, c) => {
+  let p = pts;
+  if (saisi(c.max)) p = Math.min(p, c.max);
+  if (saisi(c.min)) p = Math.max(p, c.min);
+  return p;
+};
+const signe = (ligne, pts) => (ligne.moins ? (pts === 0 ? 0 : -pts) : pts);
+
+function majorite(c, valeurs, id, ids) {
+  const bas = c.ordre === 'bas';
+  const tenants = ids
+    .map((i) => ({ i, v: valeurs?.[i] }))
+    .filter(({ v }) => saisi(v) && (bas || v > 0))
+    .sort((x, y) => (bas ? x.v - y.v : y.v - x.v));
+  const points = c.points ?? [];
+  let rang = 0;
+  for (let k = 0; k < tenants.length;) {
+    const groupe = tenants.filter((t) => t.v === tenants[k].v);
+    if (groupe.some((t) => t.i === id)) {
+      const n = groupe.length;
+      if (c.egalite === 'plein') return points[rang] ?? 0;
+      if (c.egalite === 'aucun') return n > 1 ? 0 : points[rang] ?? 0;
+      const somme = points.slice(rang, rang + n).reduce((s, p) => s + p, 0);
+      return Math.floor(somme / n);
+    }
+    rang += groupe.length;
+    k += groupe.length;
+  }
+  return 0;
+}
+
+// Points d'une ligne pour un participant. valeurs : { idLigne: { idParticipant: nombre } } ; ids : toute la tablée
+// (une majorité compare les joueurs entre eux). Rend undefined si rien n'est saisi pour ce participant.
+export function pointsLigne(ligne, valeurs, id, ids) {
+  const v = valeurs?.[ligne.id]?.[id];
+  if (!saisi(v)) return undefined;
+  const c = ligne.calcul;
+  if (!c) return signe(ligne, v);
+  let pts;
+  switch (c.type) {
+    case 'fois': pts = v * c.valeur; break;
+    case 'par': pts = Math.floor(v / c.taille) * (c.valeur ?? 1); break;
+    case 'bareme': {
+      const der = c.points.length - 1;
+      pts = c.points[Math.max(0, Math.min(v, der))] + (saisi(c.audela) && v > der ? (v - der) * c.audela : 0);
+      break;
+    }
+    case 'case': pts = v ? c.valeur : 0; break;
+    case 'majorite': pts = majorite(c, valeurs[ligne.id], id, ids); break;
+    default: pts = v;
+  }
+  return signe(ligne, borner(pts, c));
+}
+
+// Points de chaque ligne pour chaque participant : { idLigne: { idParticipant: points } } (absent si rien saisi).
+export function pointsParLigne(lignes, valeurs, ids) {
+  return Object.fromEntries((lignes ?? []).map((l) => [l.id, Object.fromEntries(ids
+    .map((id) => [id, pointsLigne(l, valeurs, id, ids)])
+    .filter(([, p]) => p !== undefined))]));
+}
+
+export function controleCalcul(c) {
+  if (!RECETTES.includes(c?.type)) return [`recette inconnue : ${c?.type}`];
+  const soucis = [];
+  if ((c.type === 'fois' || c.type === 'case') && !saisi(c.valeur)) soucis.push(`recette « ${c.type} » sans valeur`);
+  if (c.type === 'par' && !(saisi(c.taille) && c.taille > 0)) soucis.push('recette « par » sans taille');
+  if ((c.type === 'bareme' || c.type === 'majorite') && !(Array.isArray(c.points) && c.points.length && c.points.every(saisi))) soucis.push(`recette « ${c.type} » sans points`);
+  if (c.type === 'majorite' && c.egalite !== undefined && !EGALITES.includes(c.egalite)) soucis.push(`égalité inconnue : ${c.egalite}`);
+  if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
+  return soucis;
+}
+
+// Indice court, écrit à côté du nom de la ligne : ce qu'on saisit et ce que l'app en fait.
+export function indiceCalcul(c) {
+  if (!c) return '';
+  switch (c.type) {
+    case 'fois': return `×${c.valeur}`;
+    case 'par': { const v = c.valeur ?? 1; return `${v} pt${v > 1 ? 's' : ''} par ${c.taille}`; }
+    case 'bareme': return 'barème';
+    case 'case': return '1 = oui';
+    case 'majorite': return c.ordre === 'bas' ? 'minorité' : 'majorité';
+    default: return '';
+  }
+}

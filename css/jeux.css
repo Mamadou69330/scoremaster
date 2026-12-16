@@ -349,6 +349,9 @@
 .g-case.g-vide { background: transparent; box-shadow: inset 0 0 0 1.5px var(--filet); }
 .g-case[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--or); color: var(--or); }
 .g-case.g-fige { background: transparent; box-shadow: inset 0 0 0 1.5px var(--second); }
+/* Écran calculé : la quantité saisie, et dessous les points qu'en tire la recette. */
+.g-case:has(.g-pts) { flex-direction: column; gap: 2px; }
+.g-pts { font-family: var(--texte-police); font-size: 10.5px; font-weight: 700; line-height: 1; opacity: 0.78; }
 .g-pied { flex: none; margin-top: auto; }
 .g-totaux { border-top: 1px solid var(--filet); padding: 8px 0 2px; align-items: start; }
 .g-totaux .g-libelle { padding-top: 6px; color: var(--texte); font-weight: 700; }

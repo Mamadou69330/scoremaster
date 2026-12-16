@@ -67,6 +67,7 @@ const FICHIERS = [
   'js/gabarits/piste.js',
   'js/gabarits/seuil.js',
   'js/gabarits/categories.js',
+  'js/gabarits/recette.js',
   'js/gabarits/commun.js',
   'js/ecrans/gabarits.js',
   'js/ecrans/lot-e-commun.js',

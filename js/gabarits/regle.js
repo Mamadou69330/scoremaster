@@ -8,6 +8,8 @@
 // max et paliers ([{ min, nom }]) pour un score commun ; depasse (true : la partie ne finit qu'au-delà du seuil,
 // « plus de 66 » à 6 qui prend ! ; sans lui, toucher le seuil suffit).
 
+import { pointsLigne, controleCalcul } from './recette.js';
+
 export const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 export const idsDe = (partie) => partie.participants.map((p) => p.id);
 
@@ -31,10 +33,13 @@ export function regleDuJeu(jeu, nbParticipants) {
 
 // Somme des lignes d'un bloc de score pour un participant. valeurs : { idLigne: { idParticipant: nombre } }.
 // Une ligne « moins » se retranche : on y saisit un nombre positif (des pénalités, par exemple).
-export function sommeLignes(lignes, valeurs, id) {
+// Une ligne à recette (`calcul`, js/gabarits/recette.js) convertit ce qu'on a compté en points ; une majorité
+// compare toute la tablée (ids ; à défaut, ceux qui ont une valeur dans la ligne).
+export function sommeLignes(lignes, valeurs, id, ids = null) {
   return (lignes ?? []).reduce((somme, l) => {
-    const v = valeurs?.[l.id]?.[id];
-    return saisi(v) ? somme + (l.moins ? -v : v) : somme;
+    const tablee = ids ?? [...new Set([id, ...Object.keys(valeurs?.[l.id] ?? {})])];
+    const p = pointsLigne(l, valeurs, id, tablee);
+    return p === undefined ? somme : somme + p;
   }, 0);
 }
 
@@ -70,6 +75,7 @@ export function controleFiche(jeu, connus = {}) {
     if (vus.has(l.id)) soucis.push(`ligne en double : ${l.id}`);
     vus.add(l.id);
     if (!l.nom) soucis.push(`ligne sans nom : ${l.id}`);
+    if (l.calcul !== undefined) soucis.push(...controleCalcul(l.calcul).map((s) => `ligne ${l.id} : ${s}`));
   }
   const paliers = jeu.paliers ?? [];
   if (paliers.some((p, i) => i > 0 && p.min <= paliers[i - 1].min)) soucis.push('paliers à ranger du plus bas au plus haut');

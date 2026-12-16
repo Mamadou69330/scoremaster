@@ -16,7 +16,7 @@ export const categories = {
 
   totaux(partie) {
     const { regle, cases } = partie.detail;
-    return Object.fromEntries(idsDe(partie).map((id) => [id, sommeLignes(regle?.lignes, cases, id)]));
+    return Object.fromEntries(idsDe(partie).map((id) => [id, sommeLignes(regle?.lignes, cases, id, idsDe(partie))]));
   },
 
   blocage(partie) {

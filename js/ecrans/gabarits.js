@@ -12,6 +12,7 @@ import { manches } from '../gabarits/manches.js';
 import { piste } from '../gabarits/piste.js';
 import { seuil } from '../gabarits/seuil.js';
 import { categories } from '../gabarits/categories.js';
+import { pointsLigne, indiceCalcul } from '../gabarits/recette.js';
 import { commun } from '../gabarits/commun.js';
 import { themeDuJeu } from '../jeux/themes.js';
 import { enteteJeu, paveNumerique, clavierDeSaisie, ouvrirMenuJeu } from './commun-jeu.js';
@@ -115,7 +116,9 @@ function tableDeSaisie({ a, rangs, boucle, depart, apres }) {
         const actif = r === choix.r && id === choix.id;
         const v = rang.lire(id);
         const texte = actif && !frais ? (saisie === '' ? '-' : saisie) : saisi(v) ? String(v) : '';
-        return h('button', { class: `g-case num${texte === '' ? ' g-vide' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `${rang.libelle}, ${a.nom(id)}`, onclick: () => choisir(r, id) }, moins(texte));
+        const pts = texte !== '' && rang.sous ? rang.sous(id) : undefined;
+        return h('button', { class: `g-case num${texte === '' ? ' g-vide' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `${rang.libelle}, ${a.nom(id)}`, onclick: () => choisir(r, id) },
+          moins(texte), saisi(pts) ? h('small', { class: 'g-pts' }, `${moins(pts)} pt${Math.abs(pts) > 1 ? 's' : ''}`) : null);
       }))));
     corps.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
   }
@@ -137,7 +140,11 @@ function tableLue(partie, rangs, totaux) {
   return h('div', { class: `${classeTable(ids.length, large)} g-detail`, style: colonnes(ids.length) },
     teteJoueurs(partie.participants, gagnants),
     h('div', { class: 'g-rangs' }, rangs.map((r) => h('div', { class: 'g-rang' }, h('span', { class: 'g-libelle' }, r.libelle),
-      ids.map((id) => { const v = r.lire(id); return h('span', { class: `g-case num${saisi(v) ? '' : ' g-vide'}` }, saisi(v) ? moins(v) : ''); })))),
+      ids.map((id) => {
+        const v = r.lire(id);
+        const pts = saisi(v) && r.sous ? r.sous(id) : undefined;
+        return h('span', { class: `g-case num${saisi(v) ? '' : ' g-vide'}` }, saisi(v) ? moins(v) : '', saisi(pts) ? h('small', { class: 'g-pts' }, `${moins(pts)} pt${Math.abs(pts) > 1 ? 's' : ''}`) : null);
+      })))),
     ligneTotaux(ids, totaux, { devant: gagnants }),
     Object.keys(places).length ? h('div', { class: 'g-rang g-places' }, h('span', {}), ids.map((id) => h('span', {}, rangEcrit(places[id])))) : null);
 }
@@ -299,6 +306,11 @@ export function detailManches(partie) {
 }
 
 // --- Feuille à catégories : tableau ---
+// Une ligne à recette (`calcul`) se saisit en quantité comptée sur la table : son indice suit le nom (« ×5 »),
+// et chaque case montre dessous les points que l'app en tire (js/gabarits/recette.js).
+
+const nomLigne = (l) => [l.nom, l.calcul ? `· ${indiceCalcul(l.calcul)}` : '', l.moins ? '(−)' : ''].filter(Boolean).join(' ');
+const sousLigne = (l, partie) => (l.calcul ? (id) => pointsLigne(l, partie().detail.cases, id, partie().participants.map((p) => p.id)) : undefined);
 
 export function pageCategories(idPartie, { correction = false } = {}) {
   const a = atelier(idPartie, categories, correction);
@@ -310,7 +322,8 @@ export function pageCategories(idPartie, { correction = false } = {}) {
   const table = tableDeSaisie({
     a, boucle: 'table', depart: { r: 0, id: ids[0] }, apres: () => peindre(),
     rangs: () => lignes.map((l) => ({
-      libelle: l.moins ? `${l.nom} (−)` : l.nom,
+      libelle: nomLigne(l),
+      sous: sousLigne(l, () => a.partie()),
       lire: (id) => detail.cases[l.id]?.[id],
       ecrire: (id, v) => { detail.cases[l.id] ??= {}; if (v === null) delete detail.cases[l.id][id]; else detail.cases[l.id][id] = v; },
     })),
@@ -348,7 +361,7 @@ export function pageCategories(idPartie, { correction = false } = {}) {
 
 export function detailCategories(partie) {
   const lignes = partie.detail.regle?.lignes ?? [];
-  return tableLue(partie, lignes.map((l) => ({ libelle: l.moins ? `${l.nom} (−)` : l.nom, lire: (id) => partie.detail.cases?.[l.id]?.[id] })), categories.totaux(partie));
+  return tableLue(partie, lignes.map((l) => ({ libelle: nomLigne(l), sous: sousLigne(l, () => partie), lire: (id) => partie.detail.cases?.[l.id]?.[id] })), categories.totaux(partie));
 }
 
 // --- Piste de score : pavé d'ajout, puis décompte final ---
