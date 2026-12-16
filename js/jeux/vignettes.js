@@ -1,5 +1,5 @@
 // Dessins des tuiles, style « Vignette » : une petite scène en aplats qui remplit toute la tuile.
-// Les 300 dessins sont des données (donnees/vignettes.json : id du jeu → contenu du SVG), fabriquées par
+// Les dessins sont des données (donnees/vignettes.json : id du jeu → contenu du SVG), fabriquées par
 // atelier/vignettes.py. Ici : seulement le cadre commun, pour la tuile de l'accueil et les vignettes carrées.
 export const VUE_VIGNETTE = '0 0 64 60';
 

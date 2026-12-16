@@ -109,3 +109,16 @@ export function chercher(jeux, outils, requete) {
   const jetons = saisie.split(' ');
   return { jeux: filtrer(jeux, saisie, jetons), outils: filtrer(outils, saisie, jetons) };
 }
+
+// Découpe n éléments en tranches [début, fin[ : une première tranche courte (ce que l'écran montre
+// d'emblée), puis des tranches régulières posées au fil des images suivantes. Sert à l'accueil quand
+// une recherche ou la liste complète compte des centaines de tuiles.
+export function tranches(n, premiere, taille) {
+  const t = [];
+  for (let debut = 0; debut < n;) {
+    const fin = Math.min(n, debut + (debut === 0 ? premiere : taille));
+    t.push([debut, fin]);
+    debut = fin;
+  }
+  return t;
+}

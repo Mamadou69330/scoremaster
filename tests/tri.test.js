@@ -2,7 +2,7 @@
 // Lancer : npm test   (depuis le dossier scoremaster)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normaliser, cleDeTri, comparerJeux, grouperParLettre, chercher } from '../js/tri.js';
+import { normaliser, cleDeTri, comparerJeux, grouperParLettre, chercher, tranches } from '../js/tri.js';
 
 const jeu = (nom, en = '', alias = '') => ({ id: nom, nom, en, alias });
 const noms = (liste) => liste.map((j) => j.nom);
@@ -126,4 +126,14 @@ test('les outils dont le nom correspond apparaissent aussi', () => {
 
 test('une recherche sans résultat rend deux listes vides', () => {
   assert.deepEqual(chercher(catalogue, outils, 'zzz'), { jeux: [], outils: [] });
+});
+
+test('tranches : une première tranche courte, puis des tranches régulières, sans trou ni chevauchement', () => {
+  assert.deepEqual(tranches(0, 48, 160), []);
+  assert.deepEqual(tranches(30, 48, 160), [[0, 30]]);
+  assert.deepEqual(tranches(48, 48, 160), [[0, 48]]);
+  assert.deepEqual(tranches(400, 48, 160), [[0, 48], [48, 208], [208, 368], [368, 400]]);
+  const t = tranches(951, 48, 160);
+  assert.equal(t[0][0], 0); assert.equal(t.at(-1)[1], 951);
+  for (let i = 1; i < t.length; i++) assert.equal(t[i][0], t[i - 1][1]);
 });

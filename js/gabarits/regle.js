@@ -44,7 +44,7 @@ export function sommeLignes(lignes, valeurs, id, ids = null) {
 }
 
 // Contrôle d'une entrée du catalogue : ce qui manque à son gabarit. Rend la liste des soucis (vide si tout va bien).
-// tests/gabarits-etape6.test.js l'applique aux 300 jeux.
+// tests/gabarits-etape6.test.js l’applique à tout le catalogue.
 const GABARITS_CONNUS = ['total', 'manches', 'piste', 'seuil', 'categories', 'commun'];
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;

@@ -1,7 +1,7 @@
 // ScoreMaster - démarrage, accueil et onglets.
-// Accueil : recherche, quatre outils, favoris, 300 jeux de A à Z, index latéral, menu d'appui long.
+// Accueil : recherche, quatre outils, favoris, les jeux de A à Z, index latéral, menu d'appui long.
 // Les autres écrans sont dans js/ecrans/, les données dans js/socle/ (voir LISEZ-MOI.md).
-import { grouperParLettre, comparerJeux, chercher } from './tri.js';
+import { grouperParLettre, comparerJeux, chercher, tranches } from './tri.js';
 import { app } from './contexte.js';
 import { nav } from './navigation.js';
 import { brancherGesteRetour } from './geste-retour.js';
@@ -77,6 +77,7 @@ function creerTuile(jeu) {
   const nom = b.querySelector('.bandeau span');
   nom.textContent = nomAffiche(jeu.nom);
   const image = app.depot.image(jeu.id); // photo de la boîte posée par Yanis
+  b.imageBoite = image; // pour savoir si la liste gardée est encore juste
   if (image) b.querySelector('.visuel').replaceChildren(h('img', { src: image, alt: '', loading: 'lazy' }));
   else if (app.dessins[jeu.id]) {
     b.classList.add('illustree');
@@ -94,7 +95,7 @@ function creerTuile(jeu) {
   return b;
 }
 
-function creerGroupe({ id, titre, grand, jeux }) {
+function creerGroupe({ id, titre, grand, jeux, progressif = false }) {
   const section = document.createElement('section');
   section.className = 'groupe';
   if (id) section.id = id;
@@ -110,9 +111,33 @@ function creerGroupe({ id, titre, grand, jeux }) {
   }
   const grille = document.createElement('div');
   grille.className = 'grille';
-  grille.append(...jeux.map(creerTuile));
+  if (progressif) poserParTranches(grille, jeux);
+  else grille.append(...jeux.map(creerTuile));
   section.append(grille);
   return section;
+}
+
+// Résultats nombreux (une seule lettre tapée : des centaines de jeux) : les premières tuiles tout de suite,
+// le reste par tranches, une par image. Une nouvelle saisie arrête les tranches de la précédente.
+const PREMIERE_TRANCHE = 36;
+const TRANCHE = 120;
+let chantier = 0;
+
+// Liste complète gardée entre deux affichages : la refaire coûte cher avec près de mille tuiles.
+// Elle est refaite quand les favoris, les parties en cours ou une photo de boîte changent, ou la largeur de l'écran.
+let listeComplete = null;
+
+function poserParTranches(grille, jeux) {
+  const numero = ++chantier;
+  const [premiere, ...suite] = tranches(jeux.length, PREMIERE_TRANCHE, TRANCHE);
+  if (premiere) grille.append(...jeux.slice(...premiere).map(creerTuile));
+  const poser = () => {
+    if (numero !== chantier || !suite.length) return;
+    grille.append(...jeux.slice(...suite.shift()).map(creerTuile));
+    ajusterNoms();
+    requestAnimationFrame(poser);
+  };
+  requestAnimationFrame(poser);
 }
 
 function creerOutil(outil) {
@@ -128,6 +153,7 @@ function creerOutil(outil) {
 // --- Affichage de l'onglet Jeux ---
 
 function afficher() {
+  chantier++; // les tranches d'une recherche précédente s'arrêtent
   if (guetteur) guetteur.disconnect(); // les tuiles sont refaites : on ne guette plus les anciennes
   etat.favoris = new Set(app.depot.favoris());
   etat.enCours = new Set(app.depot.partiesEnCours().map((p) => p.jeu));
@@ -141,16 +167,25 @@ function afficher() {
   el.outils.hidden = outils.length === 0;
 
   if (!enRecherche) {
-    const sections = [];
-    const favoris = etat.jeux.filter((j) => etat.favoris.has(j.id));
-    if (favoris.length) sections.push(creerGroupe({ id: 'favoris', titre: 'Favoris', jeux: favoris }));
-    for (const g of etat.groupes) sections.push(creerGroupe({ id: idGroupe(g.lettre), titre: g.lettre, grand: true, jeux: g.jeux }));
-    el.liste.replaceChildren(...sections);
+    const signature = `${[...etat.favoris].join(',')}|${[...etat.enCours].join(',')}`;
+    const gardee = listeComplete;
+    if (gardee && gardee.signature === signature && gardee.tuiles.every((t) => t.imageBoite === app.depot.image(t.dataset.id))) {
+      // Rien n'a changé depuis la dernière fois (retour d'une recherche, d'une page) : la liste est reposée telle quelle.
+      el.liste.replaceChildren(...gardee.sections);
+      if (guetteur) for (const t of gardee.tuiles) if (t.classList.contains('illustree') && !t.querySelector('svg.dessin')) guetteur.observe(t);
+    } else {
+      const sections = [];
+      const favoris = etat.jeux.filter((j) => etat.favoris.has(j.id));
+      if (favoris.length) sections.push(creerGroupe({ id: 'favoris', titre: 'Favoris', jeux: favoris }));
+      for (const g of etat.groupes) sections.push(creerGroupe({ id: idGroupe(g.lettre), titre: g.lettre, grand: true, jeux: g.jeux }));
+      el.liste.replaceChildren(...sections);
+      ajusterNoms();
+      listeComplete = { signature, sections, tuiles: [...el.liste.querySelectorAll('.tuile')] };
+    }
     el.vide.hidden = true;
-    ajusterNoms();
     return;
   }
-  el.liste.replaceChildren(...(resultat.jeux.length ? [creerGroupe({ id: 'resultats', titre: 'Jeux trouvés', jeux: resultat.jeux })] : []));
+  el.liste.replaceChildren(...(resultat.jeux.length ? [creerGroupe({ id: 'resultats', titre: 'Jeux trouvés', jeux: resultat.jeux, progressif: true })] : []));
   ajusterNoms();
   const rien = resultat.jeux.length === 0 && resultat.outils.length === 0;
   el.vide.hidden = !rien;
@@ -402,7 +437,7 @@ app.ouvrirHistorique = (filtre) => {
   filtrerHistorique(filtre);
   if (etat.onglet === 'historique' && !nav.profondeur()) { surPage(null); window.scrollTo(0, 0); } else ouvrirOnglet('historique');
 };
-app.surDonneesRemplacees = () => { largeurDesNoms.clear(); filtrerHistorique(); };
+app.surDonneesRemplacees = () => { largeurDesNoms.clear(); listeComplete = null; filtrerHistorique(); };
 
 // --- Hors ligne et mises à jour ---
 
@@ -524,6 +559,7 @@ window.addEventListener('resize', () => {
   if (window.innerWidth === largeurConnue) return;
   largeurConnue = window.innerWidth;
   largeurDesNoms.clear();
+  listeComplete = null;
   if (etat.jeux.length && etat.onglet === 'jeux' && !nav.profondeur()) afficher();
 });
 

@@ -2,7 +2,8 @@
 # chaque jeu dont la fiche est faite (champ « source ») s'ouvre avec une tablée permise, dans son thème, sans rien qui déborde ;
 # les noms de lignes tiennent dans le tableau. Une capture par jeu dans /home/claude/verif/captures/ouv-<id>.png.
 # Usage : python3 verif/ouvertures.py [id …] (sans argument : toutes les fiches faites). App servie sur http://localhost:8765/.
-import json, sys
+# Par tranche, pour un catalogue de près de mille jeux : python3 verif/ouvertures.py 0:150 (fiches 0 à 149 de la liste).
+import json, re, sys
 from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8765/'
@@ -12,8 +13,12 @@ SUR_MESURE = {'skyjo', 'chateau-combo'}
 
 def principal():
     jeux = json.loads(open('donnees/catalogue.json', encoding='utf-8').read())
-    voulus = set(sys.argv[1:])
+    tranche = next((a for a in sys.argv[1:] if re.fullmatch(r'\d*:\d*', a)), None)
+    voulus = set(a for a in sys.argv[1:] if a != tranche)
     cibles = [j for j in jeux if j.get('source') and j['id'] not in SUR_MESURE and (not voulus or j['id'] in voulus)]
+    if tranche:
+        de, a = (int(x) if x else None for x in tranche.split(':'))
+        cibles = cibles[de:a]
     soucis, erreurs = [], []
     with sync_playwright() as p:
         nav = p.chromium.launch(channel='chrome')

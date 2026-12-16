@@ -4,9 +4,12 @@
 # - le bandeau du nom est opaque ; une recherche montre aussitôt le dessin du jeu trouvé ;
 # - la vignette carrée du jeu (page du jeu) porte le même dessin ; aucune erreur de console.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
+import json, os
 from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8765/'
+_cat = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'donnees', 'catalogue.json'), encoding='utf-8'))
+NB_JEUX = len(_cat['jeux'] if isinstance(_cat, dict) else _cat)  # le catalogue grandit avec l'extension
 CAP = '/home/claude/verif/captures/'
 erreurs = []
 
@@ -25,7 +28,7 @@ with sync_playwright() as p:
 
     total = page.locator('.tuile').count()
     dessinees = page.locator('.tuile svg.dessin').count()
-    verifier(total == 300, f'{total} tuiles au lieu de 300')
+    verifier(total == NB_JEUX, f'{total} tuiles au lieu de {NB_JEUX}')
     verifier(0 < dessinees < 80, f'{dessinees} tuiles dessinées dès l’ouverture : les dessins doivent attendre le défilement')
     page.screenshot(path=CAP + 'tuiles-haut.png')
 
@@ -53,9 +56,31 @@ with sync_playwright() as p:
         page.wait_for_timeout(400)
         controle_ecran(lettre)
         page.screenshot(path=CAP + f'tuiles-{lettre}.png')
-    verifier(page.locator('.tuile svg.dessin').count() < 300, 'toutes les tuiles sont dessinées sans avoir été vues')
+    verifier(page.locator('.tuile svg.dessin').count() < NB_JEUX, 'toutes les tuiles sont dessinées sans avoir été vues')
 
+    # Une seule lettre : des centaines de résultats, posés par tranches. Une saisie plus longue arrête les tranches
+    # de la précédente ; à la fin, chaque jeu trouvé a une tuile, une seule fois, dans l'ordre de la recherche.
     page.evaluate('window.scrollTo(0, 0)')
+    attendus = lambda q: page.evaluate('''async (q) => {
+      const { chercher } = await import('./js/tri.js');
+      const { app } = await import('./js/contexte.js');
+      return chercher(app.jeux, [], q).jeux.map((j) => j.id);
+    }''', q)
+    page.fill('#recherche', 'a')
+    verifier(0 < page.locator('.tuile').count() < len(attendus('a')), 'recherche « a » : les tuiles ne sont pas posées par tranches')
+    page.wait_for_timeout(1200)
+    ids = page.evaluate("[...document.querySelectorAll('.tuile')].map((t) => t.dataset.id)")
+    verifier(ids == attendus('a'), f'recherche « a » : {len(ids)} tuiles, {len(attendus("a"))} attendues dans cet ordre')
+    page.fill('#recherche', 'e')
+    page.fill('#recherche', 'el')
+    page.wait_for_timeout(1200)
+    ids = page.evaluate("[...document.querySelectorAll('.tuile')].map((t) => t.dataset.id)")
+    verifier(ids == attendus('el'), f'recherche « el » après « e » : {len(ids)} tuiles, {len(attendus("el"))} attendues')
+    page.fill('#recherche', '')
+    page.wait_for_timeout(300)
+    verifier(page.locator('.tuile').count() == NB_JEUX, 'recherche vidée : la liste complète ne revient pas')
+    controle_ecran('retour à la liste')
+
     page.fill('#recherche', 'wingspan')
     page.wait_for_timeout(300)
     controle_ecran('recherche')

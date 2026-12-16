@@ -108,7 +108,7 @@ export function rendreOngletReglages() {
       ligne('Apparence', 'Claire ou sombre, comme l’iPhone')),
     h('section', {}, h('h2', { class: 'petit-titre' }, 'Données'),
       ligne('Enregistrées', stockage),
-      ligne('Contenu', `${pluriel(depot.joueurs().length, 'joueur')} · ${pluriel(parties, 'partie')} · 300 jeux au catalogue`),
+      ligne('Contenu', `${pluriel(depot.joueurs().length, 'joueur')} · ${pluriel(parties, 'partie')} · ${app.jeux.length} jeux au catalogue`),
       ligne('Disponible hors ligne', horsLigne),
       app.horsLigne.verifier && h('button', { class: 'bouton-contour large', type: 'button', onclick: app.horsLigne.verifier }, 'Chercher une mise à jour')),
     h('p', { class: 'version' }, `ScoreMaster · ${versionLisible(VERSION)}`),
