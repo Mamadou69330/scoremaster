@@ -108,6 +108,13 @@ def appliquer(chemin):
             l.update(st='à faire', lot=lot_voisin(l['n']), ecran=v[1], note=v[2], src=v[3], lot0=True)
         else:
             l.update(st='fusion', lot='-', note=f"fusion avec {v[1]} : {v[2]}", src=v[3])
+    # Une réédition d'un jeu écarté est écartée avec lui.
+    par_n = {l['n']: l for l in L}
+    for l in L:
+        if l['st'] == 'fusion' and l['note'].startswith('même jeu que la ligne '):
+            m = par_n[int(l['note'].split('ligne ')[1].split(' ')[0])]
+            if m['st'] == 'écarté':
+                l.update(st='écarté', note=f"même jeu que la ligne {m['n']}, écartée : {m['note']}", src=m['src'])
     ecrire(L, chemin)
 
 
