@@ -329,6 +329,9 @@ SCENES = {
 'endeavor-age-of-sail': 'eau:#F6E0B0,#3A7A9A,#1F4A6B | voilier@28,48,1.2 | boussole@50,18,0.7',
 'ora-et-labora': 'sol:ciel,#9AC45A,#6B8A4A | eglise@28,54,1.1 | epi@52,56,1',
 'rebirth': 'collines:ciel,#9AC45A,#4E7A3A | chateau:pierre,#3F6EA8,brun@30,54,1 | mouton@52,57,0.6',
-'distilled': 'plat:#C9A06A,#8A5A30 | tonneau@20,55,1.1 | bouteille:#C89A50,ivoire@44,55,1.1',
+'distilled': 'plat:#C9A06A,#8A5A30 | tonneau:#7A4A1E,#3A2414@20,55,1.1 | bouteille:#2F5A3A,ivoire@44,55,1.1',
 'tiletum': 'sol:ciel,#E9C98A,#C89A50 | cathedrale:creme,#2F4A6B,brun,#E8B84A@24,55,0.9 | de:ivoire,#2F4A6B,4@50,36,0.8,10',
+'bora-bora': 'sol:ciel,#F2E0A0,#E9C98A | soleil@54,10,0.45 | palmier@14,54,1.1 | hutte@42,55,1',
+'steam': 'sol:#C9D6DE,#7A8A9A,#3A4652 | nuage@46,14,0.6 | rails:#1A1A1A,#7A8A9A@32,57 | train:#2A2A2E,#C4623A,sable@32,56,1.1',
+'nusfjord': 'eau:#BFE0F2,#3A6F8A,#1F3A4D | poisson@20,28,1 | maison:#B5482A,#3A2A1E,ivoire@44,47,1',
 }
