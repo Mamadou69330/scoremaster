@@ -326,4 +326,9 @@ SCENES = {
 'great-western-trail-argentine': 'sol:#F6CE86,#C9A05A,#7A5A2A | soleil@52,12,0.5 | rails:#1A1A1A,#7A5A2A@32,57 | train:#2A2A2E,#8FC8EC,sable@32,56,1',
 'john-company': 'eau:#F6E0B0,#3A6F8A,#1F3A4D | galion@32,50,1',
 'praga-caput-regni': 'sol:ciel,#C9B8A0,#7A6A5A | cathedrale:creme,#4A2A3A,brun,#E8B84A@32,55,1.05',
+'endeavor-age-of-sail': 'eau:#F6E0B0,#3A7A9A,#1F4A6B | voilier@28,48,1.2 | boussole@50,18,0.7',
+'ora-et-labora': 'sol:ciel,#9AC45A,#6B8A4A | eglise@28,54,1.1 | epi@52,56,1',
+'rebirth': 'collines:ciel,#9AC45A,#4E7A3A | chateau:pierre,#3F6EA8,brun@30,54,1 | mouton@52,57,0.6',
+'distilled': 'plat:#C9A06A,#8A5A30 | tonneau@20,55,1.1 | bouteille:#C89A50,ivoire@44,55,1.1',
+'tiletum': 'sol:ciel,#E9C98A,#C89A50 | cathedrale:creme,#2F4A6B,brun,#E8B84A@24,55,0.9 | de:ivoire,#2F4A6B,4@50,36,0.8,10',
 }
