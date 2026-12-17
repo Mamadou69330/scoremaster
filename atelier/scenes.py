@@ -319,4 +319,11 @@ SCENES = {
 'wonderland-s-war': 'carreaux:#3A1F4A,#45285A | hautdeforme:#2A1834,#E8C24A@32,24,1.2 | cartejeu:ivoire,vif,1,13@16,44,0.8,-12 | cartejeu:ivoire,noir,2,1@46,44,0.8,12',
 'civolution': 'sol:#F6CE86,#C89A50,#5A3A1E | hutte@16,54,1 | ampoule@44,24,1.2 | feu@40,56,0.9',
 'andromeda-s-edge': 'uni:#14213D | etoiles:ivoire,6 | galaxie@44,18,0.9 | vaisseau:gris+,#F2A23A,turquoise@30,38,1.15,10',
+'tyrants-of-the-underdark': 'uni:#231A33 | cristal:#7445B0,#4B257A@14,44,0.9 | cristal:#3EC1D3,#2D5B72@54,48,0.7 | masque:#C9B8E8,#7445B0,#231A33@34,28,1.3',
+'wondrous-creatures': 'sol:ciel,#9AC45A,#5C9C48 | papillon@46,20,1.1 | champignon:vif,ivoire@20,55,1.2 | gemme@40,55,0.5',
+'mur-d-hadrien': 'collines:ciel,#9AC45A,#6B8A4A | tour:pierre,brun@12,54,0.9 | tour:pierre,brun@52,54,0.9 | bouclier:#8A2B1C,or@32,30,1.15',
+'speakeasy': 'uni:#1E1E22 | hautdeforme:noir,#D9B44A@20,26,1 | bouteille:#7A3B2A,ivoire@46,54,1.1 | billet@22,50,0.8,-10',
+'great-western-trail-argentine': 'sol:#F6CE86,#C9A05A,#7A5A2A | soleil@52,12,0.5 | rails:#1A1A1A,#7A5A2A@32,57 | train:#2A2A2E,#8FC8EC,sable@32,56,1',
+'john-company': 'eau:#F6E0B0,#3A6F8A,#1F3A4D | galion@32,50,1',
+'praga-caput-regni': 'sol:ciel,#C9B8A0,#7A6A5A | cathedrale:creme,#4A2A3A,brun,#E8B84A@32,55,1.05',
 }
