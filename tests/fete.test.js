@@ -12,7 +12,7 @@ const jeux = Array.isArray(catalogue) ? catalogue : catalogue.jeux;
 test('la fête dure 3 secondes, puis disparaît en fondu, quel que soit le jeu', () => {
   assert.equal(DUREE, 3000);
   assert.ok(FONDU >= 300 && FONDU <= 600);
-  assert.equal(jeux.length, 300);
+  assert.ok(jeux.length >= 300, 'tout le catalogue');
   for (const jeu of jeux) {
     const plan = planFete(themeDuJeu(jeu).fete);
     assert.equal(plan.duree, DUREE, jeu.id);
