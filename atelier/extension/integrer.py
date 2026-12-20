@@ -4,6 +4,7 @@ Usage, depuis la racine du dépôt : python3 atelier/extension/integrer.py
 - chaque fiche de FICHES remplace ou rejoint le catalogue (clé : id) ; le catalogue est retrié de A à Z
   par js/tri.js (même ordre que l'accueil) et réécrit une fiche par ligne ;
 - le registre (atelier/extension/registre.json) passe la ligne n de la fiche à « fiche faite » (champ id),
+  chaque entrée de FUSIONS à « fusionné » (champ id : la fiche qui porte son titre en alias),
   et chaque entrée de ECARTS à « écarté » avec son motif et sa source.
 Les champs n et ecran de FICHES restent dans l'atelier : ils ne vont pas au catalogue.
 """
@@ -12,7 +13,7 @@ import json, os, subprocess, sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.normpath(os.path.join(ICI, '..', '..'))
 sys.path.insert(0, ICI)
-from fiches import FICHES, ECARTS  # noqa: E402
+from fiches import FICHES, ECARTS, FUSIONS  # noqa: E402
 
 ORDRE = ['id', 'nom', 'en', 'alias', 'categorie', 'mode', 'sens', 'annee', 'decompte', 'picto', 'couleur', 'gabarit', 'seuil',
          'depasse', 'nbManches', 'lignes', 'max', 'paliers', 'joueurs', 'equipes', 'theme', 'rappel', 'source']
@@ -69,6 +70,11 @@ def main():
         l['id'] = f['id']
         l['ecran'] = f.get('ecran', 'calculé')
         l['src'] = f['source']
+    for n, id_fiche in FUSIONS.items():
+        l = par_n[n]
+        if id_fiche not in {f['id'] for f in FICHES} | anciens: raise SystemExit(f'fusion {n} : fiche {id_fiche} inconnue')
+        l['st'] = 'fusionné'
+        l['id'] = id_fiche
     for n, (motif, source) in ECARTS.items():
         l = par_n[n]
         l['st'] = 'écarté'

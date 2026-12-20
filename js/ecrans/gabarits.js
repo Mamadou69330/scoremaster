@@ -20,7 +20,8 @@ import { classementEnLignes } from './lignes.js';
 import { pageFin } from './partie.js';
 import { preparerFete } from './fete.js';
 
-const moins = (texte) => String(texte).replace('-', '−');
+const moins = (texte) => String(texte).replace('-', '−').replace('.', ',');
+const ptsEcrits = (pts) => `${moins(pts)} pt${Math.abs(pts) > 1 ? 's' : ''}`;
 const signe = (n) => (n < 0 ? `−${-n}` : `+${n}`);
 const SENS_COURT = { bas: 'le plus bas gagne', haut: 'le plus haut gagne', commun: 'tous ensemble' };
 const PIONS_MAX = 20; // au-delà, une jauge remplace les pions
@@ -118,7 +119,7 @@ function tableDeSaisie({ a, rangs, boucle, depart, apres }) {
         const texte = actif && !frais ? (saisie === '' ? '-' : saisie) : saisi(v) ? String(v) : '';
         const pts = texte !== '' && rang.sous ? rang.sous(id) : undefined;
         return h('button', { class: `g-case num${texte === '' ? ' g-vide' : ''}`, type: 'button', 'aria-pressed': String(actif), 'aria-label': `${rang.libelle}, ${a.nom(id)}`, onclick: () => choisir(r, id) },
-          moins(texte), saisi(pts) ? h('small', { class: 'g-pts' }, `${moins(pts)} pt${Math.abs(pts) > 1 ? 's' : ''}`) : null);
+          moins(texte), saisi(pts) ? h('small', { class: 'g-pts' }, ptsEcrits(pts)) : null);
       }))));
     corps.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
   }
@@ -143,7 +144,7 @@ function tableLue(partie, rangs, totaux) {
       ids.map((id) => {
         const v = r.lire(id);
         const pts = saisi(v) && r.sous ? r.sous(id) : undefined;
-        return h('span', { class: `g-case num${saisi(v) ? '' : ' g-vide'}` }, saisi(v) ? moins(v) : '', saisi(pts) ? h('small', { class: 'g-pts' }, `${moins(pts)} pt${Math.abs(pts) > 1 ? 's' : ''}`) : null);
+        return h('span', { class: `g-case num${saisi(v) ? '' : ' g-vide'}` }, saisi(v) ? moins(v) : '', saisi(pts) ? h('small', { class: 'g-pts' }, ptsEcrits(pts)) : null);
       })))),
     ligneTotaux(ids, totaux, { devant: gagnants }),
     Object.keys(places).length ? h('div', { class: 'g-rang g-places' }, h('span', {}), ids.map((id) => h('span', {}, rangEcrit(places[id])))) : null);
@@ -307,10 +308,11 @@ export function detailManches(partie) {
 
 // --- Feuille à catégories : tableau ---
 // Une ligne à recette (`calcul`) se saisit en quantité comptée sur la table : son indice suit le nom (« ×5 »),
-// et chaque case montre dessous les points que l'app en tire (js/gabarits/recette.js).
+// et chaque case montre dessous les points que l'app en tire (js/gabarits/recette.js), sauf une ligne facteur,
+// qui ne rapporte rien seule.
 
 const nomLigne = (l) => [l.nom, l.calcul ? `· ${indiceCalcul(l.calcul)}` : '', l.moins ? '(−)' : ''].filter(Boolean).join(' ');
-const sousLigne = (l, partie) => (l.calcul ? (id) => pointsLigne(l, partie().detail.cases, id, partie().participants.map((p) => p.id)) : undefined);
+const sousLigne = (l, partie) => (l.calcul && l.calcul.type !== 'facteur' ? (id) => pointsLigne(l, partie().detail.cases, id, partie().participants.map((p) => p.id)) : undefined);
 
 export function pageCategories(idPartie, { correction = false } = {}) {
   const a = atelier(idPartie, categories, correction);

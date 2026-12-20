@@ -1,7 +1,7 @@
 // Tests du classement de fin de partie et du pavé numérique.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classer, formePodium, rangEcrit } from '../js/socle/classement.js';
+import { classer, formePodium, rangEcrit, scoreEcrit } from '../js/socle/classement.js';
 import { appuyer, valeur } from '../js/socle/pave.js';
 
 const P = (...ids) => ids.map((id) => ({ id }));
@@ -91,4 +91,10 @@ test('la valeur d’une saisie vide ou réduite au signe est absente', () => {
   assert.equal(valeur('-0'), 0);
   assert.equal(valeur('104'), 104);
   assert.equal(valeur('-7'), -7);
+});
+
+test('score écrit : virgule décimale pour les demi-points (Clash of Cultures, Sidereal Confluence)', () => {
+  assert.equal(scoreEcrit(42), '42');
+  assert.equal(scoreEcrit(37.5), '37,5');
+  assert.equal(scoreEcrit(-3), '-3');
 });

@@ -34,3 +34,6 @@ export function formePodium({ rangs, ordre }) {
 
 // L'app ne connaît pas le genre des joueurs : « 1er », « 2e ».
 export const rangEcrit = (rang) => (rang === 1 ? '1er' : `${rang}e`);
+
+// Un score écrit à la française : virgule décimale (des règles comptent des demi-points).
+export const scoreEcrit = (n) => String(n).replace('.', ',');

@@ -7,7 +7,7 @@ import { app, jeuDe, phraseSens } from '../contexte.js';
 import { nav } from '../navigation.js';
 import { h, icone, pastilles, ouvrirFeuille, confirmer, dire, pluriel, nomAffiche } from '../ui.js';
 import { appuyer, valeur, versSaisie } from '../socle/pave.js';
-import { formePodium, rangEcrit } from '../socle/classement.js';
+import { formePodium, rangEcrit, scoreEcrit } from '../socle/classement.js';
 import { jourCourt, duree } from '../socle/dates.js';
 import { total } from '../gabarits/total.js';
 import { departDuJeu, optionsDe } from '../jeux/index.js';
@@ -201,7 +201,7 @@ function marche(partie, participant, place) {
     pastilles(participant, place === 1 ? 84 : 60),
     h('span', { class: 'ell nom' }, app.depot.nomParticipant(participant)),
     h('div', { class: 'socle' },
-      h('span', { class: 'num score' }, String(partie.resultat.scores[participant.id])),
+      h('span', { class: 'num score' }, scoreEcrit(partie.resultat.scores[participant.id])),
       h('span', { class: 'rang' }, rangEcrit(place))));
 }
 
@@ -241,7 +241,7 @@ export function pageFin(idPartie, { fete = false } = {}) {
             h('span', { class: 'rang num' }, rangEcrit(partie.resultat.rangs[p.id])),
             pastilles(p, 32),
             h('span', { class: 'ell nom' }, depot.nomParticipant(p)),
-            h('span', { class: 'score num' }, String(partie.resultat.scores[p.id]))))) : null,
+            h('span', { class: 'score num' }, scoreEcrit(partie.resultat.scores[p.id]))))) : null,
         ];
       } else if (forme === 'commun') {
         resultat = h('div', { class: 'commun' },

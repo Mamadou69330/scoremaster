@@ -111,3 +111,53 @@ test('indice affiché à côté du nom de la ligne', () => {
   assert.equal(indiceCalcul({ type: 'case', valeur: 10 }), '1 = oui');
   assert.equal(indiceCalcul(undefined), '');
 });
+
+test('écart : points selon l’avance sur le joueur qui a le moins (Glen More II)', () => {
+  // Règle de Glen More II : 1, 2, 3, 5 ou 8 points pour une avance de 1, 2, 3, 4, 5 et plus ; le dernier ne marque rien.
+  const l = { id: 'whisky', nom: 'Whisky', calcul: { type: 'ecart', points: [0, 1, 2, 3, 5, 8] } };
+  const v = { whisky: { p1: 7, p2: 1, p3: 4 } };
+  assert.equal(pointsLigne(l, v, 'p1', IDS), 8);
+  assert.equal(pointsLigne(l, v, 'p2', IDS), 0);
+  assert.equal(pointsLigne(l, v, 'p3', IDS), 3);
+  assert.equal(pointsLigne(l, { whisky: { p1: 5, p2: 1 } }, 'p1', IDS), 5);
+  assert.equal(pointsLigne(l, { whisky: { p1: 2, p2: 2 } }, 'p1', IDS), 0);
+  // Pénalité des tuiles : 3 points de moins par tuile de plus que le plus petit territoire.
+  const t = { id: 'tuiles', nom: 'Tuiles', moins: true, calcul: { type: 'ecart', valeur: 3 } };
+  assert.equal(pointsLigne(t, { tuiles: { p1: 14, p2: 11, p3: 12 } }, 'p1', IDS), -9);
+  assert.equal(pointsLigne(t, { tuiles: { p1: 14, p2: 11, p3: 12 } }, 'p2', IDS), 0);
+  assert.deepEqual(controleCalcul({ type: 'ecart' }), ['recette « ecart » sans points ni valeur']);
+  assert.deepEqual(controleCalcul({ type: 'ecart', valeur: 3 }), []);
+  assert.equal(indiceCalcul({ type: 'ecart', valeur: 3 }), 'écart');
+});
+
+test('facteur et produit : deux nombres saisis multipliés (Navegador, Le Bien & le Malt, Tiletum)', () => {
+  // Le Bien & le Malt : case de la ressource la plus en retard × valeur débloquée par le maître brasseur.
+  const lignes = [
+    { id: 'valeur', nom: 'Valeur du maître brasseur', calcul: { type: 'facteur' } },
+    { id: 'case', nom: 'Ressource la plus en retard', calcul: { type: 'produit', par: 'valeur' } },
+  ];
+  const v = { valeur: { p1: 4, p2: 3 }, case: { p1: 9, p2: 12 } };
+  assert.equal(pointsLigne(lignes[0], v, 'p1', IDS), 0);
+  assert.equal(pointsLigne(lignes[1], v, 'p1', IDS), 36);
+  assert.equal(sommeLignes(lignes, v, 'p2', IDS), 36);
+  // Sans le facteur, le produit ne compte pas encore.
+  assert.equal(pointsLigne(lignes[1], { case: { p3: 7 } }, 'p3', IDS), undefined);
+  // Expeditions : le facteur passe par un barème (jetons de gloire à 5, 6, 8 ou 10 selon les quêtes résolues).
+  const quetes = { id: 'quetes', nom: 'Quêtes résolues', calcul: { type: 'facteur' } };
+  const gloire = { id: 'gloire', nom: 'Jetons de gloire', calcul: { type: 'produit', par: 'quetes', points: [5, 6, 8, 10] } };
+  assert.equal(pointsLigne(gloire, { quetes: { p1: 2 }, gloire: { p1: 3 } }, 'p1', IDS), 24);
+  assert.equal(pointsLigne(gloire, { quetes: { p1: 5 }, gloire: { p1: 3 } }, 'p1', IDS), 30);
+  assert.deepEqual(controleCalcul({ type: 'produit' }), ['recette « produit » sans ligne facteur']);
+  assert.equal(indiceCalcul({ type: 'facteur' }), 'facteur');
+  assert.equal(indiceCalcul({ type: 'produit', par: 'valeur' }), '× facteur');
+  // Le contrôle de la fiche vérifie que la ligne facteur existe et la précède.
+  const fiche = { id: 'x', nom: 'X', gabarit: 'categories', lignes: [lignes[1], lignes[0]] };
+  assert.ok(controleFiche(fiche).some((s) => s.includes('facteur')));
+  assert.deepEqual(controleFiche({ ...fiche, lignes }), []);
+});
+
+test('indice : demi-point écrit à la française (Sidereal Confluence)', () => {
+  assert.equal(indiceCalcul({ type: 'fois', valeur: 0.5 }), '×0,5');
+  assert.equal(indiceCalcul({ type: 'par', taille: 2, valeur: 0.5 }), '0,5 pt par 2');
+  assert.equal(pointsLigne({ id: 'o', nom: 'O', calcul: { type: 'fois', valeur: 0.5 } }, { o: { p1: 5 } }, 'p1', IDS), 2.5);
+});

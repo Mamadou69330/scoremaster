@@ -76,6 +76,7 @@ export function controleFiche(jeu, connus = {}) {
     vus.add(l.id);
     if (!l.nom) soucis.push(`ligne sans nom : ${l.id}`);
     if (l.calcul !== undefined) soucis.push(...controleCalcul(l.calcul).map((s) => `ligne ${l.id} : ${s}`));
+    if (l.calcul?.type === 'produit' && l.calcul.par && !(vus.has(l.calcul.par) && jeu.lignes.find((x) => x.id === l.calcul.par)?.calcul?.type === 'facteur')) soucis.push(`ligne ${l.id} : la ligne facteur ${l.calcul.par} doit la précéder`);
   }
   const paliers = jeu.paliers ?? [];
   if (paliers.some((p, i) => i > 0 && p.min <= paliers[i - 1].min)) soucis.push('paliers à ranger du plus bas au plus haut');

@@ -2,7 +2,7 @@
 import { app, jeuDe } from '../contexte.js';
 import { h, icone, vignette, pastilles, nomAffiche } from '../ui.js';
 import { jourCourt } from '../socle/dates.js';
-import { rangEcrit } from '../socle/classement.js';
+import { rangEcrit, scoreEcrit } from '../socle/classement.js';
 
 // Participants d'une partie terminée, du premier au dernier (à égalité : ordre de table).
 export function participantsClasses(partie) {
@@ -22,7 +22,7 @@ function resume(partie) {
   }
   const morceaux = [];
   participantsClasses(partie).forEach((p, i) => {
-    const texte = `${depot.nomParticipant(p)} ${scores[p.id]}`;
+    const texte = `${depot.nomParticipant(p)} ${scoreEcrit(scores[p.id])}`;
     if (i) morceaux.push(' · ');
     morceaux.push(vainqueurs.includes(p.id) ? h('b', {}, texte) : texte);
   });
@@ -48,5 +48,5 @@ export function classementEnLignes(partie, scores = partie.resultat?.scores ?? {
     h('span', { class: 'rang num' }, rangs[p.id] ? rangEcrit(rangs[p.id]) : ''),
     pastilles(p, 36),
     h('span', { class: 'ell nom' }, app.depot.nomParticipant(p)),
-    typeof scores[p.id] === 'number' ? h('span', { class: 'score num' }, String(scores[p.id])) : h('span', { class: 'score vide' }, '-'))));
+    typeof scores[p.id] === 'number' ? h('span', { class: 'score num' }, scoreEcrit(scores[p.id])) : h('span', { class: 'score vide' }, '-'))));
 }

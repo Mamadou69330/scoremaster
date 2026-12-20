@@ -105,7 +105,7 @@ test('équipes : l’indication vient du catalogue', () => {
   assert.equal(parEquipes({ id: 'x', equipes: true }), true);
   assert.equal(parEquipes({ id: 'x' }), false);
   const enEquipes = catalogue.filter(parEquipes).map((j) => j.id).sort();
-  assert.deepEqual(enEquipes, ['belote-coinche', 'bridge', 'taboo', 'tichu', 'time-s-up', 'wavelength']);
+  assert.deepEqual(enEquipes, ['belote-coinche', 'bridge', 'monikers', 'taboo', 'tichu', 'time-s-up', 'wavelength']);
 });
 
 test('contrôle d’une fiche : bornes de joueurs, thème, police, motif et scène connus', () => {

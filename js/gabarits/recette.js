@@ -12,12 +12,17 @@
 // - `majorite` : primes `points` par rang entre les joueurs, au plus grand nombre (`ordre: 'bas'` : au plus petit) ;
 //   à égalité, `egalite` : `partage` (par défaut : les primes couvertes sont partagées, arrondi au plancher),
 //   `plein` (chacun prend la prime du rang), `aucun` (personne ne prend la prime disputée). Qui n'a rien
-//   (0, au plus grand nombre) ne prend rien.
+//   (0, au plus grand nombre) ne prend rien ;
+// - `ecart` : l'avance sur le joueur qui a le moins (parmi ceux qui ont saisi), lue dans `points[écart]` (au-delà le
+//   dernier), ou multipliée par `valeur` (Glen More II : 1, 2, 3, 5, 8 points ; 3 points de moins par tuile en trop) ;
+// - `facteur` : un nombre saisi qui ne rapporte rien seul (0 point, rien d'affiché dessous) ; `produit` : le nombre
+//   saisi × le facteur de la ligne `par`, qui la précède, lu tel quel ou dans `points[n]` du produit (au-delà le
+//   dernier) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10).
 // Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 
-export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite'];
+export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit'];
 const EGALITES = ['partage', 'plein', 'aucun'];
 
 const borner = (pts, c) => {
@@ -51,6 +56,19 @@ function majorite(c, valeurs, id, ids) {
   return 0;
 }
 
+function ecart(c, valeurs, v, ids) {
+  const plancher = Math.min(...ids.map((i) => valeurs?.[i]).filter(saisi));
+  const d = Math.max(0, v - plancher);
+  if (Array.isArray(c.points)) return c.points[Math.min(d, c.points.length - 1)];
+  return d * c.valeur;
+}
+
+// Valeur d'une ligne facteur pour un participant (undefined si rien n'est saisi).
+function facteur(c, v) {
+  if (!saisi(v)) return undefined;
+  return Array.isArray(c?.points) ? c.points[Math.max(0, Math.min(v, c.points.length - 1))] : v;
+}
+
 // Points d'une ligne pour un participant. valeurs : { idLigne: { idParticipant: nombre } } ; ids : toute la tablée
 // (une majorité compare les joueurs entre eux). Rend undefined si rien n'est saisi pour ce participant.
 export function pointsLigne(ligne, valeurs, id, ids) {
@@ -69,6 +87,14 @@ export function pointsLigne(ligne, valeurs, id, ids) {
     }
     case 'case': pts = v ? c.valeur : 0; break;
     case 'majorite': pts = majorite(c, valeurs[ligne.id], id, ids); break;
+    case 'ecart': pts = ecart(c, valeurs[ligne.id], v, ids); break;
+    case 'facteur': return 0;
+    case 'produit': {
+      const f = facteur(c, valeurs?.[c.par]?.[id]);
+      if (f === undefined) return undefined;
+      pts = v * f;
+      break;
+    }
     default: pts = v;
   }
   return signe(ligne, borner(pts, c));
@@ -88,19 +114,26 @@ export function controleCalcul(c) {
   if (c.type === 'par' && !(saisi(c.taille) && c.taille > 0)) soucis.push('recette « par » sans taille');
   if ((c.type === 'bareme' || c.type === 'majorite') && !(Array.isArray(c.points) && c.points.length && c.points.every(saisi))) soucis.push(`recette « ${c.type} » sans points`);
   if (c.type === 'majorite' && c.egalite !== undefined && !EGALITES.includes(c.egalite)) soucis.push(`égalité inconnue : ${c.egalite}`);
+  if (c.type === 'ecart' && !(Array.isArray(c.points) ? c.points.length && c.points.every(saisi) : saisi(c.valeur))) soucis.push('recette « ecart » sans points ni valeur');
+  if (c.type === 'produit' && !c.par) soucis.push('recette « produit » sans ligne facteur');
   if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
   return soucis;
 }
+
+const virgule = (n) => String(n).replace('.', ',');
 
 // Indice court, écrit à côté du nom de la ligne : ce qu'on saisit et ce que l'app en fait.
 export function indiceCalcul(c) {
   if (!c) return '';
   switch (c.type) {
-    case 'fois': return `×${c.valeur}`;
-    case 'par': { const v = c.valeur ?? 1; return `${v} pt${v > 1 ? 's' : ''} par ${c.taille}`; }
+    case 'fois': return `×${virgule(c.valeur)}`;
+    case 'par': { const v = c.valeur ?? 1; return `${virgule(v)} pt${v > 1 ? 's' : ''} par ${c.taille}`; }
     case 'bareme': return 'barème';
     case 'case': return '1 = oui';
     case 'majorite': return c.ordre === 'bas' ? 'minorité' : 'majorité';
+    case 'ecart': return 'écart';
+    case 'facteur': return 'facteur';
+    case 'produit': return '× facteur';
     default: return '';
   }
 }
