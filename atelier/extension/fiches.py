@@ -629,7 +629,8 @@ dict(n=67, id='marrakesh', nom='Marrakesh', categorie='Expert', mode='cours+fin'
      source=RP + 'marrakesh/rulebook',
      scene='dunes | palmier@14,54,1 | dome:creme,#B5482A,blanc@40,55,1 | lanterne@54,22,0.6'),
 
-dict(n=68, id='imperium-classics', nom='Imperium : Classics', en='Imperium: Classics', categorie='Expert', mode='fin',
+dict(n=68, id='imperium-classics', nom='Imperium : Classics', en='Imperium: Classics', alias='Imperium : Legends',
+     categorie='Expert', mode='fin',
      sens='haut', annee=2021, decompte='Points des cartes et jetons de progrès', picto='colonnes', couleur='#6A2A2A',
      joueurs=[1, 4], ecran='simple',
      theme=dict(fond='#4A2222', accent='#E8C24A', police='playfair', motif='couronne', fete='liesse'),
@@ -808,7 +809,7 @@ dict(n=86, id='manhattan-project-energy-empire', nom='The Manhattan Project : En
      source=RP + 'energy-empire/rulebook',
      scene='sol:ciel,#9AC45A,#5C7A3A | usine:terre,acier,blanc@20,55,1 | atome:turquoise,ivoire@46,22,0.9'),
 
-dict(n=89, id='imperial', nom='Imperial', categorie='Expert', mode='fin', sens='haut', annee=2006,
+dict(n=89, id='imperial', nom='Imperial', alias='Imperial 2030', categorie='Expert', mode='fin', sens='haut', annee=2006,
      decompte='Intérêts des obligations × facteur de puissance des nations, argent', picto='colonnes', couleur='#5A2A3A',
      joueurs=[2, 6], ecran='sur mesure',
      theme=dict(fond='#3A2230', accent='#E8C24A', police='playfair', motif='couronne', fete='liesse'),
@@ -910,3 +911,9 @@ ECARTS = {
 # Fusions : ligne du registre -> fiche qui porte aussi son titre (champ alias de la fiche).
 FUSIONS = {66: 'kanban-ev', 155: 'nippon-zaibatsu', 165: 'clash-of-cultures', 169: 'glen-more-ii', 241: 'vinhos',
            389: 'age-of-empires-iii', 429: 'combat-commander'}
+
+# --- Lot 2 (séance 31) : lignes 98 à 186, dans lot2.py ---
+from lot2 import FICHES as _F2, ECARTS as _E2, FUSIONS as _U2, ALIAS, RETOUCHES  # noqa: E402,F401
+FICHES += _F2
+ECARTS.update(_E2)
+FUSIONS.update(_U2)

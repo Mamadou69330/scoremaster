@@ -100,3 +100,57 @@ test('fusions : la recherche trouve les titres des autres éditions', () => {
     assert.match([fiche(id).nom, fiche(id).alias ?? ''].join(' '), new RegExp(titre), id);
   }
 });
+
+// Séance 31 : lot 2 (lignes 98 à 186).
+test('Akropolis : niveaux des quartiers × étoiles des places, rien sans place', () => {
+  assert.equal(somme('akropolis', { 'e-habitations': { a: 3 }, habitations: { a: 7 }, 'e-temples': { a: 0 }, temples: { a: 4 }, pierres: { a: 2 } }, 'a'), 23);
+});
+
+test('London : pauvreté comptée au-dessus du joueur qui en a le moins, puis le tableau', () => {
+  const pauvrete = (a) => pts('london', 'pauvrete', { a, b: 2 });
+  assert.deepEqual([2, 3, 4, 5, 6, 7, 12, 15].map(pauvrete), [0, -1, -1, -2, -3, -5, -15, -24]);
+  assert.equal(pts('london', 'argent', { a: 20 }), 6);
+  assert.equal(pts('london', 'prets', { a: 2 }), -14);
+});
+
+test('Tekhenu : statues 1, 3, 6, 10, 15, 21 ; bonheur par seuils 9, 13, 16, 19, 21', () => {
+  assert.deepEqual([1, 2, 6, 8].map((n) => pts('tekhenu', 'statues', { a: n })), [1, 3, 21, 21]);
+  assert.deepEqual([8, 9, 12, 13, 16, 19, 21, 24].map((n) => pts('tekhenu', 'bonheur', { a: n })), [0, 3, 3, 6, 9, 12, 15, 15]);
+});
+
+test('majorités : Millennium Blades partage les places, Amun-Re et Le Parrain les donnent à chacun', () => {
+  assert.equal(pts('millennium-blades', 't3', { a: 30, b: 30, c: 12 }), 36);
+  assert.equal(pts('millennium-blades', 't3', { a: 30, b: 30, c: 12 }, 'c'), 24);
+  assert.equal(pts('amun-re', 'or', { a: 9, b: 9, c: 4 }), 6);
+  assert.equal(pts('amun-re', 'or', { a: 9, b: 9, c: 4 }, 'c'), 2);
+  assert.equal(pts('le-parrain-l-empire-corleone', 'bleus', { a: 3, b: 3, c: 1 }, 'b'), 5);
+  assert.equal(pts('qe', 'depense', { a: 40, b: 25, c: 25 }, 'b'), 6);
+  assert.equal(pts('qe', 'depense', { a: 40, b: 25, c: 25 }, 'a'), 0);
+});
+
+test('barèmes du lot 2 : Pipeline, Lancaster, Boonlake, IKI, Dinosaur Island, Luthier, Gùgōng', () => {
+  assert.deepEqual([1, 3, 10, 12].map((n) => pts('pipeline', 'penalites', { a: n })), [-20, -90, -650, -650]);
+  assert.deepEqual([1, 2, 5, 9].map((n) => pts('lancaster', 'nobles', { a: n })), [0, 1, 10, 36]);
+  assert.deepEqual([3, 4, 6, 7, 8].map((n) => pts('boonlake', 'leviers', { a: n })), [0, 8, 12, 21, 24]);
+  assert.equal(somme('iki', { pipe: { a: 1 }, tabac: { a: 7 } }, 'a'), 14);
+  assert.equal(somme('iki', { pipe: { a: 0 }, tabac: { a: 7 } }, 'a'), 7);
+  assert.deepEqual([3, 20, 23].map((n) => pts('dinosaur-island-rawr-n-write', 'morts', { a: n })), [-3, -20, -26]);
+  assert.deepEqual([1, 2, 5, 9, 12].map((n) => pts('luthier', 'pupitres', { a: n })), [0, 1, 6, 24, 24]);
+  assert.deepEqual([2, 5, 7].map((n) => pts('gugong', 'jade', { a: n })), [3, 15, 19]);
+});
+
+test('Newton : objectifs plafonnés à 14 ou 15 ; Mandala : cartes de la coupe × valeur', () => {
+  assert.equal(pts('newton', 'pieces', { a: 20 }), 14);
+  assert.equal(pts('newton', 'universites', { a: 6 }), 15);
+  assert.equal(pts('newton', 'bibliotheque', { a: 7 }), 8);
+  assert.equal(somme('mandala', { v1: { a: 2 }, v5: { a: 3 }, v6: { a: 4 } }, 'a'), 41);
+});
+
+test('fiches des 300 premiers jeux qui reçoivent une réédition : titres trouvés, lignes et rappel couvrant les deux', () => {
+  assert.match(fiche('libertalia').alias, /Galecrest/);
+  assert.match(fiche('evolution').alias, /Climat/);
+  assert.equal(fiche('imperial').alias, 'Imperial 2030');
+  assert.ok(ligne('san-juan', 'banque-port'));
+  assert.equal(fiche('san-juan').lignes.at(-1).id, 'palais');
+  assert.match(fiche('libertalia').rappel.join(' '), /Galecrest/);
+});

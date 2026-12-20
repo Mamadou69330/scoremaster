@@ -1,7 +1,8 @@
 """Verse les fiches de l'extension (fiches.py) dans donnees/catalogue.json et tient le registre à jour.
 
 Usage, depuis la racine du dépôt : python3 atelier/extension/integrer.py
-- chaque fiche de FICHES remplace ou rejoint le catalogue (clé : id) ; le catalogue est retrié de A à Z
+- chaque fiche de FICHES remplace ou rejoint le catalogue (clé : id) ; ALIAS ajoute des titres à la recherche d'une
+  fiche des 300 premiers jeux, RETOUCHES y remplace des champs (réédition) ; le catalogue est retrié de A à Z
   par js/tri.js (même ordre que l'accueil) et réécrit une fiche par ligne ;
 - le registre (atelier/extension/registre.json) passe la ligne n de la fiche à « fiche faite » (champ id),
   chaque entrée de FUSIONS à « fusionné » (champ id : la fiche qui porte son titre en alias),
@@ -13,7 +14,7 @@ import json, os, subprocess, sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.normpath(os.path.join(ICI, '..', '..'))
 sys.path.insert(0, ICI)
-from fiches import FICHES, ECARTS, FUSIONS  # noqa: E402
+from fiches import FICHES, ECARTS, FUSIONS, ALIAS, RETOUCHES  # noqa: E402
 
 ORDRE = ['id', 'nom', 'en', 'alias', 'categorie', 'mode', 'sens', 'annee', 'decompte', 'picto', 'couleur', 'gabarit', 'seuil',
          'depasse', 'nbManches', 'lignes', 'max', 'paliers', 'joueurs', 'equipes', 'theme', 'rappel', 'source']
@@ -39,6 +40,19 @@ def scenes():
     open(chemin, 'w', encoding='utf-8').write('\n'.join(lignes))
 
 
+def anciens_retouches(j):
+    """Une fiche des 300 premiers jeux qui reçoit une réédition : titres en plus, champs remplacés."""
+    if j['id'] not in ALIAS and j['id'] not in RETOUCHES: return j
+    if j['id'] in {f['id'] for f in FICHES}: raise SystemExit(f"{j['id']} : ALIAS et RETOUCHES ne visent que les 300 premiers jeux")
+    j = {**j, **RETOUCHES.get(j['id'], {})}
+    if j['id'] in ALIAS:
+        titres = [t for t in (j.get('alias'), ALIAS[j['id']]) if t]
+        j['alias'] = ' · '.join(dict.fromkeys(titres))
+    inconnus = set(j) - set(ORDRE)
+    if inconnus: raise SystemExit(f"{j['id']} : champs inconnus {sorted(inconnus)}")
+    return {k: j[k] for k in ORDRE if k in j}
+
+
 def trier(jeux):
     script = ("import { comparerJeux } from './js/tri.js';"
               "let s='';process.stdin.on('data',(d)=>s+=d).on('end',()=>{"
@@ -57,6 +71,7 @@ def main():
     anciens = {j['id'] for j in cat}
     nouveaux = {f['id']: fiche_catalogue(f) for f in FICHES}
     cat = [nouveaux.pop(j['id'], j) for j in cat] + list(nouveaux.values())
+    cat = [anciens_retouches(j) for j in cat]
     cat = trier(cat)
     open(chemin, 'w', encoding='utf-8').write(
         '[\n' + ',\n'.join(json.dumps(j, ensure_ascii=False, separators=(',', ':')) for j in cat) + '\n]\n')
