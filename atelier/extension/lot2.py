@@ -199,7 +199,7 @@ dict(n=120, id='le-parrain-l-empire-corleone', nom='Le Parrain : L’Empire Corl
              'On saisit l’argent de sa valise et le nombre de territoires où l’on a le plus de marqueurs (5 chacun ; à égalité, le marqueur le plus haut dans la pile). Pour chaque couleur de Job, on saisit ses cartes : l’app donne 5 au plus fourni, à chacun s’ils sont à égalité.',
              'Égalité : le plus de bonus de territoire.'],
      source=RP + 'the-godfather-corleones-empire/rulebook',
-     scene='uni:#1E1A1A | chapeau:noir,#D9A441@32,22,1.2 | billet:#5C9C48,ivoire@20,48,0.9,-12 | billet:#5C9C48,ivoire@42,50,0.9,10'),
+     scene='halo:#5A2A2A,#6E3636 | hautdeforme:noir,#8A1E1E@32,24,1.2 | billet:#5C9C48,ivoire@20,48,0.9,-12 | billet:#5C9C48,ivoire@42,50,0.9,10'),
 
 dict(n=121, id='world-wonders', nom='World Wonders', categorie='Initié', mode='fin', sens='haut', annee=2023,
      decompte='Population, ressource la plus basse, monuments, ressources naturelles, quartiers, prêts',
@@ -350,7 +350,7 @@ dict(n=136, id='london', nom='London', en='London (Second Edition)', categorie='
              'Prestige de fin des cartes Ville de sa construction, 1 point par 3 livres restantes, 7 de moins par prêt non remboursé.',
              'Pauvreté : on saisit ses jetons ; l’app retire ceux du joueur qui en a le moins, puis applique le tableau (1 ou 2 jetons : 1 point de moins, 3 : 2, 4 : 3, 5 : 5, 6 : 7... 10 : 15, puis 3 de plus par jeton). Égalité : le moins de pauvreté, puis le plus de quartiers.'],
      source=RP + 'london/rulebook',
-     scene='halo:#33333D,#40404C | ville:#3A3A4A,#6A6A80,jaune@32,54,1 | hautdeforme:noir,#8A2B1C@32,22,1 | nuage@14,16,0.6'),
+     scene='halo:#33333D,#40404C | ville:#3A3A4A,#6A6A80,jaune@28,54,1.1 | nuage@16,16,0.7 | nuage@44,22,0.55 | pile:or,or-,3@50,58,0.6'),
 
 dict(n=139, id='les-aventuriers-du-rail-marklin', nom='Les Aventuriers du Rail : Märklin',
      en='Ticket to Ride: Märklin', categorie='Familial', mode='cours+fin', sens='haut', annee=2006,
@@ -477,7 +477,7 @@ dict(n=152, id='santa-maria', nom='Santa Maria', categorie='Expert', mode='cours
              'À la fin : chaque ressource se vend (bois et blé 1, sucre, gemmes et or 2), puis 1 point par 3 pièces. Colons sur les routes : 1 par colon d’une rangée ou colonne entièrement construite (deux fois s’il est dans les deux).',
              'Points des savants occupés par un moine et des évêques (2 de moins chacun, puis leur condition), 3 points par série de navires (un par quai), points imprimés des navires. Bonheur encadré de violet : à ajouter maintenant.'],
      source=RP + 'santa-maria/rulebook',
-     scene='eau:ciel,#3A6F8A,#264262 | galion:bois,ivoire,vif@22,48,0.95 | palmier@48,52,0.8 | croix:or@48,18,0.6'),
+     scene='eau:ciel,#3A6F8A,#264262 | galion:bois,ivoire,vif@22,48,0.95 | palmier@48,52,0.8 | cloche:or,bois@48,22,0.7'),
 
 dict(n=154, id='here-i-stand', nom='Here I Stand', categorie='Expert', mode='fin', sens='haut', annee=2006,
      decompte='PV de sa puissance : base des clés, points spéciaux, bonus', picto='colonnes', couleur='#4A2A22',
@@ -617,7 +617,7 @@ dict(n=170, id='black-rose-wars', nom='Black Rose Wars', categorie='Expert', mod
              'Quêtes accomplies : 6 au premier, 3 au deuxième, 1 aux autres qui en ont au moins une ; trophées : 4, 2 et 1. À égalité au premier ou au deuxième rang, chaque joueur à égalité perd 1 point.',
              'Valeur des salles détruites, 1 point au porteur de la couronne. Égalité : le plus de quêtes, puis de trophées, puis le choix du porteur de la couronne.'],
      source=RP + 'black-rose-wars/rulebook',
-     scene='uni:#1E1428 | etoiles:ivoire,6 | fleur:#1E1E1E,#C43A5A,#2F5A3A@22,56,1 | chaudron:#3A3A44,#C43A5A,blanc@46,56,0.8'),
+     scene='uni:#1E1428 | etoiles:ivoire,6 | fleur:#8A1E3A,noir,#2F5A3A@22,56,1.1 | chaudron:#3A3A44,#C43A5A,blanc@46,56,0.8'),
 
 dict(n=171, id='thunderstone-quest', nom='Thunderstone Quest', categorie='Initié', mode='fin', sens='haut', annee=2018,
      decompte='PV des cartes du deck, quêtes annexes, XP', picto='epees', couleur='#3A2A4A', joueurs=[1, 4],
