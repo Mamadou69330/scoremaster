@@ -406,6 +406,7 @@ SCENES = {
 'gugong': 'halo:#5A1E1E,#6A2A26 | pagode:ivoire,#C8102E,marine@32,56,1 | gemme:#4EA87A,#2F7A5A,blanc@14,40,0.8 | lanterne:#E8C24A,or@50,22,0.8',
 '51st-state': 'sol:#C9A07A,#8A6A4A,#3A2E22 | usine:terre,acier,blanc@20,55,1 | voiture:#E87A3A,noir,azur@44,58,0.8 | engrenage:#E87A3A,#3A2E22@46,20,0.7',
 'boonlake': 'eau:ciel,#3A7A8A,#24483E | barque:bois,brun@22,52,1 | arbre@46,50,0.9 | maison:creme,#8A3A2A,brun@40,40,0.5',
+'hannibal-rome-contre-carthage': 'collines:ciel,#C9B88A,#8A7A4A | elephant:gris,gris-,ivoire@22,40,1.05 | epees:gris+,or,bois@46,24,0.9 | drapeau:#8A2B1C,bois@48,56,0.8',
 'london': 'halo:#33333D,#40404C | ville:#3A3A4A,#6A6A80,jaune@28,54,1.1 | nuage@16,16,0.7 | nuage@44,22,0.55 | pile:or,or-,3@50,58,0.6',
 'les-aventuriers-du-rail-marklin': 'sol:#C9B89A,#8A7A5A,#3A3226 | rails:marine,bois@32,58 | train:#8A2B1C,or,sable@24,54,0.9 | wagon:#2F5A8A,marine,sable@46,55,0.8',
 'caper-europe': 'uni:#22223A | cadre:or,azur,vif,marine@32,28,1 | masque:ivoire,or,marine@20,50,0.8 | cle:or@46,52,0.8,30',
