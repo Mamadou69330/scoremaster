@@ -10,6 +10,7 @@ from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402 (fiches.py e
 def bar(id, nom, points, **k): return L(id, nom, 'bareme', points=points, **k)
 def fac(id, nom, **k): return L(id, nom, 'facteur', **k)
 def prod(id, nom, par_, **k): return L(id, nom, 'produit', par=par_, **k)
+def bas(id, nom, avec, **k): return L(id, nom, 'bas', avec=avec, **k)  # le plus petit de plusieurs totaux ; avec : lignes facteur
 
 
 FICHES = [

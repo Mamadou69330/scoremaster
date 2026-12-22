@@ -182,3 +182,51 @@ test('Azul : Le Jardin de la Reine et Disque-Monde : réserve et emprunts retran
   assert.equal(somme('azul-le-jardin-de-la-reine', { jokers: { a: 2 }, restes: { a: 4 }, couleurs: { a: 21 }, six: { a: 1 } }, 'a'), 25);
   assert.equal(somme('disque-monde-ankh-morpork', { sbires: { a: 6 }, batiments: { a: 34 }, dollars: { a: 9 }, dettes: { a: 1 } }, 'a'), 58);
 });
+
+// Séance 33, lot 3 (lignes 213 à 246).
+test('Beer & Bread et Triumph & Tragedy : seul le plus bas des totaux compte', () => {
+  assert.equal(somme('beer-and-bread', { biere: { a: 31 }, pain: { a: 27 } }, 'a'), 27);
+  assert.equal(somme('beer-and-bread', { biere: { a: 22 }, pain: { a: 27 } }, 'a'), 22);
+  assert.equal(somme('triumph-and-tragedy', { population: { a: 12 }, ressources: { a: 9 }, industrie: { a: 14 }, atome: { a: 3 }, capitales: { a: 2 }, guerres: { a: 1 } }, 'a'), 13);
+});
+
+test('Medici : navires payés selon le nombre de joueurs, enchères retranchées', () => {
+  assert.deepEqual(['a', 'b'].map((q) => pts('medici', 'navire1', { a: 24, b: 19 }, q)), [20, 0]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('medici', 'navire2', { a: 24, b: 19, c: 5 }, q)), [30, 15, 0]);
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => pts('medici', 'navire3', { a: 24, b: 19, c: 19, d: 5 }, q)), [30, 15, 15, 0]);
+  assert.deepEqual(['a', 'b', 'c', 'd', 'e', 'f'].map((q) => pts('medici', 'navire1', { a: 24, b: 19, c: 18, d: 15, e: 9, f: 3 }, q)), [30, 20, 15, 10, 5, 0]);
+  assert.equal(somme('medici', { depart: { a: 40 }, encheres1: { a: 17 }, navire1: { a: 24, b: 10, c: 5 }, marchandises1: { a: 15 } }, 'a'), 68);
+});
+
+test('Archipelago : à égalité chacun prend le plus haut, le rang suivant n’est pas décalé', () => {
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('archipelago', 'objectif1', { a: 4, b: 4, c: 1 }, q)), [3, 3, 2]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('archipelago', 'tendance', { a: 6, b: 3, c: 0 }, q)), [4, 3, 0]);
+});
+
+test('Madeira : pirates 16, 8, 4, 2 en moins, 1 de plus au-delà de 20', () => {
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => pts('madeira', 'pirates', { a: 22, b: 12, c: 7, d: 0 }, q)), [-16, -8, -4, 0]);
+  assert.equal(somme('madeira', { piste: { a: 80 }, reaux: { a: 11 }, pirates: { a: 22, b: 12 }, surplus: { a: 2 } }, 'a'), 64);
+});
+
+test('First Class et Golem : deux nombres multipliés ; exemple de la règle de First Class (3 actions × 4 points)', () => {
+  assert.equal(somme('first-class', { piste: { a: 100 }, pieces: { a: 2 }, wagons: { a: 3 }, fwagons: { a: 4 } }, 'a'), 114);
+  assert.equal(somme('golem', { golems: { a: 3 }, mgolems: { a: 4 }, livres: { a: 2 }, mlivres: { a: 5 }, objectifs: { a: 3 }, types: { a: 3 }, restes: { a: 9 } }, 'a'), 34);
+});
+
+test('Shikoku 1889 : exemple de la règle (6 actions à 110, 3 à 90, 840 yens, compagnie à 150)', () => {
+  assert.equal(somme('shikoku-1889', { argent: { a: 840 }, actions: { a: 6 * 110 + 3 * 90 }, privees: { a: 150 } }, 'a'), 1920);
+});
+
+test('AquaSphere, Three Sisters, Mountain King, Colosseum : barèmes et valeurs', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('aquasphere', 'lettres', { a: n })), [0, 1, 3, 6, 10, 15, 21]);
+  assert.deepEqual([1, 2, 3].map((n) => [pts('three-sisters', 'cire', { a: n }), pts('three-sisters', 'miel', { a: n }), pts('three-sisters', 'framboises', { a: n })]), [[2, 5, 1], [4, 10, 3], [9, 18, 6]]);
+  assert.equal(somme('in-the-hall-of-the-mountain-king', { s2: { a: 1 }, s6: { a: 2 }, s10: { a: 2 } }, 'a'), 34);
+  // Exemple de la règle de Colosseum : le Circus Maximus auquel il manque deux éléments attire 24 spectateurs.
+  assert.equal(somme('colosseum', { programme: { a: 24 }, abonnes: { a: 1 }, anciens: { a: 3 }, vedettes: { a: 2 }, empereur: { a: 1 }, consuls: { a: 1 }, senateurs: { a: 2 } }, 'a'), 70);
+});
+
+test('Nexus Ops se joue au seuil de 12 ; Time’s Up! répond au titre Title Recall!', () => {
+  assert.equal(fiche('nexus-ops').gabarit, 'seuil');
+  assert.equal(fiche('nexus-ops').seuil, 12);
+  assert.match(fiche('time-s-up').alias, /Title Recall/);
+});

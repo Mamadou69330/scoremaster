@@ -11,19 +11,22 @@
 // - `case` : on saisit 1 (oui) ou 0 (non), 1 vaut `valeur` (prime de la plus longue route) ;
 // - `majorite` : primes `points` par rang entre les joueurs, au plus grand nombre (`ordre: 'bas'` : au plus petit) ;
 //   à égalité, `egalite` : `partage` (par défaut : les primes couvertes sont partagées, arrondi au plancher, ou au-dessus avec `arrondi: 'haut'`),
-//   `plein` (chacun prend la prime du rang), `aucun` (personne ne prend la prime disputée). Qui n'a rien
-//   (0, au plus grand nombre) ne prend rien ;
+//   `plein` (chacun prend la prime du rang), `serre` (de même, sans décaler le rang suivant : 3, 3, 2),
+//   `aucun` (personne ne prend la prime disputée). Qui n'a rien (0, au plus grand nombre) ne prend rien ;
+//   `selon` : primes propres à un nombre de joueurs, { 2: [20], 3: [30, 15] } (Medici) ; `points` sert aux autres ;
 // - `ecart` : l'avance sur le joueur qui a le moins (parmi ceux qui ont saisi), lue dans `points[écart]` (au-delà le
 //   dernier), ou multipliée par `valeur` (Glen More II : 1, 2, 3, 5, 8 points ; 3 points de moins par tuile en trop) ;
 // - `facteur` : un nombre saisi qui ne rapporte rien seul (0 point, rien d'affiché dessous) ; `produit` : le nombre
 //   saisi × le facteur de la ligne `par`, qui la précède, lu tel quel ou dans `points[n]` du produit (au-delà le
-//   dernier) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10).
+//   dernier) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10) ;
+// - `bas` : le plus petit de plusieurs totaux, celui de la ligne et ceux des lignes facteur `avec`, qui la précèdent ;
+//   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »).
 // Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 
-export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit'];
-const EGALITES = ['partage', 'plein', 'aucun'];
+export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas'];
+const EGALITES = ['partage', 'plein', 'serre', 'aucun'];
 
 const borner = (pts, c) => {
   let p = pts;
@@ -39,18 +42,18 @@ function majorite(c, valeurs, id, ids) {
     .map((i) => ({ i, v: valeurs?.[i] }))
     .filter(({ v }) => saisi(v) && (bas || v > 0))
     .sort((x, y) => (bas ? x.v - y.v : y.v - x.v));
-  const points = c.points ?? [];
+  const points = c.selon?.[ids.length] ?? c.points ?? [];
   let rang = 0;
   for (let k = 0; k < tenants.length;) {
     const groupe = tenants.filter((t) => t.v === tenants[k].v);
     if (groupe.some((t) => t.i === id)) {
       const n = groupe.length;
-      if (c.egalite === 'plein') return points[rang] ?? 0;
+      if (c.egalite === 'plein' || c.egalite === 'serre') return points[rang] ?? 0;
       if (c.egalite === 'aucun') return n > 1 ? 0 : points[rang] ?? 0;
       const somme = points.slice(rang, rang + n).reduce((s, p) => s + p, 0);
       return c.arrondi === 'haut' ? Math.ceil(somme / n) : Math.floor(somme / n);
     }
-    rang += groupe.length;
+    rang += c.egalite === 'serre' ? 1 : groupe.length;
     k += groupe.length;
   }
   return 0;
@@ -95,6 +98,12 @@ export function pointsLigne(ligne, valeurs, id, ids) {
       pts = v * f;
       break;
     }
+    case 'bas': {
+      const totaux = [v, ...c.avec.map((a) => valeurs?.[a]?.[id])];
+      if (!totaux.every(saisi)) return undefined;
+      pts = Math.min(...totaux);
+      break;
+    }
     default: pts = v;
   }
   return signe(ligne, borner(pts, c));
@@ -116,6 +125,10 @@ export function controleCalcul(c) {
   if (c.type === 'majorite' && c.egalite !== undefined && !EGALITES.includes(c.egalite)) soucis.push(`égalité inconnue : ${c.egalite}`);
   if (c.type === 'ecart' && !(Array.isArray(c.points) ? c.points.length && c.points.every(saisi) : saisi(c.valeur))) soucis.push('recette « ecart » sans points ni valeur');
   if (c.type === 'produit' && !c.par) soucis.push('recette « produit » sans ligne facteur');
+  if (c.type === 'bas' && !(Array.isArray(c.avec) && c.avec.length)) soucis.push('recette « bas » sans lignes à comparer');
+  for (const [n, primes] of Object.entries(c.selon ?? {})) {
+    if (!(Array.isArray(primes) && primes.length && primes.every(saisi))) soucis.push(`recette « ${c.type} » : primes à ${n} joueurs manquantes`);
+  }
   if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
   if (c.arrondi !== undefined && c.arrondi !== 'haut') soucis.push(`arrondi inconnu : ${c.arrondi}`);
   return soucis;
@@ -133,8 +146,9 @@ export function indiceCalcul(c) {
     case 'case': return '1 = oui';
     case 'majorite': return c.ordre === 'bas' ? 'minorité' : 'majorité';
     case 'ecart': return 'écart';
-    case 'facteur': return 'facteur';
+    case 'facteur': return c.indice ?? 'facteur';
     case 'produit': return '× facteur';
+    case 'bas': return 'le plus bas';
     default: return '';
   }
 }

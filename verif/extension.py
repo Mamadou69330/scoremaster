@@ -1,5 +1,6 @@
 # Briques de la séance 30 de l'extension, jouées dans un navigateur à la taille d'un iPhone sur les vraies fiches :
 # facteur et produit (Le Bien & le Malt), demi-points (Clash of Cultures), écart au plus bas (Glen More II).
+# Séance 33 : le plus bas de deux totaux (Beer & Bread), primes selon le nombre de joueurs (Medici à trois).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -52,6 +53,25 @@ with sync_playwright() as p:
     if totaux(page) != [38, 30, 33]: erreurs.append(f'Glen More II : totaux {totaux(page)} au lieu de [38, 30, 33]')
     if 'Glen More' not in page.inner_text('body'): erreurs.append('Glen More II : titre absent')
     controle(page, 'ext-glen-more'); cap(page, 'ext-glen-more')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Beer & Bread, à deux : total de bière (comparé, rien dessous), puis total de pain : le plus bas des deux compte.
+    partie(page, 'beer & bread', ['Ana', 'Bilal'])
+    saisir(page, [31, 24, 27, 40])
+    if points_sous(page, 0): erreurs.append(f'Beer & Bread : des points sous la bière {points_sous(page, 0)}')
+    if points_sous(page, 1) != ['27 pts', '24 pts']: erreurs.append(f'Beer & Bread : pain {points_sous(page, 1)}')
+    if totaux(page) != [27, 24]: erreurs.append(f'Beer & Bread : totaux {totaux(page)} au lieu de [27, 24]')
+    controle(page, 'ext-beer-bread'); cap(page, 'ext-beer-bread')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Medici, à trois : départ, enchères du jour 1 (en moins), navires (30, 15 et 0 à trois joueurs).
+    partie(page, 'medici', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [40, 40, 40, 12, 20, 5, 24, 19, 8])
+    if points_sous(page, 2) != ['30 pts', '15 pts', '0 pt']: erreurs.append(f'Medici : navires {points_sous(page, 2)}')
+    if totaux(page) != [58, 35, 35]: erreurs.append(f'Medici : totaux {totaux(page)} au lieu de [58, 35, 35]')
+    controle(page, 'ext-medici'); cap(page, 'ext-medici')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

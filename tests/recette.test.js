@@ -169,3 +169,45 @@ test('majorité partagée à l’arrondi supérieur (Airlines Europe)', () => {
   assert.deepEqual(controleCalcul({ type: 'majorite', points: [4], arrondi: 'haut' }), []);
   assert.deepEqual(controleCalcul({ type: 'majorite', points: [4], arrondi: 'x' }), ['arrondi inconnu : x']);
 });
+
+// Séance 33 : trois briques lues dans les règles du lot 3.
+test('bas : seul le plus petit de plusieurs totaux compte (Beer & Bread, Triumph & Tragedy)', () => {
+  const lignes = [
+    { id: 'biere', nom: 'Bière', calcul: { type: 'facteur', indice: 'comparé' } },
+    { id: 'pain', nom: 'Pain', calcul: { type: 'bas', avec: ['biere'] } },
+  ];
+  const v = { biere: { p1: 31, p2: 24 }, pain: { p1: 27, p2: 40 } };
+  assert.equal(pointsLigne(lignes[1], v, 'p1', IDS), 27);
+  assert.equal(pointsLigne(lignes[1], v, 'p2', IDS), 24);
+  assert.equal(sommeLignes(lignes, v, 'p2', IDS), 24);
+  // Tant qu'un des totaux manque, rien n'est compté.
+  assert.equal(pointsLigne(lignes[1], { pain: { p3: 12 } }, 'p3', IDS), undefined);
+  const trois = { id: 'industrie', nom: 'Industrie', calcul: { type: 'bas', avec: ['population', 'ressources'] } };
+  assert.equal(pointsLigne(trois, { population: { p1: 9 }, ressources: { p1: 7 }, industrie: { p1: 11 } }, 'p1', IDS), 7);
+  assert.equal(pointsLigne(trois, { population: { p1: 9 }, industrie: { p1: 11 } }, 'p1', IDS), undefined);
+  assert.equal(indiceCalcul(lignes[0].calcul), 'comparé');
+  assert.equal(indiceCalcul(lignes[1].calcul), 'le plus bas');
+  assert.deepEqual(controleCalcul({ type: 'bas' }), ['recette « bas » sans lignes à comparer']);
+  assert.deepEqual(controleCalcul(lignes[1].calcul), []);
+  const fiche = (l) => controleFiche({ id: 'x', sens: 'haut', gabarit: 'categories', lignes: l });
+  assert.deepEqual(fiche(lignes), []);
+  assert.deepEqual(fiche([...lignes].reverse()), ['ligne pain : la ligne facteur biere doit la précéder']);
+});
+
+test('majorité selon le nombre de joueurs (Medici : valeur des navires)', () => {
+  const calcul = { type: 'majorite', points: [30, 20, 10], selon: { 2: [20], 3: [30, 15], 6: [30, 20, 15, 10, 5] } };
+  const l = { id: 'navire', nom: 'Navire', calcul };
+  const lire = (v) => Object.keys(v).map((id) => pointsLigne(l, { navire: v }, id, Object.keys(v)));
+  assert.deepEqual(lire({ a: 20, b: 12 }), [20, 0]);
+  assert.deepEqual(lire({ a: 20, b: 12, c: 9 }), [30, 15, 0]);
+  assert.deepEqual(lire({ a: 20, b: 12, c: 9, d: 3 }), [30, 20, 10, 0]);
+  assert.deepEqual(lire({ a: 20, b: 12, c: 12, d: 9, e: 8, f: 1 }), [30, 17, 17, 10, 5, 0]);
+  assert.deepEqual(controleCalcul(calcul), []);
+  assert.deepEqual(controleCalcul({ ...calcul, selon: { 2: [] } }), ['recette « majorite » : primes à 2 joueurs manquantes']);
+});
+
+test('majorité serrée : une égalité ne décale pas le rang suivant (Archipelago)', () => {
+  const l = { id: 'obj', nom: 'Objectif', calcul: { type: 'majorite', points: [3, 2, 1], egalite: 'serre' } };
+  assert.deepEqual(IDS.map((id) => pointsLigne(l, { obj: { p1: 5, p2: 5, p3: 2 } }, id, IDS)), [3, 3, 2]);
+  assert.deepEqual(IDS.map((id) => pointsLigne(l, { obj: { p1: 5, p2: 1, p3: 0 } }, id, IDS)), [3, 2, 0]);
+});
