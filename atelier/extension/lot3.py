@@ -421,7 +421,7 @@ dict(n=238, id='triumph-and-tragedy', nom='Triumph & Tragedy', en='Triumph & Tra
      lignes=[fac('population', 'Population', indice='comparé'), fac('ressources', 'Ressources', indice='comparé'),
              bas('industrie', 'Industrie', ['population', 'ressources']), L('atome', 'Recherche atomique'),
              L('capitales', 'Capitales ennemies'), L('dividendes', 'Dividendes de paix'), L('guerres', 'Guerres déclarées', moins=True)],
-     rappel=['L’Axe, l’Occident et l’URSS s’affrontent de 1936 à 1945 ; à deux, on compte de la même façon.',
+     rappel=['L’Axe, l’Occident et l’URSS se disputent l’Europe de 1936 à 1945 ; le décompte se fait à la fin.',
              'La production vaut le plus bas de trois nombres, population, ressources et industrie : saisir les trois, l’app garde le plus petit.',
              'S’y ajoutent les points de la recherche atomique, des capitales ennemies tenues et des dividendes de paix ; les déclarations de guerre se retranchent. Un joueur qui atteint 25 points remporte la victoire économique.'],
      source=RP + 'triumph-and-tragedy/rulebook',
