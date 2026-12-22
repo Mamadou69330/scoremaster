@@ -161,3 +161,11 @@ test('indice : demi-point écrit à la française (Sidereal Confluence)', () => 
   assert.equal(indiceCalcul({ type: 'par', taille: 2, valeur: 0.5 }), '0,5 pt par 2');
   assert.equal(pointsLigne({ id: 'o', nom: 'O', calcul: { type: 'fois', valeur: 0.5 } }, { o: { p1: 5 } }, 'p1', IDS), 2.5);
 });
+
+test('majorité partagée à l’arrondi supérieur (Airlines Europe)', () => {
+  const l = { id: 'm', nom: 'M', calcul: { type: 'majorite', points: [4, 1, 0], arrondi: 'haut' } };
+  assert.equal(pointsLigne(l, { m: { p1: 3, p2: 3, p3: 1 } }, 'p1', IDS), 3);
+  assert.equal(pointsLigne({ ...l, calcul: { type: 'majorite', points: [4, 1, 0] } }, { m: { p1: 3, p2: 3, p3: 1 } }, 'p1', IDS), 2);
+  assert.deepEqual(controleCalcul({ type: 'majorite', points: [4], arrondi: 'haut' }), []);
+  assert.deepEqual(controleCalcul({ type: 'majorite', points: [4], arrondi: 'x' }), ['arrondi inconnu : x']);
+});

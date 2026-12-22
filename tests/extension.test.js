@@ -154,3 +154,31 @@ test('fiches des 300 premiers jeux qui reçoivent une réédition : titres trouv
   assert.equal(fiche('san-juan').lignes.at(-1).id, 'palais');
   assert.match(fiche('libertalia').rappel.join(' '), /Galecrest/);
 });
+
+// Séance 32, lot 3.
+test('Crusaders : 5 et 2 par peuple, pas de deuxième prix à égalité en tête', () => {
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('crusaders', 'slaves', { a: 4, b: 2, c: 2 }, q)), [5, 1, 1]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('crusaders', 'slaves', { a: 4, b: 4, c: 2 }, q)), [3, 3, 0]);
+});
+
+test('River of Gold, Elysium, Fleet, Broom Service : barèmes', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 8].map((n) => pts('river-of-gold', 'clients', { a: n })), [0, 2, 5, 9, 14, 20, 27, 27]);
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => pts('elysium', 'niveau2', { a: n })), [0, 2, 4, 8, 12]);
+  assert.equal(pts('elysium', 'ares', { a: 5, b: 5, c: 1, d: 0 }), 12);
+  assert.equal(pts('elysium', 'ares', { a: 5, b: 5, c: 1, d: 0 }, 'd'), 0);
+  assert.deepEqual([1, 3, 5].map((n) => pts('fleet-the-dice-game', 'buffet', { a: n })), [1, 6, 15]);
+  assert.deepEqual([1, 2, 3].map((n) => pts('broom-service', 'amulettes', { a: n })), [4, 9, 15]);
+});
+
+test('Airlines Europe : Air Abacus partagé à l’arrondi supérieur ; Vikings : primes pleines à égalité', () => {
+  assert.equal(pts('airlines-europe', 'abacus1', { a: 2, b: 1, c: 1 }, 'b'), 2);
+  assert.equal(pts('airlines-europe', 'abacus3', { a: 4, b: 4, c: 1 }), 12);
+  assert.equal(pts('vikings', 'maitres', { a: 3, b: 3, c: 1 }), 10);
+  assert.equal(pts('vikings', 'maitres', { a: 3, b: 3, c: 1 }, 'c'), 0);
+  assert.equal(somme('vikings', { piste: { a: 40 }, or: { a: 12 }, surplus: { a: 3 }, affames: { a: 0 } }, 'a'), 48);
+});
+
+test('Azul : Le Jardin de la Reine et Disque-Monde : réserve et emprunts retranchés', () => {
+  assert.equal(somme('azul-le-jardin-de-la-reine', { jokers: { a: 2 }, restes: { a: 4 }, couleurs: { a: 21 }, six: { a: 1 } }, 'a'), 25);
+  assert.equal(somme('disque-monde-ankh-morpork', { sbires: { a: 6 }, batiments: { a: 34 }, dollars: { a: 9 }, dettes: { a: 1 } }, 'a'), 58);
+});

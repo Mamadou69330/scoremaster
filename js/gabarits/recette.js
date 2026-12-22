@@ -10,7 +10,7 @@
 // - `bareme` : `points[n]` (série de n cartes), au-delà le dernier, ou + `audela` par unité en plus ;
 // - `case` : on saisit 1 (oui) ou 0 (non), 1 vaut `valeur` (prime de la plus longue route) ;
 // - `majorite` : primes `points` par rang entre les joueurs, au plus grand nombre (`ordre: 'bas'` : au plus petit) ;
-//   à égalité, `egalite` : `partage` (par défaut : les primes couvertes sont partagées, arrondi au plancher),
+//   à égalité, `egalite` : `partage` (par défaut : les primes couvertes sont partagées, arrondi au plancher, ou au-dessus avec `arrondi: 'haut'`),
 //   `plein` (chacun prend la prime du rang), `aucun` (personne ne prend la prime disputée). Qui n'a rien
 //   (0, au plus grand nombre) ne prend rien ;
 // - `ecart` : l'avance sur le joueur qui a le moins (parmi ceux qui ont saisi), lue dans `points[écart]` (au-delà le
@@ -48,7 +48,7 @@ function majorite(c, valeurs, id, ids) {
       if (c.egalite === 'plein') return points[rang] ?? 0;
       if (c.egalite === 'aucun') return n > 1 ? 0 : points[rang] ?? 0;
       const somme = points.slice(rang, rang + n).reduce((s, p) => s + p, 0);
-      return Math.floor(somme / n);
+      return c.arrondi === 'haut' ? Math.ceil(somme / n) : Math.floor(somme / n);
     }
     rang += groupe.length;
     k += groupe.length;
@@ -117,6 +117,7 @@ export function controleCalcul(c) {
   if (c.type === 'ecart' && !(Array.isArray(c.points) ? c.points.length && c.points.every(saisi) : saisi(c.valeur))) soucis.push('recette « ecart » sans points ni valeur');
   if (c.type === 'produit' && !c.par) soucis.push('recette « produit » sans ligne facteur');
   if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
+  if (c.arrondi !== undefined && c.arrondi !== 'haut') soucis.push(`arrondi inconnu : ${c.arrondi}`);
   return soucis;
 }
 

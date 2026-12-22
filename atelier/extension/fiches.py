@@ -387,12 +387,13 @@ dict(n=35, id='marco-polo-ii', nom='Marco Polo II : Au service du Khan', en='Mar
      scene='dunes | soleil@52,12,0.4 | chameau@20,56,1.05 | pagode:ivoire,#8A3A1E,marine@46,55,0.85'),
 
 dict(n=36, id='star-wars-x-wing', nom='Star Wars : X-Wing - Le Jeu de figurines', en='Star Wars: X-Wing Miniatures Game',
+     alias='Star Wars : X-Wing (deuxième édition)',
      categorie='Initié', mode='fin', sens='haut', annee=2012, decompte='Coût d’escadron des vaisseaux adverses détruits',
      picto='etoile', couleur='#1A1A2E', joueurs=[2, 2], ecran='simple',
      theme=dict(fond='#14141F', accent='#F2C14E', police='orbitron', motif='etoiles', fete='vaisseau'),
      rappel=['Deux escadrons du même nombre de points (100 conseillé) s’affrontent. Détruire tous les vaisseaux adverses gagne aussitôt.',
              'Quand le temps convenu est écoulé, chacun additionne le coût d’escadron (vaisseau et améliorations) des vaisseaux adverses qu’il a détruits, et saisit ce total.',
-             'Le plus haut total gagne. En mission, la victoire suit les objectifs de la mission.'],
+             'Deuxième édition en scénario : on saisit ses points de mission (départ égal à l’écart de coût avec la liste adverse, puis selon le scénario). Le plus haut total gagne.'],
      source=RP + 'star-wars-x-wing-second-edition/rulebook',
      scene='uni:#14141F | etoiles:ivoire,8 | vaisseau:gris+,#C4623A,turquoise@22,38,1.1,-20 | vaisseau:gris,#3A6FA0,jaune@46,20,0.75,160'),
 
@@ -917,3 +918,12 @@ from lot2 import FICHES as _F2, ECARTS as _E2, FUSIONS as _U2, ALIAS, RETOUCHES 
 FICHES += _F2
 ECARTS.update(_E2)
 FUSIONS.update(_U2)
+
+# --- Lot 3 (séance 32) : lignes 188 à 274, dans lot3.py ---
+from lot3 import FICHES as _F3, ECARTS as _E3, FUSIONS as _U3, ALIAS as _A3, RETOUCHES as _R3  # noqa: E402
+FICHES += _F3
+ECARTS.update(_E3)
+FUSIONS.update(_U3)
+if set(ALIAS) & set(_A3) or set(RETOUCHES) & set(_R3): raise SystemExit('ALIAS ou RETOUCHES en double entre lots')
+ALIAS = {**ALIAS, **_A3}
+RETOUCHES = {**RETOUCHES, **_R3}
