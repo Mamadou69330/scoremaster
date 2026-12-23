@@ -304,3 +304,59 @@ test('Cribbage se joue au seuil de 121 ; Imperium : Horizons et la première éd
   assert.match(fiche('imperium-classics').alias, /Horizons/);
   assert.match(fiche('london').rappel.join(' '), /2010/);
 });
+
+// --- Lot 4 (séance 35) ---
+test('Churchill : réseaux, alignements, conférences à 3 ou 5, Axe à 8, bombe', () => {
+  assert.equal(somme('churchill', { alignements: { a: 4 }, reseaux: { a: 2 }, enjeux: { a: 1 }, 'conferences-usa': { a: 3 }, axe: { a: 2 }, trinity: { a: 1 }, ajustement: { a: -5 } }, 'a'), 42);
+  assert.equal(pts('churchill', 'conferences-urss', { a: 2 }), 10);
+  assert.equal(pts('churchill', 'colonies', { a: 3 }), 6);
+  assert.equal(pts('churchill', 'espions', { a: 4 }), 12);
+});
+
+test('Black Rose Wars : Rebirth, classements à 4, 2, 1, un point de moins à égalité sans descendre sous 1', () => {
+  const r = (v, q) => pts('black-rose-wars-rebirth', 'quetes', v, q);
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => r({ a: 5, b: 3, c: 1, d: 0 }, q)), [4, 2, 1, 0]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => r({ a: 5, b: 5, c: 1 }, q)), [3, 3, 1]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => r({ a: 5, b: 2, c: 2 }, q)), [4, 1, 1]);
+});
+
+test('Trails of Tucana : paires de villages de 14 à 10, 6 de plus par paire sur Isla Grande', () => {
+  assert.deepEqual(['aa', 'bb', 'cc', 'dd', 'ee'].map((l) => pts('trails-of-tucana', l, { a: 1 })), [14, 13, 12, 11, 10]);
+  assert.equal(somme('trails-of-tucana', { aa: { a: 1 }, ee: { a: 1 }, grande: { a: 2 } }, 'a'), 20 + 16);
+});
+
+test('Evergreen : fertilité × grands arbres, biome par biome (exemple de la règle : 29 points)', () => {
+  const v = {};
+  [[0, 1], [0, 1], [3, 0], [5, 1], [5, 4], [2, 2]].forEach(([f, g], k) => { v[`f${k + 1}`] = { a: f }; v[`b${k + 1}`] = { a: g }; });
+  assert.equal(somme('evergreen', v, 'a'), 29);
+});
+
+test('River Valley Glassworks et The Estates : exemples et signes', () => {
+  assert.equal(somme('river-valley-glassworks', { rangees: { a: 35 }, colonne1: { a: 10 }, colonne2: { a: 16 }, surplus: { a: 2 } }, 'a'), 55);
+  assert.equal(somme('the-estates', { finies: { a: 12 }, inachevees: { a: 7 }, 'maire-plus': { a: 5 }, 'maire-moins': { a: 4 }, coffre: { a: 3 } }, 'a'), 12 - 7 + 10 - 8 + 3);
+});
+
+test('Captain Flip : mousses au carré des colonnes, charpentiers, vigies, perroquets', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('captain-flip', 'mousses', { a: n })), [0, 1, 4, 9, 16, 25]);
+  assert.equal(somme('captain-flip', { pieces: { a: 13 }, mousses: { a: 3 }, charpentiers: { a: 2 }, vigies: { a: 1 }, perroquets: { a: 2 } }, 'a'), 30);
+});
+
+test('Trains, Rails & Sails, Witchstone : barèmes de fin de partie', () => {
+  assert.equal(somme('trains', { gares1: { a: 3 }, gares2: { a: 2 }, gares3: { a: 1 } }, 'a'), 22);
+  assert.equal(somme('les-aventuriers-du-rail-autour-du-monde', { piste: { a: 90 }, reussis: { a: 60 }, rates: { a: 12 }, port1: { a: 1 }, port2: { a: 1 }, 'port-non': { a: 1 } }, 'a'), 184);
+  assert.equal(somme('witchstone', { puces: { a: 3 }, sorts: { a: 1 }, 'non-accomplies': { a: 1 }, mineures: { a: 1 }, majeures: { a: 1 }, parfaites: { a: 1 } }, 'a'), 24);
+});
+
+test('Feudum, Saltfjord, The Magnificent, Mexica, Galileo Galilei', () => {
+  assert.equal(somme('feudum', { voyage: { a: 9 }, lieux: { a: 4 }, fiefs: { a: 2 }, trios: { a: 1 }, shillings: { a: 8 }, chartes: { a: 7 } }, 'a'), 31);
+  assert.equal(somme('saltfjord', { poissons: { a: 11 }, series: { a: 2 }, caisses: { a: 5 } }, 'a'), 14);
+  // Chaque carte maître est arrondie pour elle-même : 21 et 15 donnent 10 et 7, pas 18.
+  assert.equal(somme('the-magnificent', { carte1: { a: 21 }, carte2: { a: 15 }, pieces: { a: 9 }, zones: { a: 2 } }, 'a'), 26);
+  assert.equal(pts('mexica', 'depart', { a: 1 }), 5);
+  assert.equal(pts('galileo-galilei', 'convaincus', { a: 2 }), 2);
+});
+
+test('Forêt Mixte porte aussi Dartmoor, ligne par ligne de l’exemple de la règle (127 points)', () => {
+  assert.match(fiche('foret-mixte').alias, /Dartmoor/);
+  assert.equal(somme('foret-mixte', { arbres: { a: 9 }, dessus: { a: 24 }, dessous: { a: 31 }, cotes: { a: 37 }, landes: { a: 16 }, grotte: { a: 10 } }, 'a'), 127);
+});
