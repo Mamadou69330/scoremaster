@@ -360,3 +360,67 @@ test('Forêt Mixte porte aussi Dartmoor, ligne par ligne de l’exemple de la r�
   assert.match(fiche('foret-mixte').alias, /Dartmoor/);
   assert.equal(somme('foret-mixte', { arbres: { a: 9 }, dessus: { a: 24 }, dessous: { a: 31 }, cotes: { a: 37 }, landes: { a: 16 }, grotte: { a: 10 } }, 'a'), 127);
 });
+
+// --- Lot 4 (séance 36) ---
+test('Torres : surface × niveau, château par château, et le roi à 15 (exemples de la règle)', () => {
+  assert.equal(somme('torres', { n1: { a: 3 }, c1: { a: 5 } }, 'a'), 15);
+  assert.equal(somme('torres', { piste: { a: 100 }, n1: { a: 4 }, c1: { a: 4 }, n2: { a: 2 }, c2: { a: 7 }, roi: { a: 1 } }, 'a'), 145);
+});
+
+test('Arkwright : actions × valeur de l’action (exemple de la règle : 19 × 22 = 418)', () => {
+  assert.equal(somme('arkwright', { cours: { a: 22 }, actions: { a: 19 } }, 'a'), 418);
+});
+
+test('Spicy : cartes gagnées, trophée à 10, cartes en main (exemple de la règle : 30 points)', () => {
+  assert.equal(somme('spicy', { cartes: { a: 24 }, trophees: { a: 1 }, main: { a: 4 } }, 'a'), 30);
+});
+
+test('Carcassonne, le château : marchés à 3 points, 4 avec la tuile Muraille (exemples de la règle)', () => {
+  assert.equal(pts('carcassonne-le-chateau', 'marches', { a: 5 }), 15);
+  assert.equal(pts('carcassonne-le-chateau', 'marches4', { a: 5 }), 20);
+  assert.equal(pts('carcassonne-le-chateau', 'prime', { a: 1 }), 5);
+});
+
+test('Sweet Lands : ports de -40 à 10, cité double, tuiles Objectif à 10, 15 et 7', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => pts('sweet-lands', 'ports', { a: n })), [-40, -20, -10, -5, 10]);
+  assert.equal(somme('sweet-lands', { cite: { a: 12 }, or: { a: 9 }, diamants: { a: 2 }, jalons: { a: 3 }, premiers: { a: 1 }, deuxiemes: { a: 1 } }, 'a'), 24 + 1 + 2 + 30 + 22);
+});
+
+test('Messina 1347 : rats, popularité selon le nombre de joueurs, reste par 3', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((n) => -pts('messina-1347', 'rats', { a: n })).map((x) => x + 0),
+    [0, 0, 1, 2, 4, 7, 10, 13, 16, 18, 21, 21]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('messina-1347', 'popularite', { a: 9, b: 6, c: 4 }, q)), [10, 7, 3]);
+  assert.deepEqual(['a', 'b'].map((q) => pointsLigne(fiche('messina-1347').lignes.find((l) => l.id === 'popularite'), { popularite: { a: 9, b: 6 } }, q, ['a', 'b'])), [5, 0]);
+  assert.equal(pts('messina-1347', 'reste', { a: 14 }), 4);
+});
+
+test('Crystal Palace : Buzz à 6, 4 et 2, égalités partagées au plancher ; emprunts et cases vides en moins', () => {
+  const b = (v, q) => pts('crystal-palace', 'buzz', v, q);
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => b({ a: 30, b: 22, c: 15, d: 4 }, q)), [6, 4, 2, 0]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => b({ a: 30, b: 15, c: 15 }, q)), [6, 3, 3]);
+  // Plateau personnel de Bleu dans la règle : objectif 4, un emprunt remboursé, trois cases vides : -7.
+  assert.equal(somme('crystal-palace', { objectif: { a: 4 }, rembourses: { a: 1 }, vides: { a: 3 } }, 'a'), -7);
+});
+
+test('AuZtralia : fermes, phosphate, et les Anciens comptés à part (tuiles cachées au double)', () => {
+  assert.equal(somme('auztralia', { fermes: { a: 3 }, phosphate: { a: 1 }, personnages: { a: 2 } }, 'a'), 11);
+  assert.equal(somme('auztralia', { visibles: { a: 2 }, cachees: { a: 3 }, ravagees: { a: 2 } }, 'a'), 10);
+});
+
+test('Whistle Mountain et Yamataï : réserves par 2, 4 ou 5, pénalités', () => {
+  assert.equal(somme('whistle-mountain', { machines: { a: 2 }, recompenses: { a: 1 }, echafaudages: { a: 5 }, cartes: { a: 3 }, ressources: { a: 9 }, tourbillon: { a: 1 } }, 'a'), 3);
+  assert.equal(somme('yamatai', { pieces: { a: 14 }, jetons: { a: 3 }, batiments: { a: 20 }, reserves: { a: 1 }, bateaux: { a: 5 } }, 'a'), 2 + 3 + 20 - 1 - 2);
+});
+
+test('Shakespeare, Cuba, Snowdonia, Orloj, Startups : barèmes de fin de partie', () => {
+  assert.equal(somme('shakespeare', { piste: { a: 20 }, objectifs: { a: 4 }, jaunes: { a: 3 }, impayes: { a: 2 } }, 'a'), 23);
+  assert.equal(somme('cuba', { piste: { a: 60 }, batiments: { a: 6 } }, 'a'), 72);
+  assert.equal(pts('snowdonia', 'train', { a: 1 }), 9);
+  assert.equal(somme('orloj', { vitraux: { a: 12 }, or: { a: 3 }, rouages: { a: 2 } }, 'a'), 13);
+  assert.equal(somme('startups', { uns: { a: 4 }, trois: { a: 5 } }, 'a'), 19);
+});
+
+test('Clever Cubed et The Republic of Rome : lignes additionnées', () => {
+  assert.equal(somme('clever-cubed', { jaune: { a: 24 }, turquoise: { a: 20 }, bleu: { a: 30 }, brun: { a: 14 }, rose: { a: 25 }, renards: { a: 42 } }, 'a'), 155);
+  assert.equal(somme('the-republic-of-rome', { s1: { a: 12 }, s2: { a: 7 }, s6: { a: 3 } }, 'a'), 22);
+});
