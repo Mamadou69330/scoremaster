@@ -1647,3 +1647,117 @@ test('Time’s Up! Party se trouve sur la tuile de Time’s Up!', () => {
 test('Ghost Blitz, Sons of Anarchy, Primordial Soup et Quartermaster General ne sont pas au catalogue', () => {
   assert.equal(catalogue.some((j) => /ghost blitz|sons of anarchy|primordial soup|ursuppe|quartermaster/i.test(`${j.nom}|${j.en ?? ''}|${j.alias ?? ''}`)), false);
 });
+
+// Séance 52 : lot 8, lignes 628 à 649.
+test('Les Aventuriers du Rail : Allemagne, voyageurs à 20 et 10 par couleur, Globe-trotter à 15 pour chaque ex æquo', () => {
+  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'rouges', { a: 5, b: 3, c: 1 }), [20, 10, 0]);
+  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'verts', { a: 4, b: 4, c: 2 }), [20, 20, 0]);
+  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'bleus', { a: 4, b: 2, c: 2 }), [20, 10, 10]);
+  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'nombre', { a: 2, b: 2, c: 1 }), [15, 15, 0]);
+  // Exemple de la règle : billets 9 et 12 réussis, 7 raté, premier en rouge, deuxième en vert.
+  assert.equal(somme('les-aventuriers-du-rail-allemagne', { reussis: { a: 21, b: 0 }, rates: { a: 7, b: 0 }, rouges: { a: 3, b: 1 }, verts: { a: 1, b: 2 } }, 'a'), 14 + 30);
+});
+
+test('On Tour : 1 point par État, 1 de plus par case cerclée ou étoile entourée', () => {
+  assert.equal(somme('on-tour', { etats: { a: 27 }, cercles: { a: 6 } }, 'a'), 33);
+  assert.deepEqual(fiche('on-tour').joueurs, [1, 8]);
+});
+
+test('Council of 4 : noblesse à 5 et 2, ex æquo compris, permis à 3', () => {
+  assert.deepEqual(tablee('council-of-4', 'noblesse', { a: 12, b: 9, c: 3 }), [5, 2, 0]);
+  assert.deepEqual(tablee('council-of-4', 'noblesse', { a: 12, b: 9, c: 12 }), [5, 0, 5]);
+  assert.equal(somme('council-of-4', { piste: { a: 41, b: 38 }, recompenses: { a: 20, b: 8 }, noblesse: { a: 6, b: 10 }, permis: { a: 7, b: 4 } }, 'a'), 41 + 20 + 2 + 3);
+});
+
+test('Strasbourg : exemples de la règle, Peter 7, Sandra 4, Thomas 14, Nicole 1 ; mission ratée à -3', () => {
+  assert.equal(somme('strasbourg', { famille: { a: 2 }, chapelles: { a: 1 }, edifices: { a: 4 } }, 'a'), 7);
+  assert.equal(somme('strasbourg', { famille: { a: 2 }, chapelles: { a: 2 }, edifices: { a: 0 } }, 'a'), 4);
+  assert.equal(somme('strasbourg', { famille: { a: 3 }, edifices: { a: 11 } }, 'a'), 14);
+  assert.equal(somme('strasbourg', { famille: { a: 1 } }, 'a'), 1);
+  assert.equal(somme('strasbourg', { privileges: { a: 2 }, missions: { a: 9 }, ratees: { a: 2 } }, 'a'), 2 + 9 - 6);
+});
+
+test('Medina : exemples de la règle, palais orange 9 et brun 12, puits à 4 par bâtiment ou étable', () => {
+  assert.equal(somme('medina', { batiments: { a: 4 }, etables: { a: 2 }, murs: { a: 2 }, marchands: { a: 1 } }, 'a'), 9);
+  assert.equal(somme('medina', { batiments: { a: 5 }, etables: { a: 1 }, murs: { a: 3 }, marchands: { a: 3 } }, 'a'), 12);
+  assert.equal(pts('medina', 'puits', { a: 2 }), 8);
+});
+
+test('Liberty or Death : exemple de la règle, marges de +1, +4, -1 et -4', () => {
+  const marge = (pour, contre, pieces, adverses, ecart) => somme('liberty-or-death', { pour: { a: pour }, contre: { a: contre }, pieces: { a: pieces }, adverses: { a: adverses }, ecart: { a: ecart } }, 'a');
+  assert.equal(marge(24, 27, 16, 12, 0), 1); // Britanniques
+  assert.equal(marge(27, 24, 6, 8, 3), 4); // Patriotes
+  assert.equal(marge(27, 24, 12, 16, 0), -1); // Français
+  assert.equal(marge(24, 27, 8, 6, -3), -4); // Indiens
+});
+
+test('Arkadia : exemple de la règle, 7 sceaux à 3 et 5 sceaux à 4 = 41', () => {
+  assert.equal(somme('arkadia', { c1: { a: 3 }, s1: { a: 7 }, c2: { a: 4 }, s2: { a: 5 }, or: { a: 0 } }, 'a'), 41);
+  assert.equal(somme('arkadia', { or: { a: 38 }, c4: { a: 0 }, s4: { a: 3 } }, 'a'), 38);
+});
+
+test('Nanty Narking : agents à 5, bâtiments à leur prix, livres à 1, dette impayée à -15', () => {
+  assert.equal(somme('nanty-narking', { agents: { a: 3 }, batiments: { a: 21 }, livres: { a: 10 } }, 'a'), 46);
+  assert.equal(pts('nanty-narking', 'dettes', { a: 1 }), -15);
+});
+
+test('The Hunger : effets, missions et château en plus, 5 de moins au cimetière', () => {
+  assert.equal(somme('the-hunger', { piste: { a: 58 }, cimetiere: { a: 1 } }, 'a'), 53);
+  assert.equal(somme('the-hunger', { piste: { a: 44 }, effets: { a: 7 }, missions: { a: 10 }, chateau: { a: 8 }, cimetiere: { a: 0 } }, 'a'), 69);
+});
+
+test('Ubongo : exemple de la règle, un rubis, un saphir, trois émeraudes, trois ambres = 16', () => {
+  assert.equal(somme('ubongo', { rubis: { a: 1 }, saphirs: { a: 1 }, emeraudes: { a: 3 }, ambres: { a: 3 } }, 'a'), 16);
+});
+
+test('Imhotep : Le Duel, face A : exemple de la règle, 69', () => {
+  assert.equal(somme('imhotep-le-duel', { obelisques: { a: 2, b: 4 }, temple: { a: 7, b: 0 }, claire: { a: 4 }, foncee: { a: 6 }, g1: { a: 1 }, g5: { a: 1 }, jetons: { a: 3 } }, 'a'), 69);
+  assert.deepEqual(tablee('imhotep-le-duel', 'obelisques', { a: 5, b: 3 }), [11, 3]);
+  assert.deepEqual(tablee('imhotep-le-duel', 'obelisques', { a: 4, b: 4 }), [4, 4]);
+});
+
+test('Imhotep : Le Duel, face B : exemple de la règle, 43', () => {
+  assert.equal(somme('imhotep-le-duel', { cinquieme: { a: 1 }, seconde: { a: 0 }, petite: { a: 0 }, g1: { a: 1 }, g3: { a: 1 }, g4: { a: 1 }, tombe: { a: 2 }, jetons: { a: 3 } }, 'a'), 43);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('imhotep-le-duel', 'petite', { a: n })), [-6, 0, 4, 10, 15, 30, 45]);
+});
+
+test('Coloma : camps au barème, ponts plafonnés, hôtels limités à 6 points chacun, tombes en moins', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('coloma', 'camps', { a: n })), [0, 3, 6, 10, 15, 21]);
+  assert.deepEqual([2, 5, 8].map((n) => pts('coloma', 'tonneaux', { a: n })), [6, 15, 15]);
+  assert.deepEqual([3, 4, 6].map((n) => pts('coloma', 'rivieres', { a: n })), [9, 12, 12]);
+  assert.deepEqual([1, 5, 14].map((n) => pts('coloma', 'dollars', { a: n })), [0, 6, 15]);
+  assert.equal(somme('coloma', { hommes: { a: 5 }, hotels: { a: 3 } }, 'a'), 15);
+  assert.equal(somme('coloma', { hommes: { a: 4 }, hotels: { a: 2 } }, 'a'), 8);
+  assert.equal(somme('coloma', { hommes: { a: 9 }, hotels: { a: 2 }, tombes: { a: 5 } }, 'a'), 12 - 5);
+});
+
+test('Sobek : 2 Joueurs, exemples de la règle, 4 tuiles et 6 scarabées = 24, 3 et 3 = 9', () => {
+  assert.equal(somme('sobek-2-joueurs', { t1: { a: 4 }, s1: { a: 6 } }, 'a'), 24);
+  assert.equal(somme('sobek-2-joueurs', { t1: { a: 4 }, s1: { a: 6 }, t2: { a: 3 }, s2: { a: 3 }, debens: { a: 7 }, pirogues: { a: 4 } }, 'a'), 24 + 9 + 7 + 4);
+});
+
+test('Sentient : exemple de la règle, 12 + 2 + 0 + 3 + 0 = 17, plus les jetons', () => {
+  assert.equal(somme('sentient', { jetons: { a: 30 }, i1: { a: 1 }, r1: { a: 2 }, i2: { a: 1 }, r2: { a: 0 }, i3: { a: 0 }, r3: { a: 3 }, i4: { a: 1 }, r4: { a: 3 }, i5: { a: 3 }, r5: { a: 4 } }, 'a'), 47);
+});
+
+test('Qwinto : exemple de la règle (Sarah), 4 + 16 + 6 + 27 - 10 = 43', () => {
+  assert.equal(somme('qwinto', { orange: { a: 4 }, jaune: { a: 16 }, violette: { a: 6 }, bonus: { a: 27 }, rates: { a: 2 } }, 'a'), 43);
+});
+
+test('Carcassonne : South Seas, exemple de la règle, 24 de navires et 10 marchandises = 27', () => {
+  assert.equal(somme('carcassonne-south-seas', { n2: { a: 1 }, n3: { a: 1 }, n4: { a: 2 }, n5: { a: 1 }, n6: { a: 1 }, marchandises: { a: 10 } }, 'a'), 27);
+});
+
+test('No Retreat! : deux joueurs, écran sur mesure à venir, victoire soviétique à 34 dans le rappel', () => {
+  const f = fiche('no-retreat');
+  assert.deepEqual(f.joueurs, [2, 2]);
+  assert.match(f.rappel.join(' '), /34/);
+});
+
+test('Medieval Academy : les écus perdus se retirent des écus gagnés', () => {
+  assert.equal(somme('medieval-academy', { gagnes: { a: 41 }, perdus: { a: 9 } }, 'a'), 32);
+});
+
+test('Rattus et Copenhagen ne sont pas au catalogue', () => {
+  assert.equal(catalogue.some((j) => /^rattus|^copenhag/i.test(j.nom)), false);
+});

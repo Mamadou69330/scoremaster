@@ -476,6 +476,38 @@ with sync_playwright() as p:
     if totaux(page) != [39, 31]: erreurs.append(f'Wonderful Kingdom : totaux {totaux(page)} au lieu de [39, 31]')
     controle(page, 'ext-kingdom'); cap(page, 'ext-kingdom')
     terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Allemagne, à trois : Globe-trotter et six couleurs de voyageurs, ex æquo en tête puis au deuxième rang.
+    partie(page, 'allemagne', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [60, 72, 55, 21, 30, 12, 7, 0, 0, 2, 2, 1, 5, 3, 1, 4, 4, 2, 4, 2, 2, 0, 1, 0, 3, 0, 2, 1, 5, 4])
+    if points_sous(page, 3) != ['15 pts', '15 pts', '0 pt']: erreurs.append(f'Allemagne : Globe-trotter {points_sous(page, 3)}')
+    if points_sous(page, 5) != ['20 pts', '20 pts', '0 pt']: erreurs.append(f'Allemagne : verts {points_sous(page, 5)}')
+    if points_sous(page, 6) != ['20 pts', '10 pts', '10 pts']: erreurs.append(f'Allemagne : bleus {points_sous(page, 6)}')
+    if totaux(page) != [169, 197, 97]: erreurs.append(f'Allemagne : totaux {totaux(page)} au lieu de [169, 197, 97]')
+    controle(page, 'ext-allemagne'); cap(page, 'ext-allemagne')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Imhotep : Le Duel, à deux, face A : l'exemple de la règle (69), l'adversaire devant aux obélisques.
+    partie(page, 'the duel', ['Ana', 'Bilal'])
+    saisir(page, [2, 4, 0, 0, 0, 0, 7, 3, 4, 2, 6, 1])
+    for _ in range(2): page.keyboard.press('Enter')  # petite pyramide (face B) : laissée vide, un 0 coûterait 6 points
+    saisir(page, [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 0])
+    if points_sous(page, 0) != ['2 pts', '10 pts']: erreurs.append(f'Imhotep : obélisques {points_sous(page, 0)}')
+    if totaux(page) != [69, 21]: erreurs.append(f'Imhotep : totaux {totaux(page)} au lieu de [69, 21]')
+    controle(page, 'ext-imhotep'); cap(page, 'ext-imhotep')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Coloma, à deux : ponts plafonnés, hôtels à 6 points au plus.
+    partie(page, 'coloma', ['Ana', 'Bilal'])
+    saisir(page, [30, 34, 3, 5, 7, 0, 0, 4, 6, 0, 0, 2, 9, 0, 0, 5, 9, 4, 2, 2, 5, 1])
+    if points_sous(page, 6) != ['12 pts', '0 pt']: erreurs.append(f'Coloma : dollars {points_sous(page, 6)}')
+    if points_sous(page, 9) != ['12 pts', '8 pts']: erreurs.append(f'Coloma : hôtels {points_sous(page, 9)}')
+    if totaux(page) != [86, 92]: erreurs.append(f'Coloma : totaux {totaux(page)} au lieu de [86, 92]')
+    controle(page, 'ext-coloma'); cap(page, 'ext-coloma')
+    terminer(page, 'Bilal gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')
