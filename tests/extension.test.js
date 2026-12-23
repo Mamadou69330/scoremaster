@@ -794,3 +794,64 @@ test('Thunderstone répond aussi à Advance et au Pic du dragon, dans une seule 
   assert.match(fiche('thunderstone').alias, /Dragonspire/);
   assert.equal(catalogue.filter((j) => j.id.startsWith('thunderstone')).length, 2); // Thunderstone Quest garde la sienne
 });
+
+// Séance 42 : fin du lot 5, lignes 400, 401, 412, puis 414 à 427.
+test('Rurik : guerre à 3 pour le premier et 1 pour le deuxième, égalité en tête sans deuxième', () => {
+  assert.deepEqual(tablee('rurik', 'guerre', { a: 4, b: 4, c: 2 }), [3, 3, 0]);
+  assert.deepEqual(tablee('rurik', 'guerre', { a: 4, b: 2, c: 2 }), [3, 1, 1]);
+  assert.equal(somme('rurik', { regne: { a: 8 }, construction: { a: 5 }, commerce: { a: 1 }, dessein: { a: 1 }, exploits: { a: 3 } }, 'a'), 19);
+});
+
+test('Nightmare Productions : films, prix à 5 et à 10, millions restants, et ses anciens titres', () => {
+  assert.equal(somme('nightmare-productions', { films: { a: 47 }, prix5: { a: 2 }, prix10: { a: 1 }, argent: { a: 6 } }, 'a'), 47 + 10 + 10 + 6);
+  for (const t of [/Traumfabrik/, /Dream Factory/, /Hollywood Blockbuster/]) assert.match(fiche('nightmare-productions').alias, t);
+});
+
+test('Grove : l’écureuil coûte 1, plus 1 par dé voisin', () => {
+  assert.deepEqual([0, 1, 4].map((n) => pts('grove', 'ecureuil', { a: n })), [-1, -2, -5]);
+  assert.equal(somme('grove', { verts: { a: 18 }, oranges: { a: 21 }, citrons: { a: 14 }, ecureuil: { a: 2 }, recettes: { a: 5 } }, 'a'), 55);
+});
+
+test('Coffee Traders : coopératives à 16, 8, 4, partagées à l’arrondi supérieur, sans troisième à trois joueurs', () => {
+  assert.deepEqual(tablee('coffee-traders', 'c1', { a: 5, b: 3, c: 3, d: 1 }), [16, 6, 6, 0]);
+  assert.deepEqual(tablee('coffee-traders', 'c1', { a: 5, b: 5, c: 5, d: 1 }), [10, 10, 10, 0]);
+  assert.deepEqual(tablee('coffee-traders', 'c1', { a: 5, b: 4, c: 2 }), [16, 8, 0]);
+  assert.equal(somme('coffee-traders', { a2: { a: 1 }, a3: { a: 1 }, a6: { a: 2 }, a7: { a: 1 }, camions: { a: 2 }, penalites: { a: 1 } }, 'a'), 3 + 7 + 12 + 4 + 6 - 3);
+});
+
+test('Hyperborea : fantômes à 1, 3, 6 puis 1 de plus, hexagones à 1, 2 et 4', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => pts('hyperborea', 'fantomes', { a: n })), [0, 1, 3, 6, 7, 9]);
+  assert.equal(somme('hyperborea', { gemmes: { a: 11 }, objectifs: { a: 1 }, patries: { a: 3 }, confins: { a: 2 }, centre: { a: 1 } }, 'a'), 11 + 2 + 3 + 4 + 4);
+});
+
+test('Botanik : exemple de la règle (14 points)', () => {
+  assert.equal(somme('botanik', { groupes: { a: 7 }, fleurs: { a: 7 } }, 'a'), 14);
+});
+
+test('Carcassonne : La Cité, exemples de la règle (intendant à 6, garde à 9)', () => {
+  assert.equal(pts('carcassonne-la-cite', 'marches', { a: 3 }), 6);
+  assert.equal(somme('carcassonne-la-cite', { publics: { a: 3 }, historiques: { a: 1 } }, 'a'), 9);
+});
+
+test('DC Comics Deck-Building Game : Suicide Squad au carré, faiblesses à -1', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('dc-comics-deck-building-game', 'squad', { a: n })), [0, 1, 4, 9, 16, 25, 36]);
+  assert.equal(somme('dc-comics-deck-building-game', { cartes: { a: 20 }, vilains: { a: 11 }, squad: { a: 3 }, faiblesses: { a: 2 } }, 'a'), 38);
+});
+
+test('Skulls of Sedlec : exemples de la règle (rois 8, prêtres 8, amants 12, criminels 4)', () => {
+  const v = { rois: { a: 8 }, pretres: { a: 4 }, amants: { a: 2 }, criminels: { a: 2 } };
+  assert.deepEqual(Object.keys(v).map((l) => pts('skulls-of-sedlec', l, v[l])), [8, 8, 12, 4]);
+  assert.equal(pts('skulls-of-sedlec', 'paysans', { a: 3 }), 3);
+});
+
+test('Akrotiri, Tiny Epic Dinosaurs et Yedo : drachmes par 10, sommes, carte Chantage à 2', () => {
+  assert.equal(somme('akrotiri', { temples: { a: 24 }, objectif: { a: 8 }, drachmes: { a: 27 } }, 'a'), 34);
+  assert.equal(somme('tiny-epic-dinosaurs', { contrats: { a: 14 }, dinosaures: { a: 9 }, uniques: { a: 5 }, recherches: { a: 3 } }, 'a'), 31);
+  assert.equal(somme('yedo', { piste: { a: 40 }, bonus: { a: 6 }, chantage: { a: 1 } }, 'a'), 48);
+});
+
+test('Pictomania et Nokosu Dice en quatre manches, Star Trek : Fleet Captains à 10 points, 1989 à deux', () => {
+  for (const id of ['pictomania', 'nokosu-dice']) assert.deepEqual([fiche(id).gabarit, fiche(id).nbManches], ['manches', 4]);
+  assert.deepEqual([fiche('star-trek-fleet-captains').gabarit, fiche('star-trek-fleet-captains').seuil], ['seuil', 10]);
+  assert.deepEqual(fiche('1989-l-aube-de-la-liberte').joueurs, [2, 2]);
+});

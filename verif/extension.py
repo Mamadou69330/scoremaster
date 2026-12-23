@@ -217,6 +217,34 @@ with sync_playwright() as p:
     if totaux(page) != [12, 14]: erreurs.append(f'Merchants of the Dark Road : totaux {totaux(page)} au lieu de [12, 14]')
     controle(page, 'ext-dark-road'); cap(page, 'ext-dark-road')
     terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Coffee Traders, à trois : coopératives à 16 et 8 (pas de troisième prix), partagées à l'arrondi supérieur ; la plus longue fiche avec Coal Baron.
+    partie(page, 'coffee traders', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [20, 15, 18, 2, 3, 1, 1, 0, 2, 5, 5, 2, 4, 2, 2, 0, 3, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0,
+                  4, 6, 5, 1, 0, 2, 1, 0, 0, 7, 9, 4, 8, 6, 10])
+    if points_sous(page, 3) != ['12 pts', '12 pts', '0 pt']: erreurs.append(f'Coffee Traders : coopérative 1 {points_sous(page, 3)}')
+    if points_sous(page, 4) != ['16 pts', '4 pts', '4 pts']: erreurs.append(f'Coffee Traders : coopérative 2 {points_sous(page, 4)}')
+    if totaux(page) != [109, 87, 63]: erreurs.append(f'Coffee Traders : totaux {totaux(page)} au lieu de [109, 87, 63]')
+    controle(page, 'ext-coffee-traders'); cap(page, 'ext-coffee-traders')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Rurik, à trois : deux joueurs en tête de la guerre prennent 3 points chacun, le suivant rien.
+    partie(page, 'rurik', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [8, 5, 1, 3, 8, 5, 1, 3, 8, 4, 4, 2, 1, 0, 1, 2, 1, 3])
+    if points_sous(page, 3) != ['3 pts', '3 pts', '0 pt']: erreurs.append(f'Rurik : guerre {points_sous(page, 3)}')
+    if totaux(page) != [19, 20, 19]: erreurs.append(f'Rurik : totaux {totaux(page)} au lieu de [19, 20, 19]')
+    controle(page, 'ext-rurik'); cap(page, 'ext-rurik')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Nightmare Productions, trouvé par son titre d'origine.
+    partie(page, 'traumfabrik', ['Ana', 'Bilal'])
+    saisir(page, [47, 52, 2, 1, 1, 0, 6, 9])
+    if totaux(page) != [73, 66]: erreurs.append(f'Nightmare Productions : totaux {totaux(page)} au lieu de [73, 66]')
+    controle(page, 'ext-nightmare'); cap(page, 'ext-nightmare')
+    terminer(page, 'Ana gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')
