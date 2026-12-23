@@ -733,7 +733,7 @@ dict(n=349, id='spacecorp', nom='SpaceCorp', en='SpaceCorp: 2025-2300AD', catego
      scene='uni:#16283A | etoiles:ivoire,8 | planete:#C4683A,#E8A06A,#8A3E1E@47,42,1.35 | satellite:gris+,#3A8AC8,or@19,20,1.15,-15 | globe:#3A8AC8,#5CA85A@12,52,0.75'),
 
 dict(n=350, id='yspahan', nom='Yspahan', categorie='Familial', mode='cours+fin', sens='haut', annee=2006,
-     decompte='Piste ; dernière semaine : souks, bazar, caravane', picto='colonnes', couleur='#C4842A', joueurs=[3, 4],
+     decompte='Piste ; dernière semaine : souks, bazar, caravane', picto='colonnes', couleur='#C4842A', joueurs=[2, 4],
      theme=th('#5E3210', '#F5C84A', 'almendra', 'soleil', 'soleil'),
      lignes=[PISTE, L('souks', 'Souks achevés'), fois('bazar', 'Bazar : ses souks', 2), fac('etage', 'Caravane : rangée'), prod('cubes', 'Ses cubes', 'etage')],
      rappel=['Trois semaines de sept jours, un décompte à la fin de chacune. La piste porte les deux premiers, les bâtiments (5 points au troisième, au quatrième et au cinquième, 10 au sixième), les cartes et les cubes posés ; on saisit ici le décompte de la dernière semaine.',

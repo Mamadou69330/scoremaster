@@ -792,5 +792,5 @@ ECARTS = {
 # Imperium : Horizons : même décompte que Classics et Legends (cartes, 1 point par jeton de progrès) ; titre ajouté à la fiche du lot 1.
 FUSIONS = {192: 'small-world', 193: 'star-wars-x-wing', 222: 'london', 234: 'time-s-up', 236: 'imperium-classics'}
 
-ALIAS = {'small-world': 'Small World Underground', 'time-s-up': 'Time’s Up! Title Recall!'}
+ALIAS = {'small-world': 'Small World Underground · Small World of Warcraft', 'time-s-up': 'Time’s Up! Title Recall!'}
 RETOUCHES = {}

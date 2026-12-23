@@ -127,7 +127,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
   if (!c) return signe(ligne, v);
   let pts;
   switch (c.type) {
-    case 'fois': pts = v * c.valeur; break;
+    case 'fois': pts = Math.round(v * c.valeur * 100) / 100; break; // au centième : pas de 0,30000000000000004
     case 'par': pts = Math.floor(v / c.taille) * (c.valeur ?? 1); break;
     case 'bareme': {
       const der = c.points.length - 1;

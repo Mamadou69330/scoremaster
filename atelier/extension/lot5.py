@@ -455,7 +455,7 @@ dict(n=395, id='black-angel', nom='Black Angel', categorie='Expert', mode='cours
      source=RP + 'black-angel/rulebook',
      scene='uni:#141C38 | etoiles:ivoire,9 | planete:#3EA89A,ivoire,#2A7A74@50,14,0.95 | vaisseau:#5A6694,#E04A3A,#5AD0E0@25,34,1.25,-24 | robot:gris+,marine,jaune@51,56,0.8'),
 
-dict(n=396, id='container', nom='Container', categorie='Initié', mode='fin', sens='haut', annee=2007,
+dict(n=396, id='container', nom='Container', alias='Container: 10th Anniversary Jumbo Edition', categorie='Initié', mode='fin', sens='haut', annee=2007,
      decompte='Argent, conteneurs sur l’île, restes, prêts', picto='bateau', couleur='#2A6A9A', joueurs=[3, 5],
      theme=th('#12344E', '#FFB04A', 'bricolage', 'vagues', 'navire'),
      lignes=[L('argent', 'Argent'), L('ile', 'Conteneurs de l’île'), fois('navire', 'Navire et banque', 3), fois('port', 'Sur le port', 2),
@@ -677,7 +677,7 @@ dict(n=415, id='nokosu-dice', nom='Nokosu Dice', categorie='Initié', mode='manc
      scene='uni:#1E5666 | cartechiffre:ivoire,#2A7A8A,7@17,30,1.1,-14 | cartechiffre:ivoire,#E8603A,3@46,30,1.1,14 | de:#FF8A5A,ivoire,4@32,43,1.15,8'),
 
 dict(n=416, id='coffee-traders', nom='Coffee Traders', categorie='Expert', mode='fin', sens='haut', annee=2021,
-     decompte='Livraisons, coopératives, Arabica, compagnie, bâtiments, contrats', picto='feuille', couleur='#7A4A2A', joueurs=[3, 5],
+     decompte='Livraisons, coopératives, Arabica, compagnie, bâtiments, contrats', picto='feuille', couleur='#7A4A2A', joueurs=[2, 5],
      theme=th('#3A2216', '#7AC8A0', 'bricolage', 'epis', 'pieces'),
      lignes=[L('livraisons', 'Cafés et jalons'), fois('col1', 'Colonnes en tête', 4), fois('col2', 'Colonnes en second', 2)]
             + [maj(f'c{k}', f'Coopérative {k}', [16, 8, 4], selon={'3': [16, 8]}, arrondi='haut') for k in range(1, 6)]
@@ -791,7 +791,7 @@ dict(n=426, id='star-trek-fleet-captains', nom='Star Trek : Fleet Captains', en=
      source=RP + 'star-trek-fleet-captains/rulebook',
      scene='halo:#101A30,#24386A | etoiles:ivoire,9 | planete:#C8683A,#F2B87A,#A84E2A@46,18,0.95 | hexa:#2E4A86,10@13,55 | hexa:#38589E,10@51,55 | vaisseau:gris+,#F2B83A,turquoise@27,35,1.2,-125'),
 
-dict(n=427, id='yedo', nom='Yedo', categorie='Expert', mode='cours+fin', sens='haut', annee=2012,
+dict(n=427, id='yedo', nom='Yedo', alias='Yedo: Deluxe Master Set', categorie='Expert', mode='cours+fin', sens='haut', annee=2012,
      decompte='Piste de prestige ; cartes Bonus, carte Chantage', picto='tour', couleur='#A02A3A', joueurs=[2, 5],
      theme=th('#3E1220', '#F2C46A', 'kaisei', 'pagode', 'lanternes'),
      lignes=[PISTE, L('bonus', 'Cartes Bonus'), case('chantage', 'Chantage gardé', 2)],

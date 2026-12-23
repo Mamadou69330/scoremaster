@@ -318,3 +318,8 @@ test('rang : chaque unité vaut selon son rang dans la tablée, ex æquo au mêm
   assert.deepEqual(controleCalcul(l.calcul), []);
   assert.deepEqual(controleCalcul({ type: 'rang' }), ['recette « rang » sans points']);
 });
+
+test('fois : un dixième par unité s’écrit sans poussière de calcul (Rolling Realms : ressources à 0,1 étoile)', () => {
+  const l = { id: 'r', nom: 'Ressources', calcul: { type: 'fois', valeur: 0.1 } };
+  assert.deepEqual([1, 3, 6, 7].map((n) => pointsLigne(l, { r: { a: n } }, 'a', ['a'])), [0.1, 0.3, 0.6, 0.7]);
+});

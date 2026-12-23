@@ -491,7 +491,7 @@ dict(n=152, id='santa-maria', nom='Santa Maria', categorie='Expert', mode='cours
      source=RP + 'santa-maria/rulebook',
      scene='eau:ciel,#3A6F8A,#264262 | galion:bois,ivoire,vif@22,48,0.95 | palmier@48,52,0.8 | cloche:or,bois@48,22,0.7'),
 
-dict(n=154, id='here-i-stand', nom='Here I Stand', categorie='Expert', mode='fin', sens='haut', annee=2006,
+dict(n=154, id='here-i-stand', nom='Here I Stand', alias='Here I Stand: 500th Anniversary Edition', categorie='Expert', mode='fin', sens='haut', annee=2006,
      decompte='PV de sa puissance : base des clés, points spéciaux, bonus', picto='colonnes', couleur='#4A2A22',
      joueurs=[2, 6], ecran='simple',
      theme=dict(fond='#3A2A22', accent='#E8C24A', police='grenze', motif='couronne', fete='liesse'),

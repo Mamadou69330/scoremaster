@@ -7,6 +7,7 @@
 # Séance 40 : majorité qui change le décompte et plus bas score gagnant (Parade), écart au barème (Dinosaur World), jeu solo (Coffee Roaster).
 # Séance 41 : valeur selon le rang, maison neutre à deux (Red Rising), portée négative (Up Front), le plus bas suivi d'autres lignes (Merchants of the Dark Road).
 # Séance 38 : partage au plancher (Vegas Showdown), barème par réseau et alias (Railroad Ink Challenge), barème négatif à 0 (SpaceCorp).
+# Séance 43 : primes par rang de la compagnie UP (Union Pacific), ordre de départ (Faiyum), dixièmes d'étoile (Rolling Realms).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -244,6 +245,42 @@ with sync_playwright() as p:
     saisir(page, [47, 52, 2, 1, 1, 0, 6, 9])
     if totaux(page) != [73, 66]: erreurs.append(f'Nightmare Productions : totaux {totaux(page)} au lieu de [73, 66]')
     controle(page, 'ext-nightmare'); cap(page, 'ext-nightmare')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Union Pacific, à trois : compagnies en somme, actions UP payées par rang, ex æquo partagés.
+    partie(page, 'union pacific', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [5, 3, 2, 10, 8, 6, 2, 1, 0, 12, 9, 7, 4, 4, 4, 15, 14, 10, 3, 5, 1])
+    if points_sous(page, 4) != ['12 pts', '12 pts', '12 pts']: erreurs.append(f'Union Pacific : troisième dividende {points_sous(page, 4)}')
+    if totaux(page) != [80, 74, 49]: erreurs.append(f'Union Pacific : totaux {totaux(page)} au lieu de [80, 74, 49]')
+    controle(page, 'ext-union-pacific'); cap(page, 'ext-union-pacific')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Faiyum, à trois : la catastrophe selon l'ordre de départ (10, 6, rien au dernier).
+    partie(page, 'faiyum', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [70, 66, 78, 1, 2, 3])
+    if points_sous(page, 1) != ['10 pts', '6 pts', '0 pt']: erreurs.append(f'Faiyum : départ {points_sous(page, 1)}')
+    if totaux(page) != [80, 72, 78]: erreurs.append(f'Faiyum : totaux {totaux(page)} au lieu de [80, 72, 78]')
+    controle(page, 'ext-faiyum'); cap(page, 'ext-faiyum')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Rolling Realms, à deux : un dixième d'étoile par ressource restante, sans poussière de calcul.
+    partie(page, 'rolling realms', ['Ana', 'Bilal'])
+    saisir(page, [11, 10, 3, 6, 9, 9, 0, 2, 12, 12, 4, 1])
+    if points_sous(page, 1) != ['0,3 pt', '0,6 pt']: erreurs.append(f'Rolling Realms : ressources {points_sous(page, 1)}')
+    if textes_totaux(page) != ['32,7', '31,9']: erreurs.append(f'Rolling Realms : totaux {textes_totaux(page)}')
+    controle(page, 'ext-rolling-realms'); cap(page, 'ext-rolling-realms')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Santa Monica, à deux : on ne remplit que la tuile Objectif de la partie (la bleue).
+    partie(page, 'santa monica', ['Ana', 'Bilal'])
+    saisir(page, [22, 25, 6, 4, 9, 8, 3, 0, 5, 4, 4, 3, 5, 6, 2, 1])
+    if points_sous(page, 7) != ['−4 pts', '−2 pts']: erreurs.append(f'Santa Monica : non placés {points_sous(page, 7)}')
+    if totaux(page) != [59, 57]: erreurs.append(f'Santa Monica : totaux {totaux(page)} au lieu de [59, 57]')
+    controle(page, 'ext-santa-monica'); cap(page, 'ext-santa-monica')
     terminer(page, 'Ana gagne')
     nav.close()
 

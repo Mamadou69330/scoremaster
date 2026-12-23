@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pointsLigne } from '../js/gabarits/recette.js';
-import { controleFiche } from '../js/gabarits/regle.js';
+import { controleFiche, sommeLignes } from '../js/gabarits/regle.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
 const fiche = (id) => catalogue.find((j) => j.id === id) ?? assert.fail(`fiche absente : ${id}`);
@@ -854,4 +854,93 @@ test('Pictomania et Nokosu Dice en quatre manches, Star Trek : Fleet Captains à
   for (const id of ['pictomania', 'nokosu-dice']) assert.deepEqual([fiche(id).gabarit, fiche(id).nbManches], ['manches', 4]);
   assert.deepEqual([fiche('star-trek-fleet-captains').gabarit, fiche('star-trek-fleet-captains').seuil], ['seuil', 10]);
   assert.deepEqual(fiche('1989-l-aube-de-la-liberte').joueurs, [2, 2]);
+});
+
+// Séance 43 : lot 6, lignes 428 à 451, sauf la 450.
+test('Union Pacific : actions UP à 10, 8, 6, 4, 2 puis 15 et 20 en tête, partagées à l’arrondi inférieur', () => {
+  assert.deepEqual(tablee('union-pacific', 'u3', { a: 4, b: 4, c: 4 }), [12, 12, 12]); // exemple de la règle : trois ex æquo en tête au troisième dividende
+  assert.deepEqual(tablee('union-pacific', 'u2', { a: 5, b: 3, c: 2, d: 1, e: 0 }), [10, 8, 6, 4, 0]);
+  assert.equal(somme('union-pacific', { c1: { a: 7, b: 3 }, c2: { a: 11, b: 9 }, u2: { a: 2, b: 1 }, u4: { a: 3, b: 6 } }, 'a'), 7 + 11 + 10 + 16);
+});
+
+test('Faiyum : la catastrophe rapporte selon l’ordre de départ et le nombre de joueurs', () => {
+  assert.deepEqual(tablee('faiyum', 'depart', { a: 2, b: 1 }), [0, 6]);
+  assert.deepEqual(tablee('faiyum', 'depart', { a: 2, b: 1, c: 3 }), [6, 10, 0]);
+  assert.deepEqual(tablee('faiyum', 'depart', { a: 4, b: 1, c: 3, d: 2 }), [0, 10, 3, 6]);
+  assert.deepEqual(tablee('faiyum', 'depart', { a: 4, b: 1, c: 3, d: 2, e: 5 }), [1, 10, 3, 6, 0]);
+  assert.deepEqual(tablee('faiyum', 'depart', { a: 1 }), [0]); // en solo, personne à devancer
+});
+
+test('Call to Adventure : icônes de récit à 2, 4 et 8, corruption signée', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => pts('call-to-adventure', 'justice', { a: n })), [0, 0, 2, 4, 8, 8]);
+  assert.equal(somme('call-to-adventure', { destin: { a: 14 }, nature: { a: 3 }, arcanes: { a: 5 }, xp: { a: 2 }, heros: { a: 3 }, corruption: { a: -4 }, carte: { a: 6 } }, 'a'), 14 + 4 + 8 + 2 + 3 - 4 + 6);
+});
+
+test('Rolling Realms : une étoile par étoile, un dixième par ressource restante', () => {
+  const v = { e1: { a: 11 }, r1: { a: 3 }, e2: { a: 9 }, r2: { a: 0 }, e3: { a: 12 }, r3: { a: 4 } };
+  assert.equal(sommeLignes(fiche('rolling-realms').lignes, v, 'a', ['a']), 32.7);
+});
+
+test('Les Palais de Carrara : objets à 3, coût des bâtiments, 1 point par 5 pièces', () => {
+  assert.equal(somme('les-palais-de-carrara', { piste: { a: 41 }, objets: { a: 6 }, batiments: { a: 22 }, pieces: { a: 14 } }, 'a'), 41 + 18 + 22 + 2);
+});
+
+test('Kingdomino Origins : totems à 3, 4, 5 et 6, primes de 10 et de 5', () => {
+  assert.deepEqual(['mammouth', 'poisson', 'champignon', 'silex', 'empire', 'habilis'].map((l) => pts('kingdomino-origins', l, { a: 1 })), [3, 4, 5, 6, 10, 5]);
+  assert.equal(somme('kingdomino-origins', { domaines: { a: 38 }, ressources: { a: 4 }, silex: { a: 1 }, poisson: { a: 0 } }, 'a'), 48);
+});
+
+test('Adrenaline : la piste des tirs mortels rapporte 8, 6, 4, 2, 1 selon la place', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('adrenaline', 'tirs', { a: n })), [0, 8, 6, 4, 2, 1]);
+  assert.equal(somme('adrenaline', { jetons: { a: 31 }, plateaux: { a: 6 }, tirs: { a: 2 } }, 'a'), 43);
+});
+
+test('Tidal Blades : places à 3, 2, 1 partagées à l’arrondi inférieur, buts secrets à 7 ou 10', () => {
+  assert.deepEqual(tablee('tidal-blades', 'place', { a: 9, b: 9, c: 4, d: 2 }), [2, 2, 1, 0]); // exemple de la règle
+  assert.equal(somme('tidal-blades', { defis: { a: 21 }, cadrans: { a: 13 }, avancee: { a: 8 }, touches: { a: 5 }, difficile: { a: 1 } }, 'a'), 57);
+});
+
+test('Genoa et Tinners’ Trail : marqueurs à 10 ducats, quatre tours d’investissements', () => {
+  assert.equal(somme('genoa', { ducats: { a: 345 }, marqueurs: { a: 4 }, contrats: { a: 110 } }, 'a'), 495);
+  assert.equal(somme('tinners-trail', { t1: { a: 40 }, t2: { a: 35 }, t3: { a: 16 }, t4: { a: 10 } }, 'a'), 101); // exemple de la règle : bleu à 101
+});
+
+test('Meeple Circus : acrobates à 1, vedettes doublées au dernier acte', () => {
+  assert.equal(somme('meeple-circus', { a1: { a: 4 }, r1: { a: 3 }, d1: { a: 6 }, v1: { a: 2 }, a3: { a: 5 }, vedettes: { a: 4 }, defis: { a: 5 } }, 'a'), 4 + 3 + 6 + 2 + 5 + 8 + 5);
+});
+
+test('Santa Monica : les trois tuiles Objectif', () => {
+  assert.deepEqual(tablee('santa-monica', 'b3', { a: 3, b: 1, c: 0 }), [-4, -2, 0]);
+  assert.equal(somme('santa-monica', { cartes: { a: 30 }, pas: { a: 6 }, b1: { a: 4 }, b2: { a: 5 } }, 'a'), 30 + 6 + 8 + 10);
+  assert.equal(somme('santa-monica', { v1: { a: 3 }, v2: { a: 2 }, v3: { a: 2 } }, 'a'), 9 + 6 - 2);
+  assert.equal(somme('santa-monica', { o1: { a: 9 }, o2: { a: 4 }, o3: { a: 3 }, o4: { a: 5 } }, 'a'), 9 + 4 + 3 - 2);
+});
+
+test('Les Basses Terres : digues et moutons multipliés par leur valeur, cartes par deux', () => {
+  assert.equal(somme('les-basses-terres', { 'v-digue': { a: 3 }, digues: { a: 11 }, 'v-mouton': { a: 4 }, moutons: { a: 9 }, batiments: { a: 14 }, pieces: { a: 5 }, ressources: { a: 5 }, dette: { a: 2 } }, 'a'), 33 + 36 + 14 + 5 + 2 - 2);
+});
+
+test('Era : Medieval Age, bâtiments par valeur, plus grande enceinte à 10 pour chaque ex æquo', () => {
+  assert.deepEqual(tablee('era-medieval-age', 'enceinte', { a: 24, b: 24, c: 9 }), [10, 10, 0]);
+  assert.equal(somme('era-medieval-age', { b1: { a: 7 }, b2: { a: 2 }, b3: { a: 1 }, b4: { a: 2 }, b5: { a: 1 }, marche: { a: 6 }, des: { a: 8 }, culture: { a: 12 }, premier: { a: 1 }, cranes: { a: 9 } }, 'a'), 7 + 4 + 3 + 8 + 5 + 6 + 8 + 12 + 5 - 9);
+});
+
+test('Pictures en cinq manches, Spyfall manche par manche, 13 Days à deux', () => {
+  assert.deepEqual([fiche('pictures').gabarit, fiche('pictures').nbManches], ['manches', 5]);
+  assert.deepEqual([fiche('spyfall').gabarit, fiche('spyfall').nbManches], ['manches', undefined]);
+  assert.deepEqual(fiche('13-days').joueurs, [2, 2]);
+});
+
+test('rééditions du lot 6 : Small World of Warcraft, Container, Here I Stand et Yedo répondent à leur titre', () => {
+  assert.match(fiche('small-world').alias, /Warcraft/);
+  assert.match(fiche('small-world').alias, /Underground/);
+  assert.match(fiche('container').alias, /Jumbo/);
+  assert.match(fiche('here-i-stand').alias, /500th/);
+  assert.match(fiche('yedo').alias, /Deluxe Master Set/);
+  assert.equal(catalogue.some((j) => j.id === 'small-world-of-warcraft'), false);
+});
+
+test('Yspahan et Coffee Traders acceptent deux joueurs, comme le fichier de Yanis l’indique', () => {
+  assert.deepEqual(fiche('yspahan').joueurs, [2, 4]);
+  assert.deepEqual(fiche('coffee-traders').joueurs, [2, 5]);
 });
