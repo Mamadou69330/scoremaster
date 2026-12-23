@@ -437,6 +437,26 @@ with sync_playwright() as p:
     if totaux(page) != [112, 75]: erreurs.append(f'Lockup : totaux {totaux(page)} au lieu de [112, 75]')
     controle(page, 'ext-lockup'); cap(page, 'ext-lockup')
     terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Euthia, à deux : or par 5, six paliers, une mort au combat.
+    partie(page, 'euthia', ['Ana', 'Bilal'])
+    saisir(page, [11, 8, 34, 27, 8, 3, 14, 6, 4, 1, 1, 0, 5, 2, 3, 0, 1, 0])
+    if points_sous(page, 1) != ['6 pts', '5 pts']: erreurs.append(f'Euthia : or {points_sous(page, 1)}')
+    if points_sous(page, 3) != ['9 pts', '0 pt']: erreurs.append(f'Euthia : élémentaires {points_sous(page, 3)}')
+    if totaux(page) != [50, 17]: erreurs.append(f'Euthia : totaux {totaux(page)} au lieu de [50, 17]')
+    controle(page, 'ext-euthia'); cap(page, 'ext-euthia')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Le Lièvre et la Tortue, à trois : un championnat de trois courses, la première est l'exemple de la règle (8, 5, 4).
+    partie(page, 'hare', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [1, 1, 0, 1, 0, 0, 0, 0, 2])
+    if totaux(page) != [8, 5, 4]: erreurs.append(f'Lièvre et Tortue : première course {totaux(page)} au lieu de [8, 5, 4]')
+    saisir(page, [0, 2, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1])
+    if totaux(page) != [13, 15, 14]: erreurs.append(f'Lièvre et Tortue : totaux {totaux(page)} au lieu de [13, 15, 14]')
+    controle(page, 'ext-lievre'); cap(page, 'ext-lievre')
+    terminer(page, 'Bilal gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

@@ -1497,3 +1497,69 @@ test('Dead Man’s Draw : la plus forte carte des dix familles, 5 de plus avec l
 test('Vinci et Mégawatts : Elektro Manager ne sont pas au catalogue', () => {
   assert.equal(catalogue.some((j) => /^vinci$|elektro manager|factory manager/i.test(`${j.nom}|${j.en ?? ''}`)), false);
 });
+
+// Séance 50 : fin du lot 7, lignes 550 à 603.
+test('Le Lièvre et la Tortue : exemple de la règle, 8, 5 et 4 points ; trois courses au championnat', () => {
+  assert.equal(somme('le-lievre-et-la-tortue', { a1: { a: 1 }, a2: { a: 1 } }, 'a'), 8);
+  assert.equal(somme('le-lievre-et-la-tortue', { a1: { a: 1 } }, 'a'), 5);
+  assert.equal(somme('le-lievre-et-la-tortue', { a3: { a: 2 } }, 'a'), 4);
+  assert.equal(somme('le-lievre-et-la-tortue', { a1: { a: 1 }, b2: { a: 2 }, c3: { a: 1 } }, 'a'), 5 + 6 + 2);
+});
+
+test('1862 : argent et actions au cours, l’argent des compagnies reste dehors', () => {
+  assert.equal(somme('1862', { argent: { a: 1240 }, actions: { a: 3310 } }, 'a'), 4550);
+  assert.deepEqual(fiche('1862').joueurs, [2, 8]);
+});
+
+test('Euthia : or par 5, six catégories à 2, 5, 9 et 15 selon leurs propres paliers, 2 de moins par mort', () => {
+  const paliers = { jetons: [4, 7, 10, 14], elementaires: [7, 10, 14, 20], commerce: [1, 2, 4, 5], adverses: [1, 2, 3, 4], quetes: [2, 4, 6, 8], elites: [1, 2, 4, 6] };
+  for (const [l, seuils] of Object.entries(paliers)) {
+    assert.deepEqual(seuils.map((n) => pts('euthia', l, { a: n })), [2, 5, 9, 15], l);
+    assert.deepEqual(seuils.map((n) => pts('euthia', l, { a: n - 1 })), [0, 2, 5, 9], `${l}, un de moins`);
+    assert.equal(pts('euthia', l, { a: 30 }), 15, `${l}, au-delà`);
+  }
+  assert.equal(somme('euthia', { reputation: { a: 11 }, or: { a: 34 }, morts: { a: 2 } }, 'a'), 11 + 6 - 4);
+});
+
+test('Wilderness War : deux joueurs, écran sur mesure à venir', () => {
+  const f = fiche('wilderness-war');
+  assert.deepEqual(f.joueurs, [2, 2]);
+  assert.match(f.rappel.join(' '), /11/);
+});
+
+test('Wild Space : exemple de la règle (Joachim), 20 + 15 + 8 + 8 + 6 = 57', () => {
+  // Cinq chouettes et trois ours : trois et une cartes au-delà de la deuxième.
+  assert.equal(somme('wild-space', { identiques: { a: 4 }, series: { a: 1 }, emissaires: { a: 8 }, robots: { a: 8 }, capitaine: { a: 6 } }, 'a'), 57);
+});
+
+test('Honshū : forêts à 2, plus grande ville à 1, lacs à 3 par case après la première', () => {
+  assert.equal(somme('honshu', { forets: { a: 7 }, ville: { a: 9 }, usines: { a: 11 }, lacs: { a: 5 }, carte: { a: 4 } }, 'a'), 14 + 9 + 11 + 15 + 4);
+});
+
+test('Carnival of Monsters : exemple de la règle (Richard), 36 + 13 + 7 + 3 - 5 = 54', () => {
+  assert.equal(somme('carnival-of-monsters', { monstres: { a: 36 }, objectifs: { a: 13 }, couronnes: { a: 7 }, trophees: { a: 1 }, emprunts: { a: 1 } }, 'a'), 54);
+  assert.equal(pts('carnival-of-monsters', 'chasseurs', { a: 3 }), 3);
+});
+
+test('Colossal Arena : paris à 4, 3, 2 et 1, pari secret à 5', () => {
+  assert.deepEqual(['m1', 'm2', 'm3', 'm4'].map((l) => pts('colossal-arena', l, { a: 1 })), [4, 3, 2, 1]);
+  assert.equal(somme('colossal-arena', { secret: { a: 1 }, m1: { a: 2 } }, 'a'), 13);
+  assert.match(fiche('colossal-arena').alias, /Titan: The Arena/);
+});
+
+test('Tussie Mussie : trois manches, le plus haut total gagne', () => {
+  const f = fiche('tussie-mussie');
+  assert.equal(f.gabarit, 'manches');
+  assert.equal(f.nbManches, 3);
+  assert.equal(f.sens, 'haut');
+  assert.deepEqual(controleFiche(f), []);
+});
+
+test('Blokus Duo : exemple de la règle, +20 pour l’orange, -10 pour le violet', () => {
+  assert.equal(somme('blokus-duo', { carres: { a: 0 }, toutes: { a: 1 }, petit: { a: 1 } }, 'a'), 20);
+  assert.equal(somme('blokus-duo', { carres: { a: 10 }, toutes: { a: 0 }, petit: { a: 0 } }, 'a'), -10);
+});
+
+test('Cléopâtre : talents à 1, marchands du Nil à 3', () => {
+  assert.equal(somme('cleopatre-et-la-societe-des-architectes', { talents: { a: 47 }, marchands: { a: 2 } }, 'a'), 53);
+});
