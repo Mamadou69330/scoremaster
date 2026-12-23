@@ -413,7 +413,7 @@ dict(n=315, id='evacuation', nom='Evacuation', categorie='Expert', mode='fin', s
 
 dict(n=316, id='detective-club', nom='Detective Club', categorie='Ambiance', mode='manches', sens='haut', annee=2018,
      decompte='Manche par manche : 3 au bon vote, 5 au conspirateur, 4 à l’informateur', picto='cartes', couleur='#7A3A5A',
-     joueurs=[4, 8], gabarit='manches', theme=th('#3A1E34', '#F2B84A', 'playfair', 'cartes', 'confettis'),
+     joueurs=[4, 8], ecran='simple', gabarit='manches', theme=th('#3A1E34', '#F2B84A', 'playfair', 'cartes', 'confettis'),
      rappel=['Chacun est joueur actif une fois à six joueurs et plus, deux fois à cinq ou moins : la partie compte donc autant de manches que de joueurs, ou le double.',
              'À la fin d’une manche : 3 points à chaque détective qui a voté contre le conspirateur. S’il n’a reçu qu’un vote ou aucun, le conspirateur marque 5 points et le joueur actif 4 ; à deux votes et plus, ni l’un ni l’autre ne marque.',
              'Égalité : le plus de jetons de points, sinon victoire partagée.'],
