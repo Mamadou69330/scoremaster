@@ -1,6 +1,6 @@
 # Vérification des fiches du catalogue (étape 6), jouée par Claude dans un navigateur à la taille d'un iPhone :
 # chaque jeu dont la fiche est faite (champ « source ») s'ouvre avec une tablée permise, dans son thème, sans rien qui déborde ;
-# les noms de lignes tiennent dans le tableau. Une capture par jeu dans /home/claude/verif/captures/ouv-<id>.png.
+# les noms de lignes tiennent dans le tableau (un nom sur trois lignes ou plus est signalé par un AVIS, sans échec). Une capture par jeu dans /home/claude/verif/captures/ouv-<id>.png.
 # Usage : python3 verif/ouvertures.py [id …] (sans argument : toutes les fiches faites). App servie sur http://localhost:8765/.
 # Par tranche, pour un catalogue de près de mille jeux : python3 verif/ouvertures.py 0:150 (fiches 0 à 149 de la liste).
 import json, re, sys
@@ -19,7 +19,7 @@ def principal():
     if tranche:
         de, a = (int(x) if x else None for x in tranche.split(':'))
         cibles = cibles[de:a]
-    soucis, erreurs = [], []
+    soucis, erreurs, avis = [], [], []
     with sync_playwright() as p:
         nav = p.chromium.launch(channel='chrome')
         ctx = nav.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True, is_mobile=True, color_scheme='dark', locale='fr-FR', service_workers='block')
@@ -46,7 +46,9 @@ def principal():
                 etat = page.evaluate("""async () => { await document.fonts.ready;
                   const coupes = [...document.querySelectorAll('.jeu-gabarit th, .jeu-gabarit .g-nom-ligne, .jeu-gabarit td:first-child')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
                   const brut = /\\b(null|undefined|NaN)\\b/.test((document.querySelector('.jeu-gabarit') ?? document.body).innerText ?? '');
-                  return { jeu: document.documentElement.dataset.jeu, deborde: document.documentElement.scrollWidth > innerWidth, coupes, brut }; }""")
+                  const longs = [...document.querySelectorAll('.g-rangs .g-libelle')].filter((e) => e.getBoundingClientRect().height >= 3 * (parseFloat(getComputedStyle(e).lineHeight) || 14) - 1).map((e) => e.textContent.trim());
+                  return { jeu: document.documentElement.dataset.jeu, deborde: document.documentElement.scrollWidth > innerWidth, coupes, brut, longs }; }""")
+                if etat['longs']: avis.append(f"{j['id']} : nom sur trois lignes {etat['longs'][:4]}")
                 if not etat['jeu']: soucis.append(f"{j['id']} : thème non posé")
                 if etat['deborde']: soucis.append(f"{j['id']} : l’écran déborde en largeur")
                 if etat['brut']: soucis.append(f"{j['id']} : une valeur brute (null, undefined, NaN) est affichée")
@@ -60,6 +62,7 @@ def principal():
                 soucis.append(f"{j['id']} : {str(e).splitlines()[0][:140]}")
                 page.goto(URL); page.wait_for_selector('.tuile')
         nav.close()
+    for a in avis: print('AVIS', a)
     for s in soucis: print('SOUCI', s)
     for e in erreurs[:10]: print('ERREUR console', e[:200])
     print(f'{len(cibles)} fiches ouvertes, {len(soucis)} souci(s), {len(erreurs)} erreur(s) de console.')

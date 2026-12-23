@@ -630,7 +630,7 @@ dict(n=67, id='marrakesh', nom='Marrakesh', categorie='Expert', mode='cours+fin'
      source=RP + 'marrakesh/rulebook',
      scene='dunes | palmier@14,54,1 | dome:creme,#B5482A,blanc@40,55,1 | lanterne@54,22,0.6'),
 
-dict(n=68, id='imperium-classics', nom='Imperium : Classics', en='Imperium: Classics', alias='Imperium : Legends',
+dict(n=68, id='imperium-classics', nom='Imperium : Classics', en='Imperium: Classics', alias='Imperium : Legends · Imperium : Horizons',
      categorie='Expert', mode='fin',
      sens='haut', annee=2021, decompte='Points des cartes et jetons de progrès', picto='colonnes', couleur='#6A2A2A',
      joueurs=[1, 4], ecran='simple',

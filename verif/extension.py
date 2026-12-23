@@ -1,6 +1,7 @@
 # Briques de la séance 30 de l'extension, jouées dans un navigateur à la taille d'un iPhone sur les vraies fiches :
 # facteur et produit (Le Bien & le Malt), demi-points (Clash of Cultures), écart au plus bas (Glen More II).
 # Séance 33 : le plus bas de deux totaux (Beer & Bread), primes selon le nombre de joueurs (Medici à trois).
+# Séance 34 : joker réparti sur la couleur la plus faible (Yellow & Yangtze), prime des ex æquo (Thebes à trois).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -72,6 +73,29 @@ with sync_playwright() as p:
     if points_sous(page, 2) != ['30 pts', '15 pts', '0 pt']: erreurs.append(f'Medici : navires {points_sous(page, 2)}')
     if totaux(page) != [58, 35, 35]: erreurs.append(f'Medici : totaux {totaux(page)} au lieu de [58, 35, 35]')
     controle(page, 'ext-medici'); cap(page, 'ext-medici')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Yellow & Yangtze, à deux : noir, rouge, bleu, vert (comparés, rien dessous), puis le jaune, joker réparti par l'app.
+    partie(page, 'yellow', ['Ana', 'Bilal'])
+    saisir(page, [8, 4, 5, 4, 9, 4, 6, 2, 3, 0])
+    for rang in range(4):
+        if points_sous(page, rang): erreurs.append(f'Yellow & Yangtze : des points sous la couleur {rang} {points_sous(page, rang)}')
+    if points_sous(page, 4) != ['7 pts', '2 pts']: erreurs.append(f'Yellow & Yangtze : jaune {points_sous(page, 4)}')
+    if totaux(page) != [7, 2]: erreurs.append(f'Yellow & Yangtze : totaux {totaux(page)} au lieu de [7, 2]')
+    if 'joker' not in page.locator('.g-rangs .g-rang').nth(4).inner_text(): erreurs.append('Yellow & Yangtze : indice « joker » absent')
+    controle(page, 'ext-yellow'); cap(page, 'ext-yellow')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Thebes, à trois : artefacts, expositions, congrès (barème), savoir de Grèce à égalité (3 chacun), de Crète seul (5).
+    partie(page, 'thebes', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [20, 15, 10, 5, 0, 4, 3, 1, 0, 4, 4, 1, 2, 0, 0])
+    if points_sous(page, 2) != ['6 pts', '1 pt', '0 pt']: erreurs.append(f'Thebes : congrès {points_sous(page, 2)}')
+    if points_sous(page, 3) != ['3 pts', '3 pts', '0 pt']: erreurs.append(f'Thebes : savoir de Grèce {points_sous(page, 3)}')
+    if points_sous(page, 4) != ['5 pts', '0 pt', '0 pt']: erreurs.append(f'Thebes : savoir de Crète {points_sous(page, 4)}')
+    if totaux(page) != [39, 19, 14]: erreurs.append(f'Thebes : totaux {totaux(page)} au lieu de [39, 19, 14]')
+    controle(page, 'ext-thebes'); cap(page, 'ext-thebes')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

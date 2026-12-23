@@ -230,3 +230,77 @@ test('Nexus Ops se joue au seuil de 12 ; Time’s Up! répond au titre Title Rec
   assert.equal(fiche('nexus-ops').seuil, 12);
   assert.match(fiche('time-s-up').alias, /Title Recall/);
 });
+
+// Séance 34 : fin du lot 3 (lignes 231 à 274).
+test('Brian Boru : 1 point au plus riche seul, régions occupées à 1, 1, 3, 5, 7, 10', () => {
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('brian-boru', 'pieces', { a: 6, b: 5, c: 0 }, q)), [1, 0, 0]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('brian-boru', 'pieces', { a: 5, b: 5, c: 2 }, q)), [0, 0, 0]);
+  assert.deepEqual([2, 3, 4, 5, 6, 7, 8].map((n) => pts('brian-boru', 'occupees', { a: n })), [0, 1, 1, 3, 5, 7, 10]);
+  assert.equal(somme('brian-boru', { piste: { a: 31 }, pieces: { a: 4, b: 1 }, ville: { a: 1 }, renommee: { a: 2 }, regions: { a: 9 }, partages: { a: 2 }, occupees: { a: 6 } }, 'a'), 51);
+});
+
+test('Egizia : tombes à 2, 5 ou 9 selon la somme, pierres vendues par deux', () => {
+  assert.deepEqual([0, 1, 10, 11, 20, 21, 34].map((n) => pts('egizia', 'tombes', { a: n })), [0, 2, 2, 5, 5, 9, 9]);
+  assert.equal(pts('egizia', 'pierres', { a: 7 }), 3);
+});
+
+test('Yellow & Yangtze : le jaune relève les couleurs les plus faibles, la plus basse fait le score', () => {
+  assert.equal(somme('yellow-and-yangtze', { noir: { a: 8 }, rouge: { a: 5 }, bleu: { a: 9 }, vert: { a: 6 }, jaune: { a: 3 } }, 'a'), 7);
+  assert.equal(somme('yellow-and-yangtze', { noir: { a: 8 }, rouge: { a: 5 }, bleu: { a: 9 }, vert: { a: 6 }, jaune: { a: 0 } }, 'a'), 5);
+});
+
+test('Thebes : congrès à 1, 3, 6, 10, 15, 21, 28 ; savoir à 5 points, 3 à chacun à égalité', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => pts('thebes', 'congres', { a: n })), [1, 3, 6, 10, 15, 21, 28, 28]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('thebes', 'egypte', { a: 4, b: 2, c: 0 }, q)), [5, 0, 0]);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('thebes', 'crete', { a: 3, b: 3, c: 1 }, q)), [3, 3, 0]);
+});
+
+test('Francis Drake, Merv et Verdant : séries et barèmes', () => {
+  assert.equal(somme('francis-drake', { piste: { a: 40 }, quatre: { a: 1 }, deux: { a: 1 }, seules: { a: 2 }, argent: { a: 2 }, or: { a: 1 }, joyaux: { a: 1 } }, 'a'), 93);
+  assert.equal(somme('merv', { piste: { a: 60 }, quatre: { a: 1 }, trois: { a: 1 }, deux: { a: 1 }, seules: { a: 2 } }, 'a'), 81);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => pts('verdant', 'objets', { a: n })), [1, 3, 6, 9, 12, 16, 20, 25]);
+  assert.equal(pts('verdant', 'verdure', { a: 7 }), 3);
+});
+
+test('A Wild Venture et Everdell Farshore : exemples des règles (3 × 6, 7 × 2 ; deux cartes de 2 et 1)', () => {
+  assert.equal(somme('a-wild-venture', { petit: { a: 3 }, grand: { a: 6 }, reserves: { a: 8 }, equipements: { a: 7 }, enchantes: { a: 2 } }, 'a'), 40);
+  assert.equal(somme('everdell-farshore', { nombre: { a: 2 }, valeurs: { a: 3 } }, 'a'), 6);
+  assert.equal(pts('everdell-farshore', 'tresors', { a: 3 }), 6);
+});
+
+test('Struggle of Empires : troubles à 7 et 4, pénalité entière à égalité, 7 seulement à deux', () => {
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => pts('struggle-of-empires', 'troubles', { a: 9, b: 6, c: 2, d: 0 }, q)), [-7, -4, 0, 0]);
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => pts('struggle-of-empires', 'troubles', { a: 9, b: 9, c: 2, d: 1 }, q)), [-7, -7, -4, 0]);
+  assert.deepEqual(['a', 'b'].map((q) => pts('struggle-of-empires', 'troubles', { a: 9, b: 6 }, q)), [-7, 0]);
+});
+
+test('fortunes : Automobile, L’Auberge Sanglante, The Colonists, Chicago 1875, Roads & Boats', () => {
+  assert.equal(somme('automobile', { argent: { a: 3200 }, usines: { a: 1500 }, pieces: { a: 1 }, emprunts: { a: 2 } }, 'a'), 4000);
+  assert.equal(somme('l-auberge-sanglante', { piste: { a: 32 }, cheques: { a: 4 }, cadavres: { a: 1 } }, 'a'), 62);
+  assert.equal(somme('the-colonists', { batiments: { a: 25 }, ameliorations: { a: 4 }, dollars: { a: 8 }, fermiers: { a: 1 }, citoyens: { a: 1 }, marchands: { a: 1 } }, 'a'), 61);
+  // Exemple de la règle de Chicago 1875 : deux actions d'une compagnie à 100 dollars.
+  assert.equal(somme('chicago-1875', { argent: { a: 350 }, actions: { a: 200 }, objectifs: { a: 1 } }, 'a'), 750);
+  assert.equal(somme('roads-and-boats', { or: { a: 3 }, pieces: { a: 2 }, titres: { a: 1 }, merveille: { a: 17 } }, 'a'), 247);
+});
+
+test('Carson City, Creature Caravan, Zoo Vadis, Fliptown, Twilight Inscription : valeurs et plafonds', () => {
+  assert.equal(somme('carson-city', { points: { a: 21 }, batiments: { a: 4 }, maisons: { a: 3 }, montagnes: { a: 1 }, dollars: { a: 29 } }, 'a'), 41);
+  assert.equal(pts('creature-caravan', 'colonnes', { a: 31 }), 25);
+  assert.equal(somme('creature-caravan', { eastrey: { a: 1 }, colonnes: { a: 25 }, camps: { a: 10 }, jetons: { a: 2 } }, 'a'), 38);
+  assert.equal(somme('zoo-vadis', { l1: { a: 2 }, l2: { a: 1 }, l3: { a: 2 }, l4: { a: 0 }, l5: { a: 1 } }, 'a'), 15);
+  assert.equal(somme('fliptown', { etoiles: { a: 30 }, mine: { a: 6 }, hotel: { a: 4 }, dollars: { a: 11 }, or: { a: 5 } }, 'a'), 44);
+  assert.equal(pts('twilight-inscription', 'marchandises', { a: 7 }), 3);
+});
+
+test('Between Two Castles : le moins bon de ses deux châteaux ; Critter Kitchen : étoile de la soupe à chacun à égalité', () => {
+  assert.equal(somme('between-two-castles-of-mad-king-ludwig', { gauche: { a: 58 }, droite: { a: 63 } }, 'a'), 58);
+  assert.equal(somme('between-two-castles-of-mad-king-ludwig', { gauche: { a: 71 }, droite: { a: 63 } }, 'a'), 63);
+  assert.deepEqual(['a', 'b', 'c'].map((q) => pts('critter-kitchen', 'soupe', { a: 9, b: 9, c: 4 }, q)), [1, 1, 0]);
+});
+
+test('Cribbage se joue au seuil de 121 ; Imperium : Horizons et la première édition de London sont trouvés', () => {
+  assert.equal(fiche('cribbage').gabarit, 'piste');
+  assert.equal(fiche('cribbage').seuil, 121);
+  assert.match(fiche('imperium-classics').alias, /Horizons/);
+  assert.match(fiche('london').rappel.join(' '), /2010/);
+});
