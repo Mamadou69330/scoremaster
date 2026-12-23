@@ -243,3 +243,15 @@ test('majorité : prime propre aux ex æquo (Thebes : 5 points au premier, 3 à 
   assert.deepEqual(controleCalcul(calcul), []);
   assert.deepEqual(controleCalcul({ ...calcul, exaequo: 3 }), ['recette « majorite » : primes des ex æquo illisibles']);
 });
+
+test('majorité « dessous » : à égalité, chacun prend la prime du rang suivant, et le reste descend d’autant (Belfort)', () => {
+  const l = { id: 'q', nom: 'Quartier', calcul: { type: 'majorite', points: [5, 3, 1], selon: { 3: [5, 3] }, egalite: 'dessous' } };
+  const r = (v) => Object.keys(v).map((q) => pointsLigne(l, { q: v }, q, Object.keys(v)));
+  assert.deepEqual(controleCalcul(l.calcul), []);
+  // Exemple de la règle : Bleu 4, Jaune et Violet 2, Rouge 1 ; Rouge sort du tableau.
+  assert.deepEqual(r({ bleu: 4, jaune: 2, violet: 2, rouge: 1 }), [5, 1, 1, 0]);
+  assert.deepEqual(r({ a: 4, b: 4, c: 2, d: 1 }), [3, 3, 1, 0]);
+  assert.deepEqual(r({ a: 4, b: 2, c: 2 }), [5, 0, 0]);
+  assert.deepEqual(r({ a: 4, b: 4, c: 4 }), [3, 3, 3]);
+  assert.deepEqual(r({ a: 4, b: 0, c: 0, d: 0 }), [5, 0, 0, 0]);
+});

@@ -424,3 +424,76 @@ test('Clever Cubed et The Republic of Rome : lignes additionnées', () => {
   assert.equal(somme('clever-cubed', { jaune: { a: 24 }, turquoise: { a: 20 }, bleu: { a: 30 }, brun: { a: 14 }, rose: { a: 25 }, renards: { a: 42 } }, 'a'), 155);
   assert.equal(somme('the-republic-of-rome', { s1: { a: 12 }, s2: { a: 7 }, s6: { a: 3 } }, 'a'), 22);
 });
+
+// --- Lot 4 (séance 37) ---
+const tablee = (id, l, v) => Object.keys(v).map((q) => pointsLigne(ligne(id, l), { [l]: v }, q, Object.keys(v)));
+
+test('Belfort : quartiers à 5, 3, 1 et ouvriers à 3, 1, un rang de moins à égalité (exemples de la règle)', () => {
+  assert.deepEqual(tablee('belfort', 'q1', { bleu: 4, jaune: 2, violet: 2, rouge: 1 }), [5, 1, 1, 0]);
+  assert.deepEqual(tablee('belfort', 'q5', { a: 4, b: 3, c: 1 }), [5, 3, 0]);
+  assert.deepEqual(tablee('belfort', 'elfes', { rouge: 5, jaune: 4, violet: 3, bleu: 3 }), [3, 1, 0, 0]);
+  assert.deepEqual(tablee('belfort', 'nains', { violet: 5, jaune: 5, bleu: 4, rouge: 3 }), [1, 1, 0, 0]);
+  assert.deepEqual(tablee('belfort', 'gnomes', { bleu: 3, a: 2, b: 2, c: 2 }), [3, 0, 0, 0]);
+});
+
+test('Coal Baron : douze classements de 2 à 13, égalité en tête sans second, rien au second à deux joueurs', () => {
+  const premiers = ['c-jaune', 'c-brun', 'c-gris', 'c-noir', 'brouette', 'charrette', 'camion', 'locomotive', 'w-jaune', 'w-brun', 'w-gris', 'w-noir'];
+  assert.deepEqual(premiers.map((l) => tablee('coal-baron', l, { a: 3, b: 2, c: 1 })),
+    [[2, 1], [3, 1], [4, 2], [5, 2], [6, 3], [7, 3], [8, 4], [9, 4], [10, 5], [11, 5], [12, 6], [13, 6]].map((x) => [...x, 0]));
+  assert.deepEqual(tablee('coal-baron', 'w-noir', { a: 3, b: 3, c: 1 }), [13, 13, 0]);
+  assert.deepEqual(tablee('coal-baron', 'w-noir', { a: 3, b: 1, c: 1 }), [13, 6, 6]);
+  assert.deepEqual(tablee('coal-baron', 'w-noir', { a: 3, b: 1 }), [13, 0]);
+  assert.equal(somme('coal-baron', { piste: { a: 40 }, marks: { a: 14 }, charbon: { a: 7 }, commandes: { a: 1 }, galeries: { a: 2 } }, 'a'), 40 + 2 + 2 - 1 - 4);
+});
+
+test('Dogs of War : exemple complet de la règle (28 points), une maison à valeur négative comprise', () => {
+  assert.equal(somme('dogs-of-war', { jetons: { a: 11 }, pieces: { a: 5 }, cartes: { a: 5 }, v1: { a: -1 }, m1: { a: 2 }, v2: { a: 0 }, m2: { a: 2 },
+    v3: { a: 1 }, m3: { a: 7 }, v4: { a: 5 }, m4: { a: 1 } }, 'a'), 28);
+});
+
+test('Santiago : marqueurs × taille de chaque zone (exemple de la règle : 70 escudos)', () => {
+  const v = { argent: { a: 15 } };
+  [[3, 3], [4, 3], [4, 5], [1, 2], [4, 3]].forEach(([t, m], k) => { v[`t${k + 1}`] = { a: t }; v[`z${k + 1}`] = { a: m }; });
+  assert.equal(somme('santiago', v, 'a'), 70);
+});
+
+test('Rats of Wistar : exemple complet de la règle (86 points)', () => {
+  assert.equal(somme('rats-of-wistar', { piste: { a: 22 }, capacites: { a: 14 }, lits: { a: 7 }, salles: { a: 10 }, souris: { a: 4 }, inventions: { a: 14 },
+    effets: { a: 12 }, electricite: { a: 1 }, objets: { a: 8 }, jokers: { a: 1 } }, 'a'), 86);
+});
+
+test('Century, Un Nouveau Monde : tuiles Bonus de l’exemple de la règle (18 points), colons par 2', () => {
+  assert.equal(somme('century-un-nouveau-monde', { icones: { a: 3 }, paires: { a: 4 } }, 'a'), 18);
+  assert.equal(somme('century-un-nouveau-monde', { cartes: { a: 80 }, exploration: { a: 2 }, colons: { a: 5 }, cubes: { a: 3 } }, 'a'), 91);
+});
+
+test('Evacuation : sourires à 6, 4, 1 (4 au seul premier à deux), partages au plancher, pénalités', () => {
+  assert.deepEqual(tablee('evacuation', 'sourires', { a: 9, b: 7, c: 7, d: 0 }), [6, 2, 2, 0]);
+  assert.deepEqual(tablee('evacuation', 'sourires', { a: 9, b: 7 }), [4, 0]);
+  assert.equal(somme('evacuation', { production: { a: 19 }, objectifs: { a: 8 }, sites: { a: 2 }, population: { a: 1 }, stades: { a: 1 }, penalites: { a: 2 } }, 'a'), 27 - 4 - 1 - 3 - 6);
+});
+
+test('Trismegistus : pierre philosophale au carré, maîtrise à 2, 4 et 7', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7].map((n) => pts('trismegistus', 'formules', { a: n })), [0, 0, 1, 4, 9, 16, 25, 36]);
+  assert.equal(somme('trismegistus', { m10: { a: 1 }, m11: { a: 1 }, m12: { a: 2 }, or: { a: 3 } }, 'a'), 23);
+});
+
+test('Khôra, Luna, Codex Naturalis, Dragon Castle, Finca, Tash-Kalar, K2 : valeurs de fin de partie', () => {
+  assert.equal(somme('khora', { piste: { a: 40 }, gloire: { a: 6 }, savoirs: { a: 4 } }, 'a'), 64);
+  // Exemple de Luna : quatre temples, deux faveurs, 6 points au Conseil.
+  assert.equal(somme('luna', { temples: { a: 4 }, faveurs: { a: 2 }, conseil: { a: 6 } }, 'a'), 24);
+  assert.equal(somme('codex-naturalis', { piste: { a: 21 }, deux: { a: 2 }, trois: { a: 2 } }, 'a'), 31);
+  // Exemple de Dragon Castle : deux temples, au deuxième et au troisième étage, 5 points.
+  assert.equal(somme('dragon-castle', { t2: { a: 1 }, t3: { a: 1 } }, 'a'), 5);
+  assert.equal(somme('dragon-castle', { jetons: { a: 30 }, t1: { a: 2 }, rebours: { a: 1 }, carte: { a: 6 } }, 'a'), 40);
+  assert.equal(somme('finca', { v2: { a: 3 }, v4: { a: 2 }, v6: { a: 2 }, fincas: { a: 10 } }, 'a'), 36);
+  assert.equal(somme('tash-kalar', { quetes: { a: 8 }, legendes: { a: 1 } }, 'a'), 9);
+  assert.equal(somme('k2', { un: { a: 10 }, deux: { a: 1 } }, 'a'), 11);
+});
+
+test('Detective Club et Tumblin’ Dice se comptent manche par manche ; New Frontiers s’additionne', () => {
+  assert.equal(fiche('detective-club').gabarit, 'manches');
+  assert.equal(fiche('tumblin-dice').gabarit, 'manches');
+  assert.equal(fiche('tumblin-dice').nbManches, 4);
+  assert.equal(somme('new-frontiers', { jetons: { a: 18 }, developpements: { a: 14 }, colonies: { a: 9 }, bonus: { a: 8 } }, 'a'), 49);
+});

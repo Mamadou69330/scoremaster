@@ -2,6 +2,7 @@
 # facteur et produit (Le Bien & le Malt), demi-points (Clash of Cultures), écart au plus bas (Glen More II).
 # Séance 33 : le plus bas de deux totaux (Beer & Bread), primes selon le nombre de joueurs (Medici à trois).
 # Séance 34 : joker réparti sur la couleur la plus faible (Yellow & Yangtze), prime des ex æquo (Thebes à trois).
+# Séance 37 : égalité au rang au-dessous (Belfort à trois), facteur négatif (Dogs of War).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -96,6 +97,25 @@ with sync_playwright() as p:
     if points_sous(page, 4) != ['5 pts', '0 pt', '0 pt']: erreurs.append(f'Thebes : savoir de Crète {points_sous(page, 4)}')
     if totaux(page) != [39, 19, 14]: erreurs.append(f'Thebes : totaux {totaux(page)} au lieu de [39, 19, 14]')
     controle(page, 'ext-thebes'); cap(page, 'ext-thebes')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Belfort, à trois : piste, puis deux quartiers ; à égalité, la prime du rang au-dessous (3 et 3, puis rien au deuxième ex æquo).
+    partie(page, 'belfort', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [30, 28, 28, 3, 3, 1, 4, 2, 2])
+    if points_sous(page, 1) != ['3 pts', '3 pts', '0 pt']: erreurs.append(f'Belfort : quartier 1 {points_sous(page, 1)}')
+    if points_sous(page, 2) != ['5 pts', '0 pt', '0 pt']: erreurs.append(f'Belfort : quartier 2 {points_sous(page, 2)}')
+    if totaux(page) != [38, 31, 28]: erreurs.append(f'Belfort : totaux {totaux(page)} au lieu de [38, 31, 28]')
+    controle(page, 'ext-belfort'); cap(page, 'ext-belfort')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Dogs of War, à trois : une maison de valeur négative (-1) × ses jetons retire des points.
+    partie(page, 'dogs of war', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [11, 10, 9, 5, 1, 0, 5, 0, 0, -1, -1, -1, 2, 1, 0])
+    if points_sous(page, 3): erreurs.append(f'Dogs of War : des points sous la valeur {points_sous(page, 3)}')
+    if totaux(page) != [16, 9, 9]: erreurs.append(f'Dogs of War : totaux {totaux(page)} au lieu de [16, 9, 9] ; sous la maison {points_sous(page, 4)}')
+    controle(page, 'ext-dogs-of-war'); cap(page, 'ext-dogs-of-war')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

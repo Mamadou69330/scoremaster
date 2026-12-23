@@ -12,6 +12,7 @@
 // - `majorite` : primes `points` par rang entre les joueurs, au plus grand nombre (`ordre: 'bas'` : au plus petit) ;
 //   à égalité, `egalite` : `partage` (par défaut : les primes couvertes sont partagées, arrondi au plancher, ou au-dessus avec `arrondi: 'haut'`),
 //   `plein` (chacun prend la prime du rang), `serre` (de même, sans décaler le rang suivant : 3, 3, 2),
+//   `dessous` (chacun prend la prime du rang suivant, et les autres descendent d'autant : 5, 1, 1 au lieu de 5, 3, 3 ; Belfort),
 //   `aucun` (personne ne prend la prime disputée). Qui n'a rien (0, au plus grand nombre) ne prend rien ;
 //   `selon` : primes propres à un nombre de joueurs, { 2: [20], 3: [30, 15] } (Medici) ; `points` sert aux autres ;
 //   `exaequo` : primes par rang que prend chacun des ex æquo, à la place de celle du rang (Thebes : 5 points, 3 à égalité) ;
@@ -29,7 +30,7 @@
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 
 export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas'];
-const EGALITES = ['partage', 'plein', 'serre', 'aucun'];
+const EGALITES = ['partage', 'plein', 'serre', 'dessous', 'aucun'];
 
 const borner = (pts, c) => {
   let p = pts;
@@ -53,6 +54,7 @@ function majorite(c, valeurs, id, ids) {
       const n = groupe.length;
       if (n > 1 && Array.isArray(c.exaequo)) return c.exaequo[rang] ?? 0;
       if (c.egalite === 'plein' || c.egalite === 'serre') return points[rang] ?? 0;
+      if (c.egalite === 'dessous') return points[n > 1 ? rang + 1 : rang] ?? 0;
       if (c.egalite === 'aucun') return n > 1 ? 0 : points[rang] ?? 0;
       const somme = points.slice(rang, rang + n).reduce((s, p) => s + p, 0);
       return c.arrondi === 'haut' ? Math.ceil(somme / n) : Math.floor(somme / n);

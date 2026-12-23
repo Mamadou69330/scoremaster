@@ -1,11 +1,16 @@
 """Fiches du lot 4 de l'extension (lignes 275 à 352 du fichier de Yanis), à partir de la séance 35.
 
 Même écriture que lot2.py et lot3.py ; fiches.py importe ce module à sa fin.
-Lot en cours : registre.json dit quelles lignes restent (276 à 293 traitées en séance 35, 295 à 312 en séance 36, 275 en attente d'une source).
+Lot en cours : registre.json dit quelles lignes restent (276 à 293 traitées en séance 35, 295 à 312 en séance 36, 313 à 334 en séance 37, 275 en attente d'une source).
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
 from lot2 import bar, bas, fac, prod  # noqa: E402,F401
 from lot3 import th  # noqa: E402
+
+
+def quartier(k): return maj(f'q{k}', f'Quartier {k}', [5, 3, 1], selon={'3': [5, 3]}, egalite='dessous')  # Belfort
+def ouvriers(id, nom): return maj(id, nom, [3, 1], egalite='dessous')  # Belfort
+def poste(id, nom, un, deux): return maj(id, nom, [un, deux], selon={'2': [un]}, egalite='plein')  # Coal Baron
 
 
 FICHES = [
@@ -371,6 +376,204 @@ dict(n=312, id='yamatai', nom='Yamataï', categorie='Initié', mode='fin', sens=
              'En moins : 1 point par bâtiment réservé jamais construit et 1 par 2 bateaux gardés sur son plateau. Égalité : le premier joueur de la dernière manche.'],
      source=RP + 'yamatai/rulebook',
      scene='eau:#CFEFF2,#3AB0B8,#1E7A8A | ile:sable,#3E9A4A,bois@50,43,0.8 | torii:vif@25,48,1.1 | bateaupapier:#F5B84A,#D98A2A@44,56,0.65 | bateaupapier:ivoire,gris@13,57,0.6'),
+# --- Séance 37 : lignes 313 à 334 ---
+dict(n=313, id='belfort', nom='Belfort', categorie='Initié', mode='cours+fin', sens='haut', annee=2011,
+     decompte='Piste ; dernier décompte : majorités des quartiers et des ouvriers', picto='tour', couleur='#4A6A8A', joueurs=[2, 5],
+     theme=th('#2A3E56', '#F2C14E', 'almendra', 'tours', 'liesse'),
+     lignes=[PISTE] + [quartier(k) for k in range(1, 6)]
+            + [ouvriers('elfes', 'Elfes'), ouvriers('nains', 'Nains'), ouvriers('gnomes', 'Gnomes')],
+     rappel=['Sept manches et trois décomptes, aux croix rouges du calendrier. La piste porte les deux premiers et les taxes impayées (1 point de moins par pièce qui manque) ; on saisit ici le troisième.',
+             'Chaque quartier : son nombre de marqueurs (bâtiments, murs, guildes) ; 5 points au premier, 3 au deuxième, 1 au troisième (pas de troisième à trois joueurs). Elfes, nains et gnomes à part : 3 points au premier, 1 au deuxième ; un maître compte pour un, un gnome compte s’il est sur un bâtiment construit. À égalité, chacun prend la prime du rang au-dessous, et les suivants descendent aussi.',
+             'À deux, des joueurs neutres entrent dans les classements : l’app ne les connaît pas, corriger sur la piste. Égalité finale : le plus de ressources, le métal comptant double, sinon victoire partagée.'],
+     source=RP + 'belfort/rulebook',
+     scene='monts:#DCE8F0,#8FA6BC,#5F7F5A,blanc | donjon:creme,#3A5A8A,brun@32,56,1.2 | tour:creme,#C4302A@10,57,0.85 | tour:creme,#4E8A3A@54,57,0.85'),
+
+dict(n=314, id='luna', nom='Luna', categorie='Expert', mode='cours+fin', sens='haut', annee=2010,
+     decompte='Piste d’influence ; sanctuaires, faveurs, Conseil', picto='etoile', couleur='#3A4A8A', joueurs=[1, 4],
+     theme=th('#1E2A5A', '#C8E0F8', 'playfair', 'etoiles', 'envol'),
+     lignes=[PISTE, fois('temples', 'Sanctuaires', 4), fois('faveurs', 'Jetons Faveur', 1), L('conseil', 'Conseil des prêtres')],
+     rappel=['Six manches. La piste porte l’influence gagnée en jouant : prêtresse de la Lune, novices au Temple, tuiles Garde, et les pertes dues à l’Apostat.',
+             'À la fin : 4 points par sanctuaire bâti, 1 par jeton Faveur non utilisé, et les points imprimés à sa place au Conseil des prêtres.',
+             'Égalité : le mieux placé au Conseil des prêtres.'],
+     source=RP + 'luna/rulebook',
+     scene='eau:#1E2A5A,#3A5A9A,#22366A | lune:#F4F0D8@32,17,1.5 | ile:sable,#4E8A6A,bois@15,50,0.8 | temple:ivoire,#C8D4E8,#8FA6D8@42,54,1.05 | etoile:#C8E0F8@11,14,0.4 | etoile:#C8E0F8@53,12,0.35'),
+
+dict(n=315, id='evacuation', nom='Evacuation', categorie='Expert', mode='fin', sens='haut', annee=2023,
+     decompte='Production, objectifs, sourires ; pénalités de l’Ancien Monde', picto='fusee', couleur='#C4582A', joueurs=[1, 4],
+     theme=th('#4A1E1A', '#5AC8D8', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[L('production', 'Production la + basse'), L('objectifs', 'Cartes Objectif'),
+             maj('sourires', 'Sourires', [6, 4, 1], selon={'2': [4]}), L('modules', 'Modules (lignes...)'),
+             fois('sites', 'Sites non évacués', 2, moins=True), fois('population', 'Population laissée', 1, moins=True),
+             fois('stades', 'Stades absents', 3, moins=True), fois('penalites', 'Jetons Pénalité', 3, moins=True)],
+     rappel=['Mode Points, toujours quatre années. On prend le plus bas de ses trois marqueurs de production du Nouveau Monde et on lit ses points sur le tableau (8 : 10 points, 10 : 19, 12 : 25), puis les cartes Objectif remplies.',
+             'Sourires : visages des stades du Nouveau Monde, 6, 4 et 1 points (4 au seul premier à deux), partagés à égalité. Avec moins de trois stades, saisir 0. Modules : majorités des lignes et objectifs communs, en points.',
+             'En moins : 2 par site de l’Ancien Monde non évacué, 1 de plus par population qu’on aurait pu en sortir, 3 par stade manquant sur trois, 3 par jeton Pénalité. À égalité, victoire partagée. En mode Course, ce tableau ne sert pas : on compare les marqueurs de production.'],
+     source=RP + 'evacuation/rulebook',
+     scene='uni:#2A1420 | etoiles:ivoire,6 | planete:#E0582A,#F2A04A,#A83A1E@12,49,1.5 | planete:#5AC8D8,#8CC46A,#2E8A9A@52,13,0.85 | fusee:ivoire,vif,#5AC8D8@34,29,1.15,40'),
+
+dict(n=316, id='detective-club', nom='Detective Club', categorie='Ambiance', mode='manches', sens='haut', annee=2018,
+     decompte='Manche par manche : 3 au bon vote, 5 au conspirateur, 4 à l’informateur', picto='cartes', couleur='#7A3A5A',
+     joueurs=[4, 8], gabarit='manches', theme=th('#3A1E34', '#F2B84A', 'playfair', 'cartes', 'confettis'),
+     rappel=['Chacun est joueur actif une fois à six joueurs et plus, deux fois à cinq ou moins : la partie compte donc autant de manches que de joueurs, ou le double.',
+             'À la fin d’une manche : 3 points à chaque détective qui a voté contre le conspirateur. S’il n’a reçu qu’un vote ou aucun, le conspirateur marque 5 points et le joueur actif 4 ; à deux votes et plus, ni l’un ni l’autre ne marque.',
+             'Égalité : le plus de jetons de points, sinon victoire partagée.'],
+     source=RP + 'detective-club/rulebook',
+     scene='halo:#3A1E34,#5E3450 | hautdeforme:#1E1826,#C4302A@32,20,1.1 | oeil:ivoire,#3A8A9A,noir@32,39,1.15 | carte:ivoire,vif@11,47,0.8,-14 | carte:ivoire,#3A8A9A@53,47,0.8,14'),
+
+dict(n=317, id='century-un-nouveau-monde', nom='Century : Un Nouveau Monde', en='Century: A New World', categorie='Familial', mode='fin',
+     sens='haut', annee=2019, decompte='Cartes Point, tuiles Bonus et Exploration, cubes', picto='montagne', couleur='#3A7A4A', joueurs=[2, 4],
+     theme=th('#1E4A34', '#F2C14E', 'almendra', 'montagnes', 'feuilles'),
+     lignes=[L('cartes', 'Cartes Point'), fois('icones', 'Bonus : icônes', 2), fois('paires', 'Bonus : paires', 3),
+             par('colons', 'Bonus : colons', 2), fois('exploration', 'Tuiles Exploration', 3), fois('cubes', 'Cubes non jaunes', 1)],
+     rappel=['Un joueur prend sa huitième carte Point : on finit la manche, puis la partie s’arrête.',
+             'On additionne ses cartes Point. Tuiles Bonus : ne remplir que les lignes de celles qu’on possède. Icônes Nouveau Monde : 2 points chacune (une tuile Exploration en porte une). Paires des icônes dessinées : 3 points par paire ; la tuile à 3 points fixes compte comme une paire. Colons du plateau, sans la réserve : 1 point par 2.',
+             'Puis 3 points par tuile Exploration et 1 par cube autre que jaune. Égalité : le dernier à avoir joué l’emporte.'],
+     source=RP + 'century-a-new-world/rulebook',
+     scene='collines:#CFE8E0,#6AA85A,#2F6B4A | montagne:#5F7F8A,blanc@44,40,1 | de:#E0B030,#E0B030,1@13,15,0.7,-8 | de:#C4302A,#C4302A,1@30,12,0.7,6 | de:#8A5A30,#8A5A30,1@47,16,0.7,-5 | tente:ivoire,brun@17,56,0.9 | sapin:#1E4A34,brun@51,57,1'),
+
+dict(n=320, id='tash-kalar', nom='Tash-Kalar : Arena of Legends', en='Tash-Kalar: Arena of Legends', categorie='Initié', mode='fin', sens='haut',
+     annee=2013, decompte='Quêtes et légendes en jeu, ou points de duel et de mêlée', picto='epees', couleur='#A8482A', joueurs=[2, 4],
+     theme=th('#4A1E1E', '#F2A83A', 'grenze', 'epees', 'dragon'),
+     lignes=[L('quetes', 'Quêtes réclamées'), fois('legendes', 'Légendes en jeu', 1), L('duel', 'Duel ou mêlée')],
+     rappel=['Grande forme : points des quêtes réclamées, plus 1 par pièce légendaire à soi sur le plateau. Un joueur à 9 points à la fin d’un tour, ou une pioche vide : chacun joue encore un tour.',
+             'Duel : 2 points par pièce légendaire détruite, 1 par héroïque, 1 par paire de communes, 1 par légende invoquée, 1 à l’adversaire de qui lance une étincelle ; fin déclenchée à 18 points. Mêlée à trois ou quatre : mêmes points, une couleur par adversaire (fin à 12 ou à 10 dans une couleur) ; le score est la couleur où l’on en a le moins.',
+             'Saisir les deux premières lignes, ou la troisième, selon la forme jouée. Égalité : le plus de pièces héroïques et légendaires sur le plateau, puis le plus de pièces ; en mêlée, comparer d’abord les autres couleurs.'],
+     source=RP + 'tash-kalar/rulebook',
+     scene='halo:#4A1E1E,#8A3A24 | damier:#D9A05A,#8A4A2A,4,8@32,50,1 | dragon:#F2A83A,#FFE08A,#4A1E1E@32,27,1.15 | epees:gris+,or,bois@32,50,0.6'),
+
+dict(n=321, id='khora', nom='Khôra : L’Apogée d’un Empire', en='Khôra: Rise of an Empire', categorie='Initié', mode='cours+fin', sens='haut', annee=2021,
+     decompte='Piste ; développements, politique, gloire × savoirs majeurs', picto='colonnes', couleur='#2A6A9A', joueurs=[2, 4],
+     theme=th('#1A4468', '#F2C96A', 'playfair', 'couronne', 'liesse'),
+     lignes=[PISTE, L('developpements', 'Développements'), L('politique', 'Politique (rouges)'),
+             fac('gloire', 'Niveau de gloire'), prod('savoirs', 'Savoirs majeurs', 'gloire')],
+     rappel=['Neuf manches. La piste porte la culture, les événements et les autres points pris en jouant (au-delà de 89, garder la tuile de points).',
+             'À la fin : effets de fin de partie de ses développements débloqués, puis de ses cartes Politique rouges. Enfin son niveau de gloire × son nombre de jetons Savoir majeurs : l’app multiplie.',
+             'Égalité : le plus de drachmes, sinon victoire partagée.'],
+     source=RP + 'khora/rulebook',
+     scene='eau:#CFE8F6,#4A9AC8,#1A5A8A | ile:sable,#6AA85A,bois@55,47,0.55 | temple:ivoire,#D9C8A0,#2A6A9A@28,53,1.6 | couronne:#F2C96A,#5C9C48,#C8942A@28,11,0.5'),
+
+dict(n=322, id='trismegistus', nom='Trismegistus : The Ultimate Formula', en='Trismegistus: The Ultimate Formula', categorie='Expert', mode='fin',
+     sens='haut', annee=2019, decompte='Expériences, publications, pierre philosophale, or, maîtrise', picto='fiole', couleur='#8A6A2A', joueurs=[1, 4],
+     theme=th('#3A2A14', '#F2C14E', 'grenze', 'etoiles', 'artifice'),
+     lignes=[L('jetons', 'Points de la partie'), L('experiences', 'Expériences'), L('publications', 'Publications'),
+             bar('formules', 'Formules posées', [0, 0, 1, 4, 9, 16, 25, 36]), fois('or', 'Or, dés éthérés', 1),
+             fois('m10', 'Maîtrise, niveau 10', 2), fois('m11', 'Maîtrise, niveau 11', 4), fois('m12', 'Maîtrise, niveau 12', 7),
+             L('hauts-faits', 'Hauts faits')],
+     rappel=['Trois manches. Aux points déjà pris en jouant, on ajoute la valeur de ses expériences achevées et de ses publications complètes ; un symbole ne sert qu’à une seule publication.',
+             'Pierre philosophale : 1, 4, 9, 16, 25 ou 36 points pour 2 à 7 formules posées. 1 point par or et par dé éthéré restant sur son laboratoire. Pistes de maîtrise : 2, 4 ou 7 points pour chaque marqueur au niveau 10, 11 ou 12 ; saisir combien on en a à chaque niveau.',
+             'Hauts faits : seulement avec la variante. Égalité : le plus d’expériences achevées, sinon victoire partagée.'],
+     source=RP + 'trismegistus/rulebook',
+     scene='plat:#5A4424,#3A2A14 | fiole:#D8E8F0,#C4302A,bois@14,40,1.15 | fiole:#D8E8F0,#3A9A8A,bois@50,40,1.15 | cristal:#F2C14E,#C8862A@32,24,1.5 | bougie:ivoire,orange,or@32,58,0.7'),
+
+dict(n=323, id='tumblin-dice', nom='Tumblin’ Dice', en="Tumblin' Dice", categorie='Ambiance', mode='manches', sens='haut', annee=2004,
+     decompte='Quatre manches ; valeur des dés × niveau de la piste', picto='de', couleur='#B5702A', joueurs=[2, 6], ecran='sur mesure',
+     gabarit='manches', nbManches=4, theme=th('#5A3418', '#F2D04E', 'bricolage', 'des', 'confettis'),
+     rappel=['Quatre manches de quatre dés chacun. Chaque dé vaut son chiffre × le niveau où il s’arrête : -1, 1, 2, 3 ou 4, soit de -6 à 24 points. Un dé tombé du plateau ne vaut rien.',
+             'On saisit le total de ses dés à chaque manche ; il peut être négatif. Autre façon de jouer, celle des règles françaises : jusqu’à 301 points.',
+             'Égalité après quatre manches : une manche de plus entre les ex æquo.'],
+     source=RP + 'tumblin-dice/rulebook',
+     scene='bandes:#D9A05A,#C4843A | de:vif,ivoire,6@15,17,1,-12 | de:ivoire,noir,4@40,25,1,14 | de:#2E6BB0,ivoire,5@20,43,1,20 | de:#3E9A4A,ivoire,3@48,49,1,-10'),
+
+dict(n=324, id='codex-naturalis', nom='Codex Naturalis', categorie='Familial', mode='cours+fin', sens='haut', annee=2021,
+     decompte='Piste ; trois cartes Objectif', picto='feuille', couleur='#8A6A1E', joueurs=[1, 4],
+     theme=th('#3E3416', '#E8C24A', 'almendra', 'branche', 'feuilles'),
+     lignes=[PISTE, fois('deux', 'Objectifs à 2 pts', 2), fois('trois', 'Objectifs à 3 pts', 3)],
+     rappel=['Un joueur atteint 20 points, ou les deux pioches sont vides : on finit la manche, puis chacun joue un dernier tour. La piste porte les points des cartes posées.',
+             'À la fin, chacun compte les deux objectifs communs et le sien, autant de fois qu’il les remplit : 2 points par paire d’objets, par trio de ressources ou par motif en diagonale, 3 par trio d’objets différents ou par motif marqué 3. Saisir combien de fois en tout, à 2 points puis à 3. Une même carte ne sert qu’une fois par objectif.',
+             'Égalité : le plus de points d’objectifs, sinon victoire partagée.'],
+     source=RP + 'codex-naturalis/rulebook',
+     scene='halo:#3E3416,#5E4E20 | livre:#6A3A1E,#E8C24A,ivoire@32,40,1.7 | feuille:#5C9C48,#3E7A2E@13,18,0.9 | papillon:#8A4AC8,#E8C24A,noir@50,16,0.85 | champignon:vif,ivoire@32,24,0.8'),
+
+dict(n=325, id='rats-of-wistar', nom='Rats of Wistar', categorie='Initié', mode='cours+fin', sens='haut', annee=2023,
+     decompte='Piste ; capacités, lits, salles, invités, inventions', picto='rouage', couleur='#7A5A3A', joueurs=[1, 4],
+     theme=th('#3E2C1E', '#F2C230', 'bricolage', 'engrenages', 'creature'),
+     lignes=[PISTE, L('capacites', 'Capacités débloquées'), L('lits', 'Meilleur lit'), L('salles', 'Meilleure salle'),
+             L('souris', 'Souris invitées'), L('inventions', 'Inventions'), L('effets', 'Effets de fin'),
+             case('electricite', 'Électricité avancée', 2), par('objets', 'Bois, métal, mouv.', 5), par('jokers', 'Jetons Joker', 2)],
+     rappel=['Cinq manches. La piste porte les points pris en jouant : objectifs, missions, certains invités et inventions.',
+             'À la fin : points imprimés des cases Capacité dont on a ôté le cube, de la case Lit la plus forte et de la salle la plus forte dégagée, des souris invitées, des inventions en jeu, puis effets de fin de partie. 2 points pour l’électricité avancée.',
+             'Additionner bois, métal, jetons Mouvement et inventions en main : 1 point par 5. 1 point par 2 jetons Joker. Égalité : le premier dans l’ordre du tour, remis à jour avant le décompte.'],
+     source=RP + 'rats-of-wistar/rulebook',
+     scene='collines:#F2DDA8,#A8B45A,#6A7A3A | grange:vif-,ivoire,brun@16,48,1 | ours:#9A8A7A,#D8CCC0,noir,#9A8A7A@42,36,1.25 | disque:#F3A9BC,3.4@31,25.5,1 | disque:#F3A9BC,3.4@53,25.5,1 | engrenage:#F2C230,#7A5A3A@53,54,0.6'),
+
+dict(n=326, id='new-frontiers', nom='New Frontiers', categorie='Initié', mode='fin', sens='haut', annee=2018,
+     decompte='Jetons, développements, colonies, bonus', picto='etoile', couleur='#2A4A7A', joueurs=[2, 5], ecran='simple',
+     theme=th('#14264A', '#F28C3A', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[L('jetons', 'Jetons de points'), L('developpements', 'Développements'), L('colonies', 'Colonies'), L('bonus', 'Bonus « ? »'),
+             L('buts', 'Buts (option)')],
+     rappel=['On finit la manche où un joueur couvre plus de dix cases de développement, possède plus de sept colonies avec sa planète d’origine, où il reste moins de cinq colons, ou quand les jetons de points sont épuisés.',
+             'On additionne ses jetons, le nombre imprimé sur ses développements et ses colonies, puis les bonus « ? » des développements à 9 et de quelques colonies. Un monde exploré mais non colonisé ne compte pas ; biens, crédits et colons non plus.',
+             'Avec les buts, ajouter leurs points. Égalité : le plus de crédits et de biens, sinon victoire partagée.'],
+     source=RP + 'new-frontiers/rulebook',
+     scene='uni:#14264A | etoiles:ivoire,8 | planete:#F28C3A,ivoire,#B55A1E@17,20,1.1 | globe:#3A8AC8,#6AB45A@46,44,1.35 | vaisseau:gris+,vif,turquoise@21,49,0.75'),
+
+dict(n=328, id='dogs-of-war', nom='Dogs of War', categorie='Initié', mode='cours+fin', sens='haut', annee=2014,
+     decompte='Jetons ; influence × valeur de chaque maison, pièces, cartes', picto='epees', couleur='#8A2A2A', joueurs=[3, 5], ecran='sur mesure',
+     theme=th('#3E1418', '#E0B04A', 'grenze', 'epees', 'liesse'),
+     lignes=[L('jetons', 'Jetons de points'), par('pieces', 'Pièces', 2), fois('cartes', 'Cartes en réserve', 1)]
+            + [x for k in range(1, 7) for x in (fac(f'v{k}', f'Maison {k} : valeur'), prod(f'm{k}', f'Maison {k} : jetons', f'v{k}'))],
+     rappel=['Quatre années. On additionne ses jetons de points, 1 point par 2 pièces et 1 par carte Tactique ou Soldat encore en réserve.',
+             'Puis chaque maison : la valeur de sa case sur la piste des maisons, la même pour tous et parfois négative, × ses jetons d’influence de cette maison ; sa carte Soutien compte pour deux jetons. L’app multiplie. Prendre les maisons dans l’ordre de la piste.',
+             'La règle lue ne donne pas de départage.'],
+     source=RP + 'dogs-of-war/rulebook',
+     scene='plat:#C9A878,#7A5A3A | tente:#8A2A2A,#4A1A1A@14,49,0.95 | drapeau:#2E5A9A,bois@51,49,1 | epees:gris-,or,bois@33,34,1.25 | heaume:gris+,noir,vif@33,33,1.05'),
+
+dict(n=330, id='finca', nom='Finca', categorie='Familial', mode='fin', sens='haut', annee=2009,
+     decompte='Tuiles Commande de 1 à 6, fincas, bonus', picto='feuille', couleur='#D98A2A', joueurs=[2, 5],
+     theme=th('#7A3E14', '#F7D25A', 'grandstander', 'soleil', 'soleil'),
+     lignes=[fois(f'v{k}', f'Commandes à {k}', k) for k in range(1, 7)] + [L('fincas', 'Tuiles Finca'), L('bonus', 'Tuiles Bonus')],
+     rappel=['La partie s’arrête quand la dernière finca en bois est posée sur le plateau.',
+             'Chaque commande livrée vaut le nombre du haut, de 1 à 6 : saisir combien on en a de chaque valeur. Puis les points de ses tuiles Finca, prises à la majorité (à égalité, la tuile n’est à personne).',
+             'Règle avancée : les tuiles Bonus, de 7 à 3 points, pour chaque série complète de commandes de 1 à 6. Égalité : le plus de fruits en réserve, sinon victoire partagée.'],
+     source=RP + 'finca/rulebook',
+     scene='collines:#BFE3F5,#E8C46A,#B58A3A | soleil:jaune@12,13,0.75 | moulin:creme,#C4582A,brun@42,52,1.3 | raisin:#7A3B8A,#5C9C48@14,43,1 | jeton:orange,#D9701A@25,53,0.65'),
+
+dict(n=331, id='dragon-castle', nom='Dragon Castle', categorie='Familial', mode='cours+fin', sens='haut', annee=2017,
+     decompte='Jetons ; temples par étage, compte à rebours, carte Dragon', picto='tour', couleur='#B52A2A', joueurs=[1, 4],
+     theme=th('#5A1418', '#F2C14E', 'kaisei', 'pagode', 'dragon'),
+     lignes=[L('jetons', 'Jetons de points'), fois('t1', 'Temples, 1er étage', 1), fois('t2', 'Temples, 2e étage', 2),
+             fois('t3', 'Temples, 3e et +', 3), fois('rebours', 'Jetons Rebours', 2), L('carte', 'Carte Dragon')],
+     rappel=['Les jetons de points viennent des groupes retournés (4 tuiles 2 points, 5 : 3, 6 : 5, 7 : 6, 8 : 8, puis 1 de plus par tuile), du bonus des dragons et des tuiles défaussées.',
+             'À la fin : 1 point par temple au premier étage, 2 au deuxième, 3 au troisième et plus haut ; 2 par jeton du compte à rebours ; puis l’objectif de la carte Dragon, si on joue avec.',
+             'Égalité : le plus de piles coiffées d’une tuile retournée, puis le plus de temples, sinon victoire partagée. En solo, retirer 15 points si l’on joue avec esprit et dragon, puis lire le rang dans le livret.'],
+     source=RP + 'dragon-castle/rulebook',
+     scene='halo:#5A1418,#8A2A24 | pagode:ivoire,vif,#3A1A1A@30,55,1.1 | tuilemj:ivoire,#2F7A4A,vif,0@10,50,0.7 | tuilemj:ivoire,#2E6BB0,vif,1@54,50,0.7 | dragon:#4EA84A,jaune,noir@50,17,0.55'),
+
+dict(n=332, id='coal-baron', nom='Coal Baron', alias='Glück Auf', categorie='Initié', mode='cours+fin', sens='haut', annee=2013,
+     decompte='Piste ; dernier décompte de l’horloge, argent, charbon, équilibre', picto='rouage', couleur='#4A4A52', joueurs=[2, 4],
+     theme=th('#26262C', '#F2B83A', 'alfa-slab', 'rails', 'pieces'),
+     lignes=[PISTE, poste('c-jaune', 'Charbon jaune', 2, 1), poste('c-brun', 'Charbon brun', 3, 1), poste('c-gris', 'Charbon gris', 4, 2),
+             poste('c-noir', 'Charbon noir', 5, 2), poste('brouette', 'Brouettes', 6, 3), poste('charrette', 'Charrettes', 7, 3),
+             poste('camion', 'Camions', 8, 4), poste('locomotive', 'Locomotives', 9, 4), poste('w-jaune', 'Wagonnets jaunes', 10, 5),
+             poste('w-brun', 'Wagonnets bruns', 11, 5), poste('w-gris', 'Wagonnets gris', 12, 6), poste('w-noir', 'Wagonnets noirs', 13, 6),
+             par('marks', 'Marks', 5), par('charbon', 'Cubes charbon', 3), fois('commandes', 'Commandes ratées', 1, moins=True),
+             fois('galeries', 'Galeries en trop', 2, moins=True)],
+     rappel=['Trois équipes, un décompte à la fin de chacune : 4, puis 8, puis 12 éléments de l’horloge. La piste porte les deux premiers ; on saisit ici le troisième.',
+             'Cases de charbon de chaque couleur sur ses commandes livrées, puis cases de ces commandes par véhicule, puis wagonnets vides de chaque couleur : l’app donne les points du premier et du deuxième. À égalité en tête, chacun prend la prime du premier et il n’y a pas de deuxième. À deux joueurs, rien au deuxième.',
+             'Enfin 1 point par 5 marks et par 3 cubes de charbon, où qu’ils soient ; 1 de moins par commande non livrée, 2 de moins par galerie claire ou sombre en trop d’un côté. Égalité : le plus de marks, sinon victoire partagée.'],
+     source=RP + 'coal-baron/rulebook',
+     scene='plat:#6A6A74,#26262C | mine:brun,bois,noir@23,51,1.35 | rocher:#1A1A1A,#0E0E12@49,58,0.7 | pioche:gris+,bois@47,22,0.9 | lanterne:#F2B83A,or@11,13,0.55'),
+
+dict(n=333, id='k2', nom='K2', categorie='Initié', mode='fin', sens='haut', annee=2010,
+     decompte='Meilleure altitude de chacun de ses deux alpinistes', picto='montagne', couleur='#3A7AA8', joueurs=[1, 5], ecran='simple',
+     theme=th('#1E4668', '#F2F6FA', 'alfa-slab', 'montagnes', 'neige'),
+     lignes=[L('un', 'Alpiniste 1'), L('deux', 'Alpiniste 2')],
+     rappel=['Dix-huit jours : la partie s’arrête à la fin du dernier.',
+             'Chaque alpiniste compte les points de la case la plus haute qu’il a atteinte, même s’il est redescendu ; son marqueur la garde sur la piste. Un alpiniste mort ne vaut plus que 1 point. Le score est la somme des deux.',
+             'Égalité : celui dont un alpiniste est arrivé le premier au sommet, sinon victoire partagée.'],
+     source=RP + 'k2/rulebook',
+     scene='plat:#8FC4E6,#E4EEF6 | montagne:#3A5A7A,blanc@32,56,1.7 | drapeau:vif,bois@32,18,0.5 | tente:#F28C28,brun@14,60,0.6 | flocons:blanc,7'),
+
+dict(n=334, id='santiago', nom='Santiago', categorie='Familial', mode='fin', sens='haut', annee=2003,
+     decompte='Argent ; taille de chaque plantation × ses marqueurs', picto='feuille', couleur='#4A8A3A', joueurs=[3, 5],
+     theme=th('#24502A', '#F2C84A', 'bricolage', 'epis', 'soleil'),
+     lignes=[L('argent', 'Escudos en main')] + [x for k in range(1, 7) for x in (fac(f't{k}', f'Zone {k} : tuiles'), prod(f'z{k}', f'Zone {k} : jetons', f't{k}'))]
+            + [L('autres', 'Autres zones')],
+     rappel=['Onze manches à trois ou quatre joueurs, neuf à cinq. Après la dernière, les plantations sans eau deviennent désert et ne valent rien.',
+             'À l’argent en main, on ajoute chaque zone d’une même culture où l’on a des marqueurs (les jetons à sa couleur) : nombre de tuiles de la zone × ses jetons. Une tuile isolée rapporte 1 par jeton. Laisser vides les lignes qui ne servent pas.',
+             'Variante du palmier : il ajoute un jeton à celui qui possède la tuile. La règle lue ne donne pas de départage.'],
+     source=RP + 'santiago/rulebook',
+     scene='collines:#CFEAF4,#8CC46A,#4A8A3A | palmier:#3E9A4A,bois@50,50,1.2 | epi:or,#B8862B@12,55,1 | epi:or,#B8862B@21,57,0.9 | carotte:orange,#5C9C48@33,49,0.85 | soleil:jaune@13,13,0.7'),
 ]
 
 ECARTS = {
@@ -378,6 +581,8 @@ ECARTS = {
           RP + 'babylonia/rulebook'),
     296: ('Course à 30 points tenue sur la roue de score de chaque joueur, un point par bonne réponse ; rien d’autre à calculer.',
           RP + 'smart10/rulebook'),
+    318: ('Tous les points se marquent au fil des actions sur la piste du plateau (phéromones, proies, objectifs, hivers) ; aucun décompte final.',
+          RP + 'myrmes/rulebook'),
 }
 
 # Forest Shuffle : Dartmoor : même décompte que Forêt Mixte (cartes visibles, plus une par carte dans la grotte), avec des landes.
