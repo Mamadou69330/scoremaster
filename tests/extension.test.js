@@ -1042,3 +1042,81 @@ test('Cat Lady : jouets, herbe à chat selon les chats nourris, costumes partag�
 test('Maharaja et Wasteland Express ne sont pas au catalogue : pas de points à compter', () => {
   assert.equal(catalogue.some((j) => /maharaja|wasteland/i.test(j.nom)), false);
 });
+
+// Séance 45 : lot 6, lignes 458 et 464, puis 477 à 500.
+test('Conflict of Heroes, Virgin Queen et Core Worlds : des sommes, pénalités comprises', () => {
+  assert.equal(somme('conflict-of-heroes', { pertes: { a: 6 }, objectifs: { a: 9 }, autres: { a: 1 } }, 'a'), 16);
+  assert.match(fiche('conflict-of-heroes').alias, /Barbarossa/);
+  assert.equal(somme('virgin-queen', { base: { a: 12 }, speciaux: { a: 5 }, bonus: { a: 4 }, malus: { a: 2 } }, 'a'), 19);
+  assert.equal(somme('core-worlds', { imprimes: { a: 41 }, bonus: { a: 6 } }, 'a'), 47); // exemple de la règle : Zeus et six chasseurs, 6 de bonus
+});
+
+test('Brew Crafters : recettes, étiquettes d’or, premier emprunt à -2 et les suivants à -3', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => pts('brew-crafters', 'emprunts', { a: n })), [0, -2, -5, -8, -11]);
+  assert.equal(somme('brew-crafters', { bieres: { a: 38 }, basiques: { a: 3 }, avancees: { a: 4 }, jetons: { a: 11 }, etiquettes: { a: 2 }, collab: { a: 1 }, labo: { a: 5 }, emprunts: { a: 2 } }, 'a'), 38 + 6 + 4 + 11 + 6 + 1 + 5 - 5);
+});
+
+test('Pixies : exemple de la règle (40 points à la première manche), zone à 2, 3 puis 4 points par carte', () => {
+  assert.equal(somme('pixies', { v1: { a: 21 }, s1: { a: 15 }, x1: { a: 4 }, z1: { a: 4 } }, 'a'), 40);
+  assert.deepEqual(['z1', 'z2', 'z3'].map((l) => pts('pixies', l, { a: 5 })), [10, 15, 20]);
+});
+
+test('Herbaceous : biscuit à 5 points, herbes non mises en pot à 1', () => {
+  assert.equal(somme('herbaceous', { grand: { a: 14 }, petits: { a: 8 }, jardiniere: { a: 10 }, bocal: { a: 12 }, biscuit: { a: 1 }, jardin: { a: 3 } }, 'a'), 14 + 8 + 10 + 12 + 5 + 3);
+});
+
+test('Britannia : une ligne par décompte, de trois à cinq joueurs', () => {
+  assert.equal(somme('britannia', { t3: { a: 18 }, t5: { a: 6 }, t7: { a: 30 }, t10: { a: 24 }, t13: { a: 41 }, t16: { a: 52 } }, 'a'), 171);
+  assert.deepEqual(fiche('britannia').joueurs, [3, 5]);
+});
+
+test('Dice Town : exemple de la règle (36 points)', () => {
+  assert.equal(somme('dice-town', { pepites: { a: 6 }, dollars: { a: 7 }, sherif: { a: 1 }, magasin: { a: 10 }, titres: { a: 12 } }, 'a'), 36);
+});
+
+test('Winner’s Circle : meneur à 100, dernier à -100, tout doublé à la troisième course', () => {
+  assert.equal(somme('winners-circle', { g1: { a: 850 }, m1: { a: 2 }, d1: { a: 1 } }, 'a'), 850 + 200 - 100);
+  assert.equal(somme('winners-circle', { g3: { a: 500 }, m3: { a: 1 }, d3: { a: 2 } }, 'a'), 1000 + 200 - 400);
+});
+
+test('The Castles of Tuscany : piste rouge, restes à 1, cartes Région par trois', () => {
+  assert.equal(somme('the-castles-of-tuscany', { piste: { a: 118 }, restes: { a: 4 }, cartes: { a: 8 } }, 'a'), 124);
+});
+
+test('Hawaii : irrigation à 1, 3, 6, 10, faces I et II des autres tuiles', () => {
+  assert.deepEqual(['i1', 'i2', 'i3', 'i4', 'danse1', 'danse2', 'hutte', 'laka1', 'laka2', 'kanaloa1', 'kanaloa2'].map((l) => pts('hawaii', l, { a: 2 })), [2, 6, 12, 20, 2, 4, 10, 2, 4, 4, 8]);
+  assert.equal(somme('hawaii', { piste: { a: 40 }, kahunas: { a: 15 }, i3: { a: 1 }, danse1: { a: 7 } }, 'a'), 68);
+});
+
+test('Legacy, Paper Tales, Irish Gauge et Archaeology : des sommes', () => {
+  assert.equal(somme('legacy-the-testament-of-duke-de-crecy', { honneur: { a: 24 }, principal: { a: 9 }, mineurs: { a: 4 } }, 'a'), 37); // exemples de la règle : 9 et 4
+  assert.equal(somme('paper-tales', { piste: { a: 27 }, batiments: { a: 11 } }, 'a'), 38);
+  assert.equal(somme('irish-gauge', { argent: { a: 34 }, actions: { a: 52 } }, 'a'), 86);
+  assert.equal(somme('archaeology-the-new-expedition', { talismans: { a: 42 }, pieces: { a: 30 } }, 'a'), 72); // exemple de la règle : Adèle
+});
+
+test('Jump Drive et Haggis : manche par manche, jusqu’à 50 et 250 points', () => {
+  assert.deepEqual(['jump-drive', 'haggis'].map((id) => [fiche(id).gabarit, fiche(id).seuil, fiche(id).joueurs]), [['manches', 50, [2, 4]], ['manches', 250, [2, 4]]]);
+});
+
+test('Age of Industry : 1 point par 5 dollars, dette à -5 par tranche de 10 dollars', () => {
+  assert.equal(somme('age-of-industry', { argent: { a: 48 }, industries: { a: 9 }, dettes: { a: 1 } }, 'a'), 9 + 9 - 5);
+});
+
+test('Café : les deux exemples de la règle (23 et 15 points)', () => {
+  assert.equal(somme('cafe', { cafes: { a: 9 }, moins: { a: 4 }, second: { a: 6 } }, 'a'), 23);
+  assert.equal(somme('cafe', { cafes: { a: 9 }, moins: { a: 0 }, second: { a: 6 } }, 'a'), 15);
+});
+
+test('Cottage Garden : six cubes et les ruches', () => {
+  assert.equal(somme('cottage-garden', { o1: { a: 20 }, o2: { a: 11 }, o3: { a: 0 }, b1: { a: 20 }, b2: { a: 14 }, b3: { a: 2 }, ruches: { a: 2 } }, 'a'), 69);
+});
+
+test('World’s Fair 1893 : séries de 5, 4, 3, 2 et 1 catégories à 15, 10, 6, 3 et 1', () => {
+  assert.deepEqual(['s5', 's4', 's3', 's2', 's1'].map((l) => pts('worlds-fair-1893', l, { a: 1 })), [15, 10, 6, 3, 1]);
+  assert.equal(somme('worlds-fair-1893', { pieces: { a: 9 }, medailles: { a: 14 }, s5: { a: 2 }, s3: { a: 1 }, s1: { a: 2 } }, 'a'), 9 + 14 + 30 + 6 + 2);
+});
+
+test('Ecos, Oriflamme et Fallout Shelter ne sont pas au catalogue : rien à calculer à la fin', () => {
+  assert.equal(catalogue.some((j) => /^ecos|oriflamme|fallout/i.test(j.nom)), false);
+});

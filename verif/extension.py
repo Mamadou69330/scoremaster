@@ -8,6 +8,7 @@
 # Séance 41 : valeur selon le rang, maison neutre à deux (Red Rising), portée négative (Up Front), le plus bas suivi d'autres lignes (Merchants of the Dark Road).
 # Séance 38 : partage au plancher (Vegas Showdown), barème par réseau et alias (Railroad Ink Challenge), barème négatif à 0 (SpaceCorp).
 # Séance 43 : primes par rang de la compagnie UP (Union Pacific), ordre de départ (Faiyum), dixièmes d'étoile (Rolling Realms).
+# Séance 45 : pénalités et zone qui grandit de manche en manche (Pixies), dernière course doublée (Winner's Circle).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -318,6 +319,24 @@ with sync_playwright() as p:
     if totaux(page) != [7, 12]: erreurs.append(f'Tiny Epic Quest : totaux {totaux(page)} au lieu de [7, 12]')
     controle(page, 'ext-tiny-epic-quest'); cap(page, 'ext-tiny-epic-quest')
     terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Pixies, à deux : douze lignes, croix en moins, zone à 2, 3 puis 4 points par carte.
+    partie(page, 'pixies', ['Ana', 'Bilal'])
+    saisir(page, [21, 18, 15, 6, 4, 2, 4, 3, 20, 24, 5, 9, 3, 1, 5, 4, 22, 19, 8, 4, 2, 5, 6, 3])
+    if points_sous(page, 11) != ['24 pts', '12 pts']: erreurs.append(f'Pixies : zone {points_sous(page, 11)}')
+    if totaux(page) != [129, 102]: erreurs.append(f'Pixies : totaux {totaux(page)} au lieu de [129, 102]')
+    controle(page, 'ext-pixies'); cap(page, 'ext-pixies')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Winner's Circle, à deux, trouvé par son premier titre : la troisième course compte double.
+    partie(page, 'royal turf', ['Ana', 'Bilal'])
+    saisir(page, [850, 500, 2, 0, 1, 0, 400, 700, 0, 1, 0, 2, 500, 350, 1, 0, 0, 1])
+    lus = [t.replace('\u202f', '').replace('\xa0', '').replace(' ', '') for t in textes_totaux(page)]
+    if lus != ['2550', '1600']: erreurs.append(f'Winner’s Circle : totaux {lus}')
+    controle(page, 'ext-winners-circle'); cap(page, 'ext-winners-circle')
+    terminer(page, 'Ana gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')
