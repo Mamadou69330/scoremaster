@@ -295,7 +295,7 @@ dict(n=551, id='merchant-of-venus', nom='Merchant of Venus', alias='Merchant of 
      decompte='Crédits, spatioports à 200, renommée à 10 ou 20', picto='fusee', couleur='#8A3A6A', joueurs=[1, 4],
      theme=th('#2A1440', '#F2B84A', 'orbitron', 'planete', 'vaisseau'),
      lignes=[fois('credits', 'Crédits', 1), fois('ports', 'Spatioports', 200), fac('doubles', 'Dés doubles', indice='1 = oui'), prod('renommee', 'Renommée', 'doubles', points=[10, 20], sans=10), prod('infamie', 'Infamie', 'doubles', points=[10, 20], sans=10, moins=True)],
-     rappel=['Règle du jeu standard de la seconde édition. On compte à la fin de la trentième manche, ou du nombre choisi. Crédits : les jetons de sa zone de jeu ; ceux restés sur les cartes Premier contact ne comptent pas.',
+     rappel=['Règle du jeu standard de la seconde édition. On compte à la fin de la dernière manche (la trentième en solo). Crédits : les jetons de sa zone de jeu ; ceux restés sur les cartes Premier contact ne comptent pas.',
              'Spatioports : chacun se revend 200 crédits. Marchandises, vaisseau et cargaison ne valent rien.',
              'Renommée : jetons, cartes Récompense, missions remplies, pilote et améliorations du vaisseau. L’app donne 10 crédits par point et en retire autant par point d’infamie. Avec les dés en peluche, ajouter leur lancer à la renommée ; sur un double, saisir 1 à « Dés doubles » : chaque point vaut alors 20.',
              'Moins de 0 de renommée, infamie déduite : on est disqualifié. Exemple : 5 spatioports et 35 de renommée sur un double font 1 700, plus ses crédits. Égalité : le plus de renommée, sinon victoire partagée.'],
