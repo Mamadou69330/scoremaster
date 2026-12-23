@@ -1120,3 +1120,100 @@ test('World’s Fair 1893 : séries de 5, 4, 3, 2 et 1 catégories à 15, 10, 6,
 test('Ecos, Oriflamme et Fallout Shelter ne sont pas au catalogue : rien à calculer à la fin', () => {
   assert.equal(catalogue.some((j) => /^ecos|oriflamme|fallout/i.test(j.nom)), false);
 });
+
+// Séance 46 : fin du lot 6 (501 à 512), début du lot 7 (513 à 522).
+test('Explorers of the North Sea : séries d’animaux, avant-postes, morts au carré (exemples de la règle)', () => {
+  assert.equal(somme('explorers-of-the-north-sea', { a1: { a: 6 }, a2: { a: 3 }, a3: { a: 1 } }, 'a'), 28);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('explorers-of-the-north-sea', 'postes', { a: n })), [0, 2, 5, 9, 14, 20]);
+  assert.deepEqual([1, 2, 3, 7].map((n) => pts('explorers-of-the-north-sea', 'morts', { a: n })), [1, 4, 9, 49]);
+  assert.equal(somme('explorers-of-the-north-sea', { navires: { a: 3 }, colonies: { a: 11 }, iles: { a: 5 }, capitaine: { a: 6 } }, 'a'), 25);
+});
+
+test('Tawantinsuyu : tapisseries à 0, 1, 3, 6, 10, 15, 21, bâtiments à 2, restes à 1', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7].map((n) => pts('tawantinsuyu', 't1', { a: n })), [0, 0, 1, 3, 6, 10, 15, 21]);
+  assert.equal(somme('tawantinsuyu', { piste: { a: 80 }, t1: { a: 5 }, t2: { a: 2 }, temple: { a: 12 }, batiments: { a: 4 }, dieux: { a: 3 }, armee: { a: 2 }, restes: { a: 5 } }, 'a'), 80 + 10 + 1 + 12 + 8 + 3 + 2 + 5);
+});
+
+test('Flick of Faith : présence à 1, domination à 2 (Freja, 7 points), quatre générations', () => {
+  assert.equal(somme('flick-of-faith', { p1: { a: 3 }, d1: { a: 2 } }, 'a'), 7);
+  assert.equal(somme('flick-of-faith', { p4: { a: 2 }, d4: { a: 1 }, nombril: { a: 4 } }, 'a'), 8);
+});
+
+test('The Speicherstadt : contrats à 5, 8, 11, comptoirs à 2, 5, 9, 14', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => pts('the-speicherstadt', 'comptoirs', { a: n })), [0, 2, 5, 9, 14]);
+  assert.equal(somme('the-speicherstadt', { piste: { a: -3 }, petits: { a: 2 }, moyens: { a: 1 }, grands: { a: 1 }, chambre: { a: 7 }, entrepot: { a: 3 }, port: { a: 2 }, eglise: { a: 1 }, michel: { a: 1 }, negociants: { a: 2 } }, 'a'), -3 + 10 + 8 + 11 + 7 + 3 + 2 + 3 + 4 + 2);
+});
+
+test('Floriferous : exemple de la règle (39 points), sculptures à 5, 3, 1', () => {
+  const v = { arrangements: { bleu: 5 }, desirs: { bleu: 20 }, primes: { bleu: 7 }, pierres: { bleu: 5 }, the: { bleu: 1 }, sculptures: { bleu: 2, a: 4, b: 1, c: 0 } };
+  assert.equal(somme('floriferous', v, 'bleu'), 39);
+  assert.deepEqual(tablee('floriferous', 'sculptures', { a: 3, b: 3, c: 1 }), [5, 5, 3]); // à égalité en tête, le suivant est deuxième
+});
+
+test('Reavers of Midgard : effroi, jetons payés au nombre, butins en séries', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 8].map((n) => pts('reavers-of-midgard', 'effroi', { a: n })), [0, -1, -3, -6, -10, -15, -21, -33]);
+  assert.deepEqual([1, 3, 4, 5, 6, 7].map((n) => pts('reavers-of-midgard', 'fermes', { a: n })), [1, 3, 8, 10, 18, 21]);
+  assert.deepEqual([1, 3, 4, 5, 6, 7].map((n) => pts('reavers-of-midgard', 'murs', { a: n })), [2, 6, 12, 15, 24, 28]);
+  assert.deepEqual([1, 3, 4, 5, 6, 7].map((n) => pts('reavers-of-midgard', 'tours', { a: n })), [3, 9, 16, 20, 30, 35]);
+  assert.deepEqual(['armures', 'tresors', 'art', 'lin'].map((l) => pts('reavers-of-midgard', l, { a: 3 })), [6, 9, 10, 13]);
+  assert.equal(somme('reavers-of-midgard', { pfermes: { a: 1 }, pmurs: { a: 1 }, ptours: { a: 1 } }, 'a'), 12);
+});
+
+test('Alma Mater : réputation selon la tablée, produits, bustes à 3, 7, 12', () => {
+  assert.deepEqual(tablee('alma-mater', 'reputation', { a: 9, b: 6, c: 4, d: 1 }), [12, 7, 3, 0]);
+  assert.deepEqual(tablee('alma-mater', 'reputation', { a: 9, b: 6, c: 4 }), [12, 5, 0]);
+  assert.equal(somme('alma-mater', { piste: { a: 20 }, ducats: { a: 11 }, dictionnaires: { a: 1 }, etapes: { a: 3 }, professeurs: { a: 4 }, sallesa: { a: 5 }, sallesb: { a: 3 }, bustes: { a: 2 } }, 'a'), 20 + 2 + 1 + 12 + 15 + 7);
+});
+
+test('Majesty : variété au carré (4 lieux, 16 ; 6 lieux, 36), infirmerie selon la face', () => {
+  assert.deepEqual([4, 6, 7].map((n) => pts('majesty', 'variete', { a: n })), [16, 36, 49]);
+  assert.equal(somme('majesty', { pieces: { a: 90 }, infa: { a: 2 }, variete: { a: 5 }, majorites: { a: 22 } }, 'a'), 135);
+  assert.equal(somme('majesty', { infb: { a: 3 }, plus: { a: 1 } }, 'a'), -16);
+});
+
+test('Empires of the Void II et Northgard : piste ou jetons, puis la fin', () => {
+  assert.equal(somme('empires-of-the-void-ii', { piste: { a: 27 }, empire: { a: 6 } }, 'a'), 33);
+  assert.equal(somme('northgard', { gloire: { a: 31 }, ressources: { a: 8 }, cartes: { a: 12 }, troubles: { a: 2 } }, 'a'), 31 + 2 + 12 - 10);
+});
+
+test('Les Aventuriers du Rail : New York, trajets à 1, 2, 4, 7 et attractions à 1', () => {
+  assert.equal(somme('les-aventuriers-du-rail-new-york', { t1: { a: 1 }, t2: { a: 3 }, t3: { a: 1 }, t4: { a: 1 }, reussis: { a: 12 }, rates: { a: 3 }, attractions: { a: 5 } }, 'a'), 1 + 6 + 4 + 7 + 12 - 3 + 5);
+});
+
+test('A Study in Emerald : exemple de la règle (Mardi, 16 points puis 12), camp du dernier à -5', () => {
+  assert.equal(somme('a-study-in-emerald', { piste: { a: 16 }, adverses: { a: 1 }, ecart: { a: 3 } }, 'a'), 12);
+  assert.equal(pts('a-study-in-emerald', 'dernier', { a: 1 }), -5);
+});
+
+test('La Città : habitants à 1, villes complètes à 3, famine à -5', () => {
+  assert.equal(somme('la-citta', { habitants: { a: 22 }, villes: { a: 3 }, famine: { a: 1 } }, 'a'), 26);
+});
+
+test('Time of Crisis : exemple de la règle, tours d’empereur à 10, 10, 3 et 0', () => {
+  assert.deepEqual(tablee('time-of-crisis', 'empereur', { vert: 5, rouge: 5, jaune: 3, bleu: 0 }), [10, 10, 3, 0]);
+});
+
+test('The Prodigals Club : le plus haut des trois scores compte, le plus petit gagne', () => {
+  assert.equal(fiche('the-prodigals-club').sens, 'bas');
+  assert.equal(somme('the-prodigals-club', { biens: { a: 24 }, voix: { a: 11 }, societe: { a: 18 } }, 'a'), 24);
+});
+
+test('Discoveries : séries d’espèces à 3, 8, 15, 24, tipis partagés (exemple de la règle)', () => {
+  assert.deepEqual(['s4', 's3', 's2', 's1'].map((l) => pts('discoveries', l, { a: 1 })), [24, 15, 8, 3]);
+  assert.deepEqual(tablee('discoveries', 'tipis', { a: 9, b: 9, c: 5, d: 2 }), [10, 10, 4, 0]);
+  assert.deepEqual(tablee('discoveries', 'tipis', { a: 9, b: 7, c: 5 }), [12, 6, 0]);
+});
+
+test('History of the World : une ligne par époque et les marqueurs de l’ancienne édition', () => {
+  assert.equal(somme('history-of-the-world', { e1: { a: 13 }, e2: { a: 20 }, marqueurs: { a: 5 } }, 'a'), 38); // exemple de la règle : Nicole, 13 à l’époque I
+  assert.deepEqual(fiche('history-of-the-world').joueurs, [3, 6]);
+});
+
+test('Valley of the Kings : séries au carré (exemple de la règle : 8 points)', () => {
+  assert.equal(somme('valley-of-the-kings', { uniques: { a: 3 }, sarcophages: { a: 1 }, statues: { a: 2 } }, 'a'), 8);
+  assert.deepEqual([3, 6, 7].map((n) => pts('valley-of-the-kings', 'livres', { a: n })), [9, 36, 49]);
+});
+
+test('Fauna n’est pas au catalogue : tout se marque sur la piste du plateau', () => {
+  assert.equal(catalogue.some((j) => /^fauna/i.test(j.nom)), false);
+});

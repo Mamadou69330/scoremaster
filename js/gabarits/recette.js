@@ -26,6 +26,8 @@
 //   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »).
 //   Avec `joker: true`, le nombre de la ligne n'est pas un total : ce sont des points jokers, donnés un à un au total
 //   le plus faible des lignes `avec` ; le score est le plus petit total ainsi relevé (Yellow & Yangtze : le jaune).
+// - `haut` : le plus grand de plusieurs totaux, celui de la ligne et ceux des lignes facteur `avec` qui sont remplis
+//   (The Prodigals Club : trois compétitions, seul le score le plus haut compte) ;
 // - `retenue` : chaque unité saisie ôte 1/`parts` du total des lignes qui la précèdent (Imperial Steam : 10 % de
 //   l'argent par investisseur, `parts: 10`) ; rien à retenir sur un total nul ou négatif, et jamais plus que ce total.
 // - `majoritaire` : un nombre de cartes ; qui en a le plus (tous les ex æquo) marque 1 point par carte, les autres le
@@ -38,7 +40,7 @@
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 
-export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas', 'retenue', 'majoritaire', 'rang'];
+export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas', 'haut', 'retenue', 'majoritaire', 'rang'];
 const EGALITES = ['partage', 'plein', 'serre', 'dessous', 'aucun'];
 
 const borner = (pts, c) => {
@@ -152,6 +154,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
       pts = c.joker ? releve(autres, v) : Math.min(v, ...autres);
       break;
     }
+    case 'haut': pts = Math.max(v, ...c.avec.map((a) => valeurs?.[a]?.[id]).filter(saisi)); break;
     case 'majoritaire': {
       pts = majoritaire(c, valeurs[ligne.id], v, id, ids, valeurs?.[c.par]?.[id]);
       if (pts === undefined) return undefined;
@@ -180,7 +183,7 @@ export function controleCalcul(c) {
   if (c.type === 'ecart' && !(Array.isArray(c.points) ? c.points.length && c.points.every(saisi) : saisi(c.valeur))) soucis.push('recette « ecart » sans points ni valeur');
   if (c.type === 'produit' && !c.par) soucis.push('recette « produit » sans ligne facteur');
   if (c.type === 'majoritaire' && !c.par) soucis.push('recette « majoritaire » sans ligne facteur');
-  if (c.type === 'bas' && !(Array.isArray(c.avec) && c.avec.length)) soucis.push('recette « bas » sans lignes à comparer');
+  if (['bas', 'haut'].includes(c.type) && !(Array.isArray(c.avec) && c.avec.length)) soucis.push(`recette « ${c.type} » sans lignes à comparer`);
   if (c.type === 'retenue' && !(saisi(c.parts) && c.parts > 0)) soucis.push('recette « retenue » sans parts');
   for (const [n, primes] of Object.entries(c.selon ?? {})) {
     if (!(Array.isArray(primes) && primes.length && primes.every(saisi))) soucis.push(`recette « ${c.type} » : primes à ${n} joueurs manquantes`);
@@ -209,6 +212,7 @@ export function indiceCalcul(c) {
     case 'facteur': return c.indice ?? 'facteur';
     case 'produit': return '× facteur';
     case 'bas': return c.joker ? 'joker' : 'le plus bas';
+    case 'haut': return 'le plus haut';
     case 'retenue': return `−${virgule(Math.round(1000 / c.parts) / 10)} %`;
     default: return '';
   }

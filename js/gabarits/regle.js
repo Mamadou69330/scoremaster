@@ -77,7 +77,7 @@ export function controleFiche(jeu, connus = {}) {
     vus.add(l.id);
     if (!l.nom) soucis.push(`ligne sans nom : ${l.id}`);
     if (l.calcul !== undefined) soucis.push(...controleCalcul(l.calcul).map((s) => `ligne ${l.id} : ${s}`));
-    const facteurs = ['produit', 'majoritaire'].includes(l.calcul?.type) && l.calcul.par ? [l.calcul.par] : l.calcul?.type === 'bas' ? l.calcul.avec ?? [] : [];
+    const facteurs = ['produit', 'majoritaire'].includes(l.calcul?.type) && l.calcul.par ? [l.calcul.par] : ['bas', 'haut'].includes(l.calcul?.type) ? l.calcul.avec ?? [] : [];
     for (const f of facteurs) {
       if (!(vus.has(f) && jeu.lignes.find((x) => x.id === f)?.calcul?.type === 'facteur')) soucis.push(`ligne ${l.id} : la ligne facteur ${f} doit la précéder`);
     }

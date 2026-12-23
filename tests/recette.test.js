@@ -329,3 +329,18 @@ test('« par » arrondi au-dessus : la moitié d’un port, 19 donne 10 (Riverbo
   assert.deepEqual([0, 1, 18, 19].map((n) => pointsLigne(l, { port: { a: n } }, 'a', ['a'])), [0, 1, 9, 10]);
   assert.deepEqual(controleCalcul(l.calcul), []);
 });
+
+test('haut : seul le plus grand de plusieurs totaux compte (The Prodigals Club)', () => {
+  const lignes = [
+    { id: 'biens', nom: 'Biens', calcul: { type: 'facteur', indice: 'comparé' } },
+    { id: 'voix', nom: 'Voix', calcul: { type: 'facteur', indice: 'comparé' } },
+    { id: 'societe', nom: 'Société', calcul: { type: 'haut', avec: ['biens', 'voix'] } },
+  ];
+  const v = { biens: { a: 12, b: -4, c: 9 }, voix: { a: 7, b: -2, c: 3 }, societe: { a: 5, b: -6 } };
+  assert.equal(sommeLignes(lignes, v, 'a', ['a', 'b', 'c']), 12);
+  assert.equal(sommeLignes(lignes, v, 'b', ['a', 'b', 'c']), -2);
+  assert.equal(pointsLigne(lignes[2], v, 'c', ['a', 'b', 'c']), undefined); // rien tant que la dernière ligne est vide
+  assert.equal(pointsLigne(lignes[2], { voix: { a: 7 }, societe: { a: 7 } }, 'a', ['a']), 7); // un total absent ne bloque pas
+  assert.equal(indiceCalcul(lignes[2].calcul), 'le plus haut');
+  assert.deepEqual(controleCalcul({ type: 'haut' }), ['recette « haut » sans lignes à comparer']);
+});

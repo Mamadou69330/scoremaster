@@ -9,6 +9,7 @@
 # Séance 38 : partage au plancher (Vegas Showdown), barème par réseau et alias (Railroad Ink Challenge), barème négatif à 0 (SpaceCorp).
 # Séance 43 : primes par rang de la compagnie UP (Union Pacific), ordre de départ (Faiyum), dixièmes d'étoile (Rolling Realms).
 # Séance 45 : pénalités et zone qui grandit de manche en manche (Pixies), dernière course doublée (Winner's Circle).
+# Séance 46 : le plus haut de trois scores, le plus petit gagne (The Prodigals Club), places partagées à trois (Discoveries).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -336,6 +337,25 @@ with sync_playwright() as p:
     lus = [t.replace('\u202f', '').replace('\xa0', '').replace(' ', '') for t in textes_totaux(page)]
     if lus != ['2550', '1600']: erreurs.append(f'Winner’s Circle : totaux {lus}')
     controle(page, 'ext-winners-circle'); cap(page, 'ext-winners-circle')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # The Prodigals Club, à deux : seul le plus haut des trois scores compte, et le plus petit total gagne.
+    partie(page, 'prodigals', ['Ana', 'Bilal'])
+    saisir(page, [12, 4, 7, 15, 5, 8])
+    if points_sous(page, 0) or points_sous(page, 1): erreurs.append('The Prodigals Club : des points sous une ligne comparée')
+    if points_sous(page, 2) != ['12 pts', '15 pts']: erreurs.append(f'The Prodigals Club : plus haut {points_sous(page, 2)}')
+    if totaux(page) != [12, 15]: erreurs.append(f'The Prodigals Club : totaux {totaux(page)} au lieu de [12, 15]')
+    controle(page, 'ext-prodigals'); cap(page, 'ext-prodigals')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Discoveries, à trois : séries d'espèces, deux ex æquo aux tipis se partagent 12 et 6.
+    partie(page, 'discoveries', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [30, 22, 26, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 2, 1, 7, 7, 3])
+    if points_sous(page, 5) != ['9 pts', '9 pts', '0 pt']: erreurs.append(f'Discoveries : tipis {points_sous(page, 5)}')
+    if totaux(page) != [71, 60, 53]: erreurs.append(f'Discoveries : totaux {totaux(page)} au lieu de [71, 60, 53]')
+    controle(page, 'ext-discoveries'); cap(page, 'ext-discoveries')
     terminer(page, 'Ana gagne')
     nav.close()
 
