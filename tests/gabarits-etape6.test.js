@@ -294,3 +294,11 @@ test('un seuil « à dépasser » ne termine la partie qu\'au-delà du seuil', (
   const sans = partieManches('bas', { seuil: 66 }, [{ p1: 66, p2: 5, p3: 0 }, {}]);
   assert.equal(manches.finAtteinte(sans), true);
 });
+
+test('un nombre de manches qui dépend du nombre de joueurs se résout au lancement (When I Dream)', () => {
+  const jeu = { id: 'x', sens: 'haut', gabarit: 'manches', nbManches: { 4: 4, 5: 5, defaut: 6 } };
+  assert.equal(regleDuJeu(jeu, 5).nbManches, 5);
+  assert.equal(regleDuJeu(jeu, 9).nbManches, 6);
+  assert.deepEqual(controleFiche(jeu), []);
+  assert.deepEqual(controleFiche({ ...jeu, nbManches: { 4: 4 } }), ['nombre de manches sans valeur par défaut']);
+});

@@ -390,3 +390,32 @@ test('contrôle et indice des primes', () => {
   assert.equal(indiceCalcul({ type: 'fois', valeur: 1, prime: [3, 1] }), '+ prime');
   assert.equal(indiceCalcul({ type: 'fois', valeur: 1, prime: ['double', 0] }), '1er doublé');
 });
+
+test('majorité avec malus du dernier : +6 au plus grand nombre, -6 au plus petit, dès trois joueurs (Sushi Roll, Super Mega Lucky Box)', () => {
+  const l = { id: 'pud', nom: 'Puddings', calcul: { type: 'majorite', points: [6], egalite: 'plein', dernier: 6 } };
+  const pour = (v) => Object.keys(v).map((id) => pointsLigne(l, { pud: v }, id, Object.keys(v)));
+  // Exemple de la règle de Sushi Roll : deux joueurs à 6 puddings prennent 6 chacun, deux joueurs à 0 en perdent 6 chacun.
+  assert.deepEqual(pour({ a: 6, b: 6, c: 0, d: 0 }), [6, 6, -6, -6]);
+  assert.deepEqual(pour({ a: 4, b: 2, c: 1 }), [6, 0, -6]);
+  // À deux, le dernier ne perd rien ; tous à égalité, le gain et la perte s'annulent.
+  assert.deepEqual(pour({ a: 4, b: 2 }), [6, 0]);
+  assert.deepEqual(pour({ a: 3, b: 3, c: 3 }), [0, 0, 0]);
+  assert.deepEqual(pour({ a: 0, b: 0, c: 0 }), [0, 0, 0]);
+});
+
+test('majorité où 0 compte, et où chaque unité vaut un point de plus (Three Kingdoms Redux)', () => {
+  // Exemple de la règle : rangs 4, 3 et 2 font 5 + 4, 2 + 3 et 0 + 2 ; ex æquo en tête 3, au deuxième rang 1.
+  const l = { id: 'rang', nom: 'Rang', calcul: { type: 'majorite', points: [5, 2, 0], exaequo: [3, 1], zero: true, unite: 1 } };
+  const pour = (v) => IDS.map((id) => pointsLigne(l, { rang: v }, id, IDS));
+  assert.deepEqual(pour({ p1: 4, p2: 3, p3: 2 }), [9, 5, 2]);
+  assert.deepEqual(pour({ p1: 2, p2: 0, p3: 0 }), [7, 1, 1]);
+  assert.deepEqual(pour({ p1: 0, p2: 0, p3: 0 }), [3, 3, 3]);
+  // Sans ces deux réglages, 0 ne prend toujours rien.
+  assert.equal(pointsLigne({ ...l, calcul: { type: 'majorite', points: [5, 2] } }, { rang: { p1: 2, p2: 0 } }, 'p2', ['p1', 'p2']), 0);
+});
+
+test('contrôle des réglages de la majorité', () => {
+  assert.deepEqual(controleCalcul({ type: 'majorite', points: [6], dernier: 6, zero: true, unite: 1 }), []);
+  assert.deepEqual(controleCalcul({ type: 'majorite', points: [6], dernier: 'six' }), ['recette « majorite » : dernier illisible']);
+  assert.deepEqual(controleCalcul({ type: 'fois', valeur: 1, unite: 1 }), ['recette « fois » : unite hors d’une majorité']);
+});

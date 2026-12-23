@@ -4,7 +4,7 @@
 // Fonctions pures, testées dans tests/gabarits-etape6.test.js.
 //
 // Champs du catalogue lus ici : seuil (nombre, ou { 2: 15, 3: 12, defaut: 10 } s'il dépend du nombre de joueurs),
-// nbManches, lignes ([{ id, nom, moins? }] : lignes du bloc de score, vérifiées sur la règle),
+// nbManches (de même : autant de manches que de joueurs à When I Dream), lignes ([{ id, nom, moins? }] : lignes du bloc de score, vérifiées sur la règle),
 // max et paliers ([{ min, nom }]) pour un score commun ; depasse (true : la partie ne finit qu'au-delà du seuil,
 // « plus de 66 » à 6 qui prend ! ; sans lui, toucher le seuil suffit).
 
@@ -24,7 +24,8 @@ export function regleDuJeu(jeu, nbParticipants) {
   const seuil = seuilPour(jeu.seuil, nbParticipants);
   if (saisi(seuil)) regle.seuil = seuil;
   if (saisi(seuil) && jeu.depasse === true) regle.depasse = true;
-  if (saisi(jeu.nbManches)) regle.nbManches = jeu.nbManches;
+  const nbManches = seuilPour(jeu.nbManches, nbParticipants);
+  if (saisi(nbManches)) regle.nbManches = nbManches;
   if (Array.isArray(jeu.lignes)) regle.lignes = jeu.lignes.map((l) => ({ ...l }));
   if (saisi(jeu.max)) regle.max = jeu.max;
   if (Array.isArray(jeu.paliers)) regle.paliers = jeu.paliers.map((p) => ({ ...p }));
@@ -68,6 +69,7 @@ export function controleFiche(jeu, connus = {}) {
   if (!GABARITS_CONNUS.includes(g)) return [...soucis, `gabarit inconnu : ${g}`];
   if (jeu.seuil && typeof jeu.seuil === 'object' && !saisi(jeu.seuil.defaut)) soucis.push('seuil sans valeur par défaut');
   else if (g === 'seuil' && !saisi(jeu.seuil) && typeof jeu.seuil !== 'object') soucis.push('seuil manquant');
+  if (jeu.nbManches && typeof jeu.nbManches === 'object' && !saisi(jeu.nbManches.defaut)) soucis.push('nombre de manches sans valeur par défaut');
   if (g === 'categories' && !(Array.isArray(jeu.lignes) && jeu.lignes.length)) soucis.push('lignes manquantes');
   if (g === 'commun' && jeu.sens !== 'commun') soucis.push('un score commun demande le sens « commun »');
   if (jeu.sens === 'commun' && g !== 'commun' && g !== 'total') soucis.push('un jeu coopératif demande le gabarit « commun »');

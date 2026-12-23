@@ -1301,3 +1301,103 @@ test('Islebound : pièces à 1, bâtiments à leur coût, piste, jetons à 7', (
 test('Firenze, Warhammer Underworlds et Automobiles ne sont pas au catalogue', () => {
   assert.equal(catalogue.some((j) => /^(firenze|warhammer underworlds|automobiles)/i.test(j.nom)), false);
 });
+
+// Séance 48 : lot 7, lignes 548 à 575.
+test('When I Dream : une manche par joueur, le plus haut total gagne', () => {
+  const f = fiche('when-i-dream');
+  assert.equal(f.gabarit, 'manches');
+  assert.equal(f.sens, 'haut');
+  assert.deepEqual(f.joueurs, [4, 10]);
+  for (let n = 4; n <= 10; n += 1) assert.equal(f.nbManches[n], n);
+  assert.deepEqual(controleFiche(f), []);
+});
+
+test('Merchant of Venus : exemple de la règle, 1000 + 700 de primes, doublées par les dés', () => {
+  // Cinq spatioports, 37 de renommée moins 2 d'infamie, dés doubles : 1000 + 20 × 35.
+  assert.equal(somme('merchant-of-venus', { credits: { a: 840 }, ports: { a: 5 }, doubles: { a: 1 }, renommee: { a: 37 }, infamie: { a: 2 } }, 'a'), 2540);
+  assert.equal(somme('merchant-of-venus', { ports: { a: 1 }, renommee: { a: 12 }, infamie: { a: 2 } }, 'a'), 300);
+  assert.equal(somme('merchant-of-venus', { doubles: { a: 0 }, renommee: { a: 12 } }, 'a'), 120);
+});
+
+test('Terror in Meeple City : séries à 10, étages à 1, dents à 2', () => {
+  assert.equal(somme('terror-in-meeple-city', { series: { a: 2 }, etages: { a: 9 }, dents: { a: 3 }, personnage: { a: 6 } }, 'a'), 20 + 9 + 6 + 6);
+});
+
+test('Super Mega Lucky Box : cartes à 15, 12, 10 (exemple de la règle), étoiles au carré, lunes à +6 et -6', () => {
+  assert.equal(somme('super-mega-lucky-box', { c1: { a: 1 }, c2: { a: 0 }, c3: { a: 2 } }, 'a'), 35);
+  assert.deepEqual([0, 1, 2, 3, 5].map((n) => pts('super-mega-lucky-box', 'e1', { a: n })), [0, 1, 4, 9, 9]);
+  assert.deepEqual(tablee('super-mega-lucky-box', 'lunes', { a: 5, b: 2, c: 0 }), [6, 0, -6]);
+  assert.deepEqual(tablee('super-mega-lucky-box', 'lunes', { a: 5, b: 2 }), [6, 0]);
+  assert.equal(pts('super-mega-lucky-box', 'lunes', { a: 5 }), 0); // en solo, un barème à part
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 8].map((n) => pts('super-mega-lucky-box', 'solo', { a: n })), [-6, -2, 0, 1, 3, 6, 10, 10]);
+  assert.equal(pts('super-mega-lucky-box', 'croix', { a: 11 }), 5);
+});
+
+test('Railroad Revolution : exemples de la règle, 3 bureaux × 5 = 15, liaisons 5 + 5 + 8 = 18', () => {
+  assert.equal(somme('railroad-revolution', { vbureaux: { a: 5 }, bureaux: { a: 3 } }, 'a'), 15);
+  assert.equal(somme('railroad-revolution', { l5: { a: 2 }, l8: { a: 1 } }, 'a'), 18);
+  assert.equal(somme('railroad-revolution', { trains: { a: 2 }, jalons: { a: 21 }, vvilles: { a: 4 }, villes: { a: 3 }, vgares: { a: 3 }, gares: { a: 5 } }, 'a'), 16 + 21 + 12 + 15);
+});
+
+test('Stick ’Em : cinq manches, scores négatifs permis', () => {
+  const f = fiche('stick-em');
+  assert.equal(f.gabarit, 'manches');
+  assert.equal(f.nbManches, 5);
+  assert.deepEqual(controleFiche(f), []);
+});
+
+test('Polis : population et prestige à 1, projets à leur valeur', () => {
+  assert.equal(somme('polis', { population: { a: 12 }, prestige: { a: 6 }, projets: { a: 5 } }, 'a'), 23);
+});
+
+test('Mountain Goats : un jeton de chaque montagne et la prime de 15 font 60', () => {
+  assert.equal(somme('mountain-goats', { m5: { a: 1 }, m6: { a: 1 }, m7: { a: 1 }, m8: { a: 1 }, m9: { a: 1 }, m10: { a: 1 }, primes: { a: 15 } }, 'a'), 60);
+});
+
+test('China : exemples de la règle, alliance de 4 et 2 émissaires, route de 5 maisons', () => {
+  assert.equal(somme('china', { piste: { a: 30 }, alliances: { a: 6 }, routes: { a: 5 }, fortifiees: { a: 4 } }, 'a'), 30 + 6 + 5 + 8);
+  assert.match(fiche('china').alias, /Web of Power/);
+});
+
+test('Eight-Minute Empire : Legends : élixirs à 2 pour le premier, 1 chacun à égalité', () => {
+  assert.deepEqual(tablee('eight-minute-empire-legends', 'elixirs', { a: 3, b: 1, c: 1 }), [2, 0, 0]);
+  assert.deepEqual(tablee('eight-minute-empire-legends', 'elixirs', { a: 3, b: 3, c: 1 }), [1, 1, 0]);
+  assert.equal(somme('eight-minute-empire-legends', { regions: { a: 5 }, continents: { a: 2 }, capacites: { a: 9 } }, 'a'), 16);
+});
+
+test('Maglev Metro : voyageurs à 1 et 2, colonnes pleines, liaisons × (1 + rangées pleines)', () => {
+  assert.equal(somme('maglev-metro', { corail: { a: 1 }, colonnes: { a: 1 } }, 'a'), 3); // exemple de la règle
+  assert.equal(somme('maglev-metro', { rangees: { a: 2 }, liaisons: { a: 6 } }, 'a'), 18);
+  assert.equal(somme('maglev-metro', { liaisons: { a: 6 } }, 'a'), 6);
+  assert.equal(somme('maglev-metro', { rangees: { a: 0 }, liaisons: { a: 6 }, cartes: { a: 15 }, solo: { a: 4 } }, 'a'), 17);
+});
+
+test('L’Aube d’Acier et Julius Caesar : les points du scénario, les cités et les chefs tués', () => {
+  assert.deepEqual(controleFiche(fiche('l-aube-d-acier')), []);
+  assert.equal(somme('julius-caesar', { cites: { a: 8 }, chefs: { a: 2 } }, 'a'), 10);
+});
+
+test('La Isla : exemple de la règle (Karen), 20 + 36 + 1 = 57', () => {
+  assert.equal(somme('la-isla', { series: { a: 2 }, v2: { a: 4 }, v3: { a: 2 }, v4: { a: 3 }, v5: { a: 2 }, ressources: { a: 3 } }, 'a'), 57);
+});
+
+test('Three Kingdoms Redux : exemple de la règle (rangs), 9, 5 et 2 points ; entente civile et tribus', () => {
+  assert.deepEqual(tablee('three-kingdoms-redux', 'rang', { wei: 4, wu: 3, shu: 2 }), [9, 5, 2]);
+  assert.deepEqual(tablee('three-kingdoms-redux', 'developpement', { wei: 6, wu: 6, shu: 4 }), [3, 3, 0]);
+  assert.deepEqual(tablee('three-kingdoms-redux', 'entente', { wei: 9, wu: 5, shu: 5 }), [5, 1, 1]);
+  assert.deepEqual([8, 9, 10, 11, 12].map((n) => pts('three-kingdoms-redux', 'tribus', { a: n })), [0, 1, 2, 3, 4]);
+  assert.equal(somme('three-kingdoms-redux', { empereur: { a: 1 }, deficit: { a: 2 } }, 'a'), 2 - 6);
+});
+
+test('Sushi Roll : exemples de la règle, 4 tempuras et 2 sashimis = 17, makis à 6, 6, 3, 3, puddings à ±6', () => {
+  assert.equal(somme('sushi-roll', { t1: { a: 4 }, s1: { a: 2 } }, 'a'), 17);
+  assert.deepEqual(tablee('sushi-roll', 'm2', { a: 4, b: 4, c: 3, d: 3 }), [6, 6, 3, 3]);
+  assert.deepEqual([0, 1, 2, 3, 4, 6, 8].map((n) => pts('sushi-roll', 'r3', { a: n })), [0, 2, 4, 8, 10, 16, 20]);
+  assert.deepEqual([1, 2, 3, 5, 6].map((n) => pts('sushi-roll', 's3', { a: n })), [0, 6, 13, 19, 26]);
+  assert.deepEqual(tablee('sushi-roll', 'puddings', { a: 6, b: 6, c: 0, d: 0 }), [6, 6, -6, -6]);
+  assert.equal(pts('sushi-roll', 'jetons', { a: 5 }), 2);
+});
+
+test('Loony Quest et Domaine ne sont pas au catalogue : tout se marque sur la piste', () => {
+  assert.equal(catalogue.some((j) => /^(loony quest|domaine$)/i.test(j.nom)), false);
+});

@@ -1,7 +1,7 @@
 """Fiches du lot 7 de l'extension (lignes 513 à 590 environ du fichier de Yanis), à partir de la séance 46.
 
 Même écriture que lot2.py à lot6.py ; fiches.py importe ce module à sa fin.
-Fait : 513 à 522 en séance 46 ; 523 à 547 en séance 47.
+Fait : 513 à 522 en séance 46 ; 523 à 547 en séance 47 ; 548 à 575 en séance 48, sauf 550, 556, 561 et 573 (règle pas encore lue).
 Nombre de joueurs : colonne « joueurs » du fichier CSV de Yanis, quand la règle lue ne le donne pas.
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
@@ -11,6 +11,8 @@ from lot3 import th  # noqa: E402
 
 def haut(id, nom, avec, **k): return L(id, nom, 'haut', avec=avec, **k)  # le plus grand de plusieurs totaux ; avec : lignes facteur
 def titre(id, nom, v, prime, **k): return fois(id, nom, v, prime=list(prime), **k)  # prime du plus grand nombre : (seul, à égalité)
+
+def lot3(n): return [0, 1, 5][n % 3] + 10 * (n // 3)  # tempuras de Sushi Roll : 1, 5, 10, puis on recommence
 
 
 FICHES = [
@@ -279,13 +281,194 @@ dict(n=547, id='islebound', nom='Islebound', categorie='Initié', mode='fin', se
              'Égalité : le plus de poissons et de bois.'],
      source=RP + 'islebound/rulebook',
      scene='eau:#FFE0B0,#3A9AB8,#1E6A8A | soleil:#F28A4A@50,13,0.75 | ile:sable,#3E9A4A,bois@53,45,0.8 | galion:bois,ivoire,#C8503A@21,50,1.02 | poisson:orange,ivoire,marine@46,55,0.6'),
+dict(n=548, id='when-i-dream', nom='When I Dream', categorie='Ambiance', mode='manches', sens='haut', annee=2016, ecran='sur mesure', joueurs=[4, 10],
+     decompte='Manche par manche : cartes trouvées ou ratées, selon le rôle', picto='nuage', couleur='#5A4AA0', gabarit='manches', nbManches={**{str(k): k for k in range(4, 11)}, 'defaut': 4},
+     theme=th('#241E50', '#F2C8F0', 'grandstander', 'etoiles', 'lanternes'),
+     rappel=['Autant de manches que de joueurs : chacun est une fois le rêveur. On compte les cartes du côté jaune (mots trouvés) et du côté bleu (mots ratés ou passés).',
+             'Fée : 1 point par carte jaune. Croque-mitaine : 1 point par carte bleue. Rêveur : 1 point par carte jaune, et 2 de plus s’il cite tous les mots jaunes en racontant son rêve.',
+             'Marchand de sable : à égalité des deux côtés, 1 point par carte jaune et 2 de plus ; à une carte d’écart, le plus grand des deux nombres ; au-delà, le plus petit. Exemple : 3 jaunes et 2 bleues donnent 3 aux fées, 2 aux croque-mitaines, 3 au marchand de sable, 5 au rêveur qui a tout cité.',
+             'À la fin, 1 point de moins par carte de pénalité : l’ôter de sa dernière manche. Égalité : le moins de pénalités, sinon victoire partagée.'],
+     source=RP + 'when-i-dream/rulebook',
+     scene='halo:#241E50,#40368A | etoiles:ivoire,8 | lune:#F8ECC0@50,14,1.05 | nuage:#D8D0F8@20,48,1.7 | nuage:ivoire@45,51,1.6 | chat:#F2A8D8,ivoire,#241E50@31,47,0.95 | etoile:#F8D86A@12,15,0.6'),
+
+dict(n=551, id='merchant-of-venus', nom='Merchant of Venus', alias='Merchant of Venus (Second Edition)', categorie='Expert', mode='fin', sens='haut', annee=2012,
+     decompte='Crédits, spatioports à 200, renommée à 10 ou 20', picto='fusee', couleur='#8A3A6A', joueurs=[1, 4],
+     theme=th('#2A1440', '#F2B84A', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[fois('credits', 'Crédits', 1), fois('ports', 'Spatioports', 200), fac('doubles', 'Dés doubles', indice='1 = oui'), prod('renommee', 'Renommée', 'doubles', points=[10, 20], sans=10), prod('infamie', 'Infamie', 'doubles', points=[10, 20], sans=10, moins=True)],
+     rappel=['Règle du jeu standard de la seconde édition. On compte à la fin de la trentième manche, ou du nombre choisi. Crédits : les jetons de sa zone de jeu ; ceux restés sur les cartes Premier contact ne comptent pas.',
+             'Spatioports : chacun se revend 200 crédits. Marchandises, vaisseau et cargaison ne valent rien.',
+             'Renommée : jetons, cartes Récompense, missions remplies, pilote et améliorations du vaisseau. L’app donne 10 crédits par point et en retire autant par point d’infamie. Avec les dés en peluche, ajouter leur lancer à la renommée ; sur un double, saisir 1 à « Dés doubles » : chaque point vaut alors 20.',
+             'Moins de 0 de renommée, infamie déduite : on est disqualifié. Exemple : 5 spatioports et 35 de renommée sur un double font 1 700, plus ses crédits. Égalité : le plus de renommée, sinon victoire partagée.'],
+     source=RP + 'merchant-of-venus/rulebook',
+     scene='halo:#2A1440,#4E2470 | etoiles:ivoire,8 | planete:#E8906A,#F8E0B0,#A8503A@44,20,1.35 | fusee:ivoire,#C8324E,#6AD0E0@18,30,1.05,18 | caisse:#F8E0B0,#A8503A@43,56,0.85 | pile:#F2B84A,#A8503A@57,57,0.75'),
+
+dict(n=552, id='terror-in-meeple-city', nom='Terror in Meeple City', alias='Rampage', categorie='Familial', mode='fin', sens='haut', annee=2013,
+     decompte='Séries de six couleurs, étages, dents, personnage', picto='immeuble', couleur='#5A9A4A', joueurs=[2, 4],
+     theme=th('#1E3A3E', '#F2D03A', 'alfa-slab', 'tours', 'creature'),
+     lignes=[fois('series', 'Séries de 6 meeples', 10), fois('etages', 'Étages mangés', 1), fois('dents', 'Dents volées', 2), L('personnage', 'Carte Personnage')],
+     rappel=['Fin quand un joueur mange ou fait tomber le dernier étage : il finit son tour, et chaque autre joue encore une fois. Si la sixième ligne des fuyards se remplit, la partie s’arrête aussitôt et le joueur responsable perd.',
+             'Séries : 10 points par lot de six meeples des six couleurs. Les meeples en trop ne valent rien. Étages : 1 point chacun, quelle que soit la taille. Dents prises aux autres monstres : 2 points.',
+             'Carte Personnage : les points de sa condition. Le bagarreur compte ses dents à 4 au lieu de 2 : ajouter ici 2 points par dent.',
+             'Égalité : le plus de meeples mangés, toutes couleurs réunies.'],
+     source=RP + 'terror-in-meeple-city/rulebook',
+     scene='halo:#F2B85A,#F8D88A | ville:#5A6A88,#8A9AB4,#F2D03A@46,57,1.1 | dino:#5CB04A,#F2E07A,#1E3A3E@21,37,1.02 | meeple:#C8324E@44,58,0.55 | meeple:#3A6AC8@54,59,0.55 | meeple:#F2D03A@10,58,0.55'),
+
+dict(n=553, id='super-mega-lucky-box', nom='Super Mega Lucky Box', categorie='Familial', mode='fin', sens='haut', annee=2021,
+     decompte='Cartes par manche, étoiles, lunes, croix restantes', picto='etoile', couleur='#E8489A', joueurs=[1, 6],
+     theme=th('#4A1650', '#FFD23A', 'grandstander', 'etoiles', 'confettis'),
+     lignes=[fois('c1', 'M1 : cartes', 15), fois('c2', 'M2 : cartes', 12), fois('c3', 'M3 : cartes', 10), L('c4', 'M4 : points')]
+            + [bar(f'e{k}', f'M{k} : étoiles', [0, 1, 4, 9]) for k in range(1, 5)]
+            + [maj('lunes', 'Lunes', [6], egalite='plein', dernier=6, selon={'1': [0]}), bar('solo', 'Lunes, en solo', [-6, -2, 0, 1, 3, 6, 10]), par('croix', 'Croix restantes', 2)],
+     rappel=['Quatre manches de neuf cartes. Cartes remplies : saisir leur nombre, l’app donne 15, 12 et 10 points par carte aux trois premières manches. Pour la quatrième, saisir directement les points inscrits sur le bloc.',
+             'Étoiles : le nombre d’étoiles entourées à chaque manche. Une vaut 1 point, deux valent 4, trois valent 9 ; pas davantage.',
+             'Lunes : 6 points à qui en a le plus, 6 de moins à qui en a le moins, 0 compris ; à égalité, chacun prend le tout. À deux joueurs, personne ne perd rien. En solo, remplir plutôt la ligne « en solo » : -6, -2, 0, 1, 3, 6, puis 10 dès six lunes.',
+             'Croix restantes : compter toutes les cases cochées de ses cartes inachevées, 1 point par deux. Les éclairs ne valent rien. Égalité : le plus de lunes.'],
+     source=RP + 'super-mega-lucky-box/rulebook',
+     scene='diag:#E8489A,#C22E80 | tuilechiffre:ivoire,#4A1650,7@18,22,0.95,-8 | tuilechiffre:#6AD0F0,#4A1650,3@45,20,0.95,8 | tuilechiffre:#FFD23A,#4A1650,5@20,46,0.95,6 | etoile:#FFD23A@45,45,1.35 | croix:#C8203A@18,22,0.8 | lune:ivoire@57,54,0.6'),
+
+dict(n=555, id='railroad-revolution', nom='Railroad Revolution', categorie='Expert', mode='fin', sens='haut', annee=2016,
+     decompte='Trains, jalons, trois pistes de performance, liaisons', picto='rouage', couleur='#8A4A2A', joueurs=[2, 4],
+     theme=th('#3A2018', '#F2BE5A', 'alfa-slab', 'rails', 'train'),
+     lignes=[fois('trains', 'Tuiles Train', 8), L('jalons', 'Jalons'), fac('vvilles', 'Réseau : repère', indice='valeur'), prod('villes', 'Villes de niveau 5', 'vvilles'), fac('vgares', 'Gares : repère', indice='valeur'), prod('gares', 'Gares', 'vgares'),
+             fac('vbureaux', 'Télégraphe : repère', indice='valeur'), prod('bureaux', 'Bureaux', 'vbureaux'), fois('l5', 'Liaisons à 5', 5), fois('l8', 'Liaisons à 8', 8)],
+     rappel=['La fin se déclenche quand un joueur a vidé la partie gauche de son plateau : on égalise les tours, puis chacun en joue un dernier.',
+             'Tuiles Train face visible : 8 points. Jalons atteints : les points du coin supérieur gauche.',
+             'Pistes de performance : saisir la valeur de son repère, puis ce qu’il multiplie : villes de niveau 5 différentes reliées, gares, bureaux de télégraphe. Exemple : 3 bureaux à 5 font 15.',
+             'Liaisons : deux sections voisines du télégraphe où l’on a un bureau rapportent 5 ou 8 points, selon le plateau. L’argent et les parts ne valent rien. Égalité : le plus d’argent, chaque part comptée 150 $, sinon victoire partagée.'],
+     source=RP + 'railroad-revolution/rulebook',
+     scene='dunes:#F8D8A0,#D89A58,#A8683A | soleil:#E8743A@51,13,0.7 | rails:#3A2018,#8A5A34@32,57,1.2 | train:#8A2E2A,#F2BE5A,#F8E8C8@31,53,0.98'),
+
+dict(n=557, id='stick-em', nom='Stick ’Em', en="Stick 'Em", alias='Sticheln', categorie='Initié', mode='manches', sens='haut', annee=1993, ecran='sur mesure', joueurs=[3, 8],
+     decompte='Cinq manches : 1 par carte prise, sa couleur maudite en moins', picto='cartes', couleur='#C83A4A', gabarit='manches', nbManches=5,
+     theme=th('#3E1424', '#8AE0A0', 'bricolage', 'cartes', 'confettis'),
+     rappel=['Cinq manches. Au début de chacune, chaque joueur pose face cachée une carte de sa couleur maudite ; tous la révèlent ensemble, et elle comptera contre lui.',
+             'Score d’une manche : 1 point par carte prise des autres couleurs, quelle que soit sa valeur, moins la valeur de chaque carte de sa couleur maudite, celle du début comprise. Il peut être négatif.',
+             'Exemple : 4 rouge annoncé, un 2 et un 5 rouges pris, et 14 autres cartes : 14 - 11 = 3.',
+             'Le plus haut total gagne, même négatif. La règle lue ne donne pas de départage.'],
+     source=RP + 'stick-em/rulebook',
+     scene='diag:#5A1E34,#3E1424 | cartechiffre:#C83A4A,ivoire,5@15,31,1.05,-18 | cartechiffre:#3A7AC8,ivoire,2@32,26,1.05 | cartechiffre:#E8B02E,ivoire,9@49,31,1.05,18 | cactus:#5CB86A@32,59,1.05'),
+
+dict(n=559, id='polis', nom='Polis', en='Polis: Fight for the Hegemony', categorie='Expert', mode='fin', sens='haut', annee=2012,
+     decompte='Population, prestige, projets', picto='colonnes', couleur='#3A7AA8', joueurs=[2, 2],
+     theme=th('#163A54', '#F2D49A', 'playfair', 'vagues', 'navire'),
+     lignes=[fois('population', 'Population', 1), fois('prestige', 'Prestige', 1), L('projets', 'Projets')],
+     rappel=['On compte après la phase Mégalopole de la quatrième manche. Population : 1 point par cube dans toutes ses cités. Prestige : 1 point par point qu’il reste.',
+             'Projets : le nombre entre parenthèses des tuiles achevées dans ses cités, le prestige pour la postérité. Une cité ne vaut rien par elle-même.',
+             'Défaite immédiate : ne pas pouvoir nourrir sa capitale, ou finir une manche sans aucun prestige.',
+             'Égalité : le plus de ressources en réserve, blé et argent compris.'],
+     source=RP + 'polis-fight-for-the-hegemony/rulebook',
+     scene='eau:#BFE4F4,#3A8AB8,#1E5A84 | temple:ivoire,#D8CDB0,#C8603A@22,46,1.15 | drakkar:#8A5A34,ivoire,#C8324E@47,54,0.95 | bouclier:#C8324E,#F2D49A@53,17,0.75'),
+
+dict(n=560, id='mountain-goats', nom='Mountain Goats', alias='Level X', categorie='Familial', mode='fin', sens='haut', annee=2010,
+     decompte='Jetons de chaque montagne, primes de série', picto='montagne', couleur='#6A9AC8', joueurs=[2, 4],
+     theme=th('#24405E', '#F8D05A', 'grandstander', 'montagnes', 'envol'),
+     lignes=[fois(f'm{k}', f'Montagne {k}', k) for k in range(5, 11)] + [L('primes', 'Primes de série')],
+     rappel=['Fin quand les quatre primes sont prises, ou quand trois montagnes n’ont plus de jetons ; on finit le tour de table.',
+             'Montagnes : compter ses jetons de chacune. L’app donne à chaque jeton la valeur de sa montagne, de 5 à 10.',
+             'Primes : 15, 12, 9 puis 6 points, dans l’ordre où elles sont prises, pour chaque série d’un jeton des six montagnes. Exemple : une série et la première prime font 45 + 15 = 60.',
+             'Égalité : le plus de chèvres au sommet, sinon celle de la plus haute montagne.'],
+     source=RP + 'mountain-goats/rulebook',
+     scene='monts:#CFE8F8,#7A9AB8,#8AB85A,blanc | montagne:#5A7A98,blanc@44,55,1.35 | chevre:ivoire,#8A6A44,#24405E@27,55,1.35 | jeton:#F8D05A,#C8962E@52,13,0.9'),
+
+dict(n=562, id='china', nom='China', alias='Web of Power · Kardinal & König', categorie='Initié', mode='cours+fin', sens='haut', annee=2005,
+     decompte='Piste des régions ; alliances et routes à la fin', picto='pagode', couleur='#B83A2E', joueurs=[3, 5],
+     theme=th('#5A1A1A', '#F2CE6A', 'kaisei', 'pagode', 'lanternes'),
+     lignes=[PISTE, fois('alliances', 'Émissaires alliés', 1), fois('routes', 'Maisons en route', 1), fois('fortifiees', 'Route fortifiée', 2)],
+     rappel=['Piste : une région se compte dès qu’elle est pleine, les autres à la fin de la partie, quand la pioche s’épuise pour la deuxième fois. Le premier marque 1 point par maison de la région, le deuxième autant que le premier a de maisons, le troisième autant que le deuxième en a. Les ex æquo prennent les points de leur rang, sans décaler le suivant ; une région fortifiée compte double.',
+             'Émissaires alliés : pour chaque alliance où l’on est premier, même à égalité, dans les deux régions reliées, compter tous les émissaires de ces deux régions, toutes couleurs réunies.',
+             'Routes : compter les maisons de ses suites d’au moins quatre le long d’une même route, sans les embranchements. Celles d’une route qui porte une maison fortifiée vont sur la dernière ligne, l’app les double.',
+             'Exemple : une alliance de 4 et 2 émissaires et une route de 5 maisons font 11. Égalité : le plus de pièces en réserve.'],
+     source=RP + 'china/rulebook',
+     scene='collines:#F8E0B0,#C8B86A,#8A9A4A | soleil:#E8543A@51,13,0.75 | pagode:ivoire,#B83A2E,#4A1A1A@21,53,1.35 | maison:#F2CE6A,#B83A2E,#4A1A1A@46,54,0.75 | meeple:#2E6AA8@58,57,0.7'),
+
+dict(n=564, id='eight-minute-empire-legends', nom='Eight-Minute Empire : Legends', en='Eight-Minute Empire: Legends', categorie='Initié', mode='fin', sens='haut', annee=2013,
+     decompte='Régions, continents, capacités des cartes, élixirs', picto='tour', couleur='#4A6AA8', joueurs=[2, 4],
+     theme=th('#1E2A4E', '#8AE0C8', 'almendra', 'tours', 'dragon'),
+     lignes=[fois('regions', 'Régions', 1), fois('continents', 'Continents', 1), L('capacites', 'Capacités'), maj('elixirs', 'Élixirs', [2], exaequo=[1]), L('options', 'Jetons facultatifs')],
+     rappel=['Fin quand chacun possède son nombre de cartes : 13 à deux, 10 à trois, 8 à quatre.',
+             'Régions : 1 point par région où l’on a plus d’armées que chaque autre joueur, une cité comptant comme une armée. Continents : 1 point par continent où l’on tient plus de régions que chaque autre. À égalité, personne.',
+             'Capacités : les points de ses cartes, par carte d’un même nom, par collection ou par deux pièces. Élixirs : 2 points à qui en a le plus, 1 à chacun en cas d’égalité.',
+             'Jetons facultatifs : 1 point par Livre de magie et par citadelle qui l’accorde. Égalité : le plus de pièces, puis d’armées, puis de régions.'],
+     source=RP + 'eight-minute-empire-legends/rulebook',
+     scene='eau:#F2D8B0,#3A8AA8,#1E5A7A | ile:#6AC08A,#1E5A7A,#6A4A2A@50,47,0.8 | donjon:#D8D0E0,#4A6AA8,#1E2A4E@20,49,1.25 | dragon:#6AC08A,#F2D05A,#1E2A4E@47,18,0.62 | fiole:#D8D0E0,#C85AA0,#6A4A2A@36,49,0.6'),
+
+dict(n=566, id='maglev-metro', nom='Maglev Metro', categorie='Initié', mode='fin', sens='haut', annee=2021,
+     decompte='Voyageurs, liaisons × rangées pleines, cartes', picto='rouage', couleur='#3AA8C8', joueurs=[1, 4],
+     theme=th('#16303E', '#F29AC0', 'orbitron', 'rails', 'train'),
+     lignes=[fois('roses', 'Roses et lilas', 1), fois('corail', 'Corail et violets', 2), fois('colonnes', 'En colonne pleine', 1), fac('rangees', 'Rangées pleines'), prod('liaisons', 'Liaisons', 'rangees', points=list(range(1, 9)), sans=1), L('cartes', 'Cartes Bonus'), L('solo', 'Tours, en solo', moins=True)],
+     rappel=['Fin quand une station de chaque couleur de voyageurs est bâtie et que le sac est vide : on finit la manche, puis on en joue une dernière.',
+             'Voyageurs sur son plateau : 1 point par rose ou lilas, 2 par corail ou violet, et 1 de plus pour chacun de ceux dont la colonne est pleine. Exemple : un corail en colonne pleine vaut 3. Les robots ne valent rien.',
+             'Liaisons : 1 point par tronçon entre deux stations, et 1 de plus par rangée « voyageurs et liaisons » pleine : saisir ces rangées, puis ses liaisons.',
+             'Cartes Bonus : la meilleure, plus une autre par rangée « cartes bonus » pleine, 15 points au plus chacune. En solo, retirer la valeur des voyageurs mis de côté. Égalité : le moins de robots, sinon on rejoue.'],
+     source=RP + 'maglev-metro/rulebook',
+     scene='halo:#16303E,#24566A | ville:#0E2230,#3AA8C8,#F2E07A@32,42,1.4 | rails:#8AB8C8,#4A7A8A@32,58,1.2 | wagon:#E8F0F4,#3AA8C8,#16303E@19,53,1.15 | wagon:#F29AC0,#8A3A6A,#16303E@46,53,1.15'),
+
+dict(n=567, id='l-aube-d-acier', nom='L’Aube d’Acier', en='Tide of Iron', categorie='Expert', mode='fin', sens='haut', annee=2007, ecran='simple',
+     decompte='Points de victoire du scénario', picto='etoile', couleur='#5A6A3A', joueurs=[2, 4],
+     theme=th('#2A3220', '#E8C06A', 'alfa-slab', 'etoiles', 'artifice'),
+     lignes=[L('objectifs', 'Objectifs tenus'), L('pertes', 'Unités éliminées'), L('autres', 'Autres points')],
+     rappel=['Chaque scénario fixe sa durée et ce qui rapporte des points de victoire : lire d’abord sa page.',
+             'Dans la plupart, le camp qui a le plus de points de victoire à la fin l’emporte. Répartir les siens sur les trois lignes, ou tout saisir sur la première.',
+             'Certains scénarios se gagnent autrement, dès qu’un objectif est pris : il n’y a alors rien à compter.',
+             'À trois ou quatre joueurs, compter par camp. Égalité : le camp qui a l’initiative l’emporte.'],
+     source=RP + 'tide-of-iron/rulebook',
+     scene='collines:#D8D8C0,#8A9A5A,#5E6E3A | nuage:#A8A89A@46,14,1.1 | sapin:#3E5A2E,#4A3420@9,50,1.1 | sapin:#3E5A2E,#4A3420@56,51,1.2 | hexa:#C8B878,13@32,41 | etoile:ivoire@32,41,1.1 | drapeau:#C8322E,#4A3420@21,34,0.85'),
+
+dict(n=570, id='la-isla', nom='La Isla', categorie='Initié', mode='cours+fin', sens='haut', annee=2014,
+     decompte='Piste ; séries de cinq animaux, cours, ressources', picto='pattes', couleur='#4AA06A', joueurs=[2, 4],
+     theme=th('#17443A', '#F8C85A', 'bricolage', 'pattes', 'creature'),
+     lignes=[PISTE, fois('series', 'Séries de 5 animaux', 10)] + [fois(f'v{k}', f'Animaux à {k}', k) for k in range(1, 6)] + [par('ressources', 'Ressources', 2)],
+     rappel=['Fin à la manche où la somme des cinq cours atteint 7 à deux joueurs, 9 à trois, 11 à quatre. La piste porte les points gagnés en jouant.',
+             'Séries : 10 points par lot des cinq animaux différents.',
+             'Animaux : ranger ses tuiles selon le cours final de leur espèce, de 1 à 5, et saisir combien on en a à chaque cours. Une espèce restée à 0 ne rapporte rien. Une grande tuile compte pour deux animaux.',
+             'Ressources : 1 point par deux. Exemple : deux séries, des animaux pour 36 et 3 ressources font 57. Égalité : le plus de ressources, sinon victoire partagée.'],
+     source=RP + 'la-isla/rulebook',
+     scene='collines:#BFE8E0,#7AC07A,#3E8A5A | palmier:#2E8A4A,#8A5A34@10,54,1.25 | oiseau:#6A7AA8,#F8C85A,ivoire@32,34,0.85 | papillon:#E8743A,#F8C85A,#2A3A24@52,16,0.85 | tortue:#F8C85A,#E8743A,#2A3A24@50,55,0.75'),
+
+dict(n=571, id='three-kingdoms-redux', nom='Three Kingdoms Redux', categorie='Expert', mode='fin', sens='haut', annee=2014,
+     decompte='Armées, frontières, développement, entente, rang', picto='epees', couleur='#A8322E', joueurs=[3, 3],
+     theme=th('#3E1418', '#E8C46A', 'kaisei', 'epees', 'liesse'),
+     lignes=[L('militaire', 'Points militaires'), L('frontieres', 'Frontières'), fois('jetons', 'Jetons de frontière', 1), maj('developpement', 'Développement', [5, 2, 0], exaequo=[3, 1], zero=True), maj('entente', 'Tribus et soutien', [5, 2, 0], exaequo=[3, 1], zero=True),
+             bar('tribus', 'Niveau des tribus', [0] * 9 + [1, 2, 3, 4]), maj('rang', 'Grades gagnés', [5, 2, 0], exaequo=[3, 1], zero=True, unite=1), case('empereur', 'Jeton Empereur Han', 2), L('ameliorations', 'Améliorations'), fois('deficit', 'Jetons Déficit', 3, moins=True)],
+     rappel=['Points militaires : ceux de la piste. Frontières, pour chacune des deux que l’on partage, selon les lieux où l’on domine : les deux gagnés, 5 ; un gagné et une égalité, 3 ; un gagné et un perdu, ou deux égalités, 2 ; une égalité et un perdu, 1. Jetons de frontière retournés : 1 point.',
+             'L’app classe les trois royaumes et donne 5, 2 et 0 points, ou 3 chacun à égalité en tête, 1 chacun à égalité au deuxième rang. Développement : la somme de ses niveaux de fermes et de marchés. Tribus et soutien : niveau des tribus, plus les jetons de soutien.',
+             'Niveau des tribus : à saisir de nouveau, il donne 1 à 4 points de 9 à 12. Grades gagnés depuis le départ : le classement, plus 1 point par grade. Exemple : 4, 3 et 2 grades font 9, 5 et 2 points.',
+             'Améliorations : les points imprimés des cartes bâties. Déficit : 3 de moins par jeton. Égalité : le plus d’or et de riz, puis Shu, Wu, Wei dans cet ordre.'],
+     source=RP + 'three-kingdoms-redux/rulebook',
+     scene='monts:#F2DCB0,#A88A6A,#8A7A4A,ivoire | drapeau:#2E6AA8,#4A2A1A@12,52,1.25 | drapeau:#C8322E,#4A2A1A@29,50,1.4 | drapeau:#3E8A4A,#4A2A1A@47,52,1.25 | epees:#D8DEE6,#E8C46A,#4A2A1A@32,49,0.7'),
+
+dict(n=574, id='julius-caesar', nom='Julius Caesar', en='Julius Caesar: Caesar, Pompey, and the Roman Civil War', categorie='Expert', mode='fin', sens='haut', annee=2010,
+     decompte='Cités tenues, chefs ennemis tués', picto='colonnes', couleur='#8A1E2A', joueurs=[2, 2],
+     theme=th('#3E1016', '#E8C46A', 'playfair', 'couronne', 'liesse'),
+     lignes=[L('cites', 'Cités amies'), fois('chefs', 'Chefs ennemis tués', 1)],
+     rappel=['On compte à la fin de chaque année. Cités amies : la somme des valeurs des cités que l’on tient.',
+             'Chefs ennemis tués : 1 point chacun, jusqu’à la fin de la partie.',
+             'Dix points ou plus en fin d’année : la partie est gagnée. Sinon, le plus de points après la cinquième année.',
+             'Égalité : le joueur qui tient Rome.'],
+     source=RP + 'julius-caesar/rulebook',
+     scene='halo:#3E1016,#6A1E26 | arc:#F2E6CC,#C8A47A@32,51,1.35 | colonne:ivoire,#D0C0A0@9,54,1.1 | colonne:ivoire,#D0C0A0@55,54,1.1 | bouclier:#C8322E,#E8C46A@32,46,0.85 | couronne:#E8C46A,#C8322E,#B8923A@32,9,0.6'),
+
+dict(n=575, id='sushi-roll', nom='Sushi Roll', categorie='Familial', mode='fin', sens='haut', annee=2019, ecran='sur mesure',
+     decompte='Trois manches de dés, puis puddings et jetons', picto='de', couleur='#E8607A', joueurs=[2, 5],
+     theme=th('#5A1E34', '#FFC8A0', 'grandstander', 'des', 'confettis'),
+     lignes=[l for k in range(1, 4) for l in (maj(f'm{k}', f'M{k} : makis', [6, 3], egalite='serre'), L(f'n{k}', f'M{k} : nigiris'), bar(f'r{k}', f'M{k} : raviolis', [0, 2, 4, 8, 10, 12, 16, 18, 20]),
+                                              bar(f't{k}', f'M{k} : tempuras', [lot3(n) for n in range(9)]), bar(f's{k}', f'M{k} : sashimis', [0, 0, 6, 13, 13, 19, 26, 26, 32]))]
+            + [maj('puddings', 'Puddings', [6], egalite='plein', dernier=6), par('jetons', 'Jetons restants', 2)],
+     rappel=['Trois manches, comptées de la même façon. Makis : le nombre de rouleaux dessinés. L’app donne 6 points au plus grand nombre et 3 au suivant, en entier à chaque ex æquo.',
+             'Nigiris, en points : omelette 1, saumon 2, calamar 3 ; le triple sur un wasabi. Un wasabi seul ne vaut rien.',
+             'Raviolis, tempuras, sashimis : saisir le nombre de dés. Raviolis 2, 4, 8 ; tempuras 1, 5, 10 ; sashimis 0, 6, 13 pour un, deux, trois dés, puis une nouvelle série commence. Exemple : 4 tempuras et 2 sashimis font 17.',
+             'À la fin, puddings : 6 points à qui en a le plus, 6 de moins à qui en a le moins, sauf à deux joueurs. Jetons Menu et Baguettes : 1 point par deux. Égalité : le plus de puddings.'],
+     source=RP + 'sushi-roll/rulebook',
+     scene='halo:#E8607A,#F48A9C | de:ivoire,#5A1E34,1@32,44,1.75 | nigiri:#F8D8C0,#F28B5B,#22332E@32,44,1.05 | maki:blanc,#5C9C48,#22332E@14,16,0.95 | maki:blanc,#F28B5B,#22332E@50,16,0.95'),
 ]
 
 ECARTS = {
     526: ('commandes, primes de majorité et cartes Célébration avancent toutes le même marqueur : le décompte final se lit sur la piste', RP + 'firenze/rulebook'),
     528: ('le plus de jetons de gloire, dépensés ou non, posés devant soi : rien à calculer à la fin', RP + 'warhammer-underworlds-shadespire/rulebook'),
     538: ('course automobile : gagne qui va le plus loin après la ligne, aucun point dans la règle', RP + 'automobiles/rulebook'),
+    549: ('chaque niveau avance le jeton sur la piste du plateau, qui saute même les cases prises : le score se lit sur la piste, rien à la fin', RP + 'loony-quest/rulebook'),
+    572: ('territoires, monopole de mines et primes de ducats avancent tous le même marqueur, et la partie s’arrête au seuil de la piste', RP + 'domaine/rulebook'),
 }
-FUSIONS = {}
+FUSIONS = {466: 'china', 569: 'co2-second-chance'}
 ALIAS = {}
 RETOUCHES = {}

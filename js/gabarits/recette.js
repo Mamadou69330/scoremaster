@@ -19,6 +19,9 @@
 //   `aucun` (personne ne prend la prime disputée). Qui n'a rien (0, au plus grand nombre) ne prend rien ;
 //   `selon` : primes propres à un nombre de joueurs, { 2: [20], 3: [30, 15] } (Medici) ; `points` sert aux autres ;
 //   `exaequo` : primes par rang que prend chacun des ex æquo, à la place de celle du rang (Thebes : 5 points, 3 à égalité) ;
+//   `dernier` : ce que perd le plus petit nombre, 0 compris, chacun des ex æquo, dès trois joueurs (Sushi Roll : 6) ;
+//   `zero: true` : 0 entre dans le classement ; `unite` : ce que vaut chaque unité, en plus de la prime (Three
+//   Kingdoms Redux : 5, 2 ou 0 selon le rang, puis 1 point par grade) ;
 // - `ecart` : l'avance sur le joueur qui a le moins (parmi ceux qui ont saisi), lue dans `points[écart]` (au-delà le
 //   dernier), ou multipliée par `valeur` (Glen More II : 1, 2, 3, 5, 8 points ; 3 points de moins par tuile en trop) ;
 // - `facteur` : un nombre saisi qui ne rapporte rien seul (0 point, rien d'affiché dessous) ; `produit` : le nombre
@@ -54,11 +57,11 @@ const borner = (pts, c) => {
 };
 const signe = (ligne, pts) => (ligne.moins ? (pts === 0 ? 0 : -pts) : pts);
 
-function majorite(c, valeurs, id, ids) {
+function primeDuRang(c, valeurs, id, ids) {
   const bas = c.ordre === 'bas';
   const tenants = ids
     .map((i) => ({ i, v: valeurs?.[i] }))
-    .filter(({ v }) => saisi(v) && (bas || v > 0))
+    .filter(({ v }) => saisi(v) && (bas || c.zero || v > 0))
     .sort((x, y) => (bas ? x.v - y.v : y.v - x.v));
   const points = c.selon?.[ids.length] ?? c.points ?? [];
   let rang = 0;
@@ -77,6 +80,13 @@ function majorite(c, valeurs, id, ids) {
     k += groupe.length;
   }
   return 0;
+}
+
+// La prime du rang, moins ce que perd le dernier, plus la valeur propre des unités.
+function majorite(c, valeurs, v, id, ids) {
+  const tous = ids.map((i) => valeurs?.[i]).filter(saisi);
+  const dernier = saisi(c.dernier) && ids.length > 2 && Math.max(...tous) > 0 && v === Math.min(...tous);
+  return primeDuRang(c, valeurs, id, ids) - (dernier ? c.dernier : 0) + (c.unite ?? 0) * v;
 }
 
 function ecart(c, valeurs, v, ids) {
@@ -154,7 +164,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
       break;
     }
     case 'case': pts = v ? c.valeur : 0; break;
-    case 'majorite': pts = majorite(c, valeurs[ligne.id], id, ids); break;
+    case 'majorite': pts = majorite(c, valeurs[ligne.id], v, id, ids); break;
     case 'ecart': pts = ecart(c, valeurs[ligne.id], v, ids); break;
     case 'rang': pts = rang(c, valeurs[ligne.id], v, ids); break;
     case 'facteur': return 0;
@@ -211,6 +221,11 @@ export function controleCalcul(c) {
     if (!(Array.isArray(primes) && primes.length && primes.every(saisi))) soucis.push(`recette « ${c.type} » : primes à ${n} joueurs manquantes`);
   }
   if (c.exaequo !== undefined && !(c.type === 'majorite' && Array.isArray(c.exaequo) && c.exaequo.every(saisi))) soucis.push(`recette « ${c.type} » : primes des ex æquo illisibles`);
+  for (const reglage of ['dernier', 'unite', 'zero']) {
+    if (c[reglage] === undefined) continue;
+    if (c.type !== 'majorite') soucis.push(`recette « ${c.type} » : ${reglage} hors d’une majorité`);
+    else if (reglage === 'zero' ? c.zero !== true : !saisi(c[reglage])) soucis.push(`recette « majorite » : ${reglage} illisible`);
+  }
   if (c.joker && c.type !== 'bas') soucis.push('joker hors d’une recette « bas »');
   if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
   if (c.arrondi !== undefined && c.arrondi !== 'haut') soucis.push(`arrondi inconnu : ${c.arrondi}`);

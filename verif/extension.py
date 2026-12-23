@@ -378,6 +378,36 @@ with sync_playwright() as p:
     if totaux(page) != [38, 24]: erreurs.append(f'Dice Miner : totaux {totaux(page)} au lieu de [38, 24]')
     controle(page, 'ext-dice-miner'); cap(page, 'ext-dice-miner')
     terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Merchant of Venus, à deux : la renommée vaut 10, ou 20 après un double, infamie déduite au même taux.
+    partie(page, 'merchant of venus', ['Ana', 'Bilal'])
+    saisir(page, [840, 900, 5, 4, 1, 0, 37, 30, 2, 1])
+    if points_sous(page, 2): erreurs.append('Merchant of Venus : des points sous « Dés doubles »')
+    if [t.replace('\u202f', '').replace('\xa0', '').replace(' ', '') for t in textes_totaux(page)] != ['2540', '1990']: erreurs.append(f'Merchant of Venus : totaux {textes_totaux(page)}')
+    controle(page, 'ext-merchant'); cap(page, 'ext-merchant')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Three Kingdoms Redux, à trois : classements où 0 compte, ex æquo au deuxième rang, 1 point par grade.
+    partie(page, 'three kingdoms', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [12, 9, 10, 5, 4, 3, 2, 1, 0, 6, 6, 4, 9, 0, 0, 9, 5, 3, 4, 3, 2, 0, 0, 1, 7, 5, 6, 0, 1, 0])
+    if points_sous(page, 3) != ['3 pts', '3 pts', '0 pt']: erreurs.append(f'Three Kingdoms : développement {points_sous(page, 3)}')
+    if points_sous(page, 4) != ['5 pts', '1 pt', '1 pt']: erreurs.append(f'Three Kingdoms : entente {points_sous(page, 4)}')
+    if points_sous(page, 6) != ['9 pts', '5 pts', '2 pts']: erreurs.append(f'Three Kingdoms : grades {points_sous(page, 6)}')
+    if totaux(page) != [44, 25, 24]: erreurs.append(f'Three Kingdoms : totaux {totaux(page)} au lieu de [44, 25, 24]')
+    controle(page, 'ext-three-kingdoms'); cap(page, 'ext-three-kingdoms')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Sushi Roll, à trois : makis en rangs serrés, séries qui recommencent, puddings à +6 et -6.
+    partie(page, 'sushi roll', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [4, 4, 3, 2, 6, 1, 1, 0, 3, 4, 1, 0, 2, 0, 3] + [0, 5, 2, 3, 2, 9, 3, 0, 0, 0, 2, 3, 3, 1, 0] + [2, 0, 1, 1, 3, 4, 0, 4, 2, 3, 0, 1, 1, 2, 4] + [5, 2, 1, 3, 4, 1])
+    if points_sous(page, 0) != ['6 pts', '6 pts', '3 pts']: erreurs.append(f'Sushi Roll : makis {points_sous(page, 0)}')
+    if points_sous(page, 15) != ['6 pts', '0 pt', '−6 pts']: erreurs.append(f'Sushi Roll : puddings {points_sous(page, 15)}')
+    if totaux(page) != [27 + 24 + 17 + 7, 13 + 13 + 19 + 2, 25 + 22 + 25 - 6]: erreurs.append(f'Sushi Roll : totaux {totaux(page)}')
+    controle(page, 'ext-sushi-roll'); cap(page, 'ext-sushi-roll')
+    terminer(page, 'Ana gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')
