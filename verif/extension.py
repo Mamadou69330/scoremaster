@@ -11,6 +11,7 @@
 # Séance 45 : pénalités et zone qui grandit de manche en manche (Pixies), dernière course doublée (Winner's Circle).
 # Séance 46 : le plus haut de trois scores, le plus petit gagne (The Prodigals Club), places partagées à trois (Discoveries).
 # Séance 47 : prime du meilleur à chaque titre (Star Trek : Frontiers à trois), gemmes doublées et dangers retournés (Dice Miner).
+# Séance 51 : barème long (Vanuatu à trois), trois paires facteur et produit (It's a Wonderful Kingdom).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -457,6 +458,24 @@ with sync_playwright() as p:
     if totaux(page) != [13, 15, 14]: erreurs.append(f'Lièvre et Tortue : totaux {totaux(page)} au lieu de [13, 15, 14]')
     controle(page, 'ext-lievre'); cap(page, 'ext-lievre')
     terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Vanuatu, à trois : vatus au barème (24 = 11, 9 = 3), trésors et touristes doublés, premier joueur.
+    partie(page, 'vanuatu', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [40, 38, 45, 24, 9, 2, 7, 5, 0, 8, 10, 4, 1, 0, 0])
+    if points_sous(page, 1) != ['11 pts', '3 pts', '0 pt']: erreurs.append(f'Vanuatu : vatus {points_sous(page, 1)}')
+    if totaux(page) != [84, 71, 53]: erreurs.append(f'Vanuatu : totaux {totaux(page)} au lieu de [84, 71, 53]')
+    controle(page, 'ext-vanuatu'); cap(page, 'ext-vanuatu')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # It's a Wonderful Kingdom, à deux : l'exemple de la règle (39) et deux types récompensés.
+    partie(page, 'wonderful kingdom', ['Ana', 'Bilal'])
+    saisir(page, [11, 14, 9, 3, 4, 2, 0, 5, 0, 3, 0, 0, 0, 0, 2, 1, 0, 0])
+    if points_sous(page, 2) != ['36 pts', '6 pts']: erreurs.append(f'Wonderful Kingdom : type 1 {points_sous(page, 2)}')
+    if totaux(page) != [39, 31]: erreurs.append(f'Wonderful Kingdom : totaux {totaux(page)} au lieu de [39, 31]')
+    controle(page, 'ext-kingdom'); cap(page, 'ext-kingdom')
+    terminer(page, 'Ana gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

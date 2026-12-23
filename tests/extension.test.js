@@ -1563,3 +1563,87 @@ test('Blokus Duo : exemple de la règle, +20 pour l’orange, -10 pour le violet
 test('Cléopâtre : talents à 1, marchands du Nil à 3', () => {
   assert.equal(somme('cleopatre-et-la-societe-des-architectes', { talents: { a: 47 }, marchands: { a: 2 } }, 'a'), 53);
 });
+
+// Séance 51 : début du lot 8, lignes 605 à 627.
+test('It’s a Wonderful Kingdom : exemple de la règle (Simon), 11 + 36 - 8 = 39', () => {
+  assert.equal(somme('it-s-a-wonderful-kingdom', { imprimes: { a: 11 }, n1: { a: 9 }, m1: { a: 4 }, calamites: { a: 2 } }, 'a'), 39);
+  assert.equal(somme('it-s-a-wonderful-kingdom', { n1: { a: 3 }, m1: { a: 2 }, n2: { a: 5 }, m2: { a: 1 }, menaces: { a: 4 } }, 'a'), 6 + 5 - 4);
+});
+
+test('Witch’s Brew : chaudrons, étagères et fioles, 1 point par fiole', () => {
+  assert.equal(somme('witch-s-brew', { chaudrons: { a: 17 }, etageres: { a: 6 }, fioles: { a: 3 } }, 'a'), 26);
+});
+
+test('Vanuatu : dix vatus en 5 points, le reste par 3, trésors doublés, touristes à 2 par étal', () => {
+  assert.deepEqual([0, 2, 3, 9, 10, 12, 13, 20, 29].map((n) => pts('vanuatu', 'vatus', { a: n })), [0, 0, 1, 3, 5, 5, 6, 10, 13]);
+  // Exemple de la règle : deux étals sur une île à quatre touristes, 16 points.
+  assert.equal(pts('vanuatu', 'touristes', { a: 8 }), 16);
+  assert.equal(somme('vanuatu', { piste: { a: 40 }, tresors: { a: 7 }, premier: { a: 1 } }, 'a'), 57);
+});
+
+test('Fairy Tale : exemples de la règle, 16 pour quatre colons, 12, 8 avec le Filou, 10 avec l’Œuf', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => pts('fairy-tale', 'colons', { a: n })), [0, 1, 4, 9, 16]);
+  assert.equal(somme('fairy-tale', { fixes: { a: 6 }, triples: { a: 2 } }, 'a'), 12);
+  assert.equal(somme('fairy-tale', { conditions: { a: 9 }, filou: { a: 1 } }, 'a'), 8);
+  assert.equal(somme('fairy-tale', { fixes: { a: 2 }, simples: { a: 2 }, triples: { a: 2 } }, 'a'), 10);
+});
+
+test('Llamaland : lamas, objectifs, cultures à 1, pièces par 2', () => {
+  assert.equal(somme('llamaland', { lamas: { a: 48 }, objectifs: { a: 15 }, cultures: { a: 4 }, pieces: { a: 7 } }, 'a'), 48 + 15 + 4 + 3);
+});
+
+test('Whistle Stop : compagnies à 15, ressources à 1 et 3, charbon par 2, tuiles spéciales à -10', () => {
+  assert.equal(somme('whistle-stop', { piste: { a: 52 }, compagnies: { a: 2 }, ameliorations: { a: 12 }, or: { a: 9 }, communes: { a: 3 }, rares: { a: 2 }, charbon: { a: 5 }, speciales: { a: 1 } }, 'a'), 52 + 30 + 12 + 9 + 3 + 6 + 2 - 10);
+});
+
+test('Plague Inc. : 4 points à chacun de ceux qui ont le plus de jetons, 6 par continent, 7 pour le pays aux plus de villes', () => {
+  assert.deepEqual(tablee('plague-inc', 'jetons', { a: 9, b: 9, c: 4 }), [4, 4, 0]);
+  assert.equal(somme('plague-inc', { piste: { a: 21 }, cartes: { a: 38 }, jetons: { a: 9, b: 2 }, continents: { a: 2 }, villes: { a: 1 } }, 'a'), 21 + 38 + 4 + 12 + 7);
+});
+
+test('Crisis : crédits par 5, emprunts à -2, pénalités à -1 et -3', () => {
+  assert.equal(somme('crisis', { piste: { a: 63 }, credits: { a: 24 }, emprunts: { a: 2 }, p1: { a: 2 }, p3: { a: 1 } }, 'a'), 63 + 4 - 4 - 2 - 3);
+});
+
+test('Caylus Magna Carta : jetons du château à 4, 3 et 2, or à 1, cubes et deniers par 3', () => {
+  assert.equal(somme('caylus-magna-carta', { batiments: { a: 22 }, j4: { a: 2 }, j3: { a: 1 }, j2: { a: 3 }, or: { a: 2 }, cubes: { a: 7 }, deniers: { a: 5 } }, 'a'), 22 + 8 + 3 + 6 + 2 + 2 + 1);
+});
+
+test('Paper Dungeons : dégâts et résurrection en moins, héros au niveau 6 à 1', () => {
+  assert.equal(somme('paper-dungeons', { monstres: { a: 12 }, heros: { a: 6 }, six: { a: 1 }, artefacts: { a: 9 }, degats: { a: 5 }, mort: { a: 1 } }, 'a'), 12 + 6 + 1 + 9 - 5 - 9);
+  assert.deepEqual(fiche('paper-dungeons').joueurs, [1, 8]);
+});
+
+test('18Chesapeake : argent, actions au cours, compagnies privées', () => {
+  assert.equal(somme('18chesapeake', { argent: { a: 812 }, actions: { a: 4100 }, privees: { a: 0 } }, 'a'), 4912);
+});
+
+test('Steam Park : la saleté se retire des danari', () => {
+  assert.equal(somme('steam-park', { argent: { a: 74 }, salete: { a: 11 } }, 'a'), 63);
+});
+
+test('New York 1901 : rues à 5, défis au barème, cartes Action à 1', () => {
+  assert.deepEqual([2, 3, 4, 5, 7].map((n) => pts('new-york-1901', 'architecte', { a: n })), [0, 3, 6, 10, 10]);
+  assert.deepEqual([3, 4, 5, 6, 7].map((n) => pts('new-york-1901', 'bronze', { a: n })), [0, 5, 10, 15, 15]);
+  assert.equal(somme('new-york-1901', { piste: { a: 58 }, rues: { a: 2 }, cartes: { a: 1 }, magnat: { a: 2 } }, 'a'), 58 + 10 + 1 + 6);
+});
+
+test('Royals : un titre partagé à deux vaut la moitié de ses points', () => {
+  assert.equal(somme('royals', { periodes: { a: 40 }, villes: { a: 11 }, titres: { a: 10 }, demis: { a: 5 } }, 'a'), 63.5);
+});
+
+test('Kraftwagen : marqueurs de prix, récompenses à 3 et 7', () => {
+  assert.equal(somme('kraftwagen', { ventes: { a: 41 }, blancs: { a: 18 }, r3: { a: 2 }, r7: { a: 1 } }, 'a'), 41 + 18 + 6 + 7);
+});
+
+test('Elfenland : exemple de la règle (Brandy), 17 villes à une étape de la carte = 16', () => {
+  assert.equal(somme('elfenland', { villes: { a: 17 }, distance: { a: 1 } }, 'a'), 16);
+});
+
+test('Time’s Up! Party se trouve sur la tuile de Time’s Up!', () => {
+  assert.match(fiche('time-s-up').alias, /Time’s Up! Party/);
+});
+
+test('Ghost Blitz, Sons of Anarchy, Primordial Soup et Quartermaster General ne sont pas au catalogue', () => {
+  assert.equal(catalogue.some((j) => /ghost blitz|sons of anarchy|primordial soup|ursuppe|quartermaster/i.test(`${j.nom}|${j.en ?? ''}|${j.alias ?? ''}`)), false);
+});
