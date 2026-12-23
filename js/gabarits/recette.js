@@ -5,7 +5,9 @@
 // une partie se relit toujours avec la recette du jour où elle a été jouée. Logique pure, testée dans tests/recette.test.js.
 //
 // Recettes (`calcul.type`) :
-// - `fois` : nombre × `valeur` (5 points par sbire) ;
+// - `fois` : nombre × `valeur` (5 points par sbire) ; `prime: [seul, égalité]` : ce que prend en plus le plus grand nombre
+//   de la tablée, seul en tête ou à égalité, jamais pour 0 ni en solo (Star Trek : Frontiers : 3, ou 1 chacun) ;
+//   « double » à la place du premier nombre : ses points comptent deux fois (Dice Miner : les gemmes) ;
 // - `par` : `valeur` (1 par défaut) par paquet complet de `taille` (1 point par 3 pièces) ; un paquet entamé compte
 //   avec `arrondi: 'haut'` (Riverboat : la moitié d'un port, arrondie au-dessus) ;
 // - `bareme` : `points[n]` (série de n cartes), au-delà le dernier, ou + `audela` par unité en plus ;
@@ -21,7 +23,8 @@
 //   dernier), ou multipliée par `valeur` (Glen More II : 1, 2, 3, 5, 8 points ; 3 points de moins par tuile en trop) ;
 // - `facteur` : un nombre saisi qui ne rapporte rien seul (0 point, rien d'affiché dessous) ; `produit` : le nombre
 //   saisi × le facteur de la ligne `par`, qui la précède, lu tel quel ou dans `points[n]` du produit (au-delà le
-//   dernier) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10) ;
+//   dernier), et `sans` : ce que vaut chaque unité quand le facteur est vide ou nul (Dice Miner : un danger sans outil,
+//   -1) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10) ;
 // - `bas` : le plus petit de plusieurs totaux, celui de la ligne et ceux des lignes facteur `avec`, qui la précèdent ;
 //   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »).
 //   Avec `joker: true`, le nombre de la ligne n'est pas un total : ce sont des points jokers, donnés un à un au total
@@ -114,6 +117,16 @@ function rang(c, nombres, n, ids) {
   return n * c.points[Math.min(devant, c.points.length - 1)];
 }
 
+// Ce que prend en plus le plus grand nombre de la tablée (recette « fois » à prime) ; pts : ses points avant la prime.
+function prime(c, nombres, n, ids, pts) {
+  if (!c.prime || n <= 0 || ids.length < 2) return 0;
+  const tous = ids.map((i) => nombres?.[i]).filter(saisi);
+  if (n < Math.max(...tous)) return 0;
+  const [seul, egalite] = c.prime;
+  if (tous.filter((x) => x === n).length > 1) return egalite;
+  return seul === 'double' ? pts : seul;
+}
+
 // Valeur d'une ligne facteur pour un participant (undefined si rien n'est saisi).
 function facteur(c, v) {
   if (!saisi(v)) return undefined;
@@ -130,7 +143,10 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
   if (!c) return signe(ligne, v);
   let pts;
   switch (c.type) {
-    case 'fois': pts = Math.round(v * c.valeur * 100) / 100; break; // au centième : pas de 0,30000000000000004
+    case 'fois':
+      pts = Math.round(v * c.valeur * 100) / 100; // au centième : pas de 0,30000000000000004
+      pts += prime(c, valeurs[ligne.id], v, ids, pts);
+      break;
     case 'par': pts = (c.arrondi === 'haut' ? Math.ceil : Math.floor)(v / c.taille) * (c.valeur ?? 1); break;
     case 'bareme': {
       const der = c.points.length - 1;
@@ -144,6 +160,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
     case 'facteur': return 0;
     case 'produit': {
       const f = facteur(c, valeurs?.[c.par]?.[id]);
+      if (saisi(c.sans) && !f) { pts = v ? v * c.sans : 0; break; }
       if (f === undefined) return undefined;
       pts = v * f;
       break;
@@ -177,6 +194,11 @@ export function controleCalcul(c) {
   if (!RECETTES.includes(c?.type)) return [`recette inconnue : ${c?.type}`];
   const soucis = [];
   if ((c.type === 'fois' || c.type === 'case') && !saisi(c.valeur)) soucis.push(`recette « ${c.type} » sans valeur`);
+  if (c.prime !== undefined) {
+    if (c.type !== 'fois') soucis.push('prime hors d’une recette « fois »');
+    else if (!(Array.isArray(c.prime) && c.prime.length === 2 && (c.prime[0] === 'double' || saisi(c.prime[0])) && saisi(c.prime[1]))) soucis.push('recette « fois » : prime illisible');
+  }
+  if (c.sans !== undefined && !(c.type === 'produit' && saisi(c.sans))) soucis.push(`recette « ${c.type} » : repli illisible`);
   if (c.type === 'par' && !(saisi(c.taille) && c.taille > 0)) soucis.push('recette « par » sans taille');
   if (['bareme', 'majorite', 'rang'].includes(c.type) && !(Array.isArray(c.points) && c.points.length && c.points.every(saisi))) soucis.push(`recette « ${c.type} » sans points`);
   if (c.type === 'majorite' && c.egalite !== undefined && !EGALITES.includes(c.egalite)) soucis.push(`égalité inconnue : ${c.egalite}`);
@@ -201,7 +223,10 @@ const virgule = (n) => String(n).replace('.', ',');
 export function indiceCalcul(c) {
   if (!c) return '';
   switch (c.type) {
-    case 'fois': return `×${virgule(c.valeur)}`;
+    case 'fois':
+      if (c.prime?.[0] === 'double') return '1er doublé';
+      if (c.prime) return c.valeur === 1 ? '+ prime' : `×${virgule(c.valeur)} + prime`;
+      return `×${virgule(c.valeur)}`;
     case 'par': { const v = c.valeur ?? 1; return `${virgule(v)} pt${v > 1 ? 's' : ''} par ${c.taille}`; }
     case 'bareme': return 'barème';
     case 'case': return '1 = oui';

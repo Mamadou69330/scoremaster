@@ -10,6 +10,7 @@
 # Séance 43 : primes par rang de la compagnie UP (Union Pacific), ordre de départ (Faiyum), dixièmes d'étoile (Rolling Realms).
 # Séance 45 : pénalités et zone qui grandit de manche en manche (Pixies), dernière course doublée (Winner's Circle).
 # Séance 46 : le plus haut de trois scores, le plus petit gagne (The Prodigals Club), places partagées à trois (Discoveries).
+# Séance 47 : prime du meilleur à chaque titre (Star Trek : Frontiers à trois), gemmes doublées et dangers retournés (Dice Miner).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -356,6 +357,26 @@ with sync_playwright() as p:
     if points_sous(page, 5) != ['9 pts', '9 pts', '0 pt']: erreurs.append(f'Discoveries : tipis {points_sous(page, 5)}')
     if totaux(page) != [71, 60, 53]: erreurs.append(f'Discoveries : totaux {totaux(page)} au lieu de [71, 60, 53]')
     controle(page, 'ext-discoveries'); cap(page, 'ext-discoveries')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Star Trek : Frontiers, à trois : 3 au meilleur de chaque titre, 1 chacun à égalité, désastres en moins.
+    partie(page, 'star trek : frontiers', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [40, 38, 45, 7, 5, 5, 6, 6, 3, 3, 1, 0, 2, 2, 4, 14, 8, 0, 1, 0, 2, 0, 0, 0])
+    if points_sous(page, 1) != ['10 pts', '5 pts', '5 pts']: erreurs.append(f'Star Trek : Frontiers : savoir {points_sous(page, 1)}')
+    if points_sous(page, 2) != ['7 pts', '7 pts', '3 pts']: erreurs.append(f'Star Trek : Frontiers : commandement {points_sous(page, 2)}')
+    if totaux(page) != [87, 64, 57]: erreurs.append(f'Star Trek : Frontiers : totaux {totaux(page)} au lieu de [87, 64, 57]')
+    controle(page, 'ext-star-trek-frontiers'); cap(page, 'ext-star-trek-frontiers')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Dice Miner, à deux : trois manches, gemmes doublées au seul premier, dangers à -1 sans outil.
+    partie(page, 'dice miner', ['Ana', 'Bilal'])
+    saisir(page, [6, 3, 3, 4, 2, 0, 4, 2, 0, 1, 1, 3, 9, 1, 2, 2, 0, 1, 0, 1, 0, 0, 0, 2, 0, 10, 5, 1, 0, 0, 3, 1, 2, 0, 2, 0])
+    if points_sous(page, 1) != ['3 pts', '8 pts']: erreurs.append(f'Dice Miner : gemmes {points_sous(page, 1)}')
+    if points_sous(page, 3) != ['8 pts', '−2 pts']: erreurs.append(f'Dice Miner : éboulis {points_sous(page, 3)}')
+    if totaux(page) != [38, 24]: erreurs.append(f'Dice Miner : totaux {totaux(page)} au lieu de [38, 24]')
+    controle(page, 'ext-dice-miner'); cap(page, 'ext-dice-miner')
     terminer(page, 'Ana gagne')
     nav.close()
 

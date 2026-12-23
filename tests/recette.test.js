@@ -344,3 +344,49 @@ test('haut : seul le plus grand de plusieurs totaux compte (The Prodigals Club)'
   assert.equal(indiceCalcul(lignes[2].calcul), 'le plus haut');
   assert.deepEqual(controleCalcul({ type: 'haut' }), ['recette « haut » sans lignes à comparer']);
 });
+
+test('fois avec prime : le premier prend 3 de plus, 1 chacun à égalité (Star Trek : Frontiers)', () => {
+  // Règle : « Greatest Conqueror », 2 par jeton, puis 3 au meilleur, ou 1 à chacun des ex æquo.
+  const l = { id: 'titre', nom: 'Conquête', calcul: { type: 'fois', valeur: 2, prime: [3, 1] } };
+  const pour = (v) => IDS.map((id) => pointsLigne(l, { titre: v }, id, IDS));
+  assert.deepEqual(pour({ p1: 4, p2: 2, p3: 0 }), [11, 4, 0]);
+  assert.deepEqual(pour({ p1: 4, p2: 4, p3: 1 }), [9, 9, 2]);
+  assert.deepEqual(pour({ p1: 0, p2: 0, p3: 0 }), [0, 0, 0]);
+  // En négatif, le plus touché perd davantage.
+  const d = { ...l, moins: true };
+  assert.deepEqual(IDS.map((id) => pointsLigne(d, { titre: { p1: 3, p2: 1, p3: 0 } }, id, IDS)), [-9, -2, 0]);
+  // Seul à la table : personne à dépasser, pas de prime.
+  assert.equal(pointsLigne(l, { titre: { p1: 4 } }, 'p1', ['p1']), 8);
+});
+
+test('fois avec prime « double » : seul en tête, on double ; à égalité, personne (Dice Miner)', () => {
+  // Exemple de la règle : 3 gemmes contre 4 font 3 et 8 points.
+  const l = { id: 'gemmes', nom: 'Gemmes', calcul: { type: 'fois', valeur: 1, prime: ['double', 0] } };
+  const deux = ['p1', 'p2'];
+  assert.deepEqual(deux.map((id) => pointsLigne(l, { gemmes: { p1: 3, p2: 4 } }, id, deux)), [3, 8]);
+  assert.deepEqual(deux.map((id) => pointsLigne(l, { gemmes: { p1: 4, p2: 4 } }, id, deux)), [4, 4]);
+});
+
+test('produit avec repli : sans facteur, chaque unité vaut « sans » (Dice Miner)', () => {
+  // Exemples de la règle : 2 pioches et 4 éboulements font 8 ; aucun bouclier et 4 dragons font -4.
+  const lignes = [
+    { id: 'pioches', nom: 'Pioches', calcul: { type: 'facteur' } },
+    { id: 'eboulis', nom: 'Éboulis', calcul: { type: 'produit', par: 'pioches', sans: -1 } },
+  ];
+  const pour = (v) => pointsLigne(lignes[1], v, 'p1', IDS, lignes);
+  assert.equal(pour({ pioches: { p1: 2 }, eboulis: { p1: 4 } }), 8);
+  assert.equal(pour({ pioches: { p1: 0 }, eboulis: { p1: 4 } }), -4);
+  assert.equal(pour({ eboulis: { p1: 4 } }), -4);
+  assert.equal(pour({ eboulis: { p1: 0 } }), 0);
+});
+
+test('contrôle et indice des primes', () => {
+  assert.deepEqual(controleCalcul({ type: 'fois', valeur: 2, prime: [3, 1] }), []);
+  assert.deepEqual(controleCalcul({ type: 'fois', valeur: 1, prime: ['double', 0] }), []);
+  assert.deepEqual(controleCalcul({ type: 'fois', valeur: 1, prime: [3] }), ['recette « fois » : prime illisible']);
+  assert.deepEqual(controleCalcul({ type: 'bareme', points: [0, 1], prime: [3, 1] }), ['prime hors d’une recette « fois »']);
+  assert.deepEqual(controleCalcul({ type: 'produit', par: 'x', sans: 'rien' }), ['recette « produit » : repli illisible']);
+  assert.equal(indiceCalcul({ type: 'fois', valeur: 2, prime: [3, 1] }), '×2 + prime');
+  assert.equal(indiceCalcul({ type: 'fois', valeur: 1, prime: [3, 1] }), '+ prime');
+  assert.equal(indiceCalcul({ type: 'fois', valeur: 1, prime: ['double', 0] }), '1er doublé');
+});

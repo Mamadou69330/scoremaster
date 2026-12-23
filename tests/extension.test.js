@@ -1217,3 +1217,87 @@ test('Valley of the Kings : séries au carré (exemple de la règle : 8 points)'
 test('Fauna n’est pas au catalogue : tout se marque sur la piste du plateau', () => {
   assert.equal(catalogue.some((j) => /^fauna/i.test(j.nom)), false);
 });
+
+// Séance 47 : lot 7, lignes 523 à 547.
+test('Star Trek : Frontiers : titres au meilleur (exemple de la règle : 7 points de savoir contre 5)', () => {
+  assert.deepEqual(tablee('star-trek-frontiers', 'savoir', { a: 7, b: 5 }), [10, 5]);
+  assert.deepEqual(tablee('star-trek-frontiers', 'conquete', { a: 3, b: 3, c: 1 }), [7, 7, 2]);
+  assert.deepEqual(tablee('star-trek-frontiers', 'cubes', { a: 14, b: 8 }), [19, 8]);
+  assert.deepEqual(tablee('star-trek-frontiers', 'desastres', { a: 2, b: 0 }), [-7, 0]);
+});
+
+test('Conspiracy : plus grande coalition à 3 par seigneur, maître des perles à 5', () => {
+  assert.equal(somme('conspiracy', { seigneurs: { a: 31 }, lieux: { a: 14 }, coalition: { a: 5 }, perles: { a: 1 } }, 'a'), 31 + 14 + 15 + 5);
+});
+
+test('Mottainai : exemple de la règle, 12 d’œuvres, 3 de ventes, 6 de commandes', () => {
+  assert.equal(somme('mottainai', { oeuvres: { a: 12 }, ventes: { a: 3 }, commandes: { a: 6 } }, 'a'), 21);
+});
+
+test('Metropolys : jetons, cartes, zone secrète et objectifs de la version experte', () => {
+  assert.equal(somme('metropolys', { tendance: { a: 3 }, metro: { a: 2 }, cmetro: { a: 1 }, fouilles: { a: 2 }, cfouilles: { a: 1 }, secrete: { a: 4 } }, 'a'), 9 + 2 + 3 - 2 - 2 + 12);
+  assert.equal(somme('metropolys', { hauts: { a: 2 }, quartier: { a: 5 }, g4: { a: 3 }, g5: { a: 1 }, g7: { a: 1 }, bords: { a: 2 } }, 'a'), 10 + 10 + 12 + 5 + 7 + 8);
+});
+
+test('Merlin : piste, puis pommes à 1, bâtons à 2, matériel par 3', () => {
+  assert.equal(somme('merlin', { piste: { a: 74 }, pommes: { a: 2 }, batons: { a: 3 }, materiel: { a: 8 } }, 'a'), 84);
+});
+
+test('NMBR 9 : la somme des nombres de chaque étage × l’étage (exemple : un 8 au 2e étage, 16)', () => {
+  assert.equal(pts('nmbr-9', 'e2', { a: 8 }), 16);
+  assert.equal(somme('nmbr-9', { e1: { a: 25 }, e2: { a: 17 }, e3: { a: 9 } }, 'a'), 25 + 34 + 27);
+});
+
+test('Bad Company : effets des casses, colliers à 2, marqueurs par 2, derrière la police -3', () => {
+  assert.equal(somme('bad-company', { casses: { a: 18 }, symboles: { a: 4 }, equipiers: { a: 3 }, primes: { a: 2 }, butin: { a: 6 }, ameliorations: { a: 7 }, colliers: { a: 2 }, marqueurs: { a: 5 }, police: { a: 1 } }, 'a'), 18 + 4 + 6 + 10 + 6 + 7 + 4 + 2 - 3);
+});
+
+test('Nations : le Jeu de Dés : piste, puis les points imprimés', () => {
+  assert.equal(somme('nations-the-dice-game', { piste: { a: 9 }, merveilles: { a: 5 }, colonies: { a: 3 }, batiments: { a: 4 }, conseillers: { a: 1 } }, 'a'), 22);
+});
+
+test('Fields of Green : les deux feuilles de l’exemple de la règle, 62 et 59', () => {
+  assert.equal(somme('fields-of-green', { lieux: { a: 23 }, equipements: { a: 8 }, pieces: { a: 22 }, vivres: { a: 8 }, chateaux: { a: 3 }, fin: { a: 17 } }, 'a'), 62);
+  assert.equal(somme('fields-of-green', { lieux: { a: 22 }, jetons: { a: 4 }, equipements: { a: 5 }, nonposes: { a: 1 }, pieces: { a: 32 }, vivres: { a: 3 }, chateaux: { a: 1 }, fin: { a: 15 } }, 'a'), 59);
+});
+
+test('Seas of Strife : le moins de plis gagne, fin à 15, 12 à cinq, 10 à six', () => {
+  const f = fiche('seas-of-strife');
+  assert.equal(f.sens, 'bas');
+  assert.equal(f.gabarit, 'manches');
+  assert.deepEqual(f.seuil, { 5: 12, 6: 10, defaut: 15 });
+  assert.deepEqual(controleFiche(f), []);
+});
+
+test('Via Nebula : explorateurs à 2, carte de fin à 2, ressources stockées à -1', () => {
+  assert.equal(somme('via-nebula', { exploitations: { a: 5 }, contrats: { a: 21 }, explorateurs: { a: 3 }, fin: { a: 1 }, stock: { a: 4 } }, 'a'), 5 + 21 + 6 + 2 - 4);
+});
+
+test('Dream Home : exemple de la règle, 15 + 4 + 6 + 4 = 29', () => {
+  assert.equal(somme('dream-home', { pieces: { a: 15 }, deco: { a: 4 }, ensembles: { a: 2 }, toitmele: { a: 1 }, fenetres: { a: 1 } }, 'a'), 29);
+  assert.equal(pts('dream-home', 'toituni', { a: 1 }), 8);
+});
+
+test('Dice Miner : gemmes doublées au seul premier, dangers retournés par les outils (exemples de la règle)', () => {
+  assert.deepEqual(tablee('dice-miner', 'g1', { a: 3, b: 4 }), [3, 8]);
+  // 2 pioches et 3 éboulements, 4 dragons sans bouclier : 6 - 4 = 2.
+  assert.equal(somme('dice-miner', { p2: { a: 2 }, e2: { a: 3 }, b2: { a: 0 }, d2: { a: 4 } }, 'a'), 2);
+  assert.equal(fiche('dice-miner').lignes.length, 18);
+});
+
+test('Genotype : exemple de la règle (Sara), 41 + 6 + 1 + 3 = 51', () => {
+  assert.equal(somme('genotype', { plants: { a: 41 }, phenotypes: { a: 6 }, marqueurs: { a: 1 }, pieces: { a: 3 } }, 'a'), 51);
+});
+
+test('Encore! : jokers restants à 1, étoiles non cochées à -2', () => {
+  assert.equal(somme('encore', { colonnes: { a: 23 }, couleurs: { a: 8 }, jokers: { a: 3 }, etoiles: { a: 6 } }, 'a'), 23 + 8 + 3 - 12);
+  assert.equal(pts('encore', 'etoiles', { a: 15 }), -30);
+});
+
+test('Islebound : pièces à 1, bâtiments à leur coût, piste, jetons à 7', () => {
+  assert.equal(somme('islebound', { pieces: { a: 6 }, batiments: { a: 38 }, piste: { a: 5 }, jetons: { a: 2 }, effets: { a: 4 } }, 'a'), 67);
+});
+
+test('Firenze, Warhammer Underworlds et Automobiles ne sont pas au catalogue', () => {
+  assert.equal(catalogue.some((j) => /^(firenze|warhammer underworlds|automobiles)/i.test(j.nom)), false);
+});

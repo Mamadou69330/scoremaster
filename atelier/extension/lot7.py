@@ -1,7 +1,7 @@
 """Fiches du lot 7 de l'extension (lignes 513 à 590 environ du fichier de Yanis), à partir de la séance 46.
 
 Même écriture que lot2.py à lot6.py ; fiches.py importe ce module à sa fin.
-Fait : 513 à 522 en séance 46. Laissée : 523 (Star Trek : Frontiers), page de règle trop longue, à relire avec offset 100000.
+Fait : 513 à 522 en séance 46 ; 523 à 547 en séance 47.
 Nombre de joueurs : colonne « joueurs » du fichier CSV de Yanis, quand la règle lue ne le donne pas.
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
@@ -10,6 +10,7 @@ from lot3 import th  # noqa: E402
 
 
 def haut(id, nom, avec, **k): return L(id, nom, 'haut', avec=avec, **k)  # le plus grand de plusieurs totaux ; avec : lignes facteur
+def titre(id, nom, v, prime, **k): return fois(id, nom, v, prime=list(prime), **k)  # prime du plus grand nombre : (seul, à égalité)
 
 
 FICHES = [
@@ -100,9 +101,191 @@ dict(n=522, id='valley-of-the-kings', nom='Valley of the Kings', categorie='Init
              'Exemple : trois ouchebtis à 1 point, un sarcophage et deux statues différentes font 3 + 1 + 4 = 8. Égalité : le moins de cartes dans son tombeau, sinon victoire partagée.'],
      source=RP + 'valley-of-the-kings/rulebook',
      scene='dunes:#F8DCA0,#D8A050,#A8743A | pyramide:#F0C870,#C8903E@17,47,0.9 | obelisque:#E8B960,#B8803A@54,55,1.2 | amphore:#2E9A94,#F0C870@37,57,0.85 | ankh:#F6CC4A@37,15,0.8'),
+
+dict(n=523, id='star-trek-frontiers', nom='Star Trek : Frontiers', en='Star Trek: Frontiers', categorie='Expert', mode='fin', sens='haut', annee=2016,
+     decompte='Expérience, puis titres avec prime au meilleur', picto='fusee', couleur='#2A4A8A', joueurs=[1, 4],
+     theme=th('#121C3A', '#F2C24A', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[L('experience', 'Expérience'), titre('savoir', 'Savoir', 1, (3, 1)), titre('commandement', 'Commandement', 1, (3, 1)), titre('conquete', 'Conquête', 2, (3, 1)), titre('aventure', 'Aventure', 2, (3, 1)),
+             titre('cubes', 'Cubes détruits', 1, (5, 2)), titre('desastres', 'Désastres', 2, (3, 1), moins=True), L('autres', 'Autres primes')],
+     rappel=['En compétition, on part de son expérience. Pour chaque titre, l’app ajoute 3 points au meilleur, ou 1 à chacun en cas d’égalité.',
+             'Savoir, en points : 2 par carte Inexplorée du deck, 1 par action avancée, 1 par deux cristaux. Commandement : la somme des rangs de l’équipage, la moitié pour un blessé, arrondie au-dessous.',
+             'Conquête : ses jetons sur les bases romuliennes, celles du Dominion et les planètes de classe M dévastées. Aventure : ses jetons sur les planètes de classes L, K et H. Désastres : cartes Avarie, plus 1 si le capitaine est blessé ; le plus touché perd encore 3 (1 à égalité).',
+             'Cubes détruits, en points, dans les scénarios de conquête : 7 par cube où l’on a le plus de jetons, 4 par cube où l’on en a moins. Autres primes : celles du scénario, coopération et solo compris. En coopération, pas de titres : laisser leurs lignes vides. Égalité : victoire partagée.'],
+     source=RP + 'star-trek-frontiers/rulebook',
+     scene='halo:#121C3A,#24407A | etoiles:ivoire,9 | planete:#E88A4A,#FFE0B0,#A85A2A@50,49,1.35 | satellite:#D8E0E8,#4A9AE8,#F2C24A@50,14,0.85,18 | vaisseau:#D8E0E8,#F2C24A,#6AD0F0@25,27,1.2,24'),
+
+dict(n=524, id='conspiracy', nom='Conspiracy : Abyss Universe', en='Conspiracy: Abyss Universe', categorie='Familial', mode='fin', sens='haut', annee=2019,
+     decompte='Seigneurs, lieux, plus grande coalition, perles', picto='vagues', couleur='#1A4A7A', joueurs=[2, 4],
+     theme=th('#10244A', '#8AD8E8', 'almendra', 'vagues', 'navire'),
+     lignes=[L('seigneurs', 'Seigneurs'), L('lieux', 'Lieux'), fois('coalition', 'Coalition', 3), case('perles', 'Maître des perles', 5)],
+     rappel=['Fin quand un joueur pose son quinzième seigneur : chaque autre joue encore un tour.',
+             'Seigneurs : l’influence du plus fort de chaque couleur dans sa chambre, un seul par couleur. Lieux : la valeur de fin de partie de chacun de ses lieux.',
+             'Coalition : compter les seigneurs de son plus grand groupe d’une même couleur, reliés par un côté ; l’app donne 3 points à chacun.',
+             'Maître des perles : 5 points à qui en tient le jeton. Égalité : le plus de perles, sinon victoire partagée.'],
+     source=RP + 'conspiracy-abyss-universe/rulebook',
+     scene='abysse:#16406A,#0E2A4A,#3A6A8A | bulles:blanc,6 | couronne:#F2C860,#E85A7A,#C89A30@32,12,0.9 | masque:#8AD8E8,#F2C860,#10244A@32,31,1.5 | disque:ivoire,4.5@14,51 | disque:#D8E8F0,4.5@25,53 | disque:ivoire,4.5@50,51'),
+
+dict(n=525, id='mottainai', nom='Mottainai', categorie='Initié', mode='fin', sens='haut', annee=2015, ecran='simple',
+     decompte='Œuvres, ventes couvertes, commandes, effets', picto='etoile', couleur='#A85A3A', joueurs=[2, 5],
+     theme=th('#4A2A20', '#F0C890', 'kaisei', 'pagode', 'lanternes'),
+     lignes=[L('oeuvres', 'Œuvres'), L('ventes', 'Ventes couvertes'), L('commandes', 'Commandes'), L('effets', 'Effets des œuvres')],
+     rappel=['La partie s’arrête aussitôt quand un joueur achève sa cinquième œuvre dans une même aile de son temple (la sixième en partie longue), ou quand on pioche la dernière carte.',
+             'Œuvres : la valeur de chacune, 1, 2 ou 3, dans la galerie comme dans la boutique. Ventes : la valeur de celles qui sont couvertes ; les autres ne rapportent rien.',
+             'Commandes : pour chaque matériau, qui a seul le plus de ventes compte la valeur des cartes de ce matériau restées en main ; à égalité, personne. Effets : les points de fin inscrits sur ses œuvres.',
+             'Exemple : 12 d’œuvres, 3 de ventes et 6 de commandes font 21. Égalité : le joueur dont c’est le tour, puis le plus proche après lui.'],
+     source=RP + 'mottainai/rulebook',
+     scene='sol:#F6D8B8,#9AAE62,#6E8646 | soleil:#E8543A@50,14,0.75 | pagode:ivoire,#B8482E,#4A2A20@22,52,1.1 | amphore:#3A6A8A,#F0C890@44,56,0.9 | cloche:#D8A83A,#7A4A2A@57,56,0.7'),
+
+dict(n=527, id='metropolys', nom='Metropolys', categorie='Initié', mode='fin', sens='haut', annee=2008,
+     decompte='Jetons, cartes et objectifs secrets, familial ou expert', picto='immeuble', couleur='#5A4AA0', joueurs=[2, 4],
+     theme=th('#2A2250', '#8AE0D0', 'orbitron', 'tours', 'artifice'),
+     lignes=[fois('tendance', 'Quartiers en vogue', 3), fois('metro', 'Jetons Métro', 1), case('cmetro', 'Carte Métro', 3), fois('fouilles', 'Jetons Fouilles', 1, moins=True), case('cfouilles', 'Carte Fouilles', 2, moins=True),
+             fois('secrete', 'Zone secrète', 3), fois('bords', 'Zone : bords', 4), fois('hauts', 'Plus hauts, expert', 5), fois('quartier', 'Quartier, expert', 2), fois('g4', 'Groupes à 4', 4), fois('g5', 'Groupes à 5', 5), fois('g7', 'Groupes à 7', 7)],
+     rappel=['La partie s’arrête dès qu’un joueur pose son dernier immeuble. Jetons et cartes se comptent dans les deux versions : 3 points par quartier en vogue, 1 par métro, 1 de moins par site de fouilles, 3 pour la carte Métro, 2 de moins pour la carte Fouilles.',
+             'Version familiale, carte Zone secrète : 3 points par immeuble voisin d’un pont, d’une statue ou d’un lac, ou 4 par immeuble au bord de la ville. Laisser vides les lignes de l’autre version.',
+             'Version experte : 5 points par district où l’on a l’immeuble le plus haut, 2 par immeuble dans le type de quartier de son objectif.',
+             'Objectif de zone, expert : 4 points par paire autour d’un pont, par district avec trois immeubles ou par chaîne de trois ; 5 par groupe autour d’un lac ; 7 par trio autour d’une statue. Égalité : le plus d’immeubles posés, sinon victoire partagée.'],
+     source=RP + 'metropolys/rulebook',
+     scene='halo:#2A2250,#4A3E88 | etoiles:ivoire,7 | cristal:#E86AA0,#B8407A@15,38,1.3 | cristal:#8AE0D0,#4AB0A0@32,31,1.8 | cristal:#F2C24A,#C8922A@49,40,1.15 | cristal:#7AA8F0,#4A78C8@56,48,0.6'),
+
+dict(n=531, id='merlin', nom='Merlin', categorie='Expert', mode='cours+fin', sens='haut', annee=2017,
+     decompte='Piste ; pommes, bâtons et matériel à la fin', picto='tour', couleur='#3A5A9A', joueurs=[2, 4],
+     theme=th('#1E2C54', '#F2CC5A', 'almendra', 'epees', 'artifice'),
+     lignes=[PISTE, fois('pommes', 'Pommes', 1), fois('batons', 'Bâtons de Merlin', 2), par('materiel', 'Matériel restant', 3)],
+     rappel=['La piste porte les trois décomptes, après les manches 2, 4 et 6 ; un tour complet ajoute 100 points.',
+             'À chaque décompte : 3 points de moins par traître non repoussé (3 de plus avec Excalibur si tous le sont) ; par territoire, 1 point par tuile au plus grand nombre de manoirs ; par principauté, autant de points que de pions Influence au joueur majoritaire ; 1 point par serviteur dans une principauté. Les égalités se partagent, arrondies au-dessous ; le Graal en tranche une.',
+             'À la fin : 1 point par pomme, 2 par bâton, et 1 par lot de trois boucliers, drapeaux et matériaux, tous mêlés.',
+             'Égalité : victoire partagée.'],
+     source=RP + 'merlin/rulebook',
+     scene='halo:#1E2C54,#34508A | chapeau:#5A7AD8,#F2CC5A@32,24,1.45 | etoile:#F2CC5A@53,13,0.6 | etoile:#F2CC5A@10,17,0.45 | bouclier:#C8323E,#F2CC5A@17,46,0.85,-6 | epee:gris+,#F2CC5A,bois@49,43,0.95,18'),
+
+dict(n=532, id='nmbr-9', nom='NMBR 9', categorie='Familial', mode='fin', sens='haut', annee=2017,
+     decompte='Somme des nombres de chaque étage × l’étage', picto='cartes', couleur='#E8703A', joueurs=[1, 4],
+     theme=th('#5A2438', '#FFC24A', 'bricolage', 'damier', 'confettis'),
+     lignes=[fois(f'e{k}', f'Étage {k}', k) for k in range(1, 7)],
+     rappel=['La partie dure vingt tours, un par carte de la pioche. On démonte ensuite sa pile du haut vers le bas.',
+             'La table est le niveau 0 : ses tuiles ne rapportent rien. L’étage 1 est la première couche posée dessus.',
+             'Pour chaque étage, saisir la somme des nombres de ses tuiles : l’app multiplie par l’étage. Un 8 au deuxième étage vaut 16.',
+             'Égalité : victoire partagée. En solo, 100 points et plus est un excellent score.'],
+     source=RP + 'nmbr-9/rulebook',
+     scene='plat:#5A2438,#42182A | tuilechiffre:#4A9AC8,ivoire,4@16,48,0.76 | tuilechiffre:#E8703A,ivoire,1@32,48,0.76 | tuilechiffre:#5C9C48,ivoire,7@48,48,0.76 | tuilechiffre:#5C9C48,ivoire,8@24,29.5,0.76 | tuilechiffre:#4A9AC8,ivoire,3@40,29.5,0.76 | tuilechiffre:#FFC24A,#5A2438,9@32,11,0.76'),
+
+dict(n=534, id='bad-company', nom='Bad Company', categorie='Familial', mode='fin', sens='haut', annee=2021,
+     decompte='Casses et leurs effets, butin, bande, course-poursuite', picto='de', couleur='#3A3A5A', joueurs=[1, 6],
+     theme=th('#22243C', '#F2C230', 'alfa-slab', 'pieces', 'vehicule'),
+     lignes=[L('casses', 'Casses réussis'), fois('symboles', 'Symboles visés', 1), fois('equipiers', 'Équipiers améliorés', 2), fois('primes', 'Primes à 5', 5), L('butin', 'Cartes Butin'), L('ameliorations', 'Améliorations'),
+             fois('colliers', 'Colliers', 2), par('marqueurs', 'Marqueurs', 2), case('police', 'Derrière la police', 3, moins=True)],
+     rappel=['La fin se déclenche au sixième casse réussi d’un joueur, ou quand une voiture entre dans la zone rouge ; un dernier lancer se joue sans relance.',
+             'Casses réussis : les points imprimés. Leurs effets de fin : 1 point par symbole visé, 2 par équipier amélioré au moins deux fois, et des primes de 5 (voiture devant la police, quatre symboles différents, sept améliorations ou plus) : saisir combien on en remplit.',
+             'Cartes Butin : leur valeur, cartes « ? » comprises. Améliorations : les points visibles de la carte du dessus de chaque équipier. Colliers : 2 points.',
+             'Marqueurs sur les casses en cours, les missions et la réserve : 1 point par deux. Voiture derrière la police : 3 de moins, rien sur la même case. Égalité : le plus de pièces, sinon victoire partagée.'],
+     source=RP + 'bad-company/rulebook',
+     scene='halo:#22243C,#3E4270 | ville:#16182C,#5A60A0,#F2C230@32,44,1.35 | voiture:#C8323E,#16182C,#CFE6F2@40,56,1.45 | sac:#D8B070,#F2C230,#C8323E@12,57,1.05'),
+
+dict(n=535, id='nations-the-dice-game', nom='Nations : The Dice Game', en='Nations: The Dice Game', categorie='Initié', mode='cours+fin', sens='haut', annee=2014, ecran='simple',
+     decompte='Points en jeu, puis merveilles, colonies, bâtiments', picto='de', couleur='#8A5A2A', joueurs=[1, 4],
+     theme=th('#4A2E16', '#F2C86A', 'playfair', 'des', 'liesse'),
+     lignes=[L('piste', 'Points en jeu'), L('merveilles', 'Merveilles'), L('colonies', 'Colonies'), L('batiments', 'Bâtiments'), L('conseillers', 'Conseillers')],
+     rappel=['Quatre manches. Points en jeu, marqués à chaque manche. Livres : 1 point par joueur qui en a moins que soi (2 à deux joueurs ou en solo), rien à égalité.',
+             'Famine et guerre : payer au moins ce que demande la tuile rapporte 1, 2, 3 ou 4 points selon l’âge. Payer moins ne donne rien.',
+             'À la fin, on ajoute les points imprimés sur ses merveilles achevées, colonies, bâtiments et conseillers. Une merveille en chantier ne compte pas.',
+             'Égalité : l’ordre du tour, le premier joueur l’emporte.'],
+     source=RP + 'nations-the-dice-game/rulebook',
+     scene='dunes:#F6DCA0,#D8A050,#A8743A | temple:ivoire,#D8C49A,#A83A2E@21,48,1.05 | de:#C8323E,ivoire,5@44,30,0.85,-10 | de:#3A6AA8,ivoire,3@53,48,0.8,12 | de:#F2C230,#4A2E16,6@32,52,0.75,-4'),
+
+dict(n=536, id='fields-of-green', nom='Fields of Green', categorie='Initié', mode='fin', sens='haut', annee=2016,
+     decompte='Lieux, équipements, pièces, vivres, châteaux d’eau', picto='feuille', couleur='#5A9A3A', joueurs=[2, 4],
+     theme=th('#24481E', '#F2D05A', 'bricolage', 'epis', 'soleil'),
+     lignes=[L('lieux', 'Lieux'), L('jetons', 'Jetons de points'), L('equipements', 'Équipements'), fois('nonposes', 'Équipements non posés', 1), par('pieces', 'Pièces', 3), par('vivres', 'Vivres en silo', 2), fois('chateaux', 'Châteaux d’eau vides', 1), L('fin', 'Lieux, effets de fin')],
+     rappel=['On compte après la récolte de la quatrième année. Lieux : les points imprimés en bas à droite de chaque lieu de sa ferme.',
+             'Équipements : ce que donnent leurs effets de fin de partie. Un équipement mis de côté et jamais posé vaut 1 point.',
+             'L’app compte 1 point par 3 pièces, 1 par 2 vivres dans les silos et 1 par château d’eau vide. Effets de fin : ceux des lieux au bandeau jaune, comme les bâtiments.',
+             'Exemple : 23 de lieux, 8 d’équipement, 22 pièces, 8 vivres, 3 châteaux d’eau vides et 17 de bâtiments font 62. Égalité : le plus de lieux, puis le plus d’argent, sinon victoire partagée.'],
+     source=RP + 'fields-of-green/rulebook',
+     scene='collines:#BFE4F4,#A8D05A,#5E9A3A | soleil:jaune@52,11,0.65 | grange:#B8402E,ivoire,#5A2A1A@19,49,1.2 | salade:#8CC46A,#4E8A3A@41,47,0.7 | salade:#8CC46A,#4E8A3A@55,46,0.7 | carotte:orange,#4E8A3A@48,56,0.6 | tomate:vif,#4E8A3A@33,56,0.6'),
+
+dict(n=537, id='seas-of-strife', nom='Seas of Strife', categorie='Familial', mode='manches', sens='bas', annee=2015, ecran='simple', joueurs=[3, 6],
+     decompte='Manche par manche : 1 point par pli ramassé', picto='vagues', couleur='#2A7AA0', gabarit='manches', seuil={'5': 12, '6': 10, 'defaut': 15},
+     theme=th('#12405A', '#FFB45A', 'grandstander', 'vagues', 'navire'),
+     rappel=['Un pli ramassé est un point de pénalité : à la fin de chaque manche, saisir son nombre de plis.',
+             'La partie s’arrête à la fin de la manche où un joueur atteint 15 points à trois ou quatre joueurs, 12 à cinq, 10 à six.',
+             'Le total le plus bas gagne. Égalité : victoire partagée.'],
+     source=RP + 'seas-of-strife/rulebook',
+     scene='eau:#A8E0E8,#2A7AA0,#12405A | cartechiffre:#E8543A,ivoire,9@17,25,1.15,-14 | cartechiffre:#F2A83A,ivoire,4@47,25,1.15,14 | aileron:#4A6A80@32,44,1.15 | poisson:orange,ivoire,marine@50,54,0.7'),
+
+dict(n=539, id='via-nebula', nom='Via Nebula', categorie='Familial', mode='fin', sens='haut', annee=2016,
+     decompte='Exploitations, contrats, explorateurs, stock restant', picto='nuage', couleur='#7A9A8A', joueurs=[2, 4],
+     theme=th('#2A443E', '#F2D08A', 'kaisei', 'montagnes', 'envol'),
+     lignes=[L('exploitations', 'Exploitations'), L('contrats', 'Contrats remplis'), fois('explorateurs', 'Explorateurs', 2), case('fin', 'Carte de fin', 2), fois('stock', 'Ressources en stock', 1, moins=True)],
+     rappel=['Fin quand un joueur dresse son cinquième bâtiment : il prend la carte de fin (2 points), et chaque autre joue encore un tour.',
+             'Exploitations : les points des jetons. Contrats : ceux des cartes bâties ; les cartes en main ne comptent pas. Explorateurs révélés : 2 points chacun.',
+             'Les ressources restées sur ses chantiers et ses exploitations rejoignent son stock : 1 point de moins par ressource.',
+             'Égalité : le moins de ressources en stock, sinon victoire partagée.'],
+     source=RP + 'via-nebula/rulebook',
+     scene='collines:#D8E8DC,#9AC07A,#5E8E5A | montagne:#7A948A,#EAF2E8@44,40,0.85 | tour:#F0E0BC,#8A5A3A@18,52,1.15 | nuage:blanc@43,37,1.2 | nuage:blanc@56,45,0.95 | meeple:#E8703A@38,57,0.75 | caisse:bois,brun@52,57,0.6'),
+
+dict(n=540, id='dream-home', nom='Dream Home', categorie='Familial', mode='fin', sens='haut', annee=2016,
+     decompte='Pièces, décoration, confort, toit', picto='immeuble', couleur='#E89A5A', joueurs=[2, 4],
+     theme=th('#5A2E3A', '#FFD27A', 'grandstander', 'carreaux', 'confettis'),
+     lignes=[L('pieces', 'Pièces'), L('deco', 'Décoration'), fois('ensembles', 'Confort', 3), case('toituni', 'Toit uni', 8), case('toitmele', 'Toit dépareillé', 3), fois('fenetres', 'Fenêtres du toit', 1), L('aides', 'Assistants')],
+     rappel=['On compte après la douzième manche. Pièces : la valeur imprimée selon la largeur de chacune (séjour : 1, 4 ou 9 pour une, deux ou trois cartes). Une carte face cachée ne vaut rien.',
+             'Décoration : la valeur de ses jetons. Confort, 3 points à chaque fois : une salle de bains à chacun des deux étages du haut ; salle de bains, cuisine et chambre réunies.',
+             'Toit de quatre cartes : 8 points d’une seule couleur, 3 dépareillé, et 1 par fenêtre. Incomplet, il ne vaut rien : ne rien saisir.',
+             'Assistants : l’architecte ajoute 1 point à chaque prime de confort et 1 par pièce vide, la décoratrice 1 par jeton. Égalité : le plus d’enfants visibles dans les pièces, sinon victoire partagée.'],
+     source=RP + 'dream-home/rulebook',
+     scene='sol:#BFE4F4,#A8D06A,#7AA848 | maison:#FFE8C0,#C8503A,#7A4A2A@31,53,1.75 | arbre:#3E8A3A,#7A4A2A@56,53,0.85 | chat:#7A4A2A,#FFE8C0,#C8503A@10,51,0.62'),
+
+dict(n=541, id='dice-miner', nom='Dice Miner', categorie='Familial', mode='fin', sens='haut', annee=2021,
+     decompte='Trois manches : tunnels, gemmes, dangers et outils', picto='de', couleur='#6A4A8A', joueurs=[2, 4],
+     theme=th('#2C2044', '#7AE0E8', 'alfa-slab', 'montagnes', 'dragon'),
+     lignes=[l for k in range(1, 4) for l in (L(f't{k}', f'M{k} : tunnels'), titre(f'g{k}', f'M{k} : gemmes', 1, ('double', 0)), fac(f'p{k}', f'M{k} : pioches'), prod(f'e{k}', f'M{k} : éboulis', f'p{k}', sans=-1),
+                                              fac(f'b{k}', f'M{k} : boucliers'), prod(f'd{k}', f'M{k} : dragons', f'b{k}', sans=-1))],
+     rappel=['Trois manches, comptées de la même façon. Tunnels, en points : la somme des suites qui partent de 1. Les dés 1, 2, 3 font 6 ; 1, 2, 4 font 3 ; 2, 3, 4 ne font rien.',
+             'Gemmes : 1 point chacune, et l’app double celles du joueur qui en a seul le plus. À égalité, personne ne double.',
+             'Dangers : un éboulis ou un dragon coûte 1 point. Avec une pioche au moins, chaque éboulis rapporte autant de points que l’on a de pioches ; de même pour les dragons avec les boucliers. Exemple : 2 pioches, 3 éboulis, 4 dragons et aucun bouclier font 6 - 4 = 2.',
+             'Bière, magie et coffres ne rapportent rien. Égalité : les ex æquo relancent tous leurs dés et comptent une manche de plus.'],
+     source=RP + 'dice-miner/rulebook',
+     scene='monts:#3A2C5A,#5A4480,#2C2044,ivoire | de:#C8323E,ivoire,3@17,46,0.95,-10 | de:#C8323E,ivoire,5@47,46,0.95,10 | de:#3AA8B8,ivoire,1@32,41,0.95 | gemme:#7AE0E8,#3AA8B8,ivoire@32,15,1.15 | pioche:#D8DEE6,#A8703A@52,18,1.05'),
+
+dict(n=543, id='genotype', nom='Genotype', en='Genotype: A Mendelian Genetics Game', categorie='Initié', mode='fin', sens='haut', annee=2021,
+     decompte='Plants achevés, objectifs, plants en cours, pièces', picto='feuille', couleur='#4A9A5A', joueurs=[1, 5],
+     theme=th('#1E4430', '#E8C8F0', 'playfair', 'branche', 'feuilles'),
+     lignes=[L('plants', 'Plants achevés'), L('phenotypes', 'Objectifs Phénotype'), fois('marqueurs', 'Marqueurs en cours', 1), fois('pieces', 'Pièces', 1)],
+     rappel=['On compte après la cinquième manche, une fois récoltés les plants complets. Plants achevés : les points imprimés sur leurs cartes.',
+             'Objectifs Phénotype : pour chacun de ses marqueurs de recherche, la valeur inscrite au plateau par caractère correspondant sur ses plants achevés.',
+             'Plants inachevés : 1 point par marqueur de caractère posé dessus. Pièces : 1 point chacune. Outils et assistants ne valent rien.',
+             'Exemple : 41, 6, un marqueur et 3 pièces font 51. Égalité : le plus de plants achevés, sinon victoire partagée.'],
+     source=RP + 'genotype/rulebook',
+     scene='halo:#1E4430,#2F6A4A | fleur:#C89AE0,jaune,#7AC05A@15,54,1.35 | fleur:ivoire,jaune,#7AC05A@49,54,1.35 | feuille:#7AC05A,#3E8A3A@32,26,1.75,35 | disque:#B8E070,3.6@27,33 | disque:#B8E070,3.6@32,26 | disque:#B8E070,3.6@37,19'),
+
+dict(n=545, id='encore', nom='Encore!', alias='Noch mal!', categorie='Familial', mode='fin', sens='haut', annee=2016, ecran='sur mesure',
+     decompte='Colonnes, bonus de couleur, jokers, étoiles manquées', picto='de', couleur='#2A2A34', joueurs=[1, 6],
+     theme=th('#1E1E28', '#F28A3A', 'bricolage', 'des', 'confettis'),
+     lignes=[L('colonnes', 'Colonnes'), L('couleurs', 'Bonus de couleur'), fois('jokers', 'Jokers restants', 1), fois('etoiles', 'Étoiles non cochées', 2, moins=True)],
+     rappel=['La partie s’arrête à la fin du tour où un joueur entoure son deuxième bonus de couleur.',
+             'Colonnes : le nombre du haut pour qui la remplit le premier (tous ceux qui la finissent au même tour), celui du bas pour les suivants. Bonus de couleur : même principe, deux au plus.',
+             'Jokers : 1 point par point d’exclamation non utilisé. Étoiles : 2 points de moins pour chacune qui n’est pas cochée, 30 au plus.',
+             'Égalité : le plus de jokers restants ; s’il le faut, une autre partie tranche. En solo, on joue trente tours.'],
+     source=RP + 'encore/rulebook',
+     scene='plat:#1E1E28,#121218 | mosaique:#4A9AE8,#F28A3A,#5CB85A,#F2D03A,#E85A9A,3@24,29,1.45,-6 | croix:#16161C@24,29,0.7 | de:ivoire,#1E1E28,5@51,19,0.85,12 | de:#F28A3A,ivoire,2@50,46,0.85,-10'),
+
+dict(n=547, id='islebound', nom='Islebound', categorie='Initié', mode='fin', sens='haut', annee=2016,
+     decompte='Pièces, bâtiments, piste et jetons de renommée', picto='bateau', couleur='#3A8AA8', joueurs=[2, 4],
+     theme=th('#16405A', '#FFC87A', 'grenze', 'vagues', 'navire'),
+     lignes=[fois('pieces', 'Pièces', 1), L('batiments', 'Bâtiments'), L('piste', 'Piste de renommée'), fois('jetons', 'Jetons de renommée', 7), L('effets', 'Effets de fin')],
+     rappel=['La fin se déclenche au septième bâtiment d’un joueur à quatre, au huitième à deux ou trois, ou quand part le dernier jeton de renommée. On finit la manche, puis chacun joue encore un tour.',
+             'Pièces : 1 point chacune. Bâtiments : leur coût, inscrit en haut à gauche. Piste : la valeur de la case de son cube. Jetons : 7 points chacun.',
+             'Effets de fin : les points des bâtiments qui en donnent, comme le palais (1 par bois, 1 par deux poissons).',
+             'Égalité : le plus de poissons et de bois.'],
+     source=RP + 'islebound/rulebook',
+     scene='eau:#FFE0B0,#3A9AB8,#1E6A8A | soleil:#F28A4A@50,13,0.75 | ile:sable,#3E9A4A,bois@53,45,0.8 | galion:bois,ivoire,#C8503A@21,50,1.02 | poisson:orange,ivoire,marine@46,55,0.6'),
 ]
 
-ECARTS = {}
+ECARTS = {
+    526: ('commandes, primes de majorité et cartes Célébration avancent toutes le même marqueur : le décompte final se lit sur la piste', RP + 'firenze/rulebook'),
+    528: ('le plus de jetons de gloire, dépensés ou non, posés devant soi : rien à calculer à la fin', RP + 'warhammer-underworlds-shadespire/rulebook'),
+    538: ('course automobile : gagne qui va le plus loin après la ligne, aucun point dans la règle', RP + 'automobiles/rulebook'),
+}
 FUSIONS = {}
 ALIAS = {}
 RETOUCHES = {}
