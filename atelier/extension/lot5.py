@@ -1,7 +1,8 @@
 """Fiches du lot 5 de l'extension (lignes 353 à 427 du fichier de Yanis), à partir de la séance 39.
 
 Même écriture que lot2.py à lot4.py ; fiches.py importe ce module à sa fin.
-Fait : 353 à 373 en séance 39, sauf 368 (Thunderstone Advance, à lire avec Thunderstone, ligne 413).
+Fait : 353 à 373 en séance 39, sauf 368 (Thunderstone Advance, à lire avec Thunderstone, ligne 413) ;
+374 à 393 en séance 40, sauf 387 (Morels, règle pas encore lue).
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
 from lot2 import bar, bas, fac, prod  # noqa: E402,F401
@@ -9,6 +10,8 @@ from lot3 import th  # noqa: E402
 
 
 def retenue(id, nom, parts): return L(id, nom, 'retenue', parts=parts)  # ôte 1/parts du total des lignes d'avant, par unité
+
+def majo(id, nom, par_, **k): return L(id, nom, 'majoritaire', par=par_, **k)  # Parade : 1 par carte en tête, sinon le total saisi à la ligne par_
 
 
 FICHES = [
@@ -213,9 +216,210 @@ dict(n=373, id='ohanami', nom='Ohanami', categorie='Familial', mode='fin', sens=
              'Saisir le nombre de cartes, l’app fait le reste. Égalité : le plus de cartes roses.'],
      source=RP + 'ohanami/rulebook',
      scene='collines:#FBE6EC,#A8D0A0,#6AA87A | arbre:#F28BB0,brun@18,54,1.65 | arbre:#F8B8CC,brun@46,55,1.35 | lanterne:vif,or@54,14,0.65 | feuilles:rose,blanc,6'),
+# --- Séance 40 : 374 à 393 (387, Morels, attend une source) ---
+dict(n=374, id='merchants-cove', nom='Merchants Cove', categorie='Initié', ecran='sur mesure', mode='cours+fin', sens='haut', annee=2021,
+     decompte='Or ; icônes de faction et corruption', picto='bateau', couleur='#2A7A8A', joueurs=[1, 4],
+     theme=th('#14414E', '#F5C04A', 'almendra', 'vagues', 'navire'),
+     lignes=[L('piste', 'Or gagné')] + [x for k in range(1, 5) for x in (fac(f'h{k}', f'Halle {k} : visiteurs'), prod(f'i{k}', f'Halle {k} : icônes', f'h{k}'))]
+            + [fac('repaire', 'Repaire : visiteurs'), prod('corruption', 'Corruption', 'repaire', moins=True)],
+     rappel=['Trois jours, puis le décompte final. L’or fait le score : reprendre son total, et y ajouter ce que le livret de son propre marchand rapporte à la fin.',
+             'Chacun révèle ses cartes Corruption. Chaque icône de faction à bord rond, sur ses cartes Habitant et Corruption, rapporte 1 or par aventurier présent dans la halle de cette faction. Chaque icône de corruption coûte 1 or par aventurier du repaire.',
+             'Pour chaque halle, saisir le nombre d’aventuriers, puis ses propres icônes : l’app multiplie.',
+             'Égalité : le plus de marchandises invendues sur son étal, puis le moins de cartes Corruption, sinon victoire partagée.'],
+     source=RP + 'merchants-cove/rulebook',
+     scene='eau:#F6D9A0,#3A9AAA,#1E6A7A | galion:bois,ivoire,vif@21,49,1.05 | etal:vif,ivoire,bois@49,55,0.9 | fiole:ivoire,#3A9AAA,bois@50,17,0.75'),
+
+dict(n=375, id='wallenstein', nom='Wallenstein', categorie='Expert', mode='cours+fin', sens='haut', annee=2002,
+     decompte='Deux décomptes : comtés, bâtiments, majorités par région', picto='epees', couleur='#5A3A24', joueurs=[3, 5],
+     theme=th('#2E2218', '#E0B04A', 'grenze', 'tours', 'artifice'),
+     lignes=[L('an1', 'Première année'), fois('comtes', 'Comtés', 1), fois('batiments', 'Bâtiments', 1), fois('p1', 'Palais : seul', 3),
+             fois('p2', 'Palais : égalité', 2), fois('e1', 'Églises : seul', 2), fois('e2', 'Églises : égalité', 1), fois('c1', 'Comptoirs : seul', 1)],
+     rappel=['Deux années, avec un décompte à la fin de chaque hiver. Première ligne : les points marqués jusqu’à la fin du premier. Les autres lignes comptent le second.',
+             '1 point par comté que l’on contrôle, 1 par palais, église ou comptoir.',
+             'Puis, région par région : 3 points à qui a le plus de palais, 2 pour les églises, 1 pour les comptoirs. À égalité, chacun marque un point de moins, donc rien pour les comptoirs. Saisir le nombre de régions où l’on est seul en tête, puis à égalité.',
+             'Égalité finale : le plus de thalers.'],
+     source=RP + 'wallenstein/rulebook',
+     scene='collines:#D8C8A0,#8A9A5A,#5A6A3A | tour:pierre,#5A3A24@32,50,1.25 | drapeau:vif,bois@10,57,0.9 | drapeau:#2E6BB0,bois@46,57,0.9 | epees:gris+,or,bois@32,15,0.7'),
+
+dict(n=376, id='clinic-deluxe-edition', nom='Clinic : Deluxe Edition', en='Clinic: Deluxe Edition', categorie='Expert', mode='cours+fin',
+     sens='haut', annee=2019, decompte='Popularité ; personnel, salles, bâtiments, patients restants, temps', picto='immeuble', couleur='#2A8AA8',
+     joueurs=[1, 4], theme=th('#12485A', '#FF8A7A', 'grandstander', 'carreaux', 'confettis'),
+     lignes=[L('piste', 'Popularité'), fois('rouges', 'Médecins rouges', 5), fois('oranges', 'Médecins orange', 4), fois('jaunes', 'Médecins jaunes', 3),
+             fois('blancs', 'Médecins blancs', 2), fois('infirmieres', 'Infirmières', 1), L('salles', 'Salles de soins'),
+             fois('batiments', 'Bâtiments en plus', 8), L('bonus', 'Bonus de fin'), fois('prouges', 'Patients rouges', 8, moins=True),
+             fois('poranges', 'Patients orange', 6, moins=True), fois('pjaunes', 'Patients jaunes', 4, moins=True),
+             fois('pblancs', 'Patients blancs', 2, moins=True), par('temps', 'Temps passé', 3, moins=True)],
+     rappel=['Six manches. On part de la popularité atteinte, achats et tuiles de 50 compris.',
+             'En plus : 5, 4, 3 ou 2 points par médecin rouge, orange, jaune ou blanc, 1 par infirmière ; pour chaque salle de soins en état de marche, la valeur de son étage ; 8 points par bâtiment en état de marche au-delà du premier ; les hexagones en pointillé.',
+             'En moins : 8, 6, 4 ou 2 points par patient rouge, orange, jaune ou blanc encore dans la clinique, préadmissions comprises, et 1 point par 3 temps passés.',
+             'Égalité : à qui est arrivé le premier sur la case. Le mode solo a son propre barème de popularité.'],
+     source=RP + 'clinic-deluxe-edition/rulebook',
+     scene='sol:#CFEAF2,#A8D8C0,#6AB090 | ville:#2A8AA8,#6FB8CC,ivoire@32,54,1.05 | disque:blanc,9@32,17 | croix:vif@32,17,0.75,45 | voiture:blanc,marine,azur@13,58,0.65'),
+
+dict(n=377, id='unfair', nom='Unfair', categorie='Initié', mode='fin', sens='haut', annee=2017,
+     decompte='Attractions au barème, plans, pièces, personnel, emprunts', picto='rouage', couleur='#7A2A8A', joueurs=[2, 5],
+     theme=th('#3A1450', '#FFC83A', 'alfa-slab', 'etoiles', 'artifice'),
+     lignes=[bar(f'a{k}', f'Attraction {k} : icônes', [0, 5, 8, 12, 16, 20, 25, 31, 38, 46, 55, 65, 76, 88, 101, 115, 130, 146, 163, 181, 200, 220, 241, 263, 286, 310])
+             for k in range(1, 6)] + [L('plans', 'Plans réussis'), fois('rates', 'Plans ratés', 10, moins=True), par('pieces', 'Pièces', 2),
+             L('personnel', 'Personnel'), L('autres', 'Autres cartes'), L('emprunts', 'Emprunts', moins=True)],
+     rappel=['Huit manches, six avec la carte First Date.',
+             'Chaque attraction se compte à part, au nombre de ses icônes, améliorations comprises : 5 points pour 1 icône, 20 pour 5, 55 pour 10, 115 pour 15, 310 à partir de 25. Le personnel, les ressources et l’entrée principale n’ont pas de taille.',
+             'Plans : la valeur imprimée de ceux qui sont complets, et 10 points de moins par plan incomplet ; un objectif bonus manqué ne coûte rien. Puis 1 point par 2 pièces, la valeur du personnel, les points en plus de certaines cartes, et la valeur des emprunts en moins.',
+             'Égalité : le plus d’étoiles dans le parc, puis de plans réussis, puis de pièces.'],
+     source=RP + 'unfair/rulebook',
+     scene='rayons:#3A1450,#5A2470 | roue:#FFC83A,ivoire@24,30,1.5 | tente:vif,ivoire@49,56,0.95 | ticket:ivoire,vif@47,15,0.8,-14 | etoile:#FFC83A@9,54,0.6'),
+
+dict(n=378, id='parade', nom='Parade', categorie='Familial', mode='fin', sens='bas', annee=2007,
+     decompte='Six couleurs ; la majorité compte ses cartes, les autres leurs valeurs', picto='cartes', couleur='#B03A6A', joueurs=[2, 6],
+     theme=th('#4A1838', '#F8D05A', 'playfair', 'cartes', 'liesse'),
+     lignes=[x for k in range(1, 7) for x in (fac(f'v{k}', f'Couleur {k} : valeurs', indice='total'), majo(f'n{k}', f'Couleur {k} : cartes', f'v{k}', avance={'2': 2}))],
+     rappel=['Le plus petit score gagne. La dernière manche commence quand un joueur a devant lui les six couleurs, ou quand la pioche est vide. Chacun défausse ensuite deux cartes de sa main et ajoute les deux autres à celles qu’il a devant lui.',
+             'Couleur par couleur, qui a le plus de cartes marque seulement 1 point par carte, et chacun de même en cas d’égalité en tête. Les autres marquent la somme des valeurs imprimées. À deux joueurs, il faut au moins deux cartes de plus que l’adversaire.',
+             'Saisir les deux nombres, dans un ordre de couleurs commun à toute la table : l’app compare et choisit. Qui est en tête d’une couleur peut laisser son total de valeurs vide.',
+             'Égalité : le moins de cartes devant soi.'],
+     source=RP + 'parade/rulebook',
+     scene='carreaux:#B03A6A,#C24E7E | hautdeforme:#1E2A44,#F8D05A@20,17,1.05 | lapin:ivoire,rose,marine@43,22,1 | carte:ivoire,vif,1@14,47,0.8,-12 | carte:ivoire,#2E6BB0,2@32,49,0.8 | carte:ivoire,#3E9A4A,3@50,47,0.8,12'),
+
+dict(n=379, id='shipyard', nom='Shipyard', categorie='Expert', mode='cours+fin', sens='haut', annee=2009, ecran='simple',
+     decompte='Croisières d’essai ; deux contrats, employés', picto='ancre', couleur='#2A5A7A', joueurs=[2, 4],
+     theme=th('#173A54', '#F0B45A', 'bricolage', 'engrenages', 'navire'),
+     lignes=[PISTE, L('vert', 'Contrat vert'), L('bleu', 'Contrat bleu'), L('employes', 'Employés')],
+     rappel=['La piste porte les croisières d’essai. Un navire marque 1 point par membre d’équipage, capitaine compris, 2 par canon ou grue, sa vitesse, et ce que demandent les contrôleurs le long du canal. Sans capitaine, ou sur un canal trop court, il ne marque rien.',
+             'Fin quand le marqueur atteint la dernière case du compte à rebours, ou à la dernière carte Proue, Poupe ou Milieu : chacun joue encore une action.',
+             'On révèle alors ses deux contrats du gouvernement, un vert et un bleu, comptés selon leur tableau, puis les points de ses employés négociants.',
+             'Égalité : le plus de florins.'],
+     source=RP + 'shipyard/rulebook',
+     scene='eau:#CFE6EE,#4A8AA8,#2A5A7A | galion:#8A4A2A,ivoire,#F0B45A@25,51,1.05 | engrenage:gris,marine@52,14,0.85 | ancre:gris+@54,42,0.75'),
+
+dict(n=380, id='un-monde-sans-fin', nom='Un monde sans fin', en='World Without End', categorie='Initié', mode='cours+fin', sens='haut', annee=2009,
+     decompte='Piste ; pierre, bois et or restants', picto='tour', couleur='#6A5A3A', joueurs=[2, 4],
+     theme=th('#3A2E22', '#D8B45A', 'grenze', 'tours', 'liesse'),
+     lignes=[PISTE, fois('materiaux', 'Pierres et bois', 1), fois('or', 'Or', 0.5)],
+     rappel=['Quatre chapitres de six manches. La piste porte les constructions (3 points par emplacement rempli), les dons, les soins, les revenus et les pénalités de fin de chapitre.',
+             'Obligations non remplies : 3 points de moins par piété manquante, 2 par grain, 1 par or d’impôt impayé. À la fin du quatrième chapitre, ces pertes sont doublées ; une loyauté protège du doublement, pas de la perte simple. Les compter sur la piste.',
+             'Enfin 1 point par pierre ou bois restant et 1 point par 2 or, demi-point compris. Le reste ne vaut rien.',
+             'Égalité : le plus de piété, puis de loyauté, puis de savoir médical.'],
+     source=RP + 'world-without-end/rulebook',
+     scene='collines:#CFE0EA,#A8A86A,#6A7A4A | cathedrale:creme,acier,brun,or@22,55,0.85 | tour:pierre,#8A5A30@50,56,1.1 | vols:brun,2@44,12'),
+
+dict(n=381, id='panamax', nom='Panamax', categorie='Expert', ecran='sur mesure', mode='fin', sens='haut', annee=2014,
+     decompte='Argent, conseillers, primes, actions au cours du marché', picto='bateau', couleur='#1E6A8A', joueurs=[2, 4],
+     theme=th('#12394C', '#F2A83A', 'bricolage', 'vagues', 'navire'),
+     lignes=[L('argent', 'Argent personnel'), L('conseillers', 'Deux conseillers'), L('primes', 'Primes de directeur')]
+            + [x for k in range(1, 5) for x in (fac(f'k{k}', f'Cours société {k}'), prod(f'x{k}', f'Actions société {k}', f'k{k}'))]
+            + [fois('renflouements', 'Renflouements', 15, moins=True)],
+     rappel=['Trois manches. Tout se compte en dollars ; l’argent des sociétés ne compte pas.',
+             'On additionne son argent personnel, ses deux meilleures cartes Conseiller financier, objectif secret compris, et ses primes de directeur s’il y en a.',
+             'Toutes ses actions se vendent au cours du marché : pour chaque société, saisir le cours puis son nombre d’actions. Chaque jeton de renflouement de 10 dollars en coûte 15.',
+             'Égalité : l’ordre du tour à la fin de la partie.'],
+     source=RP + 'panamax/rulebook',
+     scene='eau:#CFE8F0,#3A9ABC,#1E6A8A | barrage:pierre,#1E6A8A,blanc@53,50,0.85 | barque:#C4402A,marine@22,54,1.45 | caisse:#F2A83A,brun@15,47,0.7 | caisse:#C4402A,brun@27,47,0.7 | billet:#5C9C48,blanc@32,14,1'),
+
+dict(n=382, id='gentes', nom='Gentes', categorie='Expert', mode='cours+fin', sens='haut', annee=2017,
+     decompte='Piste ; cartes en main, pièces, cubes, sabliers', picto='colonnes', couleur='#A8502E', joueurs=[2, 4],
+     theme=th('#4A2014', '#F0C060', 'playfair', 'pyramides', 'liesse'),
+     lignes=[PISTE, L('main', 'Cartes jouables'), L('injouables', 'Cartes injouables', moins=True), par('pieces', 'Pièces', 10),
+             par('cubes', 'Cubes de bois', 2), bar('sabliers', 'Sabliers', [0, 2, 4, 8, 16], moins=True)],
+     rappel=['Six tours. La piste porte les villes, les cartes jouées, leurs symboles et les tuiles bonus.',
+             'Cartes restées en main : celles dont on remplit les conditions rapportent la moitié de leur récompense, arrondie au-dessus carte par carte ; les autres coûtent autant, comptées de même. Ni symboles ni tuiles bonus à ce moment.',
+             'Puis 1 point par 10 pièces et 1 par 2 cubes de bois sur ses cases Temple et Oracle. Sabliers : 2, 4, 8 ou 16 points de moins pour 1, 2, 3 ou 4 et plus.',
+             'Égalité : le plus de cartes Civilisation devant soi, puis le plus de pièces.'],
+     source=RP + 'gentes/rulebook',
+     scene='dunes:#F6DCA8,#E0A85A,#B8783A | temple:ivoire,ivoire-,#A8502E@22,53,1.05 | ziggourat:#E0A85A,#B8783A,#A8502E@50,54,0.7 | sablier:azur,or,bois@49,17,0.85'),
+
+dict(n=383, id='roam', nom='Roam', categorie='Familial', mode='fin', sens='haut', annee=2019, ecran='simple',
+     decompte='Cartes, artefacts, avant-poste', picto='montagne', couleur='#4A8A6A', joueurs=[2, 4],
+     theme=th('#1E4438', '#F5C86A', 'almendra', 'montagnes', 'envol'),
+     lignes=[L('cartes', 'Cartes Aventurier'), L('artefacts', 'Artefacts'), case('avantposte', 'Avant-poste', 3)],
+     rappel=['Fin de la manche où un joueur possède dix cartes, ses trois de départ comprises.',
+             'On additionne les points imprimés sur ses cartes, puis ceux de ses artefacts. Les pièces ne comptent pas. Avec la variante de l’Avant-poste, 3 points à qui l’a pris.',
+             'Égalité : le plus de pièces, sinon victoire partagée.'],
+     source=RP + 'roam/rulebook',
+     scene='monts:#CFE8E0,#7AA898,#4A8A6A,blanc | sapin@9,56,0.9 | sapin@55,57,1.05 | parchemin:sable+,vif,bois@31,38,1.25 | boussole:ivoire,vif,marine@47,14,0.8'),
+
+dict(n=384, id='coffee-roaster', nom='Coffee Roaster', categorie='Initié', mode='fin', sens='haut', annee=2015,
+     decompte='Solo : torréfaction, arômes, régularité, défauts', picto='feuille', couleur='#6A3A20', joueurs=[1, 1],
+     theme=th('#33190E', '#F0B060', 'bricolage', 'branche', 'feuilles'),
+     lignes=[L('avant', 'Cafés déjà notés'), L('torrefaction', 'Torréfaction'), bar('aromes', 'Arômes trouvés', [0, 1, 3, 6, 10]),
+             bar('grains', 'Même niveau', [0, 0, 0, 1, 2, 3, 4, 5]), fois('brules', 'Durs, brûlés, fumée', 1, moins=True),
+             fois('defauts', 'Défectueux', 2, moins=True), case('sans', 'Aucun arôme', 3, moins=True), case('vide', 'Place vide', 5, moins=True)],
+     rappel=['Jeu en solitaire : trois cafés à torréfier, dont on additionne les notes. Pour le deuxième et le troisième, reporter le total des précédents sur la première ligne.',
+             'Torréfaction : la somme des niveaux des grains de la tasse, lue sur l’échelle de la carte Café ; hors de l’échelle, 0. Arômes de la carte retrouvés dans la tasse : 1, 3, 6 ou 10 points pour 1, 2, 3 ou 4.',
+             'Grains de même niveau : 1 point pour 3, 2 pour 4, jusqu’à 5 pour 7 et plus. En moins : 1 par grain dur, grain brûlé ou fumée, 2 par grain défectueux, 3 sans aucun arôme dans la tasse, 5 en tout s’il reste une place vide.',
+             'Sur trois cafés : 20 assistant, 28 compagnon, 35 confirmé, 40 chef, 47 meilleur de la ville, 53 grand torréfacteur, 60 maître.'],
+     source=RP + 'coffee-roaster/rulebook',
+     scene='plat:#B8783A,#33190E | sac:#E9C98A,#6A3A20,bois@32,52,1.75 | haricot:#5A2A12,ivoire@11,19,0.8,-20 | haricot:#5A2A12,ivoire@54,17,0.8,25 | haricot:#5A2A12,ivoire@10,50,0.65,10 | haricot:#5A2A12,ivoire@55,49,0.65,-15'),
+
+dict(n=385, id='super-motherload', nom='Super Motherload', categorie='Initié', mode='fin', sens='haut', annee=2015, ecran='simple',
+     decompte='Pilotes, succès, artefacts', picto='fusee', couleur='#C4502A', joueurs=[2, 4],
+     theme=th('#4A1C14', '#5AD0E0', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[L('pilotes', 'Cartes Pilote'), L('succes', 'Succès'), L('artefacts', 'Artefacts')],
+     rappel=['La partie s’arrête aussitôt après le tour où le dernier artefact du plateau le plus profond est déterré.',
+             'On additionne les points imprimés sur les pilotes de son paquet, pioche et défausse réunies, ceux de ses cartes Succès, et ceux des artefacts qui en portent.',
+             'Pour les égalités, la règle ne propose qu’une plaisanterie : partager la victoire.'],
+     source=RP + 'super-motherload/rulebook',
+     scene='dunes:#3A1A2A,#C4502A,#7A2E1A | planete:#E8A05A,ivoire,#B8683A@15,13,0.75 | mine:#3A1A2A,bois,noir@15,57,1 | robot:gris,#3A1A2A,#5AD0E0@43,45,1.15 | gemme:#5AD0E0,#2A9AB0,ivoire@29,51,0.5'),
+
+dict(n=386, id='tammany-hall', nom='Tammany Hall', categorie='Expert', mode='cours+fin', sens='haut', annee=2007,
+     decompte='Piste ; faveurs des quatre communautés, calomnies', picto='immeuble', couleur='#2E5A3E', joueurs=[3, 5],
+     theme=th('#1C3428', '#E8C06A', 'alfa-slab', 'etoiles', 'confettis'),
+     lignes=[PISTE] + [maj(i, n, [2], egalite='plein') for i, n in (('irlandais', 'Irlandais'), ('anglais', 'Anglais'),
+             ('allemands', 'Allemands'), ('italiens', 'Italiens'))] + [fois('calomnies', 'Jetons Calomnie', 1)],
+     rappel=['Quatre mandats, chacun clos par une élection. La piste les porte toutes, la dernière comprise : 1 point par quartier gagné, 2 pour celui de Tammany Hall, 3 au maire.',
+             'Après la dernière élection : pour chaque communauté, 2 points à qui garde le plus de faveurs politiques non dépensées, et 2 à chacun en cas d’égalité. Saisir les faveurs qui restent.',
+             '1 point par jeton Calomnie inutilisé.',
+             'Égalité : le plus de faveurs restantes en tout, puis d’irlandaises, d’anglaises, d’allemandes et d’italiennes, puis le dernier maire élu.'],
+     source=RP + 'tammany-hall/rulebook',
+     scene='uni:#D8CBA8 | ville:#2E5A3E,#5A8A6A,jaune@32,57,1.15 | hautdeforme:#1E2A44,#E8C06A@19,20,1.15 | billet:#5C9C48,ivoire@46,17,1,-14'),
+
+dict(n=388, id='caylus-1303', nom='Caylus 1303', categorie='Expert', mode='cours+fin', sens='haut', annee=2019,
+     decompte='Points de prestige, or', picto='tour', couleur='#3A5A8A', joueurs=[2, 5],
+     theme=th('#1E3050', '#F0C45A', 'almendra', 'tours', 'liesse'),
+     lignes=[fois('prestige', 'Points de prestige', 1), fois('or', 'Or restant', 2)],
+     rappel=['Neuf manches. On révèle alors ses jetons de prestige, gagnés sur le chantier du château, avec ses bâtiments et ses monuments, et chaque fois qu’un autre joueur se place chez soi.',
+             '2 points par or restant. Les autres ressources, les ouvriers et les personnages ne rapportent rien à la fin.',
+             'À égalité, victoire partagée.'],
+     source=RP + 'caylus-1303/rulebook',
+     scene='collines:#CFE0F0,#8AB06A,#5A8A4A | chateau:creme,#3A5A8A,brun@32,53,0.95 | lingot:or,or-@11,54,0.75 | lingot:or,or-@53,54,0.75 | soleil:jaune@10,11,0.5'),
+
+dict(n=390, id='luxor', nom='Luxor', categorie='Familial', mode='cours+fin', sens='haut', annee=2018,
+     decompte='Piste ; aventuriers, sarcophages, clés, collections, scarabées', picto='pyramide', couleur='#D89A2E', joueurs=[2, 4],
+     theme=th('#5A3A10', '#FFD66A', 'grandstander', 'pyramides', 'soleil'),
+     lignes=[PISTE, L('aventuriers', 'Aventuriers'), case('sarco5', 'Sarcophage à 5', 5), case('sarco3', 'Sarcophage à 3', 3), fois('cles', 'Clés', 1),
+             bar('collections', 'Collections', [0, 3, 7, 12, 18, 25, 33, 42, 52]), L('scarabees', 'Scarabées')],
+     rappel=['Fin de la manche où un deuxième aventurier entre dans la chambre funéraire. La piste porte la valeur des trésors ramassés.',
+             'Chaque aventurier marque la valeur du scarabée peint au mur là où il se trouve ; rien au départ ni sur une statue d’Anubis. Sarcophages : 5 points au premier entré, 3 au deuxième. 1 point par clé restante.',
+             'Une collection réunit un vase, un bijou et une statue, avec deux jokers au plus : 3, 7, 12, 18, 25, 33, 42 ou 52 points pour 1 à 8 collections et plus. Puis la valeur de chaque scarabée.',
+             'Égalité : le sarcophage le plus précieux, sinon victoire partagée.'],
+     source=RP + 'luxor/rulebook',
+     scene='dunes:#F8DCA0,#E8B04A,#B87A2A | pyramide:#F0C060,#C08A3A@25,46,1.05 | amphore:terre,marine@52,56,0.95 | cle:or@14,54,0.75 | soleil:jaune@52,13,0.55'),
+
+dict(n=391, id='cerebria', nom='Cerebria : Le Monde Intérieur', en='Cerebria: The Inside World', categorie='Expert', mode='cours+fin', sens='haut',
+     annee=2018, decompte='Roue des intentions ; fragments de l’identité', picto='nuage', couleur='#5A3A9A', joueurs=[1, 4], equipes=True,
+     theme=th('#2A1A54', '#F5B8E0', 'orbitron', 'hexagones', 'envol'),
+     lignes=[L('roue', 'Roue des intentions'), fois('mineurs', 'Fragments mineurs', 3), fois('majeurs', 'Fragments majeurs', 5), case('faite', 'Fragment de faîte', 4)],
+     rappel=['Deux camps, Bliss et Gloom, un seul score par camp. Fin quand la dernière aspiration commune est comptée, quand un camp n’a plus le fragment à poser, ou quand un camp atteint 20 points sur la roue (partie complète).',
+             'La roue porte les intentions accomplies : 1 point pour la première d’un tour, 2 pour chacune des suivantes.',
+             'À la fin : 3 points par fragment mineur de sa couleur dans l’identité, 5 par fragment majeur, et 4 au camp du fragment de faîte.',
+             'Égalité : le camp du fragment de faîte, sinon partie nulle.'],
+     source=RP + 'cerebria-the-inside-world/rulebook',
+     scene='diag:#5A3A9A,#1E2A5A | hexa:#F5B8E0,11@20,30 | hexa:#3EC1D3,11@44,30 | oeil:ivoire,#5A3A9A,marine@32,30,1.05 | cristal:jaune,or@32,10,0.6 | cristal:#7445B0,prune@32,51,0.6'),
+
+dict(n=393, id='dinosaur-world', nom='Dinosaur World', categorie='Expert', mode='cours+fin', sens='haut', annee=2021,
+     decompte='Piste ; pièces, visiteurs dévorés', picto='feuille', couleur='#E0632A', joueurs=[2, 4],
+     theme=th('#0F4A52', '#FFB03A', 'bricolage', 'pattes', 'creature'),
+     lignes=[PISTE, par('pieces', 'Pièces', 5), L('morts', 'Visiteurs dévorés', 'ecart', moins=True, points=[0, 1, 1, 2, 3, 5, 7, 9, 11, 13, 15] + [15 + 3 * k for k in range(1, 31)])],
+     rappel=['Cinq manches. La piste porte les tuiles construites, les objectifs, les enclos visités et les bâtiments spéciaux.',
+             '1 point par 5 pièces restantes. L’ADN et les employés ne valent rien.',
+             'Visiteurs dévorés : saisir tout son compte, 0 compris. Le parc le plus sûr ne perd rien, et chacun retire ce même nombre du sien. Ce qui reste coûte 1, 1, 2, 3, 5, 7, 9, 11, 13 ou 15 points pour 1 à 10, puis 3 de plus par visiteur.',
+             'Égalité : le plus d’ADN, puis le dernier dans l’ordre du tour.'],
+     source=RP + 'dinosaur-world/rulebook',
+     scene='sol:#FFD8A0,#5AA86A,#2E7A4A | volcan@53,46,0.6 | palmier:#2F8A4A,bois@8,56,0.9 | dino:#E0632A,jaune,marine@30,43,1.05 | voiture:vif,marine,#FFD8A0@50,58,0.65'),
 ]
 
-ECARTS = {}
+ECARTS = {
+    392: ('Tout se marque sur la piste, dernier décompte compris (batailles, régions, cristaux, prisonniers) ; rien à ajouter à la fin.', RP + 'cry-havoc/rulebook'),
+}
 FUSIONS = {}
 ALIAS = {}
 RETOUCHES = {}

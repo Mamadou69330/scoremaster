@@ -641,3 +641,69 @@ test('Caverna : Caverne contre Caverne et Challengers! s’additionnent', () => 
   assert.equal(somme('caverna-caverne-contre-caverne', { tuiles: { a: 38 }, or: { a: 9 } }, 'a'), 47);
   assert.equal(somme('challengers', { trophees: { a: 21 }, cartes: { a: 12 }, finale: { a: 4 } }, 'a'), 37);
 });
+
+// Séance 40 : lot 5, lignes 374 à 393.
+test('Merchants Cove : icônes de faction × aventuriers de la halle, corruption × repaire en moins', () => {
+  assert.equal(somme('merchants-cove', { piste: { a: 64 }, h1: { a: 5 }, i1: { a: 2 }, h2: { a: 3 }, i2: { a: 1 }, repaire: { a: 4 }, corruption: { a: 3 } }, 'a'), 64 + 10 + 3 - 12);
+});
+
+test('Wallenstein : majorités à 3, 2 et 1, un point de moins à égalité', () => {
+  assert.equal(somme('wallenstein', { an1: { a: 14 }, comtes: { a: 9 }, batiments: { a: 7 }, p1: { a: 2 }, p2: { a: 1 }, e1: { a: 1 }, e2: { a: 2 }, c1: { a: 1 } }, 'a'), 14 + 9 + 7 + 6 + 2 + 2 + 2 + 1);
+});
+
+test('Clinic : médecins à 5, 4, 3, 2, patients restants à -8, -6, -4, -2, 1 de moins par 3 temps', () => {
+  assert.equal(somme('clinic-deluxe-edition', { piste: { a: 80 }, rouges: { a: 1 }, oranges: { a: 2 }, jaunes: { a: 1 }, blancs: { a: 1 }, infirmieres: { a: 3 }, salles: { a: 20 }, batiments: { a: 2 } }, 'a'), 80 + 5 + 8 + 3 + 2 + 3 + 20 + 16);
+  assert.equal(somme('clinic-deluxe-edition', { prouges: { a: 1 }, poranges: { a: 1 }, pjaunes: { a: 1 }, pblancs: { a: 1 }, temps: { a: 11 } }, 'a'), -23);
+});
+
+test('Unfair : barème des attractions de 1 à 25 icônes, pièces par 2, plans ratés à -10', () => {
+  assert.deepEqual([0, 1, 5, 6, 10, 15, 25, 30].map((n) => pts('unfair', 'a1', { a: n })), [0, 5, 20, 25, 55, 115, 310, 310]);
+  assert.equal(pts('unfair', 'rates', { a: 2 }), -20);
+  assert.equal(pts('unfair', 'pieces', { a: 7 }), 3);
+});
+
+test('Parade : le plus bas gagne, la majorité compte ses cartes, deux d’avance à deux joueurs', () => {
+  assert.equal(fiche('parade').sens, 'bas');
+  const v = { v1: { a: 21, b: 12 }, n1: { a: 4, b: 2 }, v2: { a: 9, b: 5 }, n2: { a: 2, b: 1 } };
+  assert.deepEqual(['a', 'b'].map((q) => somme('parade', v, q)), [4 + 9, 12 + 5]);
+});
+
+test('Un monde sans fin et Gentes : ressources, or, cubes et sabliers', () => {
+  assert.equal(somme('un-monde-sans-fin', { piste: { a: 41 }, materiaux: { a: 3 }, or: { a: 5 } }, 'a'), 46.5);
+  assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => pts('gentes', 'sabliers', { a: n })), [0, -2, -4, -8, -16, -16]);
+  assert.equal(somme('gentes', { piste: { a: 70 }, main: { a: 4 }, injouables: { a: 3 }, pieces: { a: 28 }, cubes: { a: 5 } }, 'a'), 70 + 4 - 3 + 2 + 2);
+});
+
+test('Panamax : actions au cours du marché, 15 dollars par renflouement', () => {
+  assert.equal(somme('panamax', { argent: { a: 60 }, conseillers: { a: 20 }, k1: { a: 9 }, x1: { a: 3 }, k2: { a: 6 }, x2: { a: 1 }, renflouements: { a: 2 } }, 'a'), 60 + 20 + 27 + 6 - 30);
+});
+
+test('Coffee Roaster : arômes 1, 3, 6, 10, grains identiques, défauts, tasse incomplète', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => pts('coffee-roaster', 'aromes', { a: n })), [0, 1, 3, 6, 10]);
+  assert.deepEqual([2, 3, 4, 5, 6, 7, 9].map((n) => pts('coffee-roaster', 'grains', { a: n })), [0, 1, 2, 3, 4, 5, 5]);
+  assert.equal(somme('coffee-roaster', { avant: { a: 31 }, torrefaction: { a: 10 }, aromes: { a: 3 }, grains: { a: 5 }, brules: { a: 2 }, defauts: { a: 1 }, sans: { a: 0 }, vide: { a: 1 } }, 'a'), 31 + 10 + 6 + 3 - 2 - 2 - 5);
+});
+
+test('Tammany Hall : 2 points à chaque premier ex æquo d’une communauté, calomnies à 1', () => {
+  assert.deepEqual(tablee('tammany-hall', 'irlandais', { a: 4, b: 4, c: 1 }), [2, 2, 0]);
+  assert.deepEqual(tablee('tammany-hall', 'italiens', { a: 0, b: 0, c: 0 }), [0, 0, 0]);
+  assert.equal(pts('tammany-hall', 'calomnies', { a: 2 }), 2);
+});
+
+test('Caylus 1303, Luxor et Cerebria : or, collections, fragments', () => {
+  assert.equal(somme('caylus-1303', { prestige: { a: 52 }, or: { a: 3 } }, 'a'), 58);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => pts('luxor', 'collections', { a: n })), [0, 3, 7, 12, 18, 25, 33, 42, 52, 52]);
+  assert.equal(somme('luxor', { sarco5: { a: 1 }, sarco3: { a: 1 }, cles: { a: 2 } }, 'a'), 10);
+  assert.equal(somme('cerebria', { roue: { a: 17 }, mineurs: { a: 2 }, majeurs: { a: 1 }, faite: { a: 1 } }, 'a'), 17 + 6 + 5 + 4);
+});
+
+test('Dinosaur World : morts en trop sur le parc le plus sûr, 3 de plus au-delà de 10', () => {
+  assert.deepEqual([2, 3, 4, 5, 6, 7, 12, 13, 14].map((n) => pts('dinosaur-world', 'morts', { a: n, b: 2 })), [0, -1, -1, -2, -3, -5, -15, -18, -21]);
+  assert.equal(pts('dinosaur-world', 'pieces', { a: 14 }), 2);
+});
+
+test('Shipyard, Roam et Super Motherload s’additionnent', () => {
+  assert.equal(somme('shipyard', { piste: { a: 48 }, vert: { a: 14 }, bleu: { a: 16 }, employes: { a: 3 } }, 'a'), 81);
+  assert.equal(somme('roam', { cartes: { a: 27 }, artefacts: { a: 3 }, avantposte: { a: 1 } }, 'a'), 33);
+  assert.equal(somme('super-motherload', { pilotes: { a: 30 }, succes: { a: 9 }, artefacts: { a: 3 } }, 'a'), 42);
+});

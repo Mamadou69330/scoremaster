@@ -279,3 +279,26 @@ test('retenue : chaque unité ôte une part du total des lignes qui précèdent 
   assert.deepEqual(controleCalcul({ type: 'retenue', parts: 10 }), []);
   assert.deepEqual(controleCalcul({ type: 'retenue' }), ['recette « retenue » sans parts']);
 });
+
+test('majoritaire : qui a le plus de cartes d’une couleur les compte 1 point chacune, les autres leur valeur (Parade)', () => {
+  const lignes = [
+    { id: 'v', nom: 'Couleur 1 : valeurs', calcul: { type: 'facteur', indice: 'total' } },
+    { id: 'n', nom: 'Couleur 1 : cartes', calcul: { type: 'majoritaire', par: 'v', avance: { 2: 2 } } },
+  ];
+  const lire = (n, v, qui, ids) => pointsLigne(lignes[1], { n, v }, qui, ids, lignes);
+  const trois = ['a', 'b', 'c'];
+  // À trois : le plus grand nombre l'emporte, une égalité en tête sert à tous les ex æquo.
+  assert.deepEqual(trois.map((q) => lire({ a: 4, b: 3, c: 1 }, { a: 22, b: 15, c: 9 }, q, trois)), [4, 15, 9]);
+  assert.deepEqual(trois.map((q) => lire({ a: 3, b: 3, c: 1 }, { a: 22, b: 15, c: 9 }, q, trois)), [3, 3, 9]);
+  // À deux : il faut au moins deux cartes de plus que l'autre.
+  assert.deepEqual(['a', 'b'].map((q) => lire({ a: 4, b: 3 }, { a: 22, b: 15 }, q, ['a', 'b'])), [22, 15]);
+  assert.deepEqual(['a', 'b'].map((q) => lire({ a: 5, b: 3 }, { a: 22, b: 15 }, q, ['a', 'b'])), [5, 15]);
+  // Le majoritaire n'a pas à additionner ses valeurs ; aux autres, le total manque tant qu'il n'est pas saisi.
+  assert.equal(lire({ a: 4, b: 3, c: 0 }, { b: 15 }, 'a', trois), 4);
+  assert.equal(lire({ a: 4, b: 3, c: 0 }, {}, 'b', trois), undefined);
+  assert.equal(lire({ a: 4, b: 3, c: 0 }, { b: 15 }, 'c', trois), 0);
+  assert.equal(lire({ a: 0, b: 0, c: 0 }, {}, 'a', trois), 0);
+  assert.equal(indiceCalcul(lignes[1].calcul), 'majorité');
+  assert.deepEqual(controleCalcul(lignes[1].calcul), []);
+  assert.deepEqual(controleCalcul({ type: 'majoritaire' }), ['recette « majoritaire » sans ligne facteur']);
+});

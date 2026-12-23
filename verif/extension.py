@@ -4,6 +4,7 @@
 # Séance 34 : joker réparti sur la couleur la plus faible (Yellow & Yangtze), prime des ex æquo (Thebes à trois).
 # Séance 37 : égalité au rang au-dessous (Belfort à trois), facteur négatif (Dogs of War).
 # Séance 39 : part du total retenue (Imperial Steam), points de fin jokers (Crown of Emara).
+# Séance 40 : majorité qui change le décompte et plus bas score gagnant (Parade), écart au barème (Dinosaur World), jeu solo (Coffee Roaster).
 # Séance 38 : partage au plancher (Vegas Showdown), barème par réseau et alias (Railroad Ink Challenge), barème négatif à 0 (SpaceCorp).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
@@ -163,6 +164,33 @@ with sync_playwright() as p:
     saisir(page, [66, 69, 68, 60, 6, 7])
     if totaux(page) != [70, 67]: erreurs.append(f'Crown of Emara : totaux {totaux(page)} au lieu de [70, 67]')
     controle(page, 'ext-crown-of-emara'); cap(page, 'ext-crown-of-emara')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Parade, à deux : deux cartes d'avance pour la majorité, le plus petit score gagne, total des valeurs laissé à zéro.
+    partie(page, 'parade', ['Ana', 'Bilal'])
+    saisir(page, [21, 12, 4, 2, 9, 5, 2, 1] + [0] * 16)
+    if points_sous(page, 1) != ['4 pts', '12 pts']: erreurs.append(f'Parade : majorité à deux {points_sous(page, 1)}')
+    if totaux(page) != [13, 17]: erreurs.append(f'Parade : totaux {totaux(page)} au lieu de [13, 17]')
+    controle(page, 'ext-parade'); cap(page, 'ext-parade')
+    terminer(page, 'Ana gagne'); cap(page, 'ext-parade-fin')
+    fermer(page)
+
+    # Dinosaur World, à trois : seuls comptent les visiteurs dévorés en trop sur le parc le plus sûr.
+    partie(page, 'dinosaur world', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [90, 95, 80, 12, 4, 25, 7, 14, 2])
+    if points_sous(page, 2) != ['−5 pts', '−21 pts', '0 pt']: erreurs.append(f'Dinosaur World : dévorés {points_sous(page, 2)}')
+    if totaux(page) != [87, 74, 85]: erreurs.append(f'Dinosaur World : totaux {totaux(page)} au lieu de [87, 74, 85]')
+    controle(page, 'ext-dinosaur-world'); cap(page, 'ext-dinosaur-world')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Coffee Roaster : première fiche pour un joueur seul.
+    partie(page, 'coffee', ['Ana'])
+    saisir(page, [31, 10, 3, 5, 2, 1, 0, 1])
+    if totaux(page) != [41]: erreurs.append(f'Coffee Roaster : total {totaux(page)} au lieu de [41]')
+    controle(page, 'ext-coffee-roaster'); cap(page, 'ext-coffee-roaster')
+    terminer(page, 'Ana'); cap(page, 'ext-coffee-roaster-fin')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

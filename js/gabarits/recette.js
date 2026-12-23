@@ -27,11 +27,14 @@
 //   le plus faible des lignes `avec` ; le score est le plus petit total ainsi relevé (Yellow & Yangtze : le jaune).
 // - `retenue` : chaque unité saisie ôte 1/`parts` du total des lignes qui la précèdent (Imperial Steam : 10 % de
 //   l'argent par investisseur, `parts: 10`) ; rien à retenir sur un total nul ou négatif, et jamais plus que ce total.
+// - `majoritaire` : un nombre de cartes ; qui en a le plus (tous les ex æquo) marque 1 point par carte, les autres le
+//   total de leurs valeurs, saisi à la ligne facteur `par`, qui la précède ; `avance` : écart exigé sur tous les autres
+//   à un nombre de joueurs donné, { 2: 2 } (Parade : à deux, deux cartes de plus que l'adversaire).
 // Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 
-export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas', 'retenue'];
+export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas', 'retenue', 'majoritaire'];
 const EGALITES = ['partage', 'plein', 'serre', 'dessous', 'aucun'];
 
 const borner = (pts, c) => {
@@ -89,6 +92,15 @@ function retenue(c, n, ligne, valeurs, id, ids, lignes) {
   return ote ? -ote : 0;
 }
 
+// Une majorité en nombre remplace la somme des valeurs par le nombre de cartes ; sans carte, rien à compter.
+function majoritaire(c, nombres, n, id, ids, valeur) {
+  if (n <= 0) return 0;
+  const avance = c.avance?.[ids.length] ?? 0;
+  const autres = ids.filter((i) => i !== id).map((i) => nombres?.[i]).filter(saisi);
+  if (autres.every((x) => n >= x + avance)) return n;
+  return saisi(valeur) ? valeur : undefined;
+}
+
 // Valeur d'une ligne facteur pour un participant (undefined si rien n'est saisi).
 function facteur(c, v) {
   if (!saisi(v)) return undefined;
@@ -128,6 +140,11 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
       pts = c.joker ? releve(autres, v) : Math.min(v, ...autres);
       break;
     }
+    case 'majoritaire': {
+      pts = majoritaire(c, valeurs[ligne.id], v, id, ids, valeurs?.[c.par]?.[id]);
+      if (pts === undefined) return undefined;
+      break;
+    }
     case 'retenue': return retenue(c, v, ligne, valeurs, id, ids, lignes);
     default: pts = v;
   }
@@ -150,6 +167,7 @@ export function controleCalcul(c) {
   if (c.type === 'majorite' && c.egalite !== undefined && !EGALITES.includes(c.egalite)) soucis.push(`égalité inconnue : ${c.egalite}`);
   if (c.type === 'ecart' && !(Array.isArray(c.points) ? c.points.length && c.points.every(saisi) : saisi(c.valeur))) soucis.push('recette « ecart » sans points ni valeur');
   if (c.type === 'produit' && !c.par) soucis.push('recette « produit » sans ligne facteur');
+  if (c.type === 'majoritaire' && !c.par) soucis.push('recette « majoritaire » sans ligne facteur');
   if (c.type === 'bas' && !(Array.isArray(c.avec) && c.avec.length)) soucis.push('recette « bas » sans lignes à comparer');
   if (c.type === 'retenue' && !(saisi(c.parts) && c.parts > 0)) soucis.push('recette « retenue » sans parts');
   for (const [n, primes] of Object.entries(c.selon ?? {})) {
@@ -172,6 +190,7 @@ export function indiceCalcul(c) {
     case 'par': { const v = c.valeur ?? 1; return `${virgule(v)} pt${v > 1 ? 's' : ''} par ${c.taille}`; }
     case 'bareme': return 'barème';
     case 'case': return '1 = oui';
+    case 'majoritaire': return 'majorité';
     case 'majorite': return c.ordre === 'bas' ? 'minorité' : 'majorité';
     case 'ecart': return 'écart';
     case 'facteur': return c.indice ?? 'facteur';
