@@ -282,6 +282,42 @@ with sync_playwright() as p:
     if totaux(page) != [59, 57]: erreurs.append(f'Santa Monica : totaux {totaux(page)} au lieu de [59, 57]')
     controle(page, 'ext-santa-monica'); cap(page, 'ext-santa-monica')
     terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Riverboat, à trois : le port entier en tête, la moitié arrondie au-dessus pour les autres, les agents par rang.
+    partie(page, 'riverboat', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [70, 64, 58, 3, 0, 1, 2, 1, 0, 1, 0, 2, 19, 0, 0, 0, 19, 7, 2, 3, 1])
+    if points_sous(page, 5) != ['0 pt', '10 pts', '4 pts']: erreurs.append(f'Riverboat : port {points_sous(page, 5)}')
+    if totaux(page) != [118, 101, 72]: erreurs.append(f'Riverboat : totaux {totaux(page)} au lieu de [118, 101, 72]')
+    controle(page, 'ext-riverboat'); cap(page, 'ext-riverboat')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Cat Lady, à deux : treize lignes, herbe à chat multipliée par les chats nourris.
+    partie(page, 'cat lady', ['Ana', 'Bilal'])
+    saisir(page, [21, 15, 1, 0, 2, 4, 5, 4, 0, 0, 0, 0, 1, 0, 1, 2, 1, 0, 2, 2, 0, 0, 1, 0, 1, 3])
+    if points_sous(page, 3) != ['5 pts', '8 pts']: erreurs.append(f'Cat Lady : herbe {points_sous(page, 3)}')
+    if totaux(page) != [38, 30]: erreurs.append(f'Cat Lady : totaux {totaux(page)} au lieu de [38, 30]')
+    controle(page, 'ext-cat-lady'); cap(page, 'ext-cat-lady')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Comic Hunters, à trois : trois pistes à places, égalité partagée.
+    partie(page, 'comic hunters', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [18, 14, 20, 6, 3, 6, 6, 4, 4, 3, 5, 1, 2, 1, 4, 5, 6, 7])
+    if points_sous(page, 2) != ['15 pts', '7 pts', '7 pts']: erreurs.append(f'Comic Hunters : piste {points_sous(page, 2)}')
+    if totaux(page) != [68, 48, 58]: erreurs.append(f'Comic Hunters : totaux {totaux(page)} au lieu de [68, 48, 58]')
+    controle(page, 'ext-comic-hunters'); cap(page, 'ext-comic-hunters')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Tiny Epic Quest, à deux : barèmes négatifs, 0 compris.
+    partie(page, 'tiny epic quest', ['Ana', 'Bilal'])
+    saisir(page, [0, 6, 1, 5, 4, 0, 1, 0])
+    if points_sous(page, 0) != ['−4 pts', '6 pts']: erreurs.append(f'Tiny Epic Quest : sorts {points_sous(page, 0)}')
+    if totaux(page) != [7, 12]: erreurs.append(f'Tiny Epic Quest : totaux {totaux(page)} au lieu de [7, 12]')
+    controle(page, 'ext-tiny-epic-quest'); cap(page, 'ext-tiny-epic-quest')
+    terminer(page, 'Bilal gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

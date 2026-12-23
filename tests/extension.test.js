@@ -944,3 +944,101 @@ test('Yspahan et Coffee Traders acceptent deux joueurs, comme le fichier de Yani
   assert.deepEqual(fiche('yspahan').joueurs, [2, 4]);
   assert.deepEqual(fiche('coffee-traders').joueurs, [2, 5]);
 });
+
+// Séance 44 : lot 6, ligne 450, puis 452 à 475 (sauf 458 et 464).
+test('Orchard : dés à 1, 3, 6 et 10, fruits pourris à -3, en solitaire', () => {
+  assert.equal(somme('orchard', { d1: { a: 3 }, d3: { a: 4 }, d6: { a: 3 }, d10: { a: 1 }, pourris: { a: 2 } }, 'a'), 3 + 12 + 18 + 10 - 6);
+  assert.deepEqual(fiche('orchard').joueurs, [1, 1]);
+});
+
+test('Comic Hunters : pistes à 15, 12, 8, 3, égalités partagées à l’arrondi inférieur', () => {
+  assert.deepEqual(tablee('comic-hunters', 'h1', { a: 6, b: 4, c: 3, d: 1 }), [15, 12, 8, 3]);
+  assert.deepEqual(tablee('comic-hunters', 'h2', { a: 6, b: 4, c: 4 }), [15, 7, 7]); // exemple de la règle : (12 + 3) / 2 = 7
+  assert.deepEqual(tablee('comic-hunters', 'h3', { a: 2, b: 5 }), [8, 15]);
+});
+
+test('Botswana et Linko : manche par manche, nombre de manches libre', () => {
+  for (const id of ['botswana', 'linko']) assert.deepEqual([fiche(id).gabarit, fiche(id).nbManches, fiche(id).joueurs], ['manches', undefined, [2, 5]]);
+});
+
+test('Habitats et Signorie : de simples sommes', () => {
+  assert.equal(somme('habitats', { piste: { a: 5 }, but3: { a: 6 }, animaux: { a: 20 }, fleurs: { a: 4 }, tours: { a: 6 }, touristes: { a: 5 }, routes: { a: 3 } }, 'a'), 49);
+  // exemple de la règle : rangées à 9 et 9, puis 4, 4 et 6 pour les pions restés sur les pistes
+  assert.equal(somme('signorie', { piste: { a: 60 }, politique: { a: 9 }, clerge: { a: 9 }, militaire: { a: 0 }, mariages: { a: 0 }, carrieres: { a: 14 } }, 'a'), 92);
+});
+
+test('Les Aventuriers du Rail : Londres, quartiers en plus et billets ratés en moins', () => {
+  assert.equal(somme('les-aventuriers-du-rail-londres', { piste: { a: 28 }, reussis: { a: 13 }, rates: { a: 4 }, quartiers: { a: 6 } }, 'a'), 43);
+});
+
+test('Thunder Alley : une ligne par voiture, six au plus', () => {
+  assert.equal(somme('thunder-alley', { v1: { a: 30 }, v2: { a: 22 }, v3: { a: 9 }, meneur: { a: 4 } }, 'a'), 65);
+  assert.equal(fiche('thunder-alley').lignes.filter((l) => /^v\d$/.test(l.id)).length, 6);
+  assert.deepEqual(fiche('thunder-alley').joueurs, [2, 7]);
+});
+
+test('Les Châteaux de Bourgogne : Le Jeu de Cartes, trios et séries d’animaux', () => {
+  // exemple de la règle : 3 moutons, 2 vaches, 1 poule, soit une série de trois et une de deux
+  assert.equal(somme('les-chateaux-de-bourgogne-le-jeu-de-cartes', { a3: { a: 1 }, a2: { a: 1 } }, 'a'), 3);
+  assert.equal(somme('les-chateaux-de-bourgogne-le-jeu-de-cartes', { batiments: { a: 2 }, paturages: { a: 1 }, cloitres: { a: 1 }, trios: { a: 9 }, a4: { a: 1 }, premier: { a: 1 } }, 'a'), 6 + 4 + 6 + 9 + 4 + 1);
+});
+
+test('Manila : parts à leur cours, 15 de moins par part gagée', () => {
+  assert.equal(somme('manila', { argent: { a: 40 }, p10: { a: 1 }, p20: { a: 1 }, gages: { a: 1 } }, 'a'), 55);
+  assert.equal(somme('manila', { argent: { a: 12 }, p5: { a: 2 }, p30: { a: 3 } }, 'a'), 112);
+});
+
+test('Tiny Epic Quest : barèmes de la carte Manche, négatifs en bas', () => {
+  const tous = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  assert.deepEqual(tous.map((n) => pts('tiny-epic-quest', 'sorts', { a: n })), [-4, -2, -1, 1, 2, 4, 6, 8, 10, 13, 16]);
+  assert.deepEqual(tous.map((n) => pts('tiny-epic-quest', 'quetes', { a: n })), [-3, -1, 1, 3, 6, 8, 12, 16, 20, 25, 30]);
+  assert.deepEqual(tous.map((n) => pts('tiny-epic-quest', 'gobelins', { a: n })), [-2, 1, 3, 6, 8, 12, 16, 20, 25, 30, 35]);
+  assert.equal(pts('tiny-epic-quest', 'legendaires', { a: 2 }), 8);
+});
+
+test('Gold West : groupe à 2 par bâtiment, camps recherchés à -1 ou -1 par 2', () => {
+  assert.equal(somme('gold-west', { piste: { a: 50 }, groupe: { a: 6 }, terrains: { a: 17 }, boomtown: { a: 9 }, tete: { a: 4 } }, 'a'), 84);
+  assert.equal(pts('gold-west', 'second', { a: 3 }), -1);
+});
+
+test('Little Town : 1 point par 3 pièces, le château et la tour à la fin', () => {
+  assert.equal(somme('little-town', { piste: { a: 31 }, retenus: { a: 5 }, pieces: { a: 8 } }, 'a'), 38);
+});
+
+test('Louis XIV : missions à 5, blasons à 1, une prime par symbole à chaque ex æquo', () => {
+  assert.deepEqual(tablee('louis-xiv', 's1', { a: 3, b: 3, c: 1 }), [1, 1, 0]);
+  assert.deepEqual(tablee('louis-xiv', 's6', { a: 0, b: 0 }), [0, 0]);
+  assert.equal(somme('louis-xiv', { missions: { a: 6 }, blasons: { a: 11 }, s1: { a: 3 }, s2: { a: 2 } }, 'a'), 43);
+});
+
+test('Calimala : cinq cartes de décompte à 5, 3 et 1', () => {
+  assert.deepEqual(tablee('calimala', 'c1', { a: 4, b: 2, c: 1, d: 0 }), [5, 3, 1, 0]);
+  assert.deepEqual(tablee('calimala', 'c5', { a: 2, b: 2, c: 1 }), [4, 4, 1]);
+  assert.deepEqual(fiche('calimala').joueurs, [3, 5]);
+});
+
+test('Homesteaders : 2 points par or, bétail ou cuivre, dettes à -1, -2, -3...', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('homesteaders', 'dettes', { a: n })), [0, -1, -3, -6, -10, -15]); // exemple de la règle : cinq dettes, -15
+  assert.equal(somme('homesteaders', { jetons: { a: 18 }, batiments: { a: 22 }, primes: { a: 6 }, biens: { a: 4 }, dettes: { a: 2 } }, 'a'), 51);
+});
+
+test('Riverboat : port entier en tête, moitié arrondie au-dessus sinon, agents à 20, 10, 5', () => {
+  assert.equal(pts('riverboat', 'tete', { a: 19 }), 19); // exemple de la règle : Annabelle, 19 ou 10
+  assert.equal(pts('riverboat', 'port', { a: 19 }), 10);
+  assert.deepEqual(tablee('riverboat', 'agents', { a: 5, b: 3, c: 1, d: 0 }), [20, 10, 5, 0]);
+  assert.equal(somme('riverboat', { piste: { a: 70 }, pieces: { a: 3 }, couleurs: { a: 2 }, domaine: { a: 1 }, port: { a: 7 }, agents: { a: 2 } }, 'a'), 70 + 3 + 14 + 2 + 4 + 20);
+});
+
+test('Cat Lady : jouets, herbe à chat selon les chats nourris, costumes partagés', () => {
+  assert.equal(somme('cat-lady', { j3: { a: 1 }, j2: { a: 1 }, j1: { a: 1 } }, 'a'), 9); // exemple de la règle : Kat, 5 + 3 + 1
+  const herbe = (n, chats) => sommeLignes(fiche('cat-lady').lignes, { herbe: { a: n }, nourris: { a: chats } }, 'a', ['a']);
+  assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => herbe(n, 5)), [0, 0, 5, 5, 10, 10]);
+  assert.equal(pts('cat-lady', 'seule', { a: 1 }), -2);
+  assert.deepEqual(tablee('cat-lady', 'costumes', { a: 2, b: 2, c: 1 }), [3, 3, 0]);
+  assert.deepEqual(tablee('cat-lady', 'restes', { a: 4, b: 4, c: 1 }), [-2, -2, 0]);
+  assert.equal(somme('cat-lady', { chats: { a: 21 }, affames: { a: 2 }, sans: { a: 1 }, jetons: { a: 3 } }, 'a'), 21 - 4 - 2 + 6);
+});
+
+test('Maharaja et Wasteland Express ne sont pas au catalogue : pas de points à compter', () => {
+  assert.equal(catalogue.some((j) => /maharaja|wasteland/i.test(j.nom)), false);
+});

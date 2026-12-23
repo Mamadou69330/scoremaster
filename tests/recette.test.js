@@ -323,3 +323,9 @@ test('fois : un dixième par unité s’écrit sans poussière de calcul (Rollin
   const l = { id: 'r', nom: 'Ressources', calcul: { type: 'fois', valeur: 0.1 } };
   assert.deepEqual([1, 3, 6, 7].map((n) => pointsLigne(l, { r: { a: n } }, 'a', ['a'])), [0.1, 0.3, 0.6, 0.7]);
 });
+
+test('« par » arrondi au-dessus : la moitié d’un port, 19 donne 10 (Riverboat)', () => {
+  const l = { id: 'port', nom: 'Port', calcul: { type: 'par', taille: 2, arrondi: 'haut' } };
+  assert.deepEqual([0, 1, 18, 19].map((n) => pointsLigne(l, { port: { a: n } }, 'a', ['a'])), [0, 1, 9, 10]);
+  assert.deepEqual(controleCalcul(l.calcul), []);
+});

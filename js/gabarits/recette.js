@@ -6,7 +6,8 @@
 //
 // Recettes (`calcul.type`) :
 // - `fois` : nombre × `valeur` (5 points par sbire) ;
-// - `par` : `valeur` (1 par défaut) par paquet complet de `taille` (1 point par 3 pièces) ;
+// - `par` : `valeur` (1 par défaut) par paquet complet de `taille` (1 point par 3 pièces) ; un paquet entamé compte
+//   avec `arrondi: 'haut'` (Riverboat : la moitié d'un port, arrondie au-dessus) ;
 // - `bareme` : `points[n]` (série de n cartes), au-delà le dernier, ou + `audela` par unité en plus ;
 // - `case` : on saisit 1 (oui) ou 0 (non), 1 vaut `valeur` (prime de la plus longue route) ;
 // - `majorite` : primes `points` par rang entre les joueurs, au plus grand nombre (`ordre: 'bas'` : au plus petit) ;
@@ -128,7 +129,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
   let pts;
   switch (c.type) {
     case 'fois': pts = Math.round(v * c.valeur * 100) / 100; break; // au centième : pas de 0,30000000000000004
-    case 'par': pts = Math.floor(v / c.taille) * (c.valeur ?? 1); break;
+    case 'par': pts = (c.arrondi === 'haut' ? Math.ceil : Math.floor)(v / c.taille) * (c.valeur ?? 1); break;
     case 'bareme': {
       const der = c.points.length - 1;
       pts = c.points[Math.max(0, Math.min(v, der))] + (saisi(c.audela) && v > der ? (v - der) * c.audela : 0);
