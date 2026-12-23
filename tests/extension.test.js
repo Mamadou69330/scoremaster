@@ -497,3 +497,65 @@ test('Detective Club et Tumblin’ Dice se comptent manche par manche ; New Fron
   assert.equal(fiche('tumblin-dice').nbManches, 4);
   assert.equal(somme('new-frontiers', { jetons: { a: 18 }, developpements: { a: 14 }, colonies: { a: 9 }, bonus: { a: 8 } }, 'a'), 49);
 });
+
+// --- Lot 4, fin (séance 38) ---
+test('Railroad Ink Challenge : réseaux au barème (4 et 5 sorties : 28 points), erreurs en moins', () => {
+  assert.equal(somme('railroad-ink-challenge', { r1: { a: 4 }, r2: { a: 5 } }, 'a'), 28);
+  assert.deepEqual([0, 1, 2, 3, 6, 11, 12].map((n) => pts('railroad-ink-challenge', 'r1', { a: n })), [0, 0, 4, 8, 20, 40, 45]);
+  assert.equal(somme('railroad-ink-challenge', { r1: { a: 12 }, route: { a: 7 }, rail: { a: 5 }, centre: { a: 9 }, villages: { a: 6 }, objectifs: { a: 5 }, extension: { a: 15 }, erreurs: { a: 3 } }, 'a'), 89);
+  assert.match(fiche('railroad-ink-challenge').alias, /Shining Yellow/);
+});
+
+test('A War of Whispers : villes × loyauté (4, 3, 2, 0, -1)', () => {
+  assert.equal(somme('a-war-of-whispers', { devoue: { a: 5 }, fidele: { a: 3 }, affilie: { a: 4 }, oppose: { a: 6 } }, 'a'), 20 + 9 + 8 - 6);
+});
+
+test('Circadians : First Light, exemple complet de la règle (80 points)', () => {
+  assert.equal(somme('circadians-first-light', { negociations: { a: 32 }, contrats: { a: 28 }, base: { a: 11 }, moissonneuse: { a: 6 }, gemmes: { a: 3 } }, 'a'), 80);
+});
+
+test('Blue Lagoon : 7 îles 10 points, 8 îles 20, chaîne × 5, ressources, série, statuettes, sur deux phases', () => {
+  assert.deepEqual([5, 6, 7, 8].map((n) => pts('blue-lagoon', 'iles1', { a: n })), [0, 0, 10, 20]);
+  assert.equal(somme('blue-lagoon', { iles1: { a: 7 }, chaine1: { a: 5 }, maj1: { a: 14 }, paires1: { a: 2 }, serie1: { a: 1 }, statuettes1: { a: 1 } }, 'a'), 10 + 25 + 14 + 10 + 10 + 4);
+  assert.equal(somme('blue-lagoon', { iles2: { a: 8 }, chaine2: { a: 6 }, maj2: { a: 16 }, trios2: { a: 1 }, quatre2: { a: 1 }, statuettes2: { a: 2 } }, 'a'), 20 + 30 + 16 + 10 + 20 + 8);
+});
+
+test('Las Vegas Royale : billets comptés par valeur, un jeton vaut 10 000 dollars', () => {
+  assert.equal(somme('las-vegas-royale', { b30: { a: 2 }, b50: { a: 1 }, b80: { a: 3 }, b100: { a: 1 }, jetons: { a: 2 } }, 'a'), 60 + 50 + 240 + 100 + 20);
+});
+
+test('Paris, La Cité de la Lumière : cases × lampadaires, plus grand groupe, cartes postales, 3 de moins par bâtiment gardé', () => {
+  assert.equal(somme('paris-la-cite-de-la-lumiere', { l1: { a: 7 }, l2: { a: 5 }, l3: { a: 4 }, groupe: { a: 11 }, gardes: { a: 2 } }, 'a'), 7 + 10 + 12 + 11 - 6);
+  assert.equal(somme('paris-la-cite-de-la-lumiere', { peintre: { a: 3 }, moulin: { a: 5 }, fontaine: { a: 2 }, penseur: { a: 4 } }, 'a'), 6 + 5 + 6 + 4);
+});
+
+test('Vegas Showdown : population et revenu à 5, 3, 1, égalités partagées au plancher (exemples de la règle), diamants', () => {
+  assert.deepEqual(tablee('vegas-showdown', 'population', { a: 9, b: 9, c: 5, d: 2 }), [4, 4, 1, 0]);
+  assert.deepEqual(tablee('vegas-showdown', 'population', { a: 9, b: 7, c: 7, d: 2 }), [5, 2, 2, 0]);
+  assert.deepEqual(tablee('vegas-showdown', 'revenu', { a: 9, b: 7, c: 5, d: 5 }), [5, 3, 0, 0]);
+  assert.deepEqual(tablee('vegas-showdown', 'revenu', { a: 9, b: 9, c: 9 }), [3, 3, 3]);
+  assert.equal(somme('vegas-showdown', { piste: { a: 30 }, casino: { a: 1 }, hotel: { a: 0 }, relies: { a: 1 }, argent: { a: 29 }, trois: { a: 2 }, diamants: { a: 3 } }, 'a'), 30 + 5 + 3 + 2 + 2 + 9);
+});
+
+test('SpaceCorp : colonies à -1, 1, 4, 8, 13', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => pts('spacecorp', 'colonies', { a: n })), [-1, 1, 4, 8, 13, 13]);
+});
+
+test('Yspahan : dernière semaine, bazar à 2 par souk, caravane = cubes × ligne la plus haute', () => {
+  assert.equal(somme('yspahan', { piste: { a: 60 }, souks: { a: 14 }, bazar: { a: 2 }, etage: { a: 3 }, cubes: { a: 4 } }, 'a'), 60 + 14 + 4 + 12);
+});
+
+test('The Networks, Century : Merveilles Orientales, Leaving Earth : valeurs de fin de partie', () => {
+  assert.equal(somme('the-networks', { piste: { a: 90 }, genres: { a: 15 }, rediffusions: { a: 12 }, cartes: { a: 6 }, argent: { a: 11 } }, 'a'), 126);
+  assert.equal(somme('century-merveilles-orientales', { ports: { a: 60 }, plateau: { a: 18 }, bonus: { a: 9 }, cubes: { a: 3 } }, 'a'), 90);
+  assert.equal(somme('leaving-earth', { missions: { a: 24 }, astronautes: { a: 2 } }, 'a'), 20);
+});
+
+test('Reef, Prêt-à-Porter, Rumble Nation, Compagnons et Eminent Domain s’additionnent ; Lovecraft Letter est écarté', () => {
+  assert.equal(somme('reef', { jetons: { a: 41 }, main: { a: 7 } }, 'a'), 48);
+  assert.equal(somme('pret-a-porter', { argent: { a: 130 }, pv: { a: 45 } }, 'a'), 175);
+  assert.equal(somme('rumble-nation', { grands: { a: 26 }, petits: { a: 9 } }, 'a'), 35);
+  assert.equal(somme('compagnons', { or: { a: 23 }, symboles: { a: 12 }, argent: { a: 8 }, pieces: { a: 2 } }, 'a'), 45);
+  assert.equal(somme('eminent-domain', { influence: { a: 9 }, planetes: { a: 12 }, technologies: { a: 5 } }, 'a'), 26);
+  assert.equal(catalogue.some((j) => /lovecraft letter/i.test(j.nom)), false);
+});

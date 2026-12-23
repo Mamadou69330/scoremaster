@@ -3,6 +3,7 @@
 # Séance 33 : le plus bas de deux totaux (Beer & Bread), primes selon le nombre de joueurs (Medici à trois).
 # Séance 34 : joker réparti sur la couleur la plus faible (Yellow & Yangtze), prime des ex æquo (Thebes à trois).
 # Séance 37 : égalité au rang au-dessous (Belfort à trois), facteur négatif (Dogs of War).
+# Séance 38 : partage au plancher (Vegas Showdown), barème par réseau et alias (Railroad Ink Challenge), barème négatif à 0 (SpaceCorp).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import sys
@@ -116,6 +117,34 @@ with sync_playwright() as p:
     if points_sous(page, 3): erreurs.append(f'Dogs of War : des points sous la valeur {points_sous(page, 3)}')
     if totaux(page) != [16, 9, 9]: erreurs.append(f'Dogs of War : totaux {totaux(page)} au lieu de [16, 9, 9] ; sous la maison {points_sous(page, 4)}')
     controle(page, 'ext-dogs-of-war'); cap(page, 'ext-dogs-of-war')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Vegas Showdown, à trois : piste, casino, hôtel, entrées, population (ex æquo en tête : 4 et 4), revenu, dollars, losanges.
+    partie(page, 'vegas showdown', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [30, 28, 25, 1, 0, 0, 0, 1, 0, 1, 0, 0, 9, 9, 5, 8, 6, 4, 29, 10, 9, 2, 0, 1, 3, 1, 0])
+    if points_sous(page, 4) != ['4 pts', '4 pts', '1 pt']: erreurs.append(f'Vegas Showdown : population {points_sous(page, 4)}')
+    if points_sous(page, 6) != ['2 pts', '1 pt', '0 pt']: erreurs.append(f'Vegas Showdown : dollars {points_sous(page, 6)}')
+    if totaux(page) != [60, 44, 28]: erreurs.append(f'Vegas Showdown : totaux {totaux(page)} au lieu de [60, 44, 28]')
+    controle(page, 'ext-vegas-showdown'); cap(page, 'ext-vegas-showdown')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Railroad Ink Challenge, trouvé par le titre de l'autre boîte : deux réseaux au barème, un réseau d'une seule sortie ne vaut rien.
+    partie(page, 'shining yellow', ['Ana', 'Bilal'])
+    saisir(page, [4, 12, 5, 1])
+    if points_sous(page, 0) != ['12 pts', '45 pts']: erreurs.append(f'Railroad Ink Challenge : réseau 1 {points_sous(page, 0)}')
+    if points_sous(page, 1) != ['16 pts', '0 pt']: erreurs.append(f'Railroad Ink Challenge : réseau 2 {points_sous(page, 1)}')
+    if totaux(page) != [28, 45]: erreurs.append(f'Railroad Ink Challenge : totaux {totaux(page)} au lieu de [28, 45]')
+    controle(page, 'ext-railroad-challenge'); cap(page, 'ext-railroad-challenge')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # SpaceCorp, à deux : aucune colonie (0 saisi) retire un point.
+    partie(page, 'spacecorp', ['Ana', 'Bilal'])
+    saisir(page, [50, 50, 0, 4])
+    if totaux(page) != [49, 63]: erreurs.append(f'SpaceCorp : totaux {totaux(page)} au lieu de [49, 63] ; {points_sous(page, 1)}')
+    controle(page, 'ext-spacecorp'); cap(page, 'ext-spacecorp')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

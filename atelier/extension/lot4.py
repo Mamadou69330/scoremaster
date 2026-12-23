@@ -1,7 +1,7 @@
 """Fiches du lot 4 de l'extension (lignes 275 à 352 du fichier de Yanis), à partir de la séance 35.
 
 Même écriture que lot2.py et lot3.py ; fiches.py importe ce module à sa fin.
-Lot en cours : registre.json dit quelles lignes restent (276 à 293 traitées en séance 35, 295 à 312 en séance 36, 313 à 334 en séance 37, 275 en attente d'une source).
+Lot achevé : 276 à 293 en séance 35, 295 à 312 en séance 36, 313 à 334 en séance 37, 275 et 335 à 352 en séance 38.
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
 from lot2 import bar, bas, fac, prod  # noqa: E402,F401
@@ -11,6 +11,14 @@ from lot3 import th  # noqa: E402
 def quartier(k): return maj(f'q{k}', f'Quartier {k}', [5, 3, 1], selon={'3': [5, 3]}, egalite='dessous')  # Belfort
 def ouvriers(id, nom): return maj(id, nom, [3, 1], egalite='dessous')  # Belfort
 def poste(id, nom, un, deux): return maj(id, nom, [un, deux], selon={'2': [un]}, egalite='plein')  # Coal Baron
+
+def reseau(k): return bar(f'r{k}', f'Réseau {k} : sorties', [0, 0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 45])  # Railroad Ink Challenge
+
+
+def phase(k):  # Blue Lagoon : le même décompte à la fin de chaque phase
+    return [bar(f'iles{k}', f'Phase {k} : îles', [0, 0, 0, 0, 0, 0, 0, 10, 20]), fois(f'chaine{k}', f'Phase {k} : chaîne', 5), L(f'maj{k}', f'Phase {k} : majorités'),
+            fois(f'paires{k}', f'Phase {k} : par deux', 5), fois(f'trios{k}', f'Phase {k} : par trois', 10), fois(f'quatre{k}', f'Phase {k} : 4 et plus', 20),
+            case(f'serie{k}', f'Phase {k} : les 4 types', 10), fois(f'statuettes{k}', f'Phase {k} : statuettes', 4)]
 
 
 FICHES = [
@@ -574,6 +582,187 @@ dict(n=334, id='santiago', nom='Santiago', categorie='Familial', mode='fin', sen
              'Variante du palmier : il ajoute un jeton à celui qui possède la tuile. La règle lue ne donne pas de départage.'],
      source=RP + 'santiago/rulebook',
      scene='collines:#CFEAF4,#8CC46A,#4A8A3A | palmier:#3E9A4A,bois@50,50,1.2 | epi:or,#B8862B@12,55,1 | epi:or,#B8862B@21,57,0.9 | carotte:orange,#5C9C48@33,49,0.85 | soleil:jaune@13,13,0.7'),
+# --- Séance 38 : la ligne 275, puis 335 à 352 ---
+dict(n=275, id='railroad-ink-challenge', nom='Railroad Ink Challenge', en='Railroad Ink Challenge: Lush Green Edition',
+     alias='Railroad Ink Challenge: Shining Yellow Edition', categorie='Familial', mode='fin', sens='haut', annee=2021,
+     decompte='Réseaux de sorties, plus longues voies, centre, villages, objectifs', picto='feuille', couleur='#3E8A3A', joueurs=[1, 4],
+     theme=th('#1E4A24', '#F2D04E', 'alfa-slab', 'rails', 'train'),
+     lignes=[reseau(k) for k in range(1, 7)]
+            + [fois('route', 'Plus longue route', 1), fois('rail', 'Plus long rail', 1), fois('centre', 'Cases centrales', 1),
+               L('villages', 'Meilleur village'), L('objectifs', 'Objectifs'), L('extension', 'Extension'), fois('erreurs', 'Erreurs', 1, moins=True)],
+     rappel=['Sept manches, six avec une extension. Une ligne par réseau : on saisit le nombre de sorties qu’il relie, l’app donne les points (2 sorties : 4, puis 4 de plus par sortie ; 12 : 45). Laisser vides les réseaux qui ne servent pas.',
+             '1 point par case de la plus longue route, du plus long rail, et par case centrale dessinée (neuf au plus). Village : seulement la valeur la plus haute cochée, 2, 4, 6 ou 8. Objectifs : 4, 2 ou 1 points selon l’ordre où on les a remplis.',
+             'Forêt : 2 points par case de la première forêt choisie, 1 par case de la seconde, à saisir en points à la ligne Extension. 1 point de moins par bout de voie ouvert. Égalité : le moins d’erreurs, sinon victoire partagée.'],
+     source=RP + 'railroad-ink-challenge-lush-green/rulebook',
+     scene='collines:#D8EFD0,#7ABF5A,#3E8A3A | feuillet:blanc,#7ABF5A@20,24,1.35,-8 | train:#C4302A,#F2D04E,ivoire@42,58,0.75 | crayon:#F2D04E,marine,rose@50,15,0.8'),
+
+dict(n=335, id='the-networks', nom='The Networks', alias='The Networks: Primetime', categorie='Initié', mode='cours+fin', sens='haut', annee=2016,
+     decompte='Piste des spectateurs ; genres, rediffusions, cartes Chaîne, argent', picto='rouage', couleur='#6A3A9A', joueurs=[1, 5],
+     theme=th('#2E1A52', '#5AD0E8', 'bricolage', 'damier', 'liesse'),
+     lignes=[PISTE, L('genres', 'Pistes de genre'), L('rediffusions', 'Rediffusions'), L('cartes', 'Cartes Chaîne'), par('argent', 'Millions de dollars', 3)],
+     rappel=['Quatre manches. La piste porte les spectateurs gagnés à la fin de chaque manche, la quatrième comprise.',
+             'À la fin : pour chaque genre où son marqueur est au moins à 1, les spectateurs imprimés à gauche du plateau (15 tout en haut) ; la rangée du bas de chaque émission de sa pile de rediffusions ; les effets « fin de partie » des cartes Chaîne posées dans sa loge.',
+             'Argent restant : 1 spectateur par 3 millions. À égalité, victoire partagée.'],
+     source=RP + 'the-networks/rulebook',
+     scene='halo:#2E1A52,#4A2E7A | antenne:gris+,acier,vif@32,25,0.85 | cadre:#8A5A30,#5AD0E8,vif,ivoire@32,39,1.7 | etoile:#F2C14E@10,13,0.6 | etoile:#F2C14E@54,13,0.6'),
+
+dict(n=336, id='a-war-of-whispers', nom='A War of Whispers', categorie='Initié', mode='fin', sens='haut', annee=2019,
+     decompte='Villes de chaque empire × sa loyauté', picto='tour', couleur='#5A3A7A', joueurs=[2, 4],
+     theme=th('#2A1E3E', '#D9A84A', 'grenze', 'tours', 'liesse'),
+     lignes=[fois('devoue', 'Dévoué : villes', 4), fois('fidele', 'Fidèle : villes', 3), fois('affilie', 'Affilié : villes', 2),
+             fois('oppose', 'Opposé : villes', 1, moins=True)],
+     rappel=['Quatre manches. La partie s’arrête dès que le quatrième marqueur de manche est posé ; chacun révèle ses jetons Loyauté.',
+             'Sur chaque ligne, on saisit le nombre de villes tenues par l’empire dont le jeton occupe cette place : ×4 (dévoué), ×3 (fidèle), ×2 (affilié), et 1 point de moins par ville de l’empire opposé. La place à ×0 ne compte pas. Chacun de ses agents posé sur la carte vaut une ville de plus pour l’empire qui tient la région.',
+             'Égalité : qui a le moins échangé ses loyautés, puis le plus de cartes Empire en main.'],
+     source=RP + 'a-war-of-whispers/rulebook',
+     scene='halo:#2A1E3E,#4A3468 | donjon:#8A7AA8,#C4302A,#2A1E3E@32,58,1.1 | oeil:ivoire,#D9A84A,noir@32,13,0.9 | drapeau:#3A7AC8,bois@8,56,0.75 | drapeau:#4E9A4A,bois@48,56,0.75'),
+
+dict(n=337, id='circadians-first-light', nom='Circadians : First Light', en='Circadians: First Light', categorie='Initié', mode='fin', sens='haut', annee=2019,
+     decompte='Négociations, contrats, base, moissonneuse, gemmes', picto='fusee', couleur='#1E7A8A', joueurs=[1, 4],
+     theme=th('#143E4E', '#F2A04A', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[L('negociations', 'Négociations'), L('contrats', 'Contrats remplis'), L('base', 'Base de recherche'), L('moissonneuse', 'Moissonneuse'),
+             fois('gemmes', 'Gemmes restantes', 1)],
+     rappel=['Sept manches. On additionne les valeurs imprimées à côté de ses dés sur le plateau Négociations, puis ses contrats remplis, bonus de fin de partie compris.',
+             'Base : points imprimés sur certains vaisseaux et certaines fermes, plus ceux de son garage vide et de sa fondation vide les plus à gauche. Moissonneuse : les points du gisement de gemmes où elle se trouve. 1 point par gemme restante.',
+             'Égalité : le plus de dés en réserve, puis d’énergie, d’algues et d’eau réunies, sinon victoire partagée.'],
+     source=RP + 'circadians-first-light/rulebook',
+     scene='dunes:#143E4E,#2A8A8A,#1A5A62 | soleil:#F2A04A,10@14,14,0.7 | serre:#5AD0D8,acier,vert@20,54,1 | gemme:#D86AC8,#A83A98,gris+@47,48,1.1 | vaisseau:gris+,#F2A04A,#5AD0D8@43,19,0.8'),
+
+dict(n=338, id='blue-lagoon', nom='Blue Lagoon', categorie='Familial', mode='fin', sens='haut', annee=2018,
+     decompte='Deux phases : îles, chaîne, majorités, ressources, statuettes', picto='vagues', couleur='#1E8AB0', joueurs=[2, 4],
+     theme=th('#12506E', '#F5D04A', 'grandstander', 'vagues', 'navire'),
+     lignes=phase(1) + phase(2),
+     rappel=['Deux phases, exploration puis colonisation, comptées de la même façon. Une phase s’arrête quand toutes les ressources sont ramassées ou que toutes les pièces sont posées.',
+             'Îles où l’on a une pièce : 10 points pour sept, 20 pour les huit. Chaîne : 5 points par île reliée par sa plus longue suite de pièces. Majorités, en points : la valeur de chaque île (6, 8 ou 10) à qui y a le plus de pièces, partagée à égalité, arrondie au-dessous.',
+             'Ressources d’un même type : 5 points les deux, 10 les trois, 20 à partir de quatre ; saisir combien de types on a dans chaque cas. 10 points, une fois, pour les quatre types réunis ; 4 par statuette. Égalité : le plus de ressources et de statuettes, sinon victoire partagée.'],
+     source=RP + 'blue-lagoon/rulebook',
+     scene='eau:#BFEAF5,#2AA8C8,#12708E | ile:sable,#3E9A4A,bois@20,46,1 | ile:sable,#3E9A4A,bois@52,42,0.5 | barque:bois,brun@46,57,0.95 | soleil:#F5D04A,10@51,11,0.6'),
+
+dict(n=339, id='century-merveilles-orientales', nom='Century : Merveilles Orientales', en='Century: Eastern Wonders', categorie='Familial', mode='fin',
+     sens='haut', annee=2018, decompte='Tuiles de points, plateau, tuiles Bonus, cubes', picto='bateau', couleur='#1E6A8A', joueurs=[2, 4],
+     theme=th('#14485E', '#F2B84A', 'almendra', 'vagues', 'navire'),
+     lignes=[L('ports', 'Tuiles de points'), L('plateau', 'Cases découvertes'), L('bonus', 'Tuiles Bonus'), fois('cubes', 'Cubes non jaunes', 1)],
+     rappel=['Un joueur prend sa quatrième tuile de points dans un port : on finit la manche, puis la partie s’arrête.',
+             'On additionne ses tuiles de points, les valeurs découvertes sur son plateau en posant ses comptoirs, et ses tuiles Bonus : 3 à 6 points selon la valeur imprimée, 2 pour la tuile Amélioration, 1 pour la tuile Récolte.',
+             '1 point par cube autre que jaune dans sa cale. Égalité : le dernier à avoir joué l’emporte.'],
+     source=RP + 'century-eastern-wonders/rulebook',
+     scene='eau:#CFEAF0,#3A9AB0,#14607A | galion:bois,ivoire,#C4302A@34,50,1.1 | de:#C4302A,#C4302A,1@10,14,0.6,-8 | de:#4E9A4A,#4E9A4A,1@24,10,0.6,6 | ile:sable,#3E9A4A,bois@57,44,0.5'),
+
+dict(n=341, id='las-vegas-royale', nom='Las Vegas Royale', categorie='Familial', mode='fin', sens='haut', annee=2019,
+     decompte='Billets et jetons, en milliers de dollars', picto='de', couleur='#8A1E5A', joueurs=[2, 5],
+     theme=th('#3E1030', '#F2C230', 'alfa-slab', 'des', 'pieces'),
+     lignes=[fois(f'b{v}', f'Billets de {v} 000', v) for v in range(30, 110, 10)] + [fois('jetons', 'Jetons', 10)],
+     rappel=['Trois manches. Dans chaque casino, le plus de dés prend le plus gros billet, le suivant l’autre ; les joueurs à égalité de dés retirent leurs dés et ne touchent rien. Un gros dé compte pour deux.',
+             'À la fin, on compte ses billets par valeur, et l’app additionne en milliers de dollars. Un jeton restant vaut 10 000 dollars. Les gains des tuiles se touchent en billets ou en jetons au cours de la partie : ils sont déjà comptés.',
+             'Égalité : le plus de billets et de jetons réunis, sinon victoire partagée.'],
+     source=RP + 'las-vegas-royale/rulebook',
+     scene='rayons:#3E1030,#5E1A48 | billet:#5C9C48,ivoire@20,21,1.1,-14 | billet:#4A8AC8,ivoire@44,20,1.1,12 | de:ivoire,#8A1E5A,6@20,44,1.05,-10 | de:#F2C230,#3E1030,5@44,45,1.05,12'),
+
+dict(n=342, id='reef', nom='Reef', categorie='Familial', mode='cours+fin', sens='haut', annee=2018, ecran='simple',
+     decompte='Jetons de points ; cartes restées en main', picto='vagues', couleur='#E0705A', joueurs=[2, 4],
+     theme=th('#0F4E66', '#FF8A6A', 'grandstander', 'vagues', 'creature'),
+     lignes=[L('jetons', 'Jetons de points'), L('main', 'Cartes en main')],
+     rappel=['On finit la manche où une couleur de corail est épuisée. La partie s’arrête aussitôt si la pioche de cartes est vide.',
+             'Aux jetons pris en jouant, on ajoute les cartes restées en main (quatre au plus) : chacune marque son motif une seule fois, même s’il apparaît plusieurs fois sur son récif. On ne pose plus de corail à ce moment-là.',
+             'Égalité : le plus de cases couvertes sur son plateau, puis le plus de piles de quatre coraux, sinon victoire partagée.'],
+     source=RP + 'reef/rulebook',
+     scene='abysse:#1A7A96,#0F4E66,sable | cactus:#FF6A5A@14,55,1.25 | cactus:#F2C230@49,55,1.4 | fleur:#C86AD8,jaune,#8A3A9A@32,57,1 | poisson:orange,ivoire,marine@29,14,0.85 | bulles:blanc,5'),
+
+dict(n=343, id='paris-la-cite-de-la-lumiere', nom='Paris : La Cité de la Lumière', en='Paris: La Cité de la Lumière', categorie='Familial', mode='fin',
+     sens='haut', annee=2019, decompte='Cases × lampadaires, plus grand groupe, cartes postales', picto='immeuble', couleur='#2A4A8A', joueurs=[2, 2],
+     theme=th('#1A2A56', '#F5C84A', 'playfair', 'etoiles', 'lanternes'),
+     lignes=[fois(f'l{k}', f'Cases à {k} lampe' + ('s' if k > 1 else ''), k) for k in range(1, 6)]
+            + [fois('groupe', 'Plus grand groupe', 1), fois('peintre', 'Le Peintre', 2), fois('moulin', 'Moulin Rouge', 1),
+               fois('fontaine', 'Fontaine des Mers', 3), L('penseur', 'Le Penseur'), fois('gardes', 'Bâtiments gardés', 3, moins=True)],
+     rappel=['La partie s’arrête quand plus personne ne peut poser de bâtiment et que les huit jetons Action sont joués.',
+             'Un bâtiment vaut son nombre de cases × les lampadaires qui le bordent (jamais en diagonale, chacun une fois). Additionner les cases de ses bâtiments éclairés par une lampe, puis par deux, et ainsi de suite : l’app multiplie. Puis 1 point par case de son plus grand groupe de bâtiments, éclairés ou non.',
+             'Cartes postales activées : Peintre, 2 par lampadaire de sa zone ; Moulin Rouge, 1 par case pavée libre de la zone ; Fontaine, 3 par bâtiment à soi qui la touche ; Penseur, en points, 2 par case libre à sa couleur contre un côté, 1 en diagonale, 0 si sa case de devant est prise.',
+             '3 points de moins par bâtiment non construit, sauf avec le Sacré-Cœur : saisir 0. Égalité : le plus de cases libres visibles à sa couleur.'],
+     source=RP + 'paris-la-cite-de-la-lumiere/rulebook',
+     scene='halo:#1A2A56,#2E4484 | etoiles:ivoire,6 | arc:#E8DCC0,#2E4484@32,55,1.25 | lanterne:#F5C84A,or@8,33,0.75 | lanterne:#F5C84A,or@56,33,0.75 | lune:#F4F0D8@50,11,0.55'),
+
+dict(n=344, id='pret-a-porter', nom='Prêt-à-Porter', categorie='Expert', mode='fin', sens='haut', annee=2010, ecran='simple',
+     decompte='Argent et points de victoire', picto='etoile', couleur='#B03A6A', joueurs=[2, 4],
+     theme=th('#3A1428', '#F2A8C0', 'playfair', 'couronne', 'liesse'),
+     lignes=[L('argent', 'Argent'), L('pv', 'Points de victoire')],
+     rappel=['Douze manches ; la dernière est un défilé. On fait un dernier échange du prestige en points de victoire : 1 point par prestige à deux joueurs, 2 à trois, 3 à quatre.',
+             'Un joueur qui ne peut pas rembourser tous ses emprunts (28 chacun) est en faillite et ne compte pas : ne rien saisir pour lui.',
+             'Le score est l’argent plus les points de victoire. Égalité : le plus de points de victoire.'],
+     source=RP + 'pret-a-porter/rulebook',
+     scene='bandes:#F2C8D6,#E8A8C0 | hautdeforme:#3A1428,#F2A8C0@18,19,0.95 | cadre:or,#3A1428,#B03A6A,ivoire@45,23,1.1 | sac:#B03A6A,or,#3A1428@21,56,1.1 | etoile:or@46,47,0.7'),
+
+dict(n=345, id='rumble-nation', nom='Rumble Nation', categorie='Familial', mode='fin', sens='haut', annee=2017, ecran='simple',
+     decompte='Grands et petits châteaux', picto='tour', couleur='#A8382E', joueurs=[2, 4],
+     theme=th('#4A1A1E', '#F2C96A', 'kaisei', 'pagode', 'lanternes'),
+     lignes=[L('grands', 'Grands châteaux'), L('petits', 'Petits châteaux')],
+     rappel=['Quand toutes les troupes sont posées, on règle les provinces dans l’ordre, du plus petit château au plus grand.',
+             'Le vainqueur d’une province prend le grand château, qui vaut son nombre (2 à 12). À trois ou quatre, le deuxième prend le petit château : la moitié, arrondie au-dessous. À deux, pas de petits châteaux : laisser la ligne vide. Les renforts ne rapportent aucun point.',
+             'Égalité, dans une province comme au total : le jeton Sabre au plus grand nombre.'],
+     source=RP + 'rumble-nation/rulebook',
+     scene='halo:#F2E0C0,#E06A4A | pagode:ivoire,#A8382E,#2A2A3A@32,57,1.05 | drapeau:#2A2A3A,bois@6,58,0.75 | drapeau:#2E5AA8,bois@49,58,0.75'),
+
+dict(n=346, id='compagnons', nom='Compagnons', en='Villagers', categorie='Familial', mode='fin', sens='haut', annee=2019, ecran='simple',
+     decompte='Or en réserve ; second marché : symboles Or, symboles Argent, pièces', picto='cartes', couleur='#7A5A2E', joueurs=[1, 5],
+     theme=th('#43301A', '#F2C14E', 'almendra', 'epis', 'pieces'),
+     lignes=[L('or', 'Or en réserve'), L('symboles', 'Symboles Or'), L('argent', 'Symboles Argent'), L('pieces', 'Pièces sur les cartes')],
+     rappel=['La partie s’arrête après le second marché, quand toutes les piles de la route sont vides. Le premier marché, quand les deux piles de gauche sont vides, ne compte que les symboles Or visibles et les pièces : cet or est déjà dans la réserve.',
+             'Second marché : on compte les symboles Or de la carte du dessus de chaque chaîne (un symbole couvert ne vaut rien), les symboles Argent selon la formule de chaque carte, puis les pièces posées sur ses villageois. Les symboles Argent se comptent avant de ramasser les pièces.',
+             'Saisir ici l’or gardé avant le second marché, puis ce qu’il rapporte. Égalité : le moins de villageois dans son village.'],
+     source=RP + 'villagers/rulebook',
+     scene='collines:#F2E4C0,#A8B85A,#6A7A3A | maison:creme,#A8502E,brun@17,54,0.85 | meeple:#C4302A@34,57,0.8 | meeple:#2E6BB0@52,57,0.8 | jeton:or,or-@44,17,1.1'),
+
+dict(n=348, id='leaving-earth', nom='Leaving Earth', categorie='Expert', mode='fin', sens='haut', annee=2015,
+     decompte='Missions accomplies, astronautes perdus en moins', picto='fusee', couleur='#2A3A5A', joueurs=[1, 5],
+     theme=th('#141E36', '#E8C87A', 'orbitron', 'etoiles', 'vaisseau'),
+     lignes=[L('missions', 'Missions accomplies'), fois('astronautes', 'Astronautes perdus', 2, moins=True)],
+     rappel=['La partie s’arrête à la fin de 1976, quand il ne reste plus de mission, ou dès qu’une agence ne peut plus être rattrapée.',
+             'On additionne la valeur imprimée des missions que l’on a accomplies, puis on retire 2 points par astronaute perdu. L’argent ne rapporte rien.',
+             'La règle lue ne donne pas de départage.'],
+     source=RP + 'leaving-earth/rulebook',
+     scene='abysse:#141E36,#0E1628,#0E1628 | etoiles:ivoire,8 | globe:#3A8AC8,#5CA85A@11,52,1.6 | fusee:ivoire,#C4302A,#E8C87A@36,28,1.25,35 | lune:#E8E4D0@54,11,0.7'),
+
+dict(n=349, id='spacecorp', nom='SpaceCorp', en='SpaceCorp: 2025-2300AD', categorie='Expert', mode='cours+fin', sens='haut', annee=2018,
+     decompte='Profit ; colonies ou fin anticipée', picto='fusee', couleur='#3A5A6A', joueurs=[1, 4],
+     theme=th('#16283A', '#6AD0B0', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[L('profit', 'Profit'), bar('colonies', 'Colonies', [-1, 1, 4, 8, 13]), L('anticipee', 'Fin anticipée')],
+     rappel=['Trois ères. Le profit se lit sur le tableau de l’entreprise : contrats, découvertes, bases, colonies de chaque ère.',
+             'Fin de la troisième ère : 1 point de moins sans colonie (saisir 0), sinon 1, 4 ou 8 points pour une, deux ou trois colonies, 13 à partir de quatre.',
+             'Partie arrêtée après la première ou la deuxième ère : laisser Colonies vide et saisir à la dernière ligne 3 points pour le premier jeton Au-delà, 1 pour le deuxième, et, après la première ère seulement, 1 par case de génétique avancée.',
+             'Égalité : la plus haute valeur de colonies, puis le plus de cartes Adaptation et Percée ; en partie courte, le plus de bases. Sinon, victoire partagée.'],
+     source=RP + 'spacecorp/rulebook',
+     scene='uni:#16283A | etoiles:ivoire,8 | planete:#C4683A,#E8A06A,#8A3E1E@47,42,1.35 | satellite:gris+,#3A8AC8,or@19,20,1.15,-15 | globe:#3A8AC8,#5CA85A@12,52,0.75'),
+
+dict(n=350, id='yspahan', nom='Yspahan', categorie='Familial', mode='cours+fin', sens='haut', annee=2006,
+     decompte='Piste ; dernière semaine : souks, bazar, caravane', picto='colonnes', couleur='#C4842A', joueurs=[3, 4],
+     theme=th('#5E3210', '#F5C84A', 'almendra', 'soleil', 'soleil'),
+     lignes=[PISTE, L('souks', 'Souks achevés'), fois('bazar', 'Bazar : ses souks', 2), fac('etage', 'Caravane : rangée'), prod('cubes', 'Ses cubes', 'etage')],
+     rappel=['Trois semaines de sept jours, un décompte à la fin de chacune. La piste porte les deux premiers, les bâtiments (5 points au troisième, au quatrième et au cinquième, 10 au sixième), les cartes et les cubes posés ; on saisit ici le décompte de la dernière semaine.',
+             'Souks : la valeur imprimée de chacun de ses souks achevés ; un souk inachevé ne vaut rien. Avec le bazar, 2 points de plus par souk achevé : saisir leur nombre, sinon laisser vide.',
+             'Caravane : ses cubes × le numéro de la rangée la plus haute où il en a un (1 en bas, 2 au milieu, 3 en haut) : l’app multiplie. À égalité, victoire partagée.'],
+     source=RP + 'yspahan/rulebook',
+     scene='dunes:#FBE0A8,#E8A84A,#B8702A | dome:creme,#2A8AA8,blanc@44,43,0.9 | chameau:#A8703A@17,56,0.95 | chameau:#C89A50@47,58,0.85 | soleil:#F5C84A,10@13,13,0.7'),
+
+dict(n=351, id='vegas-showdown', nom='Vegas Showdown', categorie='Initié', mode='cours+fin', sens='haut', annee=2005,
+     decompte='Piste ; hôtel et casino remplis, population, revenu, argent, diamants', picto='de', couleur='#B0243A', joueurs=[3, 5],
+     theme=th('#40101E', '#F5D04A', 'alfa-slab', 'cartes', 'artifice'),
+     lignes=[PISTE, case('casino', 'Casino rempli', 5), case('hotel', 'Hôtel rempli', 5), case('relies', 'Entrées reliées', 3),
+             maj('population', 'Population', [5, 3, 1]), maj('revenu', 'Revenu', [5, 3, 1]), par('argent', 'Dollars', 10),
+             fois('trois', 'Losanges aux 3/4', 1), fois('diamants', 'Losanges entiers', 3)],
+     rappel=['Fin immédiate quand un joueur a rempli tout son plateau, ou quand une tuile de prestige à remplacer manque dans sa pile. La piste porte la renommée gagnée en jouant.',
+             'Zone jaune du casino pleine de tuiles jaunes ou vertes : 5 points. Zone bleue de l’hôtel pleine de tuiles bleues ou vertes : 5. Entrées du casino et de l’hôtel reliées par un chemin de tuiles sans mur : 3. Population et revenu : 5, 3 et 1 points, partagés à égalité, arrondis au-dessous.',
+             '1 point par 10 dollars, 1 par losange aux trois quarts formé, 3 par losange entier. Égalité : le plus d’argent restant, sinon partie nulle.'],
+     source=RP + 'vegas-showdown/rulebook',
+     scene='rayons:#40101E,#66182C | ville:#8A2A4A,#B0485A,jaune@32,56,1.25 | gemme:#6AD0F0,#3A9AC8,blanc@32,16,1.05 | cartejeu:ivoire,vif,1,14@11,40,0.75,-14 | cartejeu:ivoire,#1E1826,0,13@53,40,0.75,14'),
+
+dict(n=352, id='eminent-domain', nom='Eminent Domain', categorie='Initié', mode='fin', sens='haut', annee=2011, ecran='simple',
+     decompte='Jetons Influence, planètes, technologies', picto='etoile', couleur='#3A4AA0', joueurs=[2, 4],
+     theme=th('#1A1E4A', '#F28C4A', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[L('influence', 'Jetons Influence'), L('planetes', 'Planètes visibles'), L('technologies', 'Technologies')],
+     rappel=['La fin se déclenche quand la réserve d’influence est vide, ou une pile de cartes Rôle à deux ou trois joueurs, deux piles à quatre (ou à trois en partie longue). On finit pour que chacun ait joué autant de tours.',
+             'On additionne ses jetons Influence, la valeur imprimée de ses planètes face visible, et celle de ses technologies de niveau 2 et 3. Les chasseurs ne rapportent rien.',
+             'Égalité : le plus de ressources et de chasseurs réunis ; sinon, la règle propose une nouvelle partie.'],
+     source=RP + 'eminent-domain/rulebook',
+     scene='uni:#1A1E4A | galaxie:#5A6AD0,ivoire@32,28,1.7 | planete:#4EAA7A,#8AD0A0,#2A7A52@16,42,1.05 | planete:#F28C4A,ivoire,#B55A1E@49,17,0.8 | vaisseau:gris+,vif,turquoise@44,46,0.75'),
 ]
 
 ECARTS = {
@@ -583,10 +772,13 @@ ECARTS = {
           RP + 'smart10/rulebook'),
     318: ('Tous les points se marquent au fil des actions sur la piste du plateau (phéromones, proies, objectifs, hivers) ; aucun décompte final.',
           RP + 'myrmes/rulebook'),
+    347: ('Course aux jetons de santé mentale posés devant soi (2 côté sain ou 3 côté fou) ; une manche se gagne à la plus haute carte ou en restant seul : aucun point à compter.',
+          RP + 'lovecraft-letter/rulebook'),
 }
 
 # Forest Shuffle : Dartmoor : même décompte que Forêt Mixte (cartes visibles, plus une par carte dans la grotte), avec des landes.
-FUSIONS = {290: 'foret-mixte'}
+# Railroad Ink Challenge : les deux boîtes (verte et jaune) partagent le même décompte de base.
+FUSIONS = {290: 'foret-mixte', 645: 'railroad-ink-challenge'}
 
 ALIAS = {'foret-mixte': 'Forest Shuffle: Dartmoor'}
 RETOUCHES = {
