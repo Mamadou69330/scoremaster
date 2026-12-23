@@ -408,6 +408,35 @@ with sync_playwright() as p:
     if totaux(page) != [27 + 24 + 17 + 7, 13 + 13 + 19 + 2, 25 + 22 + 25 - 6]: erreurs.append(f'Sushi Roll : totaux {totaux(page)}')
     controle(page, 'ext-sushi-roll'); cap(page, 'ext-sushi-roll')
     terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Wendake, à deux : la plus basse piste de chaque paire (totaux de l'exemple de la règle).
+    partie(page, 'wendake', ['Ana', 'Bilal'])
+    saisir(page, [19, 25, 24, 17, 21, 19, 18, 19, 1, 0])
+    if points_sous(page, 0): erreurs.append('Wendake : des points sous une piste comparée')
+    if points_sous(page, 1) != ['19 pts', '17 pts']: erreurs.append(f'Wendake : première paire {points_sous(page, 1)}')
+    if totaux(page) != [38, 36]: erreurs.append(f'Wendake : totaux {totaux(page)} au lieu de [38, 36]')
+    controle(page, 'ext-wendake'); cap(page, 'ext-wendake')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Automania, à trois : 10, 6 et 3 points selon l'argent.
+    partie(page, 'automania', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [61, 58, 50, 2, 0, 1, 5, 7, 3, 12, 8, 7])
+    if points_sous(page, 3) != ['10 pts', '6 pts', '3 pts']: erreurs.append(f'Automania : argent {points_sous(page, 3)}')
+    if totaux(page) != [78, 71, 57]: erreurs.append(f'Automania : totaux {totaux(page)} au lieu de [78, 71, 57]')
+    controle(page, 'ext-automania'); cap(page, 'ext-automania')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Lockup, à deux : dix-sept lignes, trois produits, un homme-rat seul à -3.
+    partie(page, 'lockup', ['Ana', 'Bilal'])
+    saisir(page, [40, 38, 6, 0, 0, 6, 2, 0, 1, 0, 4, 5, 3, 1, 8, 2, 1, 0, 4, 0, 5, 0, 3, 0, 1, 5, 2, 0, 1, 0, 0, 1, 1, 0])
+    if points_sous(page, 6) != ['12 pts', '5 pts']: erreurs.append(f'Lockup : cultistes {points_sous(page, 6)}')
+    if points_sous(page, 12) != ['−3 pts', '25 pts']: erreurs.append(f'Lockup : hommes-rats {points_sous(page, 12)}')
+    if totaux(page) != [112, 75]: erreurs.append(f'Lockup : totaux {totaux(page)} au lieu de [112, 75]')
+    controle(page, 'ext-lockup'); cap(page, 'ext-lockup')
+    terminer(page, 'Ana gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

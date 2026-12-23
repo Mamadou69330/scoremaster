@@ -1401,3 +1401,99 @@ test('Sushi Roll : exemples de la règle, 4 tempuras et 2 sashimis = 17, makis �
 test('Loony Quest et Domaine ne sont pas au catalogue : tout se marque sur la piste', () => {
   assert.equal(catalogue.some((j) => /^(loony quest|domaine$)/i.test(j.nom)), false);
 });
+
+// Séance 49 : lot 7, lignes 561 à 594.
+test('Lockup : exemples de la règle, cultistes × objets, démons × objets de valeur, nains, hobgobelins, hommes-rats', () => {
+  assert.equal(somme('lockup', { objets: { a: 4 }, cultistes: { a: 3 } }, 'a'), 12);
+  assert.equal(somme('lockup', { valeurs: { a: 8 }, demons: { a: 1 } }, 'a'), 16);
+  assert.equal(somme('lockup', { cubes: { a: 5 }, hobgobelins: { a: 3 } }, 'a'), 15);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 9].map((n) => pts('lockup', 'nains', { a: n })), [1, 3, 7, 12, 18, 25, 30, 30]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('lockup', 'rats', { a: n })), [0, -3, 1, 6, 13, 25, 25]);
+  assert.equal(somme('lockup', { piste: { a: 40 }, chef: { a: 8 }, bandits: { a: 2 }, ecorcheurs: { a: 3 }, restes: { a: 2 }, or: { a: 2 }, grimoires: { a: 1 }, premier: { a: 1 } }, 'a'), 40 + 8 + 6 + 6 + 2 + 4 + 1 + 2);
+});
+
+test('Automania : argent à 10, 6, 3 (exemple de la règle, le bureau de vente départage : 1 de plus à la saisie)', () => {
+  assert.deepEqual(tablee('automania', 'argent', { rouge: 12, bleu: 8, jaune: 7, vert: 3 }), [10, 6, 3, 0]);
+  assert.deepEqual(tablee('automania', 'argent', { a: 5, b: 2 }), [10, 6]);
+  assert.equal(somme('automania', { piste: { a: 61 }, europe: { a: 2 }, medailles: { a: 5 } }, 'a'), 68);
+});
+
+test('Paris : piste, quartiers, francs de la tuile 27', () => {
+  assert.equal(somme('paris', { piste: { a: 52 }, q1: { a: 20 }, q2: { a: 4 }, q3: { a: 18 }, francs: { a: 7 } }, 'a'), 101);
+});
+
+test('Forum Trajanum : dernier décompte de l’exemple (Tom), 3 + 22 + 15 + 14 = 54', () => {
+  // Colonia : 1, 2, 2 et 1 sans citoyen, 2 types × 2, 4 types × 3.
+  const tom = { grues: { a: 3 }, c0: { a: 6 }, c1: { a: 2 }, c2: { a: 4 }, aigles: { a: 6 }, zone: { a: 9 }, tete: { a: 7 }, taches: { a: 2 } };
+  assert.equal(somme('forum-trajanum', tom, 'a'), 54);
+});
+
+test('Spirits of the Wild : séries de la tortue et du saumon, paires du hibou, castor complet', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('spirits-of-the-wild', 'tortue', { a: n })), [0, 1, 3, 6, 9, 14]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('spirits-of-the-wild', 'saumon', { a: n })), [0, 1, 2, 4, 6, 9, 13]);
+  assert.equal(somme('spirits-of-the-wild', { lapin: { a: 1 }, hibou: { a: 3 }, trio: { a: 1 }, paire: { a: 1 }, complet: { a: 1 }, doubles: { a: 14 } }, 'a'), 6 + 12 + 5 + 2 + 7 + 14);
+});
+
+test('Circle the Wagons : exemple de la règle, 4 + 1 + 6 + 5 + 1 + 3 = 20, avant les cartes', () => {
+  const terres = { desert: { a: 4 }, foret: { a: 1 }, montagnes: { a: 6 }, plaines: { a: 5 }, neige: { a: 1 }, eau: { a: 3 } };
+  assert.equal(somme('circle-the-wagons', terres, 'a'), 20);
+  assert.equal(somme('circle-the-wagons', { ...terres, k1: { a: 7 }, k2: { a: -2 }, k3: { a: 0 } }, 'a'), 25);
+});
+
+test('Trails : 4 points au plus d’oiseaux, en entier à chaque ex æquo', () => {
+  assert.deepEqual(tablee('trails', 'oiseaux', { a: 6, b: 6, c: 2 }), [4, 4, 0]);
+  assert.equal(somme('trails', { badges: { a: 21 }, photos: { a: 5 }, oiseaux: { a: 6, b: 3 }, observateur: { a: 1 } }, 'a'), 32);
+});
+
+test('Augustus : exemple de la règle (Paolo), 15 + 31 + 8 + 10 = 64, plafonds des pouvoirs', () => {
+  assert.equal(somme('augustus', { recompenses: { a: 15 }, objectifs: { a: 31 }, boucliers: { a: 10 }, vertes: { a: 5 } }, 'a'), 64);
+  const plafonds = { epees: 6, boucliers: 8, chars: 10, etendards: 15, catapultes: 12, dagues: 20 };
+  for (const [l, p] of Object.entries(plafonds)) assert.equal(pts('augustus', l, { a: 12 }), p, l);
+  assert.deepEqual(['chars', 'etendards', 'catapultes', 'dagues'].map((l) => pts('augustus', l, { a: 2 })), [4, 6, 6, 8]);
+  assert.deepEqual(['senateurs', 'vertes', 'roses', 'oranges', 'rouges'].map((l) => pts('augustus', l, { a: 2 })), [4, 4, 8, 12, 10]);
+});
+
+test('Wendake : la plus basse piste de chaque paire (exemple de la règle : Paul 38, Ringo 36, John 34)', () => {
+  assert.equal(somme('wendake', { a1: { a: 19 }, b1: { a: 24 }, a2: { a: 21 }, b2: { a: 18 }, echange: { a: 1 } }, 'a'), 38);
+  assert.equal(somme('wendake', { a1: { a: 25 }, b1: { a: 17 }, a2: { a: 19 }, b2: { a: 19 }, echange: { a: 0 } }, 'a'), 36);
+  assert.equal(somme('wendake', { a1: { a: 18 }, b1: { a: 20 }, a2: { a: 15 }, b2: { a: 25 }, echange: { a: 1 } }, 'a'), 34);
+});
+
+test('Brew : créatures en forêt à 3, hors forêt à 1, ingrédients par 3', () => {
+  assert.equal(somme('brew', { potions: { a: 9 }, forets: { a: 14 }, enforet: { a: 3 }, hors: { a: 2 }, jetons: { a: 6 }, ingredients: { a: 8 } }, 'a'), 9 + 14 + 9 + 2 + 6 + 2);
+});
+
+test('Chimera Station : pièces par 3, nourriture par 2, composants à 2', () => {
+  assert.equal(somme('chimera-station', { piste: { a: 88 }, pieces: { a: 8 }, nourriture: { a: 5 }, composants: { a: 6 }, avantages: { a: 15 } }, 'a'), 88 + 2 + 2 + 12 + 15);
+});
+
+test('Gutenberg : exemple de la règle (John), 84 + 1 + 10 + 16 = 111', () => {
+  assert.equal(somme('gutenberg', { piste: { a: 84 }, n6: { a: 1 }, n5: { a: 1 }, n4: { a: 1 }, mecenat: { a: 2 }, florins: { a: 4 } }, 'a'), 111);
+});
+
+test('Diamonds : exemple de la règle, 21 au coffre et 5 en vitrine = 47', () => {
+  assert.equal(somme('diamonds', { coffre: { a: 21 }, vitrine: { a: 5 } }, 'a'), 47);
+});
+
+test('Hansa : marchandises vendues à 1 plus leurs tonneaux, villes à 2, monopoles à 4', () => {
+  assert.deepEqual(['v1', 'v2', 'v3'].map((l) => pts('hansa', l, { a: 1 })), [2, 3, 4]);
+  assert.equal(somme('hansa', { invendues: { a: 3 }, v1: { a: 2 }, v3: { a: 1 }, villes: { a: 3 }, monopoles: { a: 1 } }, 'a'), 3 + 4 + 4 + 6 + 4);
+});
+
+test('Blueprints : trois manches, le plus haut total gagne', () => {
+  const f = fiche('blueprints');
+  assert.equal(f.gabarit, 'manches');
+  assert.equal(f.nbManches, 3);
+  assert.equal(f.sens, 'haut');
+  assert.deepEqual(controleFiche(f), []);
+});
+
+test('Dead Man’s Draw : la plus forte carte des dix familles, 5 de plus avec les Écailles dorées', () => {
+  const familles = fiche('dead-man-s-draw').lignes.filter((l) => !l.calcul);
+  assert.equal(familles.length, 10);
+  assert.equal(somme('dead-man-s-draw', { ...Object.fromEntries(familles.map((l) => [l.id, { a: 7 }])), ecailles: { a: 1 } }, 'a'), 75);
+});
+
+test('Vinci et Mégawatts : Elektro Manager ne sont pas au catalogue', () => {
+  assert.equal(catalogue.some((j) => /^vinci$|elektro manager|factory manager/i.test(`${j.nom}|${j.en ?? ''}`)), false);
+});
