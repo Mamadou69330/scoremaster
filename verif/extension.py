@@ -5,6 +5,7 @@
 # Séance 37 : égalité au rang au-dessous (Belfort à trois), facteur négatif (Dogs of War).
 # Séance 39 : part du total retenue (Imperial Steam), points de fin jokers (Crown of Emara).
 # Séance 40 : majorité qui change le décompte et plus bas score gagnant (Parade), écart au barème (Dinosaur World), jeu solo (Coffee Roaster).
+# Séance 41 : valeur selon le rang, maison neutre à deux (Red Rising), portée négative (Up Front), le plus bas suivi d'autres lignes (Merchants of the Dark Road).
 # Séance 38 : partage au plancher (Vegas Showdown), barème par réseau et alias (Railroad Ink Challenge), barème négatif à 0 (SpaceCorp).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
@@ -191,6 +192,31 @@ with sync_playwright() as p:
     if totaux(page) != [41]: erreurs.append(f'Coffee Roaster : total {totaux(page)} au lieu de [41]')
     controle(page, 'ext-coffee-roaster'); cap(page, 'ext-coffee-roaster')
     terminer(page, 'Ana'); cap(page, 'ext-coffee-roaster-fin')
+    fermer(page)
+
+    # Red Rising, à trois puis à deux : 4, 2 ou 1 point par influence selon le rang, ex æquo au même rang.
+    partie(page, 'red rising', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [180, 200, 170, 5, 10, 0, 4, 2, 7, 1, 0, 0, 6, 6, 3, 0, 2, 0])
+    if points_sous(page, 4) != ['24 pts', '24 pts', '6 pts']: erreurs.append(f'Red Rising : influence à trois {points_sous(page, 4)}')
+    if totaux(page) != [241, 253, 197]: erreurs.append(f'Red Rising : totaux {totaux(page)} au lieu de [241, 253, 197]')
+    controle(page, 'ext-red-rising'); cap(page, 'ext-red-rising')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Up Front, à deux : une portée négative donne des points négatifs, puis les pertes adverses.
+    partie(page, 'up front', ['Ana', 'Bilal'])
+    saisir(page, [4, 2, 3, 5, 0, -1, 0, 2] + [0] * 8 + [3, 1, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+    if totaux(page) != [25, 10]: erreurs.append(f'Up Front : totaux {totaux(page)} au lieu de [25, 10]')
+    controle(page, 'ext-up-front'); cap(page, 'ext-up-front')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Merchants of the Dark Road, à deux : le plus petit de deux nombres, puis des points qui s'y ajoutent.
+    partie(page, 'dark road', ['Ana', 'Bilal'])
+    saisir(page, [12, 20, 9, 14, 2, 0, 1, 0])
+    if totaux(page) != [12, 14]: erreurs.append(f'Merchants of the Dark Road : totaux {totaux(page)} au lieu de [12, 14]')
+    controle(page, 'ext-dark-road'); cap(page, 'ext-dark-road')
+    terminer(page, 'Bilal gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

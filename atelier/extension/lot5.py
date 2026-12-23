@@ -2,7 +2,8 @@
 
 Même écriture que lot2.py à lot4.py ; fiches.py importe ce module à sa fin.
 Fait : 353 à 373 en séance 39, sauf 368 (Thunderstone Advance, à lire avec Thunderstone, ligne 413) ;
-374 à 393 en séance 40, sauf 387 (Morels, règle pas encore lue).
+374 à 393 en séance 40, sauf 387 ;
+394 à 413 en séance 41, sauf 400 (Rurik) et 401 (Nightmare Productions), règles pas encore lues ; 368 et 387 rattrapées.
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
 from lot2 import bar, bas, fac, prod  # noqa: E402,F401
@@ -12,6 +13,9 @@ from lot3 import th  # noqa: E402
 def retenue(id, nom, parts): return L(id, nom, 'retenue', parts=parts)  # ôte 1/parts du total des lignes d'avant, par unité
 
 def majo(id, nom, par_, **k): return L(id, nom, 'majoritaire', par=par_, **k)  # Parade : 1 par carte en tête, sinon le total saisi à la ligne par_
+
+
+def rang(id, nom, points, **k): return L(id, nom, 'rang', points=points, **k)  # Red Rising : l'unité vaut selon la place du joueur
 
 
 FICHES = [
@@ -415,11 +419,211 @@ dict(n=393, id='dinosaur-world', nom='Dinosaur World', categorie='Expert', mode=
              'Égalité : le plus d’ADN, puis le dernier dans l’ordre du tour.'],
      source=RP + 'dinosaur-world/rulebook',
      scene='sol:#FFD8A0,#5AA86A,#2E7A4A | volcan@53,46,0.6 | palmier:#2F8A4A,bois@8,56,0.9 | dino:#E0632A,jaune,marine@30,43,1.05 | voiture:vif,marine,#FFD8A0@50,58,0.65'),
+# --- Séance 41 : 387, puis 394 à 413 (400 et 401 attendent une source ; 368 partage la tuile de 413) ---
+dict(n=387, id='fungi', nom='Fungi', en='Morels', categorie='Familial', mode='fin', sens='haut', annee=2012,
+     decompte='Champignons cuits, beurre, cidre', picto='feuille', couleur='#7A5A32', joueurs=[2, 2],
+     theme=th('#33261A', '#F0C878', 'almendra', 'branche', 'feuilles'),
+     lignes=[fois('c1', 'Champignons à 1', 1), fois('c2', 'Champignons à 2', 2), fois('c3', 'Champignons à 3', 3), fois('c4', 'Girolles', 4),
+             fois('c6', 'Morilles', 6), fois('beurre', 'Beurre', 3), fois('cidre', 'Cidre', 5)],
+     rappel=['À deux. La partie s’arrête aussitôt que la dernière carte de la forêt est prise. Seul compte ce qui a été cuit dans ses poêles.',
+             'À 1 point : armillaire et oreille de Judas. À 2 : coprin chevelu et shiitaké. À 3 : poule des bois, bolet et cèpe. Girolle : 4, morille : 6. Une carte de nuit vaut deux champignons : la compter deux fois.',
+             'Le beurre ajoute 3 points et le cidre 5, s’ils ont été mis dans la poêle au moment de la cuisson. Bâtons, poêles et paniers restants ne valent rien.',
+             'Égalité : le plus de champignons cuits.'],
+     source=RP + 'fungi/rulebook',
+     scene='sol:#CFE0B8,#8AA85A,#5A7A3A | sapin@8,50,1 | sapin@57,50,1.1 | champignon:#C8792E,ivoire@32,56,1.6 | champignon:#F2B83A,#F7DC9A@14,58,0.8 | champignon:#8A5A3A,ivoire@51,58,0.85'),
+
+dict(n=394, id='scarface-1920', nom='Scarface 1920', categorie='Expert', mode='fin', sens='haut', annee=2023,
+     decompte='Argent, commerces, niveaux d’associé', picto='immeuble', couleur='#8A2A24', joueurs=[1, 4],
+     theme=th('#2A1614', '#E8C06A', 'playfair', 'tours', 'vehicule'),
+     lignes=[L('argent', 'Argent'), fois('commerces', 'Commerces', 3), fois('associes', 'Niveaux d’associé', 2), L('autres', 'Effets de cartes')],
+     rappel=['Le plus riche devient roi de Chicago. L’argent reste caché derrière son écran jusqu’à la fin : le compter en premier.',
+             '3 de plus par marqueur de commerce que l’on contrôle : bar clandestin, casino, maison close ou boîte de nuit.',
+             '2 de plus par niveau d’associé, sur toutes ses cartes : main, pioche et défausse. Puis ce que donnent certaines cartes en fin de partie.',
+             'Égalité : le plus d’argent derrière son écran, sinon victoire partagée.'],
+     source=RP + 'scarface-1920/rulebook',
+     scene='plat:#3A2A3A,#1E1418 | lune:#F4E8C0@52,12,0.7 | ville:#5A3A44,#7A4E52,#FFD66A@32,49,1 | voiture:#14141A,#8A2A24,#BFD8E0@26,57,1.35 | bouteille:#2F6A3A,ivoire@54,57,0.95'),
+
+dict(n=395, id='black-angel', nom='Black Angel', categorie='Expert', mode='cours+fin', sens='haut', annee=2019,
+     decompte='Piste ; technologies avancées, objets restants', picto='fusee', couleur='#2A3A6A', joueurs=[1, 4],
+     theme=th('#141C38', '#5AD0E0', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[PISTE, L('avancees', 'Techno. avancées'), par('restes', 'Objets restants', 2)],
+     rappel=['La fin vient quand le Black Angel atteint Spes, ou quand la pioche des Ravageurs est vide : on finit la manche, puis on en joue une dernière.',
+             'Tuiles de technologie avancée : 2 points par élément que la tuile demande (tuiles d’une couleur, tuiles éjectées, débris, cartes Ravageur, cartes dans l’espace). Au plus 4 points par tuile ; éjectée, son plafond monte de 2 par carte récupérée de la couleur de sa case.',
+             'Si Spes est atteinte : 1 point par lot de 2 objets restants, robots en salle de repos, ressources et vaisseaux réunis. Sinon, laisser cette ligne vide.',
+             'À égalité, victoire partagée. En solo, le score de Hal se lit sur ses propres cartes.'],
+     source=RP + 'black-angel/rulebook',
+     scene='uni:#141C38 | etoiles:ivoire,9 | planete:#3EA89A,ivoire,#2A7A74@50,14,0.95 | vaisseau:#5A6694,#E04A3A,#5AD0E0@25,34,1.25,-24 | robot:gris+,marine,jaune@51,56,0.8'),
+
+dict(n=396, id='container', nom='Container', categorie='Initié', mode='fin', sens='haut', annee=2007,
+     decompte='Argent, conteneurs sur l’île, restes, prêts', picto='bateau', couleur='#2A6A9A', joueurs=[3, 5],
+     theme=th('#12344E', '#FFB04A', 'bricolage', 'vagues', 'navire'),
+     lignes=[L('argent', 'Argent'), L('ile', 'Conteneurs de l’île'), fois('navire', 'Navire et banque', 3), fois('port', 'Sur le port', 2),
+             fois('prets', 'Prêts en cours', 11, moins=True)],
+     rappel=['Fin aussitôt terminé le tour où deux couleurs de conteneurs sont épuisées dans la réserve. Chacun révèle sa carte de décompte.',
+             'Sur l’île, on écarte d’abord tous les conteneurs de sa couleur la plus nombreuse (au choix à égalité, sauf si la couleur à deux valeurs en fait partie : c’est elle qui part). Les autres rapportent la valeur de sa carte.',
+             'La couleur à deux valeurs compte 10 dollars pièce si l’on avait au moins un conteneur de chaque couleur, celle que l’on écarte comprise ; sinon 5.',
+             'Restes : 3 par conteneur sur son navire ou gagné à la banque, 2 sur son port, rien à l’usine. Chaque prêt en cours coûte 11.',
+             'Égalité : le plus de conteneurs dans son usine, sinon victoire partagée.'],
+     source=RP + 'container/rulebook',
+     scene='eau:#CFE6F0,#3A8AB8,#1E5A86 | barque:#8A2420,#8A2420@31,57,2.3 | caisse:#E04A3A,#8A2420@14,46,1 | caisse:#F2B83A,#A8741A@31,46,1 | caisse:#4EA85A,#2A6A34@48,46,1 | caisse:ivoire,#A89A7A@22,31,1 | caisse:#F2B83A,#A8741A@40,31,1'),
+
+dict(n=397, id='outlive', nom='Outlive', categorie='Initié', mode='fin', sens='haut', annee=2017,
+     decompte='Survivants, événements, équipements, salles pleines, radioactivité', picto='nuage', couleur='#6A7A3A', joueurs=[2, 4],
+     theme=th('#2A3018', '#E8D04A', 'grenze', 'engrenages', 'soleil'),
+     lignes=[fois('survivants', 'Survivants', 1), L('evenements', 'Événements'), fois('equipements', 'Équipements', 1), fois('paires', 'Paires de symboles', 1),
+             bar('salles', 'Salles pleines', [0, 0, 1, 2, 4, 7, 11, 17]), L('radio', 'Radiation (+ ou -)')],
+     rappel=['Six tours, puis le Convoi arrive et chacun compte ses points de survie.',
+             '1 point par survivant de son abri ; la valeur de chaque événement surmonté ; 1 point par équipement réparé, et 1 par paire de symboles d’équipement identiques.',
+             'Salles construites et entièrement peuplées, le sas ne comptant pas : 0, 1, 2, 4, 7, 11 ou 17 points pour 1 à 7 salles.',
+             'Radioactivité : le bonus ou la pénalité de son niveau, à saisir avec son signe. Égalité : le plus de vivres (viande, conserves, eau), puis le plus de matériaux et de munitions.'],
+     source=RP + 'outlive/rulebook',
+     scene='dunes:#D8CC8A,#A89A4A,#6A6A34 | soleil:#F2A83A@50,12,0.6 | ville:#5A5E48,#7A7E5E,#4A4E3A@44,44,0.75 | antenne:#7A7E5E,#4A4E3A,vif@13,50,0.8 | mine:#4A4E3A,bois,noir@37,58,1.15 | meeple:ivoire@57,58,0.6'),
+
+dict(n=398, id='tang-garden', nom='Tang Garden', categorie='Initié', mode='cours+fin', sens='haut', annee=2019,
+     decompte='Pièces, paires, ponts, pavillons, arbres, personnages', picto='fleur', couleur='#3A8A6A', joueurs=[1, 4],
+     theme=th('#17443A', '#FFC4B0', 'kaisei', 'pagode', 'lanternes'),
+     lignes=[L('pieces', 'Pièces'), fois('faune', 'Oiseau + poisson', 6), fois('fleurs', 'Lotus + pivoine', 6), fois('ponts', 'Ponts', 2),
+             maj('pavillons', 'Pavillons', [12, 6]), bar('arbres1', 'Arbres : 1re série', [0, 1, 4, 9, 16, 25]), bar('arbres2', 'Arbres : 2e série', [0, 1, 4, 9, 16, 25]),
+             L('personnages', 'Personnages')],
+     rappel=['Fin quand il ne reste que trois jetons Paysage au plus sur le plateau, ou qu’une pile de tuiles est vide ; on termine le tour de table. Tout se compte en pièces.',
+             '6 par paire formée d’un oiseau et d’un poisson, 6 par paire d’un lotus et d’une pivoine : saisir le nombre de paires. 2 par pont. Pavillons : 12 au plus grand nombre, 6 au suivant, partagés à égalité.',
+             'Arbres : 1, 4, 9, 16 ou 25 pour 1 à 5 arbres différents ; une deuxième série se compte à part.',
+             'Personnages : 1 par décoration dans la ligne de vue de chacun, et ce que donne sa préférence.',
+             'Égalité : le plus de jetons Paysage, puis le plus de cubes au bout des pistes, sinon victoire partagée.'],
+     source=RP + 'tang-garden/rulebook',
+     scene='eau:#FBE6D8,#5AB0A0,#2E7A6E | pagode:ivoire,vif,#17443A@45,46,1.05 | arbre:#F28BA0,brun@14,46,1.15 | poisson:orange,ivoire,#17443A@20,53,0.75 | fleur:#F28BA0,ivoire,#17443A@55,58,0.6'),
+
+dict(n=399, id='among-the-stars', nom='Among the Stars', categorie='Initié', mode='cours+fin', sens='haut', annee=2012,
+     decompte='Piste ; objectifs, effets de fin, réacteurs vides, crédits', picto='etoile', couleur='#4A3A8A', joueurs=[2, 4],
+     theme=th('#1C1A44', '#FFC85A', 'orbitron', 'etoiles', 'vaisseau'),
+     lignes=[PISTE, L('objectifs', 'Objectifs'), L('jaunes', 'Effets jaunes'), fois('reacteurs', 'Réacteurs vides', 1), par('credits', 'Crédits', 3)],
+     rappel=['La piste porte les lieux construits et leurs effets immédiats, à cadre blanc.',
+             'À la fin, dans l’ordre : les objectifs, si l’on joue avec (un seul gagnant chacun, rien à égalité sauf mention contraire), puis les effets à cadre jaune de ses lieux.',
+             '1 point par réacteur sans aucun cube d’énergie, le réacteur principal compris, et 1 par 3 crédits restants.',
+             'Égalité : le plus de lieux, sans compter les réacteurs, puis le plus de crédits, sinon victoire partagée.'],
+     source=RP + 'among-the-stars/rulebook',
+     scene='uni:#1C1A44 | etoiles:ivoire,9 | hexa:#4A8AC8,11@32,30 | hexa:#E0783A,8@14,21 | hexa:#5CA85A,8@50,21 | hexa:#C2486B,8@32,52 | atome:#FFC85A,ivoire@32,30,0.9 | fusee:ivoire,vif,turquoise@55,52,0.65,30'),
+
+dict(n=402, id='spyrium', nom='Spyrium', categorie='Initié', mode='cours+fin', sens='haut', annee=2013,
+     decompte='Piste ; bâtiments, techniques plafonnées à 7', picto='rouage', couleur='#2E7A5A', joueurs=[2, 5],
+     theme=th('#1A3430', '#7AF0A0', 'grenze', 'engrenages', 'artifice'),
+     lignes=[PISTE, L('batiments', 'Bâtiments'), fois('tspyrium', 'Par Spyrium', 1, max=7), par('targent', 'Par 2 livres', 2, max=7),
+             fois('tusines', 'Valeur des usines', 1, max=7), fois('tresidence', 'Rang de résidence', 1, max=7), fois('tbatiments', 'Par bâtiment', 1, max=7),
+             fois('touvriers', 'Par ouvrier', 1, max=7), fois('tjetons', 'Par jeton gardé', 1, max=7)],
+     rappel=['Six tours. La piste porte ce que rapportent en jouant les bâtiments, les personnages, les événements et la résidence.',
+             'À la fin : les points imprimés sur les bâtiments de son quartier ; ceux que l’on a remplacés ne comptent plus.',
+             'Puis ses techniques, 7 points au plus chacune : 1 par Spyrium, 1 par 2 livres, la valeur de ses bâtiments à symbole d’usine, sa place sur la piste de résidence, 1 par bâtiment, 1 par ouvrier, 1 par jeton gardé.',
+             'Ne remplir que les lignes des techniques que l’on possède. Aucun départage : à égalité, victoire partagée.'],
+     source=RP + 'spyrium/rulebook',
+     scene='plat:#A8B8A8,#4A5A50 | usine:#5A4A44,#3A4A48,ivoire@22,52,1.15 | engrenage:#C8923A,#1A3430@51,17,0.95 | cristal:#4AE08A,#2A9A5A@46,46,0.95 | cristal:#4AE08A,#2A9A5A@56,50,0.65'),
+
+dict(n=403, id='red-rising', nom='Red Rising', categorie='Initié', mode='fin', sens='haut', annee=2021,
+     decompte='Cartes en main, flotte, hélium, Souverain, Institut', picto='pyramide', couleur='#B8241E', joueurs=[1, 6],
+     theme=th('#3E1010', '#F5C04A', 'playfair', 'pyramides', 'vaisseau'),
+     lignes=[L('cartes', 'Cartes en main'), bar('flotte', 'Piste de flotte', [0, 1, 3, 6, 10, 15, 21, 28, 34, 39, 43]), fois('helium', 'Hélium', 3),
+             case('souverain', 'Souverain', 10), rang('institut', 'Influence', [4, 2, 1], neutre={'2': 3}), fois('trop', 'Cartes en trop', 10, moins=True)],
+     rappel=['Fin quand, à la tablée, on a vu 7 hélium, 7 influences à l’Institut et la case 7 de la flotte, ou quand un seul joueur remplit deux de ces conditions. Chacun finit avec le même nombre de tours.',
+             'Cartes en main : la valeur de chacune et son bonus de fin. Flotte : saisir sa case (0 à 10), l’app donne les points, jusqu’à 43. 3 points par hélium, 10 au jeton Souverain.',
+             'Institut : chaque influence vaut 4 points à qui en a le plus, 2 au deuxième, 1 aux autres. À deux, l’app ajoute la maison neutre et ses 3 influences.',
+             '10 points de moins par carte au-delà de la septième. Égalité : le porteur du Souverain, sinon victoire partagée.'],
+     source=RP + 'red-rising/rulebook',
+     scene='halo:#3E1010,#8A1E1A | planete:#D8582A,#F2A85A,#A83A1E@32,18,1.1 | pyramide:#E8B94A,#B8862B@32,56,1.3 | vaisseau:gris+,vif,#F2A85A@11,20,0.7,-30'),
+
+dict(n=404, id='dinogenics', nom='DinoGenics', categorie='Expert', mode='cours+fin', sens='haut', annee=2019,
+     decompte='Points des saisons ; installations, espèces, crédits, ADN, scandales', picto='fiole', couleur='#2A8AA0', joueurs=[2, 5],
+     theme=th('#0F3A4A', '#A8F05A', 'bricolage', 'pattes', 'creature'),
+     lignes=[L('jeu', 'Points des saisons'), L('installations', 'Installations'), fois('carnivores', 'Biome carnivore', 3), fois('herbivores', 'Biome herbivore', 2),
+             fois('especes', 'Espèces du parc', 3), par('credits', 'Crédits', 3), par('adn', 'Cartes ADN', 2), fois('scandales', 'Scandales', 6, moins=True)],
+     rappel=['Sept saisons. À chaque entretien : 3 points par paire de visiteurs vivants, la valeur de ses dinosaures et ce que rapportent ses installations. Saisir ce total.',
+             'À la fin, installations intactes seulement : leur valeur imprimée. Avec un biome carnivore, 3 points par carnivore ; avec un biome herbivore, 2 par herbivore, mutants exclus. Laisser vide sans le biome.',
+             '3 points par espèce présente dans un habitat valable, tous les mutants comptant pour une seule espèce. 1 point par 3 crédits, 1 par 2 cartes ADN.',
+             '6 points de moins par scandale. Égalité : la plus haute réputation.'],
+     source=RP + 'dinogenics/rulebook',
+     scene='sol:#BFE8F0,#7AC47A,#3A8A5A | dino:#2A8AA0,#A8F05A,marine@29,41,1.15 | cloture:#5A4630@16,58,0.95 | cloture:#5A4630@46,58,0.95 | fiole:azur,#A8F05A,bois@54,33,0.9'),
+
+dict(n=405, id='vasco-da-gama', nom='Vasco da Gama', categorie='Expert', mode='cours+fin', sens='haut', annee=2009,
+     decompte='Piste ; réaux, navires à capitaine', picto='bateau', couleur='#A86A2A', joueurs=[2, 4],
+     theme=th('#1E3A54', '#F2C46A', 'almendra', 'vagues', 'navire'),
+     lignes=[PISTE, par('reaux', 'Réaux', 3), fois('capitaines', 'Navires à capitaine', 3)],
+     rappel=['Cinq manches. La piste porte les navires envoyés, les escales complètes, la navigation, et les 2 points de Bartolomeu Dias, à la fin de la dernière manche aussi.',
+             'Avant de compter, chacun peut encore lancer les projets dont il a l’équipage, et y faire monter un capitaine s’il en a un.',
+             '1 point par 3 réaux restants, et 3 par navire lancé avec un capitaine à bord.',
+             'Égalité : le plus de navires dans la zone de navigation, puis le plus de marins devant soi.'],
+     source=RP + 'vasco-da-gama/rulebook',
+     scene='eau:#F8E2B0,#4A9AB0,#1E5A7A | galion:bois,ivoire,vif@28,53,1.15 | croix:vif@28,32,0.5,45 | boussole:ivoire,vif,marine@54,14,0.85'),
+
+dict(n=406, id='up-front', nom='Up Front', categorie='Expert', mode='fin', sens='haut', annee=1983,
+     decompte='Hommes × portée de chaque groupe, pertes adverses', picto='epees', couleur='#5A6A3A', joueurs=[2, 2],
+     theme=th('#2A3220', '#E8D08A', 'alfa-slab', 'etoiles', 'artifice'),
+     lignes=[x for c, n in (('a', 'A'), ('b', 'B'), ('c', 'C'), ('d', 'D')) for x in (fac(f'p{c}', f'Portée groupe {n}'), prod(f'h{c}', f'Hommes groupe {n}', f'p{c}'))]
+            + [fois('tues', 'Ennemis tués', 2), fois('blesses', 'Blessés, en déroute', 1), fois('prisonniers', 'Prisonniers', 5), fois('canons', 'Canons détruits', 6),
+               fois('blindes', 'Blindés détruits', 10), L('force', 'Force des blindés')],
+     rappel=['Un scénario à deux. Si l’un remplit ses conditions de victoire, il gagne sans compter. Au bout du temps, le plus de points l’emporte, sauf si le scénario dit autrement.',
+             'Pour chaque groupe : le jeton de portée (saisir son signe s’il est négatif), puis le nombre d’hommes ni cloués ni en mouvement. L’app multiplie. Un homme cloué ou un blindé immobilisé ne compte pour personne.',
+             'Pertes de l’adversaire : 2 points par homme tué, 1 par blessé ou homme en déroute, 5 par prisonnier, 6 par canon d’infanterie, 10 par blindé, plus la force d’attaque antichar de ce blindé.'],
+     source=RP + 'up-front/rulebook',
+     scene='collines:#D8DCC0,#8A9A5A,#5A6A3A | sapin@8,47,0.9 | sapin@57,47,0.95 | cartechiffre:#3E4A2A,ivoire,4@18,38,1.15,-12 | cartechiffre:vif,ivoire,2@46,38,1.15,12 | cible:ivoire,vif@32,17,0.95'),
+
+dict(n=407, id='palm-island', nom='Palm Island', categorie='Familial', mode='fin', sens='haut', annee=2018, ecran='simple',
+     decompte='Étoiles des cartes, avant-postes', picto='feuille', couleur='#2AA08A', joueurs=[1, 4],
+     theme=th('#0F4A48', '#FFD66A', 'grandstander', 'vagues', 'soleil'),
+     lignes=[L('cartes', 'Étoiles des cartes'), L('avantpostes', 'Avant-postes')],
+     rappel=['Huit manches, avec ses seules cartes en main. On additionne les points à étoile de la partie active de chacune, puis la valeur des avant-postes gagnés, à plusieurs.',
+             'Égalité : le plus d’améliorations, puis le plus de ressources en réserve. À trois et plus, il faut un deuxième exemplaire du jeu.',
+             'En solo : à revoir de 10 à 19, honorable de 20 à 29, exceptionnel de 30 à 39, stupéfiant à partir de 40.',
+             'En coopération, il faut vaincre la catastrophe avant la fin de la huitième manche ; le score du groupe est alors le plus bas des scores.'],
+     source=RP + 'palm-island/rulebook',
+     scene='eau:#CFF0F0,#3AB8B0,#1E8A8A | soleil:jaune@52,12,0.6 | ile:#F5DCA0,#3E9A4A,bois@21,51,1.15 | carte:ivoire,ivoire,0@49,39,1.25,12 | etoile:#F28C28@49,39,0.8'),
+
+dict(n=408, id='scoville', nom='Scoville', categorie='Initié', mode='fin', sens='haut', annee=2014,
+     decompte='Marché, recettes, plaques, tuiles bonus, argent', picto='feuille', couleur='#D83A1E', joueurs=[2, 6],
+     theme=th('#4E1A10', '#FFD04A', 'bricolage', 'epis', 'liesse'),
+     lignes=[L('marche', 'Cartes Marché'), L('recettes', 'Cartes Recette'), L('plaques', 'Plaques'), fois('bonus', 'Tuiles bonus', 4), par('argent', 'Argent', 3)],
+     rappel=['La fin approche quand il reste moins de cartes Marché ou Recette que de joueurs : une dernière manche, ou la fin aussitôt si les deux manquent l’après-midi.',
+             'On additionne les points imprimés sur ses cartes Marché, ses cartes Recette et ses plaques de récompense.',
+             '4 points par tuile d’action bonus non utilisée, et 1 point par 3 dollars.',
+             'Égalité : le plus d’argent.'],
+     source=RP + 'scoville/rulebook',
+     scene='sol:#FFE6B0,#C88A4A,#8A5A30 | soleil:jaune@52,12,0.6 | carotte:vif,#4E9A4A@17,30,1.7,20 | carotte:#F2B82E,#4E9A4A@34,34,1.55,-8 | carotte:#6AB04A,#3E7A2E@51,38,1.35,-26'),
+
+dict(n=409, id='reef-encounter', nom='Reef Encounter', categorie='Expert', ecran='sur mesure', mode='fin', sens='haut', annee=2004,
+     decompte='Polypes mangés × valeur de leur couleur', picto='vagues', couleur='#1E8AA8', joueurs=[2, 4],
+     theme=th('#0B3A50', '#FF9AB0', 'grandstander', 'vagues', 'navire'),
+     lignes=[x for i, n in (('gris', 'Gris'), ('rose', 'Rose'), ('orange', 'Orange'), ('blanc', 'Blanc'), ('jaune', 'Jaune'))
+             for x in (fac(f'v-{i}', f'{n} : valeur'), prod(i, f'{n} : polypes', f'v-{i}'))],
+     rappel=['Fin quand toutes les tuiles Corail portent une algue, ou quand un joueur a fait manger ses quatre crevettes par son poisson-perroquet ; les autres jouent encore un tour, pour manger un seul corail.',
+             'Seuls comptent les polypes mangés. La valeur d’une couleur est 1, plus 1 par tuile Corail où cette couleur domine : de 1 à 5, et 15 pour les cinq couleurs réunies.',
+             'Pour chaque couleur, saisir sa valeur (la même pour tous) puis le nombre de ses polypes : l’app multiplie.',
+             'Égalité : le plus de polypes mangés devant son écran, puis de cubes Larve, puis de polypes non joués, puis de polypes d’un corail gardé par une crevette.'],
+     source=RP + 'reef-encounter/rulebook',
+     scene='abysse:#1A7A9A,#0B4A66,#E9C98A | bulles:blanc,6 | cactus:#FF7A9A@10,55,1 | cactus:#F2A83A@55,56,0.85 | cactus:#F5E6D0@45,58,0.55 | poisson:#3EC1B0,#F5788A,marine@32,28,1.75'),
+
+dict(n=411, id='merchants-of-the-dark-road', nom='Merchants of the Dark Road', categorie='Expert', mode='fin', sens='haut', annee=2022,
+     decompte='Le plus bas des pièces et du prestige, puis points et dés', picto='rouage', couleur='#4A3A7A', joueurs=[1, 4],
+     theme=th('#1E1A3A', '#FFC04A', 'almendra', 'etoiles', 'lanternes'),
+     lignes=[fac('pieces', 'Pièces', indice='comparé'), bas('prestige', 'Prestige', ['pieces']), L('pv', 'Points de victoire'), fois('des', 'Dés illuminés', 1)],
+     rappel=['Treize manches, puis un dernier voyage pour livrer commandes et héros.',
+             'Compter ses pièces et son prestige, avec ceux que donnent ses titres accomplis : seul le plus petit des deux nombres fait le score de base.',
+             'On y ajoute ses points de victoire, titres compris, et 1 point par dé illuminé qui n’a pas servi. Marchandises, lanternes, fers à cheval et héros ne rapportent rien.',
+             'Égalité : le plus haut des deux nombres écartés, puis le plus de cadeaux sur ses compagnons fidèles, de commandes livrées, de héros livrés, sinon victoire partagée.'],
+     source=RP + 'merchants-of-the-dark-road/rulebook',
+     scene='monts:#1E1A3A,#3A3466,#141228,#5A5490 | lune:#F4E8C0@13,13,0.8 | roue:#8A5A30,#4A2E1A@19,46,1.05 | sac:#C89A50,or,bois@36,57,0.95 | lanterne:#FFC04A,or@51,33,1.45'),
+
+dict(n=413, id='thunderstone', nom='Thunderstone', alias='Thunderstone Advance: Towers of Ruin · Thunderstone : Le pic du dragon (Thunderstone: Dragonspire)',
+     categorie='Initié', mode='fin', sens='haut', annee=2009, ecran='simple',
+     decompte='Points de toutes les cartes de son paquet', picto='epees', couleur='#4A5A8A', joueurs=[1, 5],
+     theme=th('#1E2640', '#8AD8FF', 'grenze', 'epees', 'dragon'),
+     lignes=[L('monstres', 'Monstres vaincus'), L('heros', 'Héros'), L('pierre', 'Pierre de foudre'), L('autres', 'Autres cartes')],
+     rappel=['La partie s’arrête aussitôt que la pierre de foudre atteint le premier rang du donjon, ou qu’un monstre invaincu y arrive.',
+             'On réunit son paquet, sa main et sa défausse, et l’on additionne les points imprimés en bas à droite des cartes : monstres vaincus, héros, village, et la pierre de foudre pour qui l’a prise. Toutes les cartes n’en portent pas.',
+             'Égalité : le porteur de la pierre de foudre, sinon victoire partagée.'],
+     source=RP + 'thunderstone/rulebook',
+     scene='halo:#1E2640,#3A4A7A | rocher:#6A7290,#4A5270@32,58,2 | gemme:#8AD8FF,#3A8AD0,blanc@32,28,1.15 | eclair:jaune@11,21,1.1 | eclair:jaune@54,21,-1.1 | epee:gris+,or,bois@52,47,0.9,24'),
 ]
 
 ECARTS = {
     392: ('Tout se marque sur la piste, dernier décompte compris (batailles, régions, cristaux, prisonniers) ; rien à ajouter à la fin.', RP + 'cry-havoc/rulebook'),
 }
-FUSIONS = {}
+FUSIONS = {368: 'thunderstone', 601: 'thunderstone'}
 ALIAS = {}
 RETOUCHES = {}

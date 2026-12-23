@@ -302,3 +302,19 @@ test('majoritaire : qui a le plus de cartes d’une couleur les compte 1 point c
   assert.deepEqual(controleCalcul(lignes[1].calcul), []);
   assert.deepEqual(controleCalcul({ type: 'majoritaire' }), ['recette « majoritaire » sans ligne facteur']);
 });
+
+test('rang : chaque unité vaut selon son rang dans la tablée, ex æquo au même rang (Red Rising)', () => {
+  const l = { id: 'i', nom: 'Influence', calcul: { type: 'rang', points: [4, 2, 1], neutre: { 2: 3 } } };
+  const lire = (v) => Object.keys(v).map((q) => pointsLigne(l, { i: v }, q, Object.keys(v)));
+  // Exemple de la règle : 10, 10, 5 et 2 influences donnent 40, 40, 10 et 2 points.
+  assert.deepEqual(lire({ a: 10, b: 10, c: 5, d: 2 }), [40, 40, 10, 2]);
+  assert.deepEqual(lire({ a: 6, b: 5, c: 4, d: 3, e: 0 }), [24, 10, 4, 3, 0]); // au-delà du dernier rang, la dernière valeur
+  // À deux, une maison neutre de 3 influences entre dans le classement.
+  assert.deepEqual(lire({ a: 5, b: 2 }), [20, 2]);
+  assert.deepEqual(lire({ a: 5, b: 4 }), [20, 8]);
+  assert.deepEqual(lire({ a: 2, b: 3 }), [4, 12]);
+  assert.equal(pointsLigne(l, { i: { b: 3 } }, 'a', ['a', 'b']), undefined);
+  assert.equal(indiceCalcul(l.calcul), 'selon le rang');
+  assert.deepEqual(controleCalcul(l.calcul), []);
+  assert.deepEqual(controleCalcul({ type: 'rang' }), ['recette « rang » sans points']);
+});

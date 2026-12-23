@@ -30,11 +30,14 @@
 // - `majoritaire` : un nombre de cartes ; qui en a le plus (tous les ex æquo) marque 1 point par carte, les autres le
 //   total de leurs valeurs, saisi à la ligne facteur `par`, qui la précède ; `avance` : écart exigé sur tous les autres
 //   à un nombre de joueurs donné, { 2: 2 } (Parade : à deux, deux cartes de plus que l'adversaire).
+// - `rang` : chaque unité vaut `points[rang]`, le rang étant celui du joueur dans la tablée, ex æquo au même rang sans
+//   décaler le suivant (au-delà du dernier, la dernière valeur) ; `neutre` : une maison neutre qui entre dans le
+//   classement à un nombre de joueurs donné, { 2: 3 } (Red Rising : 4, 2 ou 1 point par influence).
 // Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 
-export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas', 'retenue', 'majoritaire'];
+export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas', 'retenue', 'majoritaire', 'rang'];
 const EGALITES = ['partage', 'plein', 'serre', 'dessous', 'aucun'];
 
 const borner = (pts, c) => {
@@ -101,6 +104,13 @@ function majoritaire(c, nombres, n, id, ids, valeur) {
   return saisi(valeur) ? valeur : undefined;
 }
 
+// Le nombre saisi × la valeur de son rang : on compte les nombres différents qui le dépassent, maison neutre comprise.
+function rang(c, nombres, n, ids) {
+  const autres = [...ids.map((i) => nombres?.[i]), c.neutre?.[ids.length]].filter(saisi);
+  const devant = new Set(autres.filter((x) => x > n)).size;
+  return n * c.points[Math.min(devant, c.points.length - 1)];
+}
+
 // Valeur d'une ligne facteur pour un participant (undefined si rien n'est saisi).
 function facteur(c, v) {
   if (!saisi(v)) return undefined;
@@ -127,6 +137,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
     case 'case': pts = v ? c.valeur : 0; break;
     case 'majorite': pts = majorite(c, valeurs[ligne.id], id, ids); break;
     case 'ecart': pts = ecart(c, valeurs[ligne.id], v, ids); break;
+    case 'rang': pts = rang(c, valeurs[ligne.id], v, ids); break;
     case 'facteur': return 0;
     case 'produit': {
       const f = facteur(c, valeurs?.[c.par]?.[id]);
@@ -163,7 +174,7 @@ export function controleCalcul(c) {
   const soucis = [];
   if ((c.type === 'fois' || c.type === 'case') && !saisi(c.valeur)) soucis.push(`recette « ${c.type} » sans valeur`);
   if (c.type === 'par' && !(saisi(c.taille) && c.taille > 0)) soucis.push('recette « par » sans taille');
-  if ((c.type === 'bareme' || c.type === 'majorite') && !(Array.isArray(c.points) && c.points.length && c.points.every(saisi))) soucis.push(`recette « ${c.type} » sans points`);
+  if (['bareme', 'majorite', 'rang'].includes(c.type) && !(Array.isArray(c.points) && c.points.length && c.points.every(saisi))) soucis.push(`recette « ${c.type} » sans points`);
   if (c.type === 'majorite' && c.egalite !== undefined && !EGALITES.includes(c.egalite)) soucis.push(`égalité inconnue : ${c.egalite}`);
   if (c.type === 'ecart' && !(Array.isArray(c.points) ? c.points.length && c.points.every(saisi) : saisi(c.valeur))) soucis.push('recette « ecart » sans points ni valeur');
   if (c.type === 'produit' && !c.par) soucis.push('recette « produit » sans ligne facteur');
@@ -193,6 +204,7 @@ export function indiceCalcul(c) {
     case 'majoritaire': return 'majorité';
     case 'majorite': return c.ordre === 'bas' ? 'minorité' : 'majorité';
     case 'ecart': return 'écart';
+    case 'rang': return 'selon le rang';
     case 'facteur': return c.indice ?? 'facteur';
     case 'produit': return '× facteur';
     case 'bas': return c.joker ? 'joker' : 'le plus bas';

@@ -707,3 +707,90 @@ test('Shipyard, Roam et Super Motherload s’additionnent', () => {
   assert.equal(somme('roam', { cartes: { a: 27 }, artefacts: { a: 3 }, avantposte: { a: 1 } }, 'a'), 33);
   assert.equal(somme('super-motherload', { pilotes: { a: 30 }, succes: { a: 9 }, artefacts: { a: 3 } }, 'a'), 42);
 });
+
+// Séance 41 : lot 5, lignes 394 à 413 (sauf 400 et 401), puis 368 et 387.
+test('Scarface 1920 : argent, commerces à 3, niveaux d’associé à 2', () => {
+  assert.equal(somme('scarface-1920', { argent: { a: 31 }, commerces: { a: 5 }, associes: { a: 9 }, autres: { a: 4 } }, 'a'), 31 + 15 + 18 + 4);
+});
+
+test('Black Angel : exemple de la règle (48 points), 5 objets restants font 2 points', () => {
+  assert.equal(somme('black-angel', { piste: { a: 34 }, avancees: { a: 12 }, restes: { a: 5 } }, 'a'), 48);
+});
+
+test('Container : les trois joueurs de l’exemple de la règle (55, 62 et 71 dollars)', () => {
+  assert.equal(somme('container', { argent: { a: 8 }, ile: { a: 46 }, navire: { a: 4 }, prets: { a: 1 } }, 'a'), 55);
+  assert.equal(somme('container', { argent: { a: 51 }, ile: { a: 5 }, port: { a: 3 } }, 'a'), 62);
+  assert.equal(somme('container', { argent: { a: 36 }, ile: { a: 26 }, navire: { a: 3 } }, 'a'), 71);
+});
+
+test('Outlive : exemple de la règle (30 points), salles pleines de 0 à 17', () => {
+  assert.equal(somme('outlive', { survivants: { a: 15 }, evenements: { a: 5 }, equipements: { a: 6 }, paires: { a: 2 }, salles: { a: 4 }, radio: { a: -2 } }, 'a'), 30);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7].map((n) => pts('outlive', 'salles', { a: n })), [0, 0, 1, 2, 4, 7, 11, 17]);
+});
+
+test('Tang Garden : paires à 6, ponts à 2, pavillons à 12 et 6 partagés, arbres au carré', () => {
+  assert.equal(somme('tang-garden', { faune: { a: 1 }, ponts: { a: 3 }, arbres1: { a: 1 } }, 'a'), 13); // exemple de la règle
+  assert.deepEqual(tablee('tang-garden', 'pavillons', { a: 3, b: 3, c: 1 }), [9, 9, 0]);
+  assert.deepEqual(tablee('tang-garden', 'pavillons', { a: 3, b: 2, c: 2 }), [12, 3, 3]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('tang-garden', 'arbres2', { a: n })), [0, 1, 4, 9, 16, 25]);
+});
+
+test('Among the Stars : exemple de la règle (79 points)', () => {
+  assert.equal(somme('among-the-stars', { piste: { a: 63 }, objectifs: { a: 5 }, jaunes: { a: 7 }, reacteurs: { a: 3 }, credits: { a: 5 } }, 'a'), 79);
+});
+
+test('Spyrium : une technique ne dépasse jamais 7 points', () => {
+  assert.deepEqual([3, 7, 11].map((n) => pts('spyrium', 'tspyrium', { a: n })), [3, 7, 7]);
+  assert.deepEqual([5, 14, 21].map((n) => pts('spyrium', 'targent', { a: n })), [2, 7, 7]);
+  assert.equal(somme('spyrium', { piste: { a: 41 }, batiments: { a: 27 }, tbatiments: { a: 5 }, touvriers: { a: 8 } }, 'a'), 41 + 27 + 5 + 7);
+});
+
+test('Red Rising : flotte au barème, institut selon le rang, cartes en trop à -10', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => pts('red-rising', 'flotte', { a: n })), [0, 1, 3, 6, 10, 15, 21, 28, 34, 39, 43]);
+  assert.deepEqual(tablee('red-rising', 'institut', { a: 10, b: 10, c: 5, d: 2 }), [40, 40, 10, 2]);
+  assert.deepEqual(tablee('red-rising', 'institut', { a: 6, b: 2 }), [24, 2]);
+  assert.equal(somme('red-rising', { cartes: { a: 180 }, flotte: { a: 5 }, helium: { a: 4 }, souverain: { a: 1 }, institut: { a: 3 }, trop: { a: 2 } }, 'a'), 180 + 15 + 12 + 10 + 12 - 20);
+});
+
+test('DinoGenics : espèces à 3, crédits par 3, ADN par 2, scandales à -6', () => {
+  assert.equal(somme('dinogenics', { jeu: { a: 90 }, installations: { a: 8 }, carnivores: { a: 2 }, herbivores: { a: 4 }, especes: { a: 5 }, credits: { a: 7 }, adn: { a: 5 }, scandales: { a: 2 } }, 'a'), 90 + 8 + 6 + 8 + 15 + 2 + 2 - 12);
+});
+
+test('Vasco da Gama : 1 point par 3 réaux, 3 par navire à capitaine', () => {
+  assert.equal(somme('vasco-da-gama', { piste: { a: 50 }, reaux: { a: 10 }, capitaines: { a: 2 } }, 'a'), 59);
+});
+
+test('Up Front : hommes × portée par groupe, portée négative comprise, puis les pertes adverses', () => {
+  assert.equal(somme('up-front', { pa: { a: 4 }, ha: { a: 3 }, pb: { a: -1 }, hb: { a: 2 }, tues: { a: 3 }, blesses: { a: 2 }, prisonniers: { a: 1 }, canons: { a: 1 }, blindes: { a: 1 }, force: { a: 7 } }, 'a'), 12 - 2 + 6 + 2 + 5 + 6 + 10 + 7);
+});
+
+test('Palm Island et Thunderstone s’additionnent', () => {
+  assert.equal(somme('palm-island', { cartes: { a: 31 }, avantpostes: { a: 4 } }, 'a'), 35);
+  assert.equal(somme('thunderstone', { monstres: { a: 21 }, heros: { a: 8 }, pierre: { a: 3 }, autres: { a: 2 } }, 'a'), 34);
+});
+
+test('Scoville : exemple de la règle (45 points)', () => {
+  assert.equal(somme('scoville', { marche: { a: 8 }, recettes: { a: 21 }, plaques: { a: 7 }, bonus: { a: 1 }, argent: { a: 17 } }, 'a'), 45);
+});
+
+test('Reef Encounter : exemple de la règle (18, 23, 20 et 20 points)', () => {
+  const cours = { gris: 2, rose: 3, orange: 2, blanc: 3, jaune: 5 };
+  const lire = (mange) => somme('reef-encounter', Object.fromEntries(Object.entries(cours).flatMap(([k, v]) => [[`v-${k}`, { a: v }], [k, { a: mange[k] ?? 0 }]])), 'a');
+  assert.deepEqual([{ gris: 2, blanc: 3, jaune: 1 }, { rose: 1, jaune: 4 }, { orange: 4, blanc: 4 }, { gris: 3, rose: 3, jaune: 1 }].map(lire), [18, 23, 20, 20]);
+});
+
+test('Merchants of the Dark Road : le plus bas des pièces et du prestige, puis points et dés', () => {
+  assert.equal(somme('merchants-of-the-dark-road', { pieces: { a: 12 }, prestige: { a: 9 }, pv: { a: 2 }, des: { a: 1 } }, 'a'), 12);
+  assert.equal(somme('merchants-of-the-dark-road', { pieces: { a: 7 }, prestige: { a: 9 } }, 'a'), 7);
+});
+
+test('Fungi : saveur par champignon, beurre à 3, cidre à 5', () => {
+  assert.equal(pts('fungi', 'c3', { a: 4 }), 12); // exemple de la règle : quatre bolets
+  assert.equal(somme('fungi', { c1: { a: 5 }, c2: { a: 4 }, c3: { a: 4 }, c4: { a: 4 }, c6: { a: 3 }, beurre: { a: 2 }, cidre: { a: 1 } }, 'a'), 5 + 8 + 12 + 16 + 18 + 6 + 5);
+});
+
+test('Thunderstone répond aussi à Advance et au Pic du dragon, dans une seule tuile', () => {
+  assert.match(fiche('thunderstone').alias, /Advance/);
+  assert.match(fiche('thunderstone').alias, /Dragonspire/);
+  assert.equal(catalogue.filter((j) => j.id.startsWith('thunderstone')).length, 2); // Thunderstone Quest garde la sienne
+});
