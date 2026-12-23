@@ -36,11 +36,12 @@ export function regleDuJeu(jeu, nbParticipants) {
 // Une ligne à recette (`calcul`, js/gabarits/recette.js) convertit ce qu'on a compté en points ; une majorité
 // compare toute la tablée (ids ; à défaut, ceux qui ont une valeur dans la ligne).
 export function sommeLignes(lignes, valeurs, id, ids = null) {
-  return (lignes ?? []).reduce((somme, l) => {
+  const total = (lignes ?? []).reduce((somme, l) => {
     const tablee = ids ?? [...new Set([id, ...Object.keys(valeurs?.[l.id] ?? {})])];
-    const p = pointsLigne(l, valeurs, id, tablee);
+    const p = pointsLigne(l, valeurs, id, tablee, lignes);
     return p === undefined ? somme : somme + p;
   }, 0);
+  return Math.round(total * 100) / 100; // une retenue laisse des dixièmes : pas de 142,10000000000002
 }
 
 // Contrôle d'une entrée du catalogue : ce qui manque à son gabarit. Rend la liste des soucis (vide si tout va bien).

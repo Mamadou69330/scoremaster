@@ -3,6 +3,7 @@
 # Séance 33 : le plus bas de deux totaux (Beer & Bread), primes selon le nombre de joueurs (Medici à trois).
 # Séance 34 : joker réparti sur la couleur la plus faible (Yellow & Yangtze), prime des ex æquo (Thebes à trois).
 # Séance 37 : égalité au rang au-dessous (Belfort à trois), facteur négatif (Dogs of War).
+# Séance 39 : part du total retenue (Imperial Steam), points de fin jokers (Crown of Emara).
 # Séance 38 : partage au plancher (Vegas Showdown), barème par réseau et alias (Railroad Ink Challenge), barème négatif à 0 (SpaceCorp).
 # Vérifie les totaux, l'absence de points sous une ligne facteur, la virgule décimale et la fin de partie.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
@@ -27,7 +28,7 @@ with sync_playwright() as p:
     nav, ctx, page = lancer(p)
     page.goto(URL); page.wait_for_selector('.tuile')
     page.click('.onglets [data-onglet="joueurs"]')
-    for n in ('Ana', 'Bilal', 'Chloé'): joueur(page, n)
+    for n in ('Ana', 'Bilal', 'Chloé', 'David'): joueur(page, n)
 
     # Le Bien & le Malt, à deux : valeur du brasseur, ressource en retard, grands, petits, privilège, case du premier.
     partie(page, 'le bien', ['Ana', 'Bilal'])
@@ -145,6 +146,23 @@ with sync_playwright() as p:
     saisir(page, [50, 50, 0, 4])
     if totaux(page) != [49, 63]: erreurs.append(f'SpaceCorp : totaux {totaux(page)} au lieu de [49, 63] ; {points_sous(page, 1)}')
     controle(page, 'ext-spacecorp'); cap(page, 'ext-spacecorp')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Imperial Steam, à quatre : 10 % du total retenus par investisseur, au dixième près, sous la case et au total.
+    partie(page, 'imperial steam', ['Ana', 'Bilal', 'Chloé', 'David'])
+    saisir(page, [203, 150, 480, 90, 0, 3, 5, 1, 0, 0, 120, 0, 1, 2, 4, 0, 0, 0, 90, 0, 0, 0, 40, 0, 0, 0, 0, 0, 1, 0, 3, 10])
+    if points_sous(page, 7) != ['−21,3 pts', '0 pt', '−240 pts', '−100 pts']: erreurs.append(f'Imperial Steam : investisseurs {points_sous(page, 7)}')
+    if textes_totaux(page) != ['191,7', '210', '560', '0']: erreurs.append(f'Imperial Steam : totaux {textes_totaux(page)}')
+    controle(page, 'ext-imperial-steam'); cap(page, 'ext-imperial-steam')
+    terminer(page, 'Chloé gagne')
+    fermer(page)
+
+    # Crown of Emara, à deux : le plus petit des deux totaux, les points de fin donnés un à un au plus faible.
+    partie(page, 'crown of emara', ['Ana', 'Bilal'])
+    saisir(page, [66, 69, 68, 60, 6, 7])
+    if totaux(page) != [70, 67]: erreurs.append(f'Crown of Emara : totaux {totaux(page)} au lieu de [70, 67]')
+    controle(page, 'ext-crown-of-emara'); cap(page, 'ext-crown-of-emara')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

@@ -49,7 +49,7 @@ test('pénalités et primes : Galactic Cruise, Andromeda’s Edge, Wonderland’
 // Séance 30 : écart au plus bas, facteur et produit, demi-points.
 const somme = (id, valeurs, qui) => {
   const ids = [...new Set(Object.values(valeurs).flatMap((v) => Object.keys(v)))];
-  return fiche(id).lignes.reduce((s, l) => s + (pointsLigne(l, valeurs, qui, ids) ?? 0), 0);
+  return fiche(id).lignes.reduce((s, l) => s + (pointsLigne(l, valeurs, qui, ids, fiche(id).lignes) ?? 0), 0);
 };
 
 test('Glen More II : avance sur le joueur qui a le moins, 1, 2, 3, 5, 8 ; 3 de moins par tuile en trop', () => {
@@ -558,4 +558,86 @@ test('Reef, Prêt-à-Porter, Rumble Nation, Compagnons et Eminent Domain s’add
   assert.equal(somme('compagnons', { or: { a: 23 }, symboles: { a: 12 }, argent: { a: 8 }, pieces: { a: 2 } }, 'a'), 45);
   assert.equal(somme('eminent-domain', { influence: { a: 9 }, planetes: { a: 12 }, technologies: { a: 5 } }, 'a'), 26);
   assert.equal(catalogue.some((j) => /lovecraft letter/i.test(j.nom)), false);
+});
+
+// Séance 39 (lot 5) : Abomination à Ohanami.
+test('Imperial Steam : biens à 10, villes à 10, 30, 60, 100, puis 10 % de moins par investisseur', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => pts('imperial-steam', 'villes', { a: n })), [0, 10, 30, 60, 100]);
+  const v = { argent: { a: 200 }, biens: { a: 3 }, cles: { a: 120 }, villes: { a: 3 }, contrats: { a: 90 }, rates: { a: 40 } };
+  assert.equal(somme('imperial-steam', v, 'a'), 460);
+  assert.equal(somme('imperial-steam', { ...v, investisseurs: { a: 2 } }, 'a'), 368);
+  assert.equal(somme('imperial-steam', { ...v, investisseurs: { a: 10 } }, 'a'), 0);
+});
+
+test('Abomination et The Pursuit of Happiness : objectifs, humanité, héritage par 5', () => {
+  assert.equal(somme('abomination', { piste: { a: 48 }, vivantes: { a: 14 }, objectifs: { a: 2 }, cadrans: { a: 6 }, humanite: { a: -3 }, capitaine: { a: 1 } }, 'a'), 48 + 14 + 20 + 6 - 3 + 5);
+  assert.equal(somme('the-pursuit-of-happiness', { bonheur: { a: 31 }, argent: { a: 9 }, savoir: { a: 5 }, creativite: { a: 4 }, influence: { a: 11 }, buts: { a: 3 } }, 'a'), 31 + 1 + 1 + 0 + 2 + 3);
+});
+
+test('CO₂ : exemple de la règle compétitive (50 points), prime de technologie à chacun des ex æquo', () => {
+  assert.equal(somme('co2-second-chance', { argent: { a: 64 }, cubes: { a: 5, b: 2 }, onu: { a: 3 } }, 'a'), 50);
+  assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => pts('co2-second-chance', 'onu', { a: n })), [0, 6, 10, 15, 21, 21]);
+  assert.deepEqual(tablee('co2-second-chance', 'cubes', { a: 4, b: 4, c: 1 }), [3, 3, 0]);
+});
+
+test('ZhanGuo : majorités à 10, 15 ou 20 selon le nombre de joueurs, alchimistes × navire, soldats en trop', () => {
+  assert.deepEqual(tablee('zhanguo', 'r1', { a: 3, b: 2 }), [10, 0]);
+  assert.deepEqual(tablee('zhanguo', 'r1', { a: 3, b: 3, c: 1 }), [7, 7, 0]);
+  assert.deepEqual(tablee('zhanguo', 'r5', { a: 3, b: 2, c: 1, d: 0 }), [20, 0, 0, 0]);
+  assert.equal(somme('zhanguo', { jeu: { a: 40 }, navire: { a: 4 }, alchimistes: { a: 5 }, mausolee: { a: 2 }, murs: { a: 9 }, soldats: { a: 4 } }, 'a'), 40 + 20 + 20 + 9 + 9);
+  assert.deepEqual([0, 1, 2, 3].map((n) => pts('zhanguo', 'soldats', { a: n })), [0, 2, 5, 9]);
+});
+
+test('Courtisans : exemple de la règle (11 points)', () => {
+  assert.equal(somme('courtisans', { estimes: { a: 11 }, dechus: { a: 3 }, missions: { a: 1 } }, 'a'), 11);
+});
+
+test('Kanagawa et Dice Hospital : lignes de fin de partie', () => {
+  assert.equal(somme('kanagawa', { cartes: { a: 12 }, suite: { a: 5 }, harmonie: { a: 7 }, diplomes: { a: 14 }, maitre: { a: 1 } }, 'a'), 40);
+  assert.equal(somme('dice-hospital', { piste: { a: 80 }, deces: { a: 2 }, sang: { a: 3 } }, 'a'), 79);
+});
+
+test('Crown of Emara : le plus petit des deux totaux (exemple de la règle), points de fin donnés au plus faible', () => {
+  const v = (c, b, f) => ({ citoyens: { a: c }, batiments: { a: b }, fin: { a: f } });
+  assert.deepEqual([v(66, 68, 0), v(69, 60, 0), v(71, 65, 0)].map((x) => somme('crown-of-emara', x, 'a')), [66, 60, 65]);
+  assert.equal(somme('crown-of-emara', v(69, 60, 7), 'a'), 67);
+  assert.equal(somme('crown-of-emara', v(66, 68, 6), 'a'), 70);
+});
+
+test('Stella : quatre manches additionnées', () => {
+  const j = fiche('stella-dixit-universe');
+  assert.deepEqual([j.gabarit, j.nbManches, j.sens, j.joueurs], ['manches', 4, 'haut', [3, 6]]);
+});
+
+test('Raccoon Tycoon et Heroes of Land, Air & Sea : paires, bâtiments, régions', () => {
+  assert.equal(somme('raccoon-tycoon', { trains: { a: 13 }, villes: { a: 17 }, paires: { a: 3 }, batiments: { a: 4 }, bonus: { a: 6 } }, 'a'), 13 + 17 + 6 + 4 + 6);
+  assert.equal(somme('heroes-of-land-air-and-sea', { jeu: { a: 12 }, unites: { a: 11 }, batiments: { a: 5 }, tours: { a: 6 }, capitale: { a: 4 }, sorts: { a: 2 }, regions: { a: 7 }, bonus: { a: 2 } }, 'a'), 49);
+});
+
+test('Brazil : Imperial, bâtiments, produits et espèces au barème', () => {
+  assert.deepEqual([0, 1, 2, 3].map((n) => pts('brazil-imperial', 'especes', { a: n })), [0, 1, 3, 5]);
+  assert.equal(somme('brazil-imperial', { bat1: { a: 3 }, bat2: { a: 4 }, academies: { a: 1 }, villes: { a: 2 }, prod2: { a: 3 }, prod3: { a: 2 }, caoutchouc: { a: 1 }, especes: { a: 2 } }, 'a'), 3 + 8 + 3 + 10 + 6 + 6 + 4 + 3);
+});
+
+test('Ex Libris : œuvres majeures à 15, 9, 4 (exemple de la règle), égalités arrondies au-dessus, variété × 3, thème × 2', () => {
+  assert.deepEqual(tablee('ex-libris', 'majeures', { a: 10, b: 9, c: 8, d: 7 }), [15, 9, 4, 0]);
+  assert.deepEqual(tablee('ex-libris', 'majeures', { a: 10, b: 8, c: 8, d: 7 }), [15, 7, 7, 0]);
+  assert.equal(pts('ex-libris', 'variete', { a: 5 }), 15);
+  assert.equal(pts('ex-libris', 'interdits', { a: 13 }), -13);
+  assert.equal(pts('ex-libris', 'theme', { a: 14 }), 28);
+  assert.equal(pts('ex-libris', 'stabilite', { a: 12 }), 12);
+});
+
+test('Bataille pour Rokugan : fleurs, jetons visibles, 5 par territoire', () => {
+  assert.equal(somme('bataille-pour-rokugan', { fleurs: { a: 14 }, jetons: { a: 6 }, territoires: { a: 2 }, objectif: { a: 5 }, bonus: { a: 3 } }, 'a'), 38);
+});
+
+test('Ohanami : exemple de la règle (157 points), cerisiers de 1 à 120', () => {
+  assert.equal(somme('ohanami', { b1: { a: 4 }, b2: { a: 6 }, v2: { a: 7 }, b3: { a: 6 }, v3: { a: 8 }, gris: { a: 4 }, roses: { a: 6 } }, 'a'), 157);
+  assert.deepEqual([0, 1, 2, 7, 14, 15, 18].map((n) => pts('ohanami', 'roses', { a: n })), [0, 1, 3, 28, 105, 120, 120]);
+});
+
+test('Caverna : Caverne contre Caverne et Challengers! s’additionnent', () => {
+  assert.equal(somme('caverna-caverne-contre-caverne', { tuiles: { a: 38 }, or: { a: 9 } }, 'a'), 47);
+  assert.equal(somme('challengers', { trophees: { a: 21 }, cartes: { a: 12 }, finale: { a: 4 } }, 'a'), 37);
 });

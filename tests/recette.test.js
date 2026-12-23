@@ -255,3 +255,27 @@ test('majorité « dessous » : à égalité, chacun prend la prime du rang suiv
   assert.deepEqual(r({ a: 4, b: 4, c: 4 }), [3, 3, 3]);
   assert.deepEqual(r({ a: 4, b: 0, c: 0, d: 0 }), [5, 0, 0, 0]);
 });
+
+// Séance 39 : une part du total des lignes précédentes est retenue (Imperial Steam : 10 % par investisseur).
+test('retenue : chaque unité ôte une part du total des lignes qui précèdent (Imperial Steam)', () => {
+  const lignes = [
+    { id: 'argent', nom: 'Argent' },
+    { id: 'biens', nom: 'Biens', calcul: { type: 'fois', valeur: 10 } },
+    { id: 'rates', nom: 'Ratés', moins: true },
+    { id: 'inv', nom: 'Investisseurs', calcul: { type: 'retenue', parts: 10 } },
+    { id: 'apres', nom: 'Après' },
+  ];
+  const v = (n) => ({ argent: { p1: 200 }, biens: { p1: 3 }, rates: { p1: 40 }, inv: { p1: n }, apres: { p1: 7 } });
+  const lire = (n) => pointsLigne(lignes[3], v(n), 'p1', IDS, lignes);
+  assert.deepEqual([0, 1, 2, 10, 12].map(lire), [0, -19, -38, -190, -190]);
+  assert.equal(sommeLignes(lignes, v(2), 'p1', IDS), 190 - 38 + 7);
+  assert.equal(pointsParLigne(lignes, v(1), IDS).inv.p1, -19);
+  // Pas d'arrondi caché : 10 % de 203 font 20,3 ; rien à retenir sur un total nul ou négatif.
+  assert.equal(pointsLigne(lignes[3], { argent: { p1: 203 }, inv: { p1: 3 } }, 'p1', IDS, lignes), -60.9);
+  assert.equal(pointsLigne(lignes[3], { rates: { p1: 40 }, inv: { p1: 3 } }, 'p1', IDS, lignes), 0);
+  assert.equal(pointsLigne(lignes[3], { argent: { p1: 203 } }, 'p1', IDS, lignes), undefined);
+  assert.equal(sommeLignes(lignes, { argent: { p1: 1 }, inv: { p1: 9 } }, 'p1', IDS), 0.1); // et non 0,09999999999999998
+  assert.equal(indiceCalcul(lignes[3].calcul), '−10 %');
+  assert.deepEqual(controleCalcul({ type: 'retenue', parts: 10 }), []);
+  assert.deepEqual(controleCalcul({ type: 'retenue' }), ['recette « retenue » sans parts']);
+});

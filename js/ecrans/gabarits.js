@@ -312,7 +312,7 @@ export function detailManches(partie) {
 // qui ne rapporte rien seule.
 
 const nomLigne = (l) => [l.nom, l.calcul ? `· ${indiceCalcul(l.calcul)}` : '', l.moins ? '(−)' : ''].filter(Boolean).join(' ');
-const sousLigne = (l, partie) => (l.calcul && l.calcul.type !== 'facteur' ? (id) => pointsLigne(l, partie().detail.cases, id, partie().participants.map((p) => p.id)) : undefined);
+const sousLigne = (l, partie) => (l.calcul && l.calcul.type !== 'facteur' ? (id) => pointsLigne(l, partie().detail.cases, id, partie().participants.map((p) => p.id), partie().detail.regle?.lignes) : undefined);
 
 export function pageCategories(idPartie, { correction = false } = {}) {
   const a = atelier(idPartie, categories, correction);

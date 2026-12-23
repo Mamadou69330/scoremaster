@@ -936,3 +936,12 @@ FUSIONS.update(_U4)
 if set(ALIAS) & set(_A4) or set(RETOUCHES) & set(_R4): raise SystemExit('ALIAS ou RETOUCHES en double entre lots')
 ALIAS = {**ALIAS, **_A4}
 RETOUCHES = {**RETOUCHES, **_R4}
+
+# --- Lot 5 (séance 39) : lignes 353 à 427, dans lot5.py ---
+from lot5 import FICHES as _F5, ECARTS as _E5, FUSIONS as _U5, ALIAS as _A5, RETOUCHES as _R5  # noqa: E402
+FICHES += _F5
+ECARTS.update(_E5)
+FUSIONS.update(_U5)
+if set(ALIAS) & set(_A5) or set(RETOUCHES) & set(_R5): raise SystemExit('ALIAS ou RETOUCHES en double entre lots')
+ALIAS = {**ALIAS, **_A5}
+RETOUCHES = {**RETOUCHES, **_R5}

@@ -25,11 +25,13 @@
 //   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »).
 //   Avec `joker: true`, le nombre de la ligne n'est pas un total : ce sont des points jokers, donnés un à un au total
 //   le plus faible des lignes `avec` ; le score est le plus petit total ainsi relevé (Yellow & Yangtze : le jaune).
+// - `retenue` : chaque unité saisie ôte 1/`parts` du total des lignes qui la précèdent (Imperial Steam : 10 % de
+//   l'argent par investisseur, `parts: 10`) ; rien à retenir sur un total nul ou négatif, et jamais plus que ce total.
 // Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
 
-export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas'];
+export const RECETTES = ['fois', 'par', 'bareme', 'case', 'majorite', 'ecart', 'facteur', 'produit', 'bas', 'retenue'];
 const EGALITES = ['partage', 'plein', 'serre', 'dessous', 'aucun'];
 
 const borner = (pts, c) => {
@@ -79,6 +81,14 @@ function releve(totaux, jokers) {
   return Math.min(...t);
 }
 
+// Ce qu'ôtent n parts du total des lignes placées avant celle-ci (au centième, pour ne pas traîner de poussière de calcul).
+function retenue(c, n, ligne, valeurs, id, ids, lignes) {
+  const avant = lignes.slice(0, Math.max(0, lignes.findIndex((l) => l.id === ligne.id)));
+  const total = avant.reduce((s, l) => s + (pointsLigne(l, valeurs, id, ids, lignes) ?? 0), 0);
+  const ote = Math.round((Math.max(0, total) * Math.max(0, Math.min(n, c.parts)) * 100) / c.parts) / 100;
+  return ote ? -ote : 0;
+}
+
 // Valeur d'une ligne facteur pour un participant (undefined si rien n'est saisi).
 function facteur(c, v) {
   if (!saisi(v)) return undefined;
@@ -86,8 +96,9 @@ function facteur(c, v) {
 }
 
 // Points d'une ligne pour un participant. valeurs : { idLigne: { idParticipant: nombre } } ; ids : toute la tablée
-// (une majorité compare les joueurs entre eux). Rend undefined si rien n'est saisi pour ce participant.
-export function pointsLigne(ligne, valeurs, id, ids) {
+// (une majorité compare les joueurs entre eux) ; lignes : toutes les lignes de la fiche, dans l'ordre (une retenue
+// porte sur celles qui la précèdent). Rend undefined si rien n'est saisi pour ce participant.
+export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
   const v = valeurs?.[ligne.id]?.[id];
   if (!saisi(v)) return undefined;
   const c = ligne.calcul;
@@ -117,6 +128,7 @@ export function pointsLigne(ligne, valeurs, id, ids) {
       pts = c.joker ? releve(autres, v) : Math.min(v, ...autres);
       break;
     }
+    case 'retenue': return retenue(c, v, ligne, valeurs, id, ids, lignes);
     default: pts = v;
   }
   return signe(ligne, borner(pts, c));
@@ -125,7 +137,7 @@ export function pointsLigne(ligne, valeurs, id, ids) {
 // Points de chaque ligne pour chaque participant : { idLigne: { idParticipant: points } } (absent si rien saisi).
 export function pointsParLigne(lignes, valeurs, ids) {
   return Object.fromEntries((lignes ?? []).map((l) => [l.id, Object.fromEntries(ids
-    .map((id) => [id, pointsLigne(l, valeurs, id, ids)])
+    .map((id) => [id, pointsLigne(l, valeurs, id, ids, lignes)])
     .filter(([, p]) => p !== undefined))]));
 }
 
@@ -139,6 +151,7 @@ export function controleCalcul(c) {
   if (c.type === 'ecart' && !(Array.isArray(c.points) ? c.points.length && c.points.every(saisi) : saisi(c.valeur))) soucis.push('recette « ecart » sans points ni valeur');
   if (c.type === 'produit' && !c.par) soucis.push('recette « produit » sans ligne facteur');
   if (c.type === 'bas' && !(Array.isArray(c.avec) && c.avec.length)) soucis.push('recette « bas » sans lignes à comparer');
+  if (c.type === 'retenue' && !(saisi(c.parts) && c.parts > 0)) soucis.push('recette « retenue » sans parts');
   for (const [n, primes] of Object.entries(c.selon ?? {})) {
     if (!(Array.isArray(primes) && primes.length && primes.every(saisi))) soucis.push(`recette « ${c.type} » : primes à ${n} joueurs manquantes`);
   }
@@ -164,6 +177,7 @@ export function indiceCalcul(c) {
     case 'facteur': return c.indice ?? 'facteur';
     case 'produit': return '× facteur';
     case 'bas': return c.joker ? 'joker' : 'le plus bas';
+    case 'retenue': return `−${virgule(Math.round(1000 / c.parts) / 10)} %`;
     default: return '';
   }
 }
