@@ -211,3 +211,35 @@ test('majorité serrée : une égalité ne décale pas le rang suivant (Archipel
   assert.deepEqual(IDS.map((id) => pointsLigne(l, { obj: { p1: 5, p2: 5, p3: 2 } }, id, IDS)), [3, 3, 2]);
   assert.deepEqual(IDS.map((id) => pointsLigne(l, { obj: { p1: 5, p2: 1, p3: 0 } }, id, IDS)), [3, 2, 0]);
 });
+
+// Séance 34 : deux briques lues dans les règles de la fin du lot 3.
+test('bas avec joker : les points jokers relèvent les totaux les plus faibles (Yellow & Yangtze)', () => {
+  const comparee = (id, nom) => ({ id, nom, calcul: { type: 'facteur', indice: 'comparé' } });
+  const lignes = [comparee('noir', 'Noir'), comparee('rouge', 'Rouge'), comparee('bleu', 'Bleu'), comparee('vert', 'Vert'),
+    { id: 'jaune', nom: 'Jaune', calcul: { type: 'bas', avec: ['noir', 'rouge', 'bleu', 'vert'], joker: true } }];
+  const partie = (noir, rouge, bleu, vert, jaune) => ({ noir: { p1: noir }, rouge: { p1: rouge }, bleu: { p1: bleu }, vert: { p1: vert }, jaune: { p1: jaune } });
+  // 8, 5, 9, 6 et 3 jaunes : un jaune porte le rouge à 6, les deux autres portent rouge et vert à 7.
+  assert.equal(pointsLigne(lignes[4], partie(8, 5, 9, 6, 3), 'p1', IDS), 7);
+  // Sans jaune, la couleur la plus faible telle quelle.
+  assert.equal(pointsLigne(lignes[4], partie(8, 5, 9, 6, 0), 'p1', IDS), 5);
+  // Plus de jaunes qu'il n'en faut pour tout égaliser : le reste se répartit encore.
+  assert.equal(pointsLigne(lignes[4], partie(2, 2, 2, 2, 9), 'p1', IDS), 4);
+  assert.equal(pointsLigne(lignes[4], partie(10, 0, 0, 0, 5), 'p1', IDS), 1);
+  // Tant qu'une couleur ou le jaune manque, rien n'est compté.
+  assert.equal(pointsLigne(lignes[4], { noir: { p1: 8 }, jaune: { p1: 3 } }, 'p1', IDS), undefined);
+  assert.equal(sommeLignes(lignes, partie(8, 5, 9, 6, 3), 'p1', IDS), 7);
+  assert.equal(indiceCalcul(lignes[4].calcul), 'joker');
+  assert.deepEqual(controleFiche({ id: 'x', sens: 'haut', gabarit: 'categories', lignes }), []);
+  assert.deepEqual(controleCalcul({ type: 'fois', valeur: 2, joker: true }), ['joker hors d’une recette « bas »']);
+});
+
+test('majorité : prime propre aux ex æquo (Thebes : 5 points au premier, 3 à chacun à égalité)', () => {
+  const calcul = { type: 'majorite', points: [5], exaequo: [3] };
+  const l = { id: 'savoir', nom: 'Savoir', calcul };
+  const lire = (p1, p2, p3) => IDS.map((id) => pointsLigne(l, { savoir: { p1, p2, p3 } }, id, IDS));
+  assert.deepEqual(lire(4, 2, 0), [5, 0, 0]);
+  assert.deepEqual(lire(4, 4, 1), [3, 3, 0]);
+  assert.deepEqual(lire(2, 2, 2), [3, 3, 3]);
+  assert.deepEqual(controleCalcul(calcul), []);
+  assert.deepEqual(controleCalcul({ ...calcul, exaequo: 3 }), ['recette « majorite » : primes des ex æquo illisibles']);
+});

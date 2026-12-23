@@ -14,6 +14,7 @@
 //   `plein` (chacun prend la prime du rang), `serre` (de même, sans décaler le rang suivant : 3, 3, 2),
 //   `aucun` (personne ne prend la prime disputée). Qui n'a rien (0, au plus grand nombre) ne prend rien ;
 //   `selon` : primes propres à un nombre de joueurs, { 2: [20], 3: [30, 15] } (Medici) ; `points` sert aux autres ;
+//   `exaequo` : primes par rang que prend chacun des ex æquo, à la place de celle du rang (Thebes : 5 points, 3 à égalité) ;
 // - `ecart` : l'avance sur le joueur qui a le moins (parmi ceux qui ont saisi), lue dans `points[écart]` (au-delà le
 //   dernier), ou multipliée par `valeur` (Glen More II : 1, 2, 3, 5, 8 points ; 3 points de moins par tuile en trop) ;
 // - `facteur` : un nombre saisi qui ne rapporte rien seul (0 point, rien d'affiché dessous) ; `produit` : le nombre
@@ -21,6 +22,8 @@
 //   dernier) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10) ;
 // - `bas` : le plus petit de plusieurs totaux, celui de la ligne et ceux des lignes facteur `avec`, qui la précèdent ;
 //   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »).
+//   Avec `joker: true`, le nombre de la ligne n'est pas un total : ce sont des points jokers, donnés un à un au total
+//   le plus faible des lignes `avec` ; le score est le plus petit total ainsi relevé (Yellow & Yangtze : le jaune).
 // Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -48,6 +51,7 @@ function majorite(c, valeurs, id, ids) {
     const groupe = tenants.filter((t) => t.v === tenants[k].v);
     if (groupe.some((t) => t.i === id)) {
       const n = groupe.length;
+      if (n > 1 && Array.isArray(c.exaequo)) return c.exaequo[rang] ?? 0;
       if (c.egalite === 'plein' || c.egalite === 'serre') return points[rang] ?? 0;
       if (c.egalite === 'aucun') return n > 1 ? 0 : points[rang] ?? 0;
       const somme = points.slice(rang, rang + n).reduce((s, p) => s + p, 0);
@@ -64,6 +68,13 @@ function ecart(c, valeurs, v, ids) {
   const d = Math.max(0, v - plancher);
   if (Array.isArray(c.points)) return c.points[Math.min(d, c.points.length - 1)];
   return d * c.valeur;
+}
+
+// Le plus petit des totaux une fois les points jokers donnés un à un au plus faible.
+function releve(totaux, jokers) {
+  const t = [...totaux];
+  for (let k = 0; k < Math.floor(jokers); k += 1) t[t.indexOf(Math.min(...t))] += 1;
+  return Math.min(...t);
 }
 
 // Valeur d'une ligne facteur pour un participant (undefined si rien n'est saisi).
@@ -99,9 +110,9 @@ export function pointsLigne(ligne, valeurs, id, ids) {
       break;
     }
     case 'bas': {
-      const totaux = [v, ...c.avec.map((a) => valeurs?.[a]?.[id])];
-      if (!totaux.every(saisi)) return undefined;
-      pts = Math.min(...totaux);
+      const autres = c.avec.map((a) => valeurs?.[a]?.[id]);
+      if (!autres.every(saisi)) return undefined;
+      pts = c.joker ? releve(autres, v) : Math.min(v, ...autres);
       break;
     }
     default: pts = v;
@@ -129,6 +140,8 @@ export function controleCalcul(c) {
   for (const [n, primes] of Object.entries(c.selon ?? {})) {
     if (!(Array.isArray(primes) && primes.length && primes.every(saisi))) soucis.push(`recette « ${c.type} » : primes à ${n} joueurs manquantes`);
   }
+  if (c.exaequo !== undefined && !(c.type === 'majorite' && Array.isArray(c.exaequo) && c.exaequo.every(saisi))) soucis.push(`recette « ${c.type} » : primes des ex æquo illisibles`);
+  if (c.joker && c.type !== 'bas') soucis.push('joker hors d’une recette « bas »');
   if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
   if (c.arrondi !== undefined && c.arrondi !== 'haut') soucis.push(`arrondi inconnu : ${c.arrondi}`);
   return soucis;
@@ -148,7 +161,7 @@ export function indiceCalcul(c) {
     case 'ecart': return 'écart';
     case 'facteur': return c.indice ?? 'facteur';
     case 'produit': return '× facteur';
-    case 'bas': return 'le plus bas';
+    case 'bas': return c.joker ? 'joker' : 'le plus bas';
     default: return '';
   }
 }
