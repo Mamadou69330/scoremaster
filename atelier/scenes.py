@@ -607,7 +607,7 @@ SCENES = {
 'gentes': 'dunes:#F6DCA8,#E0A85A,#B8783A | temple:ivoire,ivoire-,#A8502E@22,53,1.05 | ziggourat:#E0A85A,#B8783A,#A8502E@50,54,0.7 | sablier:azur,or,bois@49,17,0.85',
 'roam': 'monts:#CFE8E0,#7AA898,#4A8A6A,blanc | sapin@9,56,0.9 | sapin@55,57,1.05 | parchemin:sable+,vif,bois@31,38,1.25 | boussole:ivoire,vif,marine@47,14,0.8',
 'coffee-roaster': 'plat:#B8783A,#33190E | sac:#E9C98A,#6A3A20,bois@32,52,1.75 | haricot:#5A2A12,ivoire@11,19,0.8,-20 | haricot:#5A2A12,ivoire@54,17,0.8,25 | haricot:#5A2A12,ivoire@10,50,0.65,10 | haricot:#5A2A12,ivoire@55,49,0.65,-15',
-'super-motherload': 'dunes:#3A1A2A,#C4502A,#7A2E1A | planete:#E8A05A,ivoire,#B8683A@15,13,0.75 | mine:#3A1A2A,bois,noir@15,57,1 | robot:gris,#3A1A2A,#5AD0E0@43,45,1.15 | gemme:#5AD0E0,#2A9AB0,ivoire@29,51,0.5',
+'super-motherload': 'dunes:#3A1A2A,#C4502A,#7A2E1A | planete:#E8A05A,ivoire,#B8683A@15,13,0.75 | mine:#3A1A2A,bois,noir@15,57,1 | robot:gris,bois,#5AD0E0@43,45,1.15 | gemme:#5AD0E0,#2A9AB0,ivoire@29,51,0.5',
 'tammany-hall': 'uni:#D8CBA8 | ville:#2E5A3E,#5A8A6A,jaune@32,57,1.15 | hautdeforme:#1E2A44,#E8C06A@19,20,1.15 | billet:#5C9C48,ivoire@46,17,1,-14',
 'caylus-1303': 'collines:#CFE0F0,#8AB06A,#5A8A4A | chateau:creme,#3A5A8A,brun@32,53,0.95 | lingot:or,or-@11,54,0.75 | lingot:or,or-@53,54,0.75 | soleil:jaune@10,11,0.5',
 'luxor': 'dunes:#F8DCA0,#E8B04A,#B87A2A | pyramide:#F0C060,#C08A3A@25,46,1.05 | amphore:terre,marine@52,56,0.95 | cle:or@14,54,0.75 | soleil:jaune@52,13,0.55',

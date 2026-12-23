@@ -358,7 +358,7 @@ dict(n=385, id='super-motherload', nom='Super Motherload', categorie='Initié', 
              'On additionne les points imprimés sur les pilotes de son paquet, pioche et défausse réunies, ceux de ses cartes Succès, et ceux des artefacts qui en portent.',
              'Pour les égalités, la règle ne propose qu’une plaisanterie : partager la victoire.'],
      source=RP + 'super-motherload/rulebook',
-     scene='dunes:#3A1A2A,#C4502A,#7A2E1A | planete:#E8A05A,ivoire,#B8683A@15,13,0.75 | mine:#3A1A2A,bois,noir@15,57,1 | robot:gris,#3A1A2A,#5AD0E0@43,45,1.15 | gemme:#5AD0E0,#2A9AB0,ivoire@29,51,0.5'),
+     scene='dunes:#3A1A2A,#C4502A,#7A2E1A | planete:#E8A05A,ivoire,#B8683A@15,13,0.75 | mine:#3A1A2A,bois,noir@15,57,1 | robot:gris,bois,#5AD0E0@43,45,1.15 | gemme:#5AD0E0,#2A9AB0,ivoire@29,51,0.5'),
 
 dict(n=386, id='tammany-hall', nom='Tammany Hall', categorie='Expert', mode='cours+fin', sens='haut', annee=2007,
      decompte='Piste ; faveurs des quatre communautés, calomnies', picto='immeuble', couleur='#2E5A3E', joueurs=[3, 5],
