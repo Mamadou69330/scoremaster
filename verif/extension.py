@@ -537,6 +537,35 @@ with sync_playwright() as p:
     if totaux(page) != [4, 1]: erreurs.append(f'Kahuna : totaux {totaux(page)} au lieu de [4, 1]')
     controle(page, 'ext-kahuna'); cap(page, 'ext-kahuna')
     terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Rialto, à trois : le quartier de l'exemple (11, 5 et 2), un second où Chloé n'est pas ; réserve arrondie au-dessus.
+    partie(page, 'rialto', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [30, 28, 35, 7, 4, 5, 9, 12, 6, 1, 2, 3, 11, 11, 11, 2, 1, 0, 9, 9, 9])
+    if points_sous(page, 1) != ['4 pts', '2 pts', '3 pts']: erreurs.append(f'Rialto : réserve {points_sous(page, 1)}')
+    if points_sous(page, 4) != ['11 pts', '5 pts', '2 pts']: erreurs.append(f'Rialto : quartier 1 {points_sous(page, 4)}')
+    if totaux(page) != [58, 56, 46]: erreurs.append(f'Rialto : totaux {totaux(page)} au lieu de [58, 56, 46]')
+    controle(page, 'ext-rialto'); cap(page, 'ext-rialto')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Le Petit Prince, à deux : l'exemple de la règle (39 et 41), les volcans ne coûtent qu'à celui qui en a le plus.
+    partie(page, 'make me a planet', ['Ana', 'Bilal'])
+    saisir(page, [0, 0, 0, 9, 0, 0, 2, 0, 0, 0, 4, 0, 0, 3, 6, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 3, 0, 4, 6, 2])
+    if points_sous(page, 3) != ['7 pts', '0 pt']: erreurs.append(f'Petit Prince : roi {points_sous(page, 3)}')
+    if points_sous(page, 14)[1] != '0 pt': erreurs.append(f'Petit Prince : volcans {points_sous(page, 14)}')
+    if totaux(page) != [39, 41]: erreurs.append(f'Petit Prince : totaux {totaux(page)} au lieu de [39, 41]')
+    controle(page, 'ext-prince'); cap(page, 'ext-prince')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Monumental, à trois : dominations à 3 points, à chacun des ex æquo.
+    partie(page, 'monumental', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [6, 7, 6, 2, 5, 5, 1, 0, 2, 3, 4, 1])
+    if points_sous(page, 1) != ['2 pts', '8 pts', '8 pts']: erreurs.append(f'Monumental : savoirs {points_sous(page, 1)}')
+    if totaux(page) != [16, 29, 23]: erreurs.append(f'Monumental : totaux {totaux(page)} au lieu de [16, 29, 23]')
+    controle(page, 'ext-monumental'); cap(page, 'ext-monumental')
+    terminer(page, 'Bilal gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

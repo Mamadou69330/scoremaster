@@ -1878,3 +1878,98 @@ test('Kahuna : 1 point, puis 2, puis l’écart d’îles ; rien à égalité', 
 test('Super-Skill Pinball : 4-Cade n’est pas au catalogue', () => {
   assert.equal(catalogue.some((j) => /pinball/i.test(`${j.nom}|${j.en ?? ''}`)), false);
 });
+
+// Séance 54 : fin du lot 8 (671 à 685), début du lot 9 (687 à 695).
+test('New Angeles : le capital, comparé à celui de son rival', () => {
+  assert.equal(somme('new-angeles', { capital: { a: 14, b: 12 } }, 'a'), 14);
+  assert.deepEqual(fiche('new-angeles').joueurs, [4, 6]);
+});
+
+test('Rialto : exemple de la règle, 5 + 4 + 1 + 1 font 11, 5, 2 et 1 ; moitié des pièces et conseillers, au-dessus', () => {
+  const v = { p1: { a: 1, b: 2, c: 3, d: 4 }, v1: { a: 11, b: 11, c: 11, d: 11 } };
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => somme('rialto', v, q)), [11, 5, 2, 1]);
+  assert.deepEqual([0, 1, 4, 5].map((n) => pts('rialto', 'reserve', { a: n })), [0, 1, 2, 3]);
+  assert.equal(somme('rialto', { piste: { a: 20 }, batiments: { a: 9 }, reserve: { a: 7 }, p6: { a: 2 }, v6: { a: 9 } }, 'a'), 37);
+});
+
+test('Turn the Tide : autant de manches que de joueurs, au plus haut score', () => {
+  const j = fiche('turn-the-tide');
+  assert.deepEqual([j.gabarit, j.sens, j.joueurs], ['manches', 'haut', [3, 5]]);
+  assert.deepEqual([3, 4, 5].map((n) => j.nbManches[n]), [3, 4, 5]);
+});
+
+test('Manhattan : exemple de la règle, une manche à 4, 7, 13 et 8 points', () => {
+  const v = { h1: { o: 1, j: 0, v: 0, b: 0 }, q1: { o: 0, j: 1, v: 2, b: 1 }, i1: { o: 1, j: 5, v: 9, b: 6 } };
+  assert.deepEqual(['o', 'j', 'v', 'b'].map((q) => somme('manhattan', v, q)), [4, 7, 13, 8]);
+  assert.equal(somme('manhattan', { h6: { a: 1 }, q6: { a: 3 }, i6: { a: 4 } }, 'a'), 13);
+});
+
+test('Monumental : 1 ou 2 points l’unité, 3 de plus à qui en a le plus, à chacun des ex æquo', () => {
+  assert.equal(somme('monumental', { provinces: { a: 6, b: 7 }, savoirs: { a: 2, b: 5 }, merveilles: { a: 1, b: 0 }, politiques: { a: 3, b: 4 } }, 'a'), 19);
+  assert.deepEqual(tablee('monumental', 'merveilles', { a: 2, b: 2, c: 1 }), [7, 7, 2]);
+  assert.equal(pts('monumental', 'automa', { a: 8 }), 2);
+});
+
+test('Les Châteaux de Bourgogne, le jeu de dés : trois phases additionnées', () => {
+  assert.equal(somme('les-chateaux-de-bourgogne-le-jeu-de-des', { p1: { a: 21 }, p2: { a: 18 }, p3: { a: 15 } }, 'a'), 54);
+});
+
+test('Museum : exemple de la règle (Vincent), avec les valeurs du tableau : 47 + 22 + 21 + 10 + 2 - 3 = 99', () => {
+  assert.equal(somme('museum', { piste: { a: 47 }, c1: { a: 7 }, c2: { a: 6 }, d1: { a: 3 }, d2: { a: 3 }, d3: { a: 5 }, mecene: { a: 10 }, prestige: { a: 2 }, galeries: { a: 0 }, opinion: { a: 3 } }, 'a'), 99);
+  assert.deepEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => pts('museum', 'c1', { a: n })), [0, 1, 3, 5, 9, 13, 17, 22, 28, 35, 43, 52, 62, 73, 85]);
+  assert.deepEqual([2, 3, 4, 5, 6, 7].map((n) => pts('museum', 'd1', { a: n })), [0, 5, 7, 11, 17, 25]);
+});
+
+test('Agricola, édition familiale : 3 par personne, 1 par tuile, ateliers par deux, dépôt par trois', () => {
+  assert.equal(somme('agricola-edition-familiale', { famille: { a: 4 }, mendicite: { a: 1 }, tuiles: { a: 9 }, cereales: { a: 5 }, animaux: { a: 7 }, etables: { a: 2 }, moulin: { a: 5 }, depot: { a: 7 } }, 'a'), 12 - 3 + 9 + 5 + 7 + 2 + 2 + 2);
+  assert.deepEqual(['moulin', 'vannerie', 'poterie', 'menuiserie', 'depot'].map((l) => pts('agricola-edition-familiale', l, { a: 6 })), [3, 3, 3, 3, 2]);
+});
+
+test('The Artemis Project : réserves par cinq, 3 au plus ; séries à 3 ; 2 points au plus d’outils, ex æquo compris', () => {
+  assert.deepEqual([4, 5, 14, 15, 30].map((n) => pts('the-artemis-project', 'energie', { a: n })), [0, 1, 2, 3, 3]);
+  assert.equal(pts('the-artemis-project', 'mineraux', { a: 22 }), 3);
+  assert.equal(pts('the-artemis-project', 'series', { a: 2 }), 6);
+  assert.equal(pts('the-artemis-project', 'colons', { a: 5 }), 1);
+  assert.deepEqual(tablee('the-artemis-project', 'outils', { a: 4, b: 4, c: 1 }), [2, 2, 0]);
+});
+
+test('Unearth : 2, 6, 12, 20, 30 points par couleur, 5 par série de cinq, 5 dès trois merveilles', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('unearth', 'r1', { a: n })), [0, 2, 6, 12, 20, 30]);
+  assert.equal(somme('unearth', { r1: { a: 3 }, r2: { a: 2 }, r3: { a: 1 }, r4: { a: 1 }, r5: { a: 1 }, series: { a: 1 }, merveilles: { a: 8 }, trois: { a: 1 } }, 'a'), 12 + 6 + 2 + 2 + 2 + 5 + 8 + 5);
+});
+
+test('Evo et Rise of Tribes ne sont pas au catalogue', () => {
+  assert.equal(catalogue.some((j) => /^evo$|rise of tribes/i.test(j.nom)), false);
+});
+
+test('Le Petit Prince : exemple de la règle, Bruno 45 - 6 = 39, Antoine 41', () => {
+  const v = { chasseur: { a: 4 }, jardinier: { a: 2 }, blancs: { a: 6 }, roi: { a: 2 }, volcans: { a: 6, b: 2 },
+    geographe: { b: 9 }, ivrogne: { b: 3 }, couleurs: { b: 3 }, boites: { b: 4 }, bruns: { b: 2 } };
+  assert.equal(somme('le-petit-prince', v, 'a'), 39);
+  assert.equal(somme('le-petit-prince', v, 'b'), 41);
+  assert.deepEqual([0, 1, 2, 3, 5].map((n) => pts('le-petit-prince', 'roi', { a: n })), [0, 14, 7, 0, 0]);
+  assert.deepEqual(['vaniteux', 'astronome', 'allumeur', 'gris', 'turc'].map((l) => pts('le-petit-prince', l, { a: 2 })), [8, 4, 2, 6, 2]);
+});
+
+test('Dragomino : 1 point par bébé dragon, 1 pour la maman', () => {
+  assert.equal(somme('dragomino', { bebes: { a: 6 }, maman: { a: 1 } }, 'a'), 7);
+});
+
+test('Mariposas : papillons du Michoacán à 3, 7, 12, 17, 21, 24, puis 2 de plus chacun', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 9].map((n) => pts('mariposas', 'michoacan', { a: n })), [0, 3, 7, 12, 17, 21, 24, 26, 30]);
+  assert.equal(somme('mariposas', { piste: { a: 41 }, michoacan: { a: 3 }, cycle: { a: 9 }, pouvoirs: { a: 3 } }, 'a'), 65);
+});
+
+test('Barony : exemple de la règle, 70 points et 4 en ressources = 74', () => {
+  assert.equal(somme('barony', { piste: { a: 70 }, ressources: { a: 4 } }, 'a'), 74);
+});
+
+test('Marrakech : 1 point par dirham et par moitié de tapis visible', () => {
+  assert.equal(somme('marrakech', { dirhams: { a: 31 }, tapis: { a: 12 } }, 'a'), 43);
+});
+
+test('Say Anything : le nombre de manches suit le nombre de joueurs', () => {
+  const j = fiche('say-anything');
+  assert.deepEqual([j.gabarit, j.joueurs], ['manches', [3, 8]]);
+  assert.deepEqual([3, 4, 5, 6, 7, 8].map((n) => j.nbManches[n]), [9, 12, 10, 12, 7, 8]);
+});

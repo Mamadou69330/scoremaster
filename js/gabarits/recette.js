@@ -8,6 +8,7 @@
 // - `fois` : nombre × `valeur` (5 points par sbire) ; `prime: [seul, égalité]` : ce que prend en plus le plus grand nombre
 //   de la tablée, seul en tête ou à égalité, jamais pour 0 ni en solo (Star Trek : Frontiers : 3, ou 1 chacun) ;
 //   « double » à la place du premier nombre : ses points comptent deux fois (Dice Miner : les gemmes) ;
+//   `tete: true` : seul le plus grand nombre de la tablée compte, tous les ex æquo compris (Le Petit Prince : les volcans) ;
 // - `par` : `valeur` (1 par défaut) par paquet complet de `taille` (1 point par 3 pièces) ; un paquet entamé compte
 //   avec `arrondi: 'haut'` (Riverboat : la moitié d'un port, arrondie au-dessus) ;
 // - `bareme` : `points[n]` (série de n cartes), au-delà le dernier, ou + `audela` par unité en plus ;
@@ -27,7 +28,7 @@
 // - `facteur` : un nombre saisi qui ne rapporte rien seul (0 point, rien d'affiché dessous) ; `produit` : le nombre
 //   saisi × le facteur de la ligne `par`, qui la précède, lu tel quel ou dans `points[n]` du produit (au-delà le
 //   dernier), et `sans` : ce que vaut chaque unité quand le facteur est vide ou nul (Dice Miner : un danger sans outil,
-//   -1) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10) ;
+//   -1), `arrondi: 'bas'` au plancher (Rialto : 11 points, puis 5, 2 et 1) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10) ;
 // - `bas` : le plus petit de plusieurs totaux, celui de la ligne et ceux des lignes facteur `avec`, qui la précèdent ;
 //   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »).
 //   Avec `joker: true`, le nombre de la ligne n'est pas un total : ce sont des points jokers, donnés un à un au total
@@ -143,6 +144,9 @@ function facteur(c, v) {
   return Array.isArray(c?.points) ? c.points[Math.max(0, Math.min(v, c.points.length - 1))] : v;
 }
 
+// Le joueur a-t-il le plus grand nombre de la tablée, seul ou à égalité ?
+const enTete = (nombres, n, ids) => n >= Math.max(...ids.map((i) => nombres?.[i]).filter(saisi));
+
 // Points d'une ligne pour un participant. valeurs : { idLigne: { idParticipant: nombre } } ; ids : toute la tablée
 // (une majorité compare les joueurs entre eux) ; lignes : toutes les lignes de la fiche, dans l'ordre (une retenue
 // porte sur celles qui la précèdent). Rend undefined si rien n'est saisi pour ce participant.
@@ -156,6 +160,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
     case 'fois':
       pts = Math.round(v * c.valeur * 100) / 100; // au centième : pas de 0,30000000000000004
       pts += prime(c, valeurs[ligne.id], v, ids, pts);
+      if (c.tete && !enTete(valeurs[ligne.id], v, ids)) pts = 0;
       break;
     case 'par': pts = (c.arrondi === 'haut' ? Math.ceil : Math.floor)(v / c.taille) * (c.valeur ?? 1); break;
     case 'bareme': {
@@ -172,7 +177,7 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
       const f = facteur(c, valeurs?.[c.par]?.[id]);
       if (saisi(c.sans) && !f) { pts = v ? v * c.sans : 0; break; }
       if (f === undefined) return undefined;
-      pts = v * f;
+      pts = c.arrondi === 'bas' ? Math.floor(v * f) : v * f;
       break;
     }
     case 'bas': {
@@ -228,7 +233,8 @@ export function controleCalcul(c) {
   }
   if (c.joker && c.type !== 'bas') soucis.push('joker hors d’une recette « bas »');
   if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
-  if (c.arrondi !== undefined && c.arrondi !== 'haut') soucis.push(`arrondi inconnu : ${c.arrondi}`);
+  if (c.tete !== undefined && !(c.type === 'fois' && c.tete === true)) soucis.push('« tete » hors d’une recette « fois »');
+  if (c.arrondi !== undefined && c.arrondi !== 'haut' && !(c.type === 'produit' && c.arrondi === 'bas')) soucis.push(`arrondi inconnu : ${c.arrondi}`);
   return soucis;
 }
 
@@ -239,6 +245,7 @@ export function indiceCalcul(c) {
   if (!c) return '';
   switch (c.type) {
     case 'fois':
+      if (c.tete) return 'si en tête';
       if (c.prime?.[0] === 'double') return '1er doublé';
       if (c.prime) return c.valeur === 1 ? '+ prime' : `×${virgule(c.valeur)} + prime`;
       return `×${virgule(c.valeur)}`;

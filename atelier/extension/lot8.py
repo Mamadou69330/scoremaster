@@ -1,7 +1,7 @@
 """Fiches du lot 8 de l'extension (lignes 605 et suivantes du fichier de Yanis), à partir de la séance 51.
 
 Même écriture que lot2.py à lot7.py ; fiches.py importe ce module à sa fin.
-Fait : 605 à 627 en séance 51 ; 628 à 649 en séance 52 ; 650 à 672 en séance 53 (sauf 671, à relire).
+Fait : 605 à 627 en séance 51 ; 628 à 649 en séance 52 ; 650 à 672 en séance 53 ; 671 à 685 en séance 54 (reste 686, règle introuvable à l'adresse essayée).
 Nombre de joueurs : colonne « joueurs » du fichier CSV de Yanis, quand la règle lue ne le donne pas.
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
@@ -599,6 +599,120 @@ dict(n=672, id='kahuna', nom='Kahuna', categorie='Familial', mode='fin', sens='h
              'Un joueur sans aucun pont à la manche 2 ou 3 perd aussitôt. Égalité : le plus de points à la troisième manche, puis le plus de ponts sur le plateau, sinon partie nulle.'],
      source=RP + 'kahuna/rulebook',
      scene='halo:#1E8A9A,#4AB4C0 | ile:#F8DC9A,#3E9A4A,#8A5A30@15,30,0.72 | ile:#F8DC9A,#3E9A4A,#8A5A30@50,33,0.72 | ile:#F8DC9A,#3E9A4A,#8A5A30@32,55,0.85 | jeton:blanc,#C8D0D8@21,30,0.42 | jeton:#1A1A22,#5A5A66@42,55,0.45'),
+
+dict(n=671, id='new-angeles', nom='New Angeles', categorie='Expert', mode='fin', sens='haut', annee=2016, ecran='sur mesure',
+     decompte='Capital, comparé à celui de son rival secret', picto='immeuble', couleur='#4A5AB8', joueurs=[4, 6],
+     theme=th('#16183A', '#5AE0D8', 'orbitron', 'tours', 'vaisseau'),
+     lignes=[L('capital', 'Capital')],
+     rappel=['La partie s’arrête au troisième tour de demande, une fois la demande payée. Saisir le capital de chacun, puis révéler les cartes Rival.',
+             'On ne gagne pas en ayant le plus de capital : chacun gagne s’il en a plus que le joueur de sa carte Rival. Une égalité ne suffit pas. Plusieurs joueurs peuvent donc gagner, et un au moins perd.',
+             'Si la carte montre sa propre société, il faut avoir plus de capital que trois autres joueurs au moins.',
+             'Si la menace atteint 25, tout s’arrête : tous perdent, sauf le Fédéraliste s’il a au moins 25 de capital. Le classement affiché ici ne dit que le capital : comparer soi-même avec son rival.'],
+     source=RP + 'new-angeles/rulebook',
+     scene='halo:#16183A,#3A2E6E | etoiles:ivoire,6 | ville:#3A5AB8,#7A5AC8,#F8D05A@32,57,1.25 | puce:#16183A,#5AE0D8,#F8D05A@52,13,0.75'),
+
+dict(n=673, id='rialto', nom='Rialto', categorie='Initié', mode='cours+fin', sens='haut', annee=2013, ecran='sur mesure',
+     decompte='Piste ; pièces et conseillers, bâtiments, six quartiers', picto='vagues', couleur='#B8483A', joueurs=[2, 5],
+     theme=th('#4A1A22', '#F2C46A', 'playfair', 'vagues', 'navire'),
+     lignes=[PISTE, par('reserve', 'Réserve', 2, arrondi='haut'), fois('batiments', 'Bâtiments', 1),
+             *(x for k in (1, 2, 3, 4, 5, 6) for x in (fac(f'p{k}', f'Quartier {k} : place', indice='1 à 5'), prod(f'v{k}', f'Quartier {k} : ponts', f'p{k}', points=[0, 1, 0.5, 0.25, 0.125, 0.0625], arrondi='bas')))],
+     rappel=['On compte après la sixième manche. Réserve : additionner ses pièces d’or et les conseillers restés devant soi ; l’app en prend la moitié, arrondie au-dessus. Bâtiments : la somme des valeurs imprimées.',
+             'Quartiers : on se classe au nombre de conseillers ; à égalité, le plus haut sur la piste du Doge passe devant. Saisir sa place (0 si l’on n’y a personne), puis la somme des ponts et des gondoles qui touchent le quartier, la même pour tous.',
+             'Le premier prend toute la somme, le suivant la moitié du précédent, arrondie au plancher. Exemple : des ponts à 5 et 4 et deux gondoles à 1 font 11, puis 5, 2 et 1.',
+             'Égalité : le plus haut sur la piste du Doge. À deux, le joueur virtuel ne marque rien.'],
+     source=RP + 'rialto/rulebook',
+     scene='eau:#F8D8B0,#3E8AA0,#24566A | dome:#F6ECD8,#B8483A,#F2C46A@21,41,1.0 | tour:#F2E0C0,#B8483A@51,41,0.95 | barque:#2A1A22,#8A4A2A@34,55,1.35'),
+
+dict(n=674, id='turn-the-tide', nom='Turn the Tide', alias='Land unter · Zum Kuckuck!', categorie='Familial', mode='manches', sens='haut', annee=1997, ecran='simple',
+     decompte='Manche par manche : bouées restantes, bonus du plus bas', picto='vagues', couleur='#2E7AB0', gabarit='manches', nbManches={'3': 3, '4': 4, '5': 5, 'defaut': 4}, joueurs=[3, 5],
+     theme=th('#143E5E', '#F8D86A', 'bricolage', 'vagues', 'navire'),
+     rappel=['Autant de manches que de joueurs, pour que chacun joue une fois chaque main. Une manche dure douze levées, ou s’arrête quand il ne reste que deux joueurs.',
+             'À chaque levée, qui a la plus haute carte Marée devant soi perd une bouée ; à égalité, tous deux en perdent une.',
+             'Fin de manche : 1 point par bouée encore face visible, et 1 de plus à qui a la carte Marée la plus basse (à chacun en cas d’égalité ; sans carte, on est le plus bas). Un joueur éliminé, qui n’avait plus de bouée à perdre, marque -1.',
+             'Exemple : une bouée et la marée la plus basse font 2 points. La règle lue ne donne pas de départage.'],
+     source=RP + 'turn-the-tide/rulebook',
+     scene='eau:#8AB0C8,#2E7AB0,#143E5E | nuage:#E8EEF4@14,13,1.2 | nuage:#C8D4E0@49,10,1.0 | eclair:#F8D86A@49,24,0.75 | mouton:blanc,marine@31,45,1.05 | barque:#C8583A,#6A3A22@31,53,1.6'),
+
+dict(n=675, id='manhattan', nom='Manhattan', categorie='Familial', mode='fin', sens='haut', annee=1994,
+     decompte='À chaque manche : plus haut, quartiers, immeubles', picto='immeuble', couleur='#D8583A', joueurs=[2, 4],
+     theme=th('#1E2A4A', '#F8B84A', 'alfa-slab', 'tours', 'artifice'),
+     lignes=[x for k in (1, 2, 3, 4, 5, 6) for x in (case(f'h{k}', f'M{k} : le plus haut', 3), fois(f'q{k}', f'M{k} : quartiers', 2), fois(f'i{k}', f'M{k} : immeubles', 1))],
+     rappel=['On compte à la fin de chaque manche : quatre manches à quatre joueurs, six à deux ou à trois. Laisser vides les lignes des manches qu’on ne joue pas.',
+             'Le plus haut : taper 1 si l’on possède l’immeuble le plus haut du plateau, seul ; rien à personne si deux immeubles sont à égalité. 3 points.',
+             'Quartiers : le nombre de quartiers où l’on a seul le plus d’immeubles, 2 points chacun, rien à égalité. Immeubles : tous ceux dont on tient le sommet, 1 point chacun, même s’ils ont déjà compté. À deux, additionner ses deux couleurs.',
+             'Égalité : l’immeuble le plus haut parmi les ex æquo, puis le plus d’immeubles.'],
+     source=RP + 'manhattan/rulebook',
+     scene='halo:#1E2A4A,#34508A | lune:#F8E8C0@53,11,0.8 | ville:#D8583A,#F8B84A,#FFF0B0@17,57,0.9 | ville:#3A7AC8,#5CB87A,#FFF0B0@46,57,0.8 | obelisque:#F2EEE4,#C8C4D8@32,57,1.6'),
+
+dict(n=676, id='monumental', nom='Monumental', categorie='Expert', mode='fin', sens='haut', annee=2020,
+     decompte='Provinces, savoirs, merveilles, politiques, dominations', picto='colonnes', couleur='#B88A3A', joueurs=[1, 4],
+     theme=th('#3E2A14', '#F8D478', 'almendra', 'pyramides', 'soleil'),
+     lignes=[maj('provinces', 'Provinces', [3], egalite='plein', unite=1), maj('savoirs', 'Cartes Savoir', [3], egalite='plein', unite=1), maj('merveilles', 'Merveilles', [3], egalite='plein', unite=2),
+             maj('politiques', 'Politiques', [3], egalite='plein', unite=2), fois('monstres', 'Cartes Monstre', 1), par('automa', 'Or de l’Automa', 3)],
+     rappel=['La fin s’annonce quand la dernière carte Développement entre dans l’étalage : on finit le tour de table, puis chacun joue un dernier tour.',
+             'Saisir ses nombres : l’app compte 1 point par province contrôlée et par carte Savoir, 2 par merveille achevée et par politique culturelle développée. Le savoir de départ et les cartes archivées ne comptent pas.',
+             'Domination : l’app ajoute 3 points à qui a le plus de provinces, de savoirs, de merveilles, de politiques ; à égalité, 3 à chacun. Module Monstres : 1 point par carte.',
+             'Égalité : le plus d’or restant, puis de culture, sinon victoire partagée. En solo, l’Automa est un adversaire : lui créer un profil ; lui seul marque 1 point par 3 or.'],
+     source=RP + 'monumental/rulebook',
+     scene='dunes:#FBE0A8,#E0A858,#B87A34 | soleil:#F2943A@52,12,0.75 | pyramide:#F2C86A,#C8923A@15,47,0.85 | temple:ivoire,#D8C8A8,#B8483A@41,55,1.15'),
+
+dict(n=678, id='les-chateaux-de-bourgogne-le-jeu-de-des', nom='Les Châteaux de Bourgogne : Le Jeu de Dés', en='The Castles of Burgundy: The Dice Game', categorie='Familial', mode='fin', sens='haut', annee=2017, ecran='sur mesure',
+     decompte='Feuille : trois phases additionnées', picto='de', couleur='#6A8A3A', joueurs=[1, 5],
+     theme=th('#2E3E1A', '#F2D07A', 'grenze', 'des', 'liesse'),
+     lignes=[fois(f'p{k}', f'Phase {k}', 1) for k in (1, 2, 3)],
+     rappel=['Saisir le total écrit au bas de chacune des trois phases de sa feuille ; l’app les additionne.',
+             'Zones terminées : les points imprimés selon la taille et la phase (trois cases : 8, puis 6, puis 4) ; un pâturage compte double, un château ajoute 1 point.',
+             'Marchandises vendues : 2 points chacune. Couleur entièrement remplie : le grand bonus aux premiers (tous ceux de la même manche), le petit aux suivants (4 et 2 pour le jaune, par exemple).',
+             'Égalité : le plus de bonus entourés non utilisés, sinon victoire partagée. En solo, repères à 50, 60 et 70 points.'],
+     source=RP + 'the-castles-of-burgundy-the-dice-game/rulebook',
+     scene='collines:#D8ECF2,#A8C870,#6A9A3E | chateau:#F2E8D0,#8A3A4A,#4A3222@30,43,0.95 | de:ivoire,#2E3E1A,5@15,47,0.8,-12 | de:#F2D07A,#2E3E1A,3@50,46,0.8,10'),
+
+dict(n=680, id='museum', nom='Museum', categorie='Initié', mode='cours+fin', sens='haut', annee=2019,
+     decompte='Piste ; collections par taille, mécène, galeries, opinion', picto='amphore', couleur='#A8583A', joueurs=[2, 4],
+     theme=th('#3A2030', '#F2C88A', 'playfair', 'couronne', 'pieces'),
+     lignes=[PISTE, *(bar(f'c{k}', f'Civilisation {k}', [0, 0, 0, 1, 3, 5, 9, 13, 17, 22, 28, 35, 43, 52, 62, 73, 85]) for k in (1, 2, 3, 4, 5)),
+             *(bar(f'd{k}', f'Domaine {k}', [0, 0, 0, 5, 7, 11, 17, 25]) for k in (1, 2, 3, 4)), L('mecene', 'Mécène'), fois('prestige', 'Prestige restant', 1), L('galeries', 'Galeries'), fois('opinion', 'Opinion publique', 1, moins=True)],
+     rappel=['La fin s’annonce quand un joueur atteint 50 points : il finit son tour, chacun en joue un dernier, puis réorganise son musée.',
+             'Civilisations : pour chaque collection d’une même couleur, saisir son nombre de cartes ; 1, 3, 5, 9, 13, 17, 22, 28 points de trois à dix cartes, jusqu’à 85 pour seize. Domaines : même symbole, couleurs toutes différentes ; 5, 7, 11, 17, 25 points de trois à sept cartes. Une ligne par collection, dans l’ordre qu’on veut.',
+             'Mécène : les points de sa carte. Prestige : 1 par point non dépensé. Galeries : les bonus imprimés sur son musée, pour la galerie principale remplie d’une seule collection, pour toutes les places prises, ou les deux.',
+             'Opinion publique : pour chaque carte de sa défausse, compter les jetons posés sur son continent, et additionner ; 1 point de moins par jeton. La règle lue ne donne pas de départage.'],
+     source=RP + 'museum/rulebook',
+     scene='plat:#7A4A5A,#3A2030 | cadre:#F2C46A,#8FC0D8,#C8583A,#2A2A44@32,20,1.15 | amphore:#D8784A,#2A2A44@11,48,1.1 | amphore:#5A8A9A,#F2E8D0@53,48,1.1 | masque:#F2C46A,#C8583A,#2A2030@32,46,0.8'),
+
+dict(n=683, id='agricola-edition-familiale', nom='Agricola : Édition Familiale', en='Agricola: Family Edition', categorie='Familial', mode='fin', sens='haut', annee=2016,
+     decompte='Famille, tuiles, céréales, animaux, étables, ateliers', picto='epis', couleur='#8A9A3A', joueurs=[1, 4],
+     theme=th('#3A4418', '#F8D45A', 'bricolage', 'epis', 'feuilles'),
+     lignes=[fois('famille', 'Personnes', 3), fois('mendicite', 'Mendicité', 3, moins=True), fois('tuiles', 'Tuiles', 1), fois('cereales', 'Céréales aux champs', 1), fois('animaux', 'Animaux', 1), fois('etables', 'Étables en pâture', 1),
+             par('moulin', 'Moulin', 2), par('vannerie', 'Vannerie', 2), par('poterie', 'Poterie', 2), par('menuiserie', 'Menuiserie', 2), par('depot', 'Dépôt', 3)],
+     rappel=['Personnes de sa famille : 3 points chacune. Mendicité : 3 de moins par marqueur.',
+             'Tuiles : 1 point par pâturage, champ, pièce en argile et aménagement ; les pièces en bois ne valent rien. Céréales sur les champs, moutons, sangliers et bœufs : 1 point chacun. Étables : 1 point dans un pâturage, rien ailleurs.',
+             'Ateliers : ne remplir que les lignes des aménagements qu’on possède, avec ce qu’il reste dans sa réserve : céréales au moulin, roseaux à la vannerie, argiles à la poterie, bois à la menuiserie, 1 point par deux ; toutes sortes au dépôt, 1 point par trois. Une ressource ne sert qu’une fois.',
+             'Égalité : le plus de nourriture, sinon victoire partagée.'],
+     source=RP + 'agricola-family-edition/rulebook',
+     scene='sol:#CDEAF4,#A8C850,#6A8A2E | grange:#C8483A,ivoire,#6A3022@19,45,1.05 | mouton:blanc,marine@44,48,0.95 | epi:#F2C03A,#B8862B@57,56,0.95 | soleil:#F8C83A@51,12,0.7'),
+
+dict(n=684, id='the-artemis-project', nom='The Artemis Project', categorie='Initié', mode='fin', sens='haut', annee=2019,
+     decompte='Réserves, bâtiments, séries de colons, badges, outils', picto='fusee', couleur='#3A7AB8', joueurs=[1, 5],
+     theme=th('#10243E', '#8AE0F2', 'orbitron', 'planete', 'vaisseau'),
+     lignes=[par('energie', 'Énergie', 5, max=3), par('mineraux', 'Minéraux', 5, max=3), L('surface', 'Bâtiments complets'), L('nombre', 'Barème bâtiments'), fois('series', 'Séries de 4 colons', 3), par('colons', 'Autres colons', 3),
+             L('badges', 'Barème des badges'), maj('outils', 'Outils', [2], egalite='plein')],
+     rappel=['Énergie et minéraux restants : 1 point par cinq, 3 au plus pour chacun.',
+             'Bâtiments complets : les points imprimés des bâtiments de surface dont tous les postes sont pourvus. Barème bâtiments : les points du tableau pour le nombre de bâtiments possédés, pourvus ou non.',
+             'Colons : 3 points par série des quatre métiers, puis 1 point par groupe de trois parmi ceux qui restent. Badges d’expédition : les points du tableau, qui peuvent être négatifs. Outils : 2 points à qui en a le plus, à chacun en cas d’égalité.',
+             'Égalité : qui a joué le plus tôt à la dernière manche. En solo : laisser la ligne Outils vide et ajouter aux badges 2 points dès sept outils, ou en ôter 1 si l’on en a moins de deux ; 33 points et plus pour le meilleur rang.'],
+     source=RP + 'the-artemis-project/rulebook',
+     scene='halo:#10243E,#1E4068 | etoiles:ivoire,6 | planete:#D89A5A,#F2D8B0,#A8643A@49,15,1.0 | iceberg:#E8F6FC,#9ACCE4@13,58,1.05 | iceberg:#E8F6FC,#9ACCE4@53,59,0.9 | fusee:ivoire,#E8583A,#8AE0F2@31,34,1.15'),
+
+dict(n=685, id='unearth', nom='Unearth', categorie='Familial', mode='fin', sens='haut', annee=2017,
+     decompte='Ruines par couleur, séries, merveilles', picto='pyramide', couleur='#D8784A', joueurs=[2, 4],
+     theme=th('#3E2438', '#F8C48A', 'kaisei', 'pyramides', 'pieces'),
+     lignes=[*(bar(f'r{k}', f'Ruines, couleur {k}', [0, 2, 6, 12, 20, 30]) for k in (1, 2, 3, 4, 5)), fois('series', 'Séries de 5 couleurs', 5), L('merveilles', 'Merveilles'), case('trois', '3 merveilles ou plus', 5)],
+     rappel=['On compte quand la dernière ruine est prise. Chacun révèle d’abord sa ruine cachée et l’ajoute aux autres.',
+             'Ruines : une ligne par couleur ; 2, 6, 12, 20 et 30 points d’une à cinq cartes. Séries : une ruine de chacune des cinq couleurs fait 5 points de plus, autant de fois qu’on en a ; une ruine sert à la fois à sa couleur et à une série.',
+             'Merveilles : les points des jetons et des cartes. À partir de trois merveilles, de n’importe quelle sorte, 5 points de plus.',
+             'Égalité : le plus de ruines à la plus haute valeur, puis à la valeur suivante.'],
+     source=RP + 'unearth/rulebook',
+     scene='monts:#FBD0A8,#C87A6A,#8A4A5A,#F2B08A | ziggourat:#E8B88A,#B8805A,#6AB0A8@22,56,1.15 | arc:#F2D8B0,#C87A6A@49,55,0.85 | de:#6AB0A8,ivoire,5@47,17,0.85,14'),
 ]
 
 ECARTS = {
@@ -609,6 +723,8 @@ ECARTS = {
     635: ('le plus de cubes encore sur le plateau l’emporte après le dernier passage de la peste : on les compte sur la carte, aucun point', RP + 'rattus/rulebook'),
     636: ('rangées et colonnes avancent aussitôt un marqueur sur la piste du plateau, fin à 12 ou à la carte Fin : rien à la fin', RP + 'copenhagen/rulebook'),
     663: ('les étoiles se cochent au fil des trois manches sur le compteur de la feuille, de 1 à 100 puis par centaines : il donne le score seul, rien à ajouter à la fin', RP + 'super-skill-pinball-4-cade/rulebook'),
+    677: ('les points de mutation, gagnés et dépensés, avancent et reculent un seul marqueur sur la piste ; à la fin, au plus une carte à 2 points', RP + 'evo/rulebook'),
+    679: ('course à 15 points tenue par un marqueur sur le plateau, victoire immédiate : aucun décompte final', RP + 'rise-of-tribes/rulebook'),
 }
 FUSIONS = {614: 'time-s-up'}
 ALIAS = {}

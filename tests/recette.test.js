@@ -419,3 +419,28 @@ test('contrôle des réglages de la majorité', () => {
   assert.deepEqual(controleCalcul({ type: 'majorite', points: [6], dernier: 'six' }), ['recette « majorite » : dernier illisible']);
   assert.deepEqual(controleCalcul({ type: 'fois', valeur: 1, unite: 1 }), ['recette « fois » : unite hors d’une majorité']);
 });
+
+test('produit arrondi au plancher : la moitié, le quart, le huitième d’une valeur commune (Rialto)', () => {
+  const lignes = [{ id: 'place', nom: 'Place', calcul: { type: 'facteur' } },
+    { id: 'valeur', nom: 'Valeur', calcul: { type: 'produit', par: 'place', points: [0, 1, 0.5, 0.25, 0.125], arrondi: 'bas' } }];
+  const pour = (place) => pointsLigne(lignes[1], { place: { p1: place }, valeur: { p1: 11 } }, 'p1', IDS, lignes);
+  // Exemple de la règle : 11 points au premier, puis 5, 2 et 1.
+  assert.deepEqual([1, 2, 3, 4].map(pour), [11, 5, 2, 1]);
+  assert.equal(pour(0), 0);
+});
+
+test('fois « tete » : seul le plus grand nombre de la tablée compte, tous les ex æquo compris (volcans du Petit Prince)', () => {
+  const l = { id: 'v', nom: 'Volcans', moins: true, calcul: { type: 'fois', valeur: 1, tete: true } };
+  const pour = (v) => Object.keys(v).map((id) => pointsLigne(l, { v }, id, Object.keys(v)));
+  assert.deepEqual(pour({ a: 6, b: 4, c: 1 }), [-6, 0, 0]);
+  assert.deepEqual(pour({ a: 5, b: 5, c: 1 }), [-5, -5, 0]);
+  assert.deepEqual(pour({ a: 0, b: 0 }), [0, 0]);
+});
+
+test('contrôle et indice de l’arrondi au plancher et de « tete »', () => {
+  assert.deepEqual(controleCalcul({ type: 'produit', par: 'x', arrondi: 'bas' }), []);
+  assert.deepEqual(controleCalcul({ type: 'par', taille: 2, arrondi: 'bas' }), ['arrondi inconnu : bas']);
+  assert.deepEqual(controleCalcul({ type: 'fois', valeur: 1, tete: true }), []);
+  assert.deepEqual(controleCalcul({ type: 'par', taille: 2, tete: true }), ['« tete » hors d’une recette « fois »']);
+  assert.equal(indiceCalcul({ type: 'fois', valeur: 1, tete: true }), 'si en tête');
+});
