@@ -1761,3 +1761,120 @@ test('Medieval Academy : les écus perdus se retirent des écus gagnés', () => 
 test('Rattus et Copenhagen ne sont pas au catalogue', () => {
   assert.equal(catalogue.some((j) => /^rattus|^copenhag/i.test(j.nom)), false);
 });
+
+// Séance 53 : lot 8, lignes 650 à 672.
+test('Santiago de Cuba : jetons de points, puis 1 point par trois marchandises', () => {
+  assert.equal(somme('santiago-de-cuba', { jetons: { a: 40 }, marchandises: { a: 7 } }, 'a'), 42);
+});
+
+test('Fleet : exemples de la règle, 7 capitaines = 7, cinq licences différentes = 6 ; caisses par 3, 10 au plus', () => {
+  assert.equal(pts('fleet', 'capitaines', { a: 7 }), 7);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((n) => pts('fleet', 'differentes', { a: n })), [0, 2, 4, 5, 6, 8, 10]);
+  assert.deepEqual([2, 3, 29, 30, 42].map((n) => pts('fleet', 'parcaisses', { a: n })), [0, 1, 9, 10, 10]);
+  assert.equal(pts('fleet', 'capitaines', { a: 12 }), 10);
+  // Une crevette et deux morues (4), une usine (3), deux crabes royaux (5), un pub (10) : 35 points de licences.
+  assert.equal(somme('fleet', { l4: { a: 3 }, l3: { a: 1 }, l5: { a: 2 }, pubs: { a: 1 } }, 'a'), 35);
+});
+
+test('Vikings Gone Wild : 6 points par bonus de fin, 3, 2 ou 1 quand on le partage à deux, trois ou quatre', () => {
+  assert.deepEqual(tablee('vikings-gone-wild', 'b1', { a: 1, b: 0, c: 0, d: 0 }), [6, 0, 0, 0]);
+  assert.deepEqual(tablee('vikings-gone-wild', 'b2', { a: 1, b: 1, c: 0, d: 0 }), [3, 3, 0, 0]);
+  assert.deepEqual(tablee('vikings-gone-wild', 'b3', { a: 1, b: 1, c: 1, d: 0 }), [2, 2, 2, 0]);
+  assert.deepEqual(tablee('vikings-gone-wild', 'b4', { a: 1, b: 1, c: 1, d: 1 }), [1, 1, 1, 1]);
+});
+
+test('Yukon Airways : exemple de la règle (Marco), 58 + 22 + 8 = 88', () => {
+  assert.equal(somme('yukon-airways', { argent: { a: 58 }, lieux: { a: 8 }, cubes: { a: 4 } }, 'a'), 88);
+  assert.deepEqual([1, 2, 5, 10, 12].map((n) => pts('yukon-airways', 'lieux', { a: n })), [0, 1, 7, 37, 37]);
+});
+
+test('Edge of Darkness : exemple de la règle, 12 + 16 + 14 + 7 + 3,75 = 52,75 ; prime de 2, ou 1 chacun à égalité', () => {
+  const v = { reputation: { a: 12, b: 20 }, agents: { a: 7, b: 9 }, cartes: { a: 6, b: 8 }, cases: { a: 16, b: 10 }, defense: { a: 14, b: 15 }, reste: { a: 15, b: 0 } };
+  assert.equal(somme('edge-of-darkness', v, 'a'), 52.75);
+  assert.deepEqual(tablee('edge-of-darkness', 'agents', { a: 7, b: 5, c: 5 }), [9, 5, 5]);
+  assert.deepEqual(tablee('edge-of-darkness', 'cartes', { a: 6, b: 6, c: 5 }), [1, 1, 0]);
+});
+
+test('Agra : exemple de la règle, 36 + 4 + 4 + 4 + 2 + 5 + 11 = 66', () => {
+  assert.equal(somme('agra', { roupies: { a: 36 }, notables: { a: 8 }, tete: { a: 2 }, second: { a: 2 }, tuiles: { a: 5 }, akbar: { a: 5 }, meditation: { a: 0 } }, 'a'), 66);
+  assert.deepEqual([0, 1, 2, 3, 4, 14].map((n) => pts('agra', 'akbar', { a: n })), [0, 1, 3, 5, 8, 38]);
+  assert.equal(pts('agra', 'meditation', { a: 1 }), 5);
+});
+
+test('CloudAge : piste, missions, héritage, dirigeable et projets s’additionnent', () => {
+  assert.equal(somme('cloudage', { piste: { a: 41 }, missions: { a: 12 }, heritage: { a: 4 }, dirigeable: { a: 9 }, projets: { a: 11 } }, 'a'), 77);
+});
+
+test('La Cosa Nostra : revenu et argent blanchi doublés, 15 au plus de gangsters, force × 2, 4 ou 6', () => {
+  assert.equal(somme('la-cosa-nostra', { argent: { a: 40, b: 0 }, revenu: { a: 20, b: 0 }, gangsters: { a: 5, b: 3 }, blanchi: { a: 15, b: 0 }, tues: { a: 1, b: 0 }, force: { a: 3, b: 0 } }, 'a'), 40 + 40 + 15 + 30 + 6);
+  assert.deepEqual([0, 1, 2, 3, 5].map((n) => somme('la-cosa-nostra', { tues: { a: n }, force: { a: 4 } }, 'a')), [0, 8, 16, 24, 24]);
+  assert.deepEqual(tablee('la-cosa-nostra', 'gangsters', { a: 4, b: 4, c: 2 }), [0, 0, 0]);
+});
+
+test('Princes of the Renaissance : or à 6 et 3, influence à 4, chacun des ex æquo prend tout, guerres 1, 3, 6, 10', () => {
+  assert.deepEqual(tablee('princes-of-the-renaissance', 'or', { a: 30, b: 12, c: 5 }), [6, 3, 0]);
+  assert.deepEqual(tablee('princes-of-the-renaissance', 'influence', { a: 7, b: 7, c: 5 }), [4, 4, 0]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('princes-of-the-renaissance', 'guerres', { a: n })), [0, 1, 3, 6, 10, 15, 21]);
+  assert.equal(somme('princes-of-the-renaissance', { villes: { a: 17, b: 0 }, evenements: { a: 4, b: 0 }, pape: { a: 1, b: 0 }, or: { a: 9, b: 2 }, guerres: { a: 2, b: 0 } }, 'a'), 33);
+});
+
+test('Hamburgum : exemples de la règle, 4 navires = 8, 3 citoyens à 4 = 12, 5 jetons = 5 ; 1 point par 100 livres', () => {
+  assert.equal(pts('hamburgum', 'navires', { a: 4 }), 8);
+  assert.equal(pts('hamburgum', 'c4', { a: 3 }), 12);
+  assert.equal(pts('hamburgum', 'dons', { a: 5 }), 5);
+  assert.equal(pts('hamburgum', 'livres', { a: 350 }), 3);
+});
+
+test('Photograph : exemple de la règle, six bobines, trois photos floues et une réussie = 20', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 9].map((n) => pts('photograph', 'p1', { a: n })), [-3, 1, 3, 4, 7, 8, 10, 11, 11]);
+  assert.equal(somme('photograph', { p1: { a: 5 }, p2: { a: 1 }, p3: { a: 1 }, p4: { a: 4 }, p5: { a: 4 }, p6: { a: 0 }, floues: { a: 3 }, reussies: { a: 1 } }, 'a'), 20);
+});
+
+test('Renature : nuages en plus, plantes restantes à -1, -2, -3 et -4', () => {
+  assert.equal(somme('renature', { piste: { a: 62 }, jetons: { a: 9 }, nuages: { a: 3 }, herbes: { a: 2 }, buissons: { a: 1 }, pins: { a: 2 }, chenes: { a: 1 } }, 'a'), 62 + 9 + 3 - 2 - 2 - 6 - 4);
+});
+
+test('Viceroy : exemples de la règle, 3 magies × 7 = 21, 2 séries = 24, 3 attaques non parées = -12', () => {
+  assert.equal(somme('viceroy', { bonus: { a: 7 }, magie: { a: 3 } }, 'a'), 21);
+  assert.equal(pts('viceroy', 'series', { a: 2 }), 24);
+  assert.equal(pts('viceroy', 'attaques', { a: 3 }), -12);
+  assert.equal(somme('viceroy', { cercles: { a: 6 }, infinies: { a: 7 }, lois: { a: 5 }, jetons: { a: 4 } }, 'a'), 22);
+});
+
+test('Trekking the World : voyages, rencontres et valise s’additionnent', () => {
+  assert.equal(somme('trekking-the-world', { voyages: { a: 61 }, rencontres: { a: 7 }, valise: { a: 12 } }, 'a'), 80);
+});
+
+test('Hacienda : exemple de la règle, rouge 53 et bleu 52, aux deux décomptes', () => {
+  const v = (k) => ({ [`m${k}`]: { a: 5, b: 4 }, [`t${k}`]: { a: 7, b: 10 }, [`h${k}`]: { a: 6, b: 11 }, [`e${k}`]: { a: 17, b: 11 }, [`p${k}`]: { a: 12, b: 8 } });
+  for (const k of [1, 2]) assert.deepEqual([somme('hacienda', v(k), 'a'), somme('hacienda', v(k), 'b')], [53, 52]);
+  assert.equal(pts('hacienda', 'm2', { a: 11 }), 66);
+});
+
+test('Java : exemple de la règle, palais à 10, 10 au premier et 5 aux deuxièmes', () => {
+  assert.equal(somme('java', { piste: { a: 50 }, premier: { a: 10 } }, 'a'), 60);
+  assert.equal(somme('java', { piste: { a: 50 }, deuxieme: { a: 10 } }, 'a'), 55);
+});
+
+test('Ulm : exemples de la règle, cathédrale 18, trois cartes pareilles 15, trois différentes 12, péniche -2 et +5', () => {
+  assert.equal(somme('ulm', { cartes: { a: 3 }, cathedrales: { a: 1 } }, 'a'), 18);
+  assert.equal(somme('ulm', { cartes: { a: 3 }, pareilles: { a: 1 } }, 'a'), 15);
+  assert.equal(somme('ulm', { cartes: { a: 3 }, differentes: { a: 1 } }, 'a'), 12);
+  assert.equal(pts('ulm', 'avant', { a: 2 }), -2);
+  assert.equal(pts('ulm', 'apres', { a: 5 }), 5);
+});
+
+test('Duelosaur Island : exemple de la règle (Claire), 33 + 17 + 2 + 8 + 4 - 5 = 59', () => {
+  assert.equal(somme('duelosaur-island', { visiteurs: { a: 33 }, dinosaures: { a: 17 }, attractions: { a: 2 }, series: { a: 2 }, specialistes: { a: 4 }, proces: { a: 1 } }, 'a'), 59);
+});
+
+test('Kahuna : 1 point, puis 2, puis l’écart d’îles ; rien à égalité', () => {
+  assert.deepEqual(tablee('kahuna', 'm1', { a: 5, b: 3 }), [1, 0]);
+  assert.deepEqual(tablee('kahuna', 'm2', { a: 4, b: 4 }), [0, 0]);
+  assert.deepEqual(tablee('kahuna', 'm2', { a: 2, b: 6 }), [0, 2]);
+  assert.deepEqual(tablee('kahuna', 'm3', { a: 7, b: 3 }), [4, 0]);
+});
+
+test('Super-Skill Pinball : 4-Cade n’est pas au catalogue', () => {
+  assert.equal(catalogue.some((j) => /pinball/i.test(`${j.nom}|${j.en ?? ''}`)), false);
+});

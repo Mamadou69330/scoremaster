@@ -384,6 +384,10 @@ def bolide(a='vif', b='noir', c='blanc'):
     return (P('M-18 -3L-10 -8H1L5 -11.5H9L8 -8L17 -5.5V-2.5H-18Z', a) + R(-19.5, -12, 2.6, 8, a) + R(-21, -13, 6, 2.2, b) + R(-4, -7, 7, 2, c)
             + C(-11, -3, 4.2, b) + C(11, -3, 4.2, b) + C(-11, -3, 1.4, '#9AA3AD') + C(11, -3, 1.4, '#9AA3AD'))
 @flottant
+def avion(a='vif', b='or', c='marine'):  # hydravion vu de cote, helice a droite, flotteur dessous
+    return S('M-4 5L-5 10M5 5L6 10', c, 1.4) + P('M-13 10H11Q14 10 15 8.5Q14 13 10 13H-9Q-12 13 -13 10Z', b) + P('M-20 -8H-15L-10 -2H9Q16 -1 16 2Q15 6 8 6H-6Q-15 4 -20 -8Z', a) + P('M1 -2Q2 -7 7 -7Q11 -6 12 -1.6Z', c) + R(-8, -10.5, 21, 3, b, 1.5) + S('M-4 -8V-2M9 -8V-5', c, 1.2) + S('M18 -6V10', c, 1.6) + C(17, 2, 1.8, b)
+
+@flottant
 def dirigeable(a='ivoire', b='rouge', c='brun'):
     return P('M12 -4L21 -11V3Z', b) + E(0, -4, 16, 8, a) + S('M-15 -4H15', b, 1.6) + R(-5, 5, 10, 4, c, 1.5) + S('M-3 3V5M3 3V5', c, 0.9)
 @flottant

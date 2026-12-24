@@ -508,6 +508,35 @@ with sync_playwright() as p:
     if totaux(page) != [86, 92]: erreurs.append(f'Coloma : totaux {totaux(page)} au lieu de [86, 92]')
     controle(page, 'ext-coloma'); cap(page, 'ext-coloma')
     terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Edge of Darkness, à trois : primes de 2, ou 1 chacun à égalité, et reste au quart de point.
+    partie(page, 'edge of darkness', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [12, 9, 12, 7, 8, 3, 6, 5, 4, 14, 10, 10, 16, 12, 11, 15, 4, 6])
+    if points_sous(page, 0) != ['13 pts', '9 pts', '13 pts']: erreurs.append(f'Edge of Darkness : réputation {points_sous(page, 0)}')
+    if points_sous(page, 2) != ['2 pts', '0 pt', '0 pt']: erreurs.append(f'Edge of Darkness : cartes {points_sous(page, 2)}')
+    if textes_totaux(page) != ['57,75', '42', '38,5']: erreurs.append(f'Edge of Darkness : totaux {textes_totaux(page)}')
+    controle(page, 'ext-edge'); cap(page, 'ext-edge')
+    terminer(page, 'Ana gagne')
+    fermer(page)
+
+    # Hacienda, à deux : l'exemple de la règle (53 et 52) au premier décompte, puis un second.
+    partie(page, 'hacienda', ['Ana', 'Bilal'])
+    saisir(page, [5, 4, 7, 10, 6, 11, 17, 11, 12, 8])
+    if totaux(page) != [53, 52]: erreurs.append(f'Hacienda : premier décompte {totaux(page)} au lieu de [53, 52]')
+    saisir(page, [6, 7, 9, 12, 8, 11, 20, 14, 5, 31])
+    if totaux(page) != [120, 132]: erreurs.append(f'Hacienda : totaux {totaux(page)} au lieu de [120, 132]')
+    controle(page, 'ext-hacienda'); cap(page, 'ext-hacienda')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Kahuna, à deux : 1 point, égalité, puis l'écart d'îles.
+    partie(page, 'kahuna', ['Ana', 'Bilal'])
+    saisir(page, [3, 5, 4, 4, 7, 3])
+    if points_sous(page, 2) != ['4 pts', '0 pt']: erreurs.append(f'Kahuna : manche 3 {points_sous(page, 2)}')
+    if totaux(page) != [4, 1]: erreurs.append(f'Kahuna : totaux {totaux(page)} au lieu de [4, 1]')
+    controle(page, 'ext-kahuna'); cap(page, 'ext-kahuna')
+    terminer(page, 'Ana gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')
