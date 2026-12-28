@@ -64,6 +64,7 @@ const SUR_MESURE = {
   'les-cites-perdues': { comptage: pageComptageCites, detail: detailCites },
   '7-wonders': { comptage: pageComptage7Wonders, detail: detail7Wonders },
   kingdomino: { comptage: pageComptageKingdomino, detail: detailKingdomino },
+  'kingdomino-origins': { comptage: pageComptageKingdomino, detail: detailKingdomino },
   'les-aventuriers-du-rail': { comptage: pageComptageAventuriers, detail: detailAventuriers },
   'les-aventuriers-du-rail-europe': { comptage: pageComptageAventuriers, detail: detailAventuriers },
   'les-aventuriers-du-rail-scandinavie': { comptage: pageComptageAventuriers, detail: detailAventuriers },

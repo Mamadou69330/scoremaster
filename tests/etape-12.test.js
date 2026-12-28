@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BOITES_AVENTURIERS, aventuriers, aventuriersMarklin, aventuriersMonde, aventuriersLondres, aventuriersNewYork, aventuriersAllemagne } from '../js/jeux/aventuriers-du-rail.js';
-import { moduleDuJeu, rappelDuJeu, refusTablee } from '../js/jeux/index.js';
+import { kingdomino, kingdominoOrigins, BOITES_KINGDOMINO, TERRAINS_ORIGINS, TOTEMS, TRIBU, domainesDe, peindreCase, tribuDe } from '../js/jeux/kingdomino.js';
+import { moduleDuJeu, optionsDuJeu, rappelDuJeu, refusTablee } from '../js/jeux/index.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
 const fiche = (id) => catalogue.find((j) => j.id === id) ?? assert.fail(`fiche absente : ${id}`);
@@ -127,4 +128,122 @@ test('Allemagne : à égalité de points, le plus de billets réussis, puis le p
   const s = aventuriersAllemagne.resultat(partie(2, e));
   assert.equal(s.scores.p1, s.scores.p2);
   assert.deepEqual(s.vainqueurs, ['p2']); // même nombre de billets : trois voyageurs contre un
+});
+
+// --- Kingdomino Origins, sur l'écran de Kingdomino (séance 57) ---
+// Règle lue : https://rulespal.com/kingdomino-origins/rulebook. Cinq terrains et le volcan, des feux à la place des
+// couronnes, une hutte à la place du château ; trois modes (Découverte, Totem, Tribu).
+
+// Territoire d'essai : 21 points de régions (3 + 3 + 6 + 4 + 3 + 2), 7 feux, plus grande région de 4 cases, complet, hutte au centre.
+const TERRITOIRE = ['P0', 'P1', 'V0', 'L0', 'L0', 'P0', 'J2', 'J0', 'L1', 'D0', 'Q0', 'J0', 'C', 'D0', 'D0', 'Q1', 'Q0', 'V0', 'D1', 'P0', 'L0', 'L0', 'J0', 'J1', 'P0'];
+// Le même en mode Tribu : ressources en bois (r) et hommes des cavernes posés sur les cases.
+const TRIBU_ESSAI = ['Pr', 'Ph', 'Pr', 'L2', 'Lr', 'Pr', 'J2', 'Jr', 'Lf', 'D0', 'Qr', 'Js', 'C', 'Dx', 'Dy', 'Q1', 'Qr', 'V0', 'D1', 'Pm', 'L0', 'La', 'Jr', 'J1', 'Pz'];
+
+test('Kingdomino Origins : une boîte de plus sur l’écran de Kingdomino, avec sa fiche au catalogue', () => {
+  assert.deepEqual(BOITES_KINGDOMINO.map((b) => b.id), ['kingdomino', 'kingdomino-origins']);
+  const jeu = fiche('kingdomino-origins');
+  assert.equal(moduleDuJeu(jeu), kingdominoOrigins);
+  assert.equal(jeu.gabarit, undefined);
+  assert.equal(jeu.lignes, undefined);
+  assert.equal(jeu.source, undefined);
+  assert.ok(jeu.theme?.fond);
+  assert.deepEqual(kingdominoOrigins.joueurs, [2, 4]);
+  assert.equal(rappelDuJeu(jeu).verifie, true);
+  assert.ok(rappelDuJeu(jeu).lignes.length >= 4);
+  for (const l of rappelDuJeu(jeu).lignes) assert.doesNotMatch(l, /[\u2013\u2014]/);
+  assert.equal(refusTablee(jeu, table(5)), 'Kingdomino Origins se joue de 2 à 4 joueurs.');
+  assert.deepEqual(optionsDuJeu(jeu).map((o) => o.id), ['mode', 'milieu', 'harmonie', 'duel']);
+  assert.deepEqual(optionsDuJeu(jeu)[0].choix.map((c) => c.valeur), ['decouverte', 'totem', 'tribu']);
+});
+
+test('Kingdomino Origins : une région vaut ses cases multipliées par ses feux, les volcans ne comptent pas', () => {
+  assert.deepEqual(TERRAINS_ORIGINS.map((t) => t.code), ['P', 'L', 'J', 'Q', 'D', 'V']);
+  const regions = domainesDe(TERRITOIRE, 5, TERRAINS_ORIGINS);
+  assert.equal(regions.length, 8);
+  assert.equal(regions.some((r) => r.terrain === 'V'), false);
+  assert.equal(regions.reduce((s, r) => s + r.points, 0), 21);
+  const d = kingdominoOrigins.depart({ milieu: 'oui', harmonie: 'oui' });
+  assert.equal(d.mode, 'decouverte');
+  d.royaumes.p1 = TERRITOIRE;
+  assert.deepEqual(kingdominoOrigins.decompte(d, 'p1'), { domaines: 21, ressources: 0, totems: 0, tribu: 0, harmonie: 5, milieu: 10, total: 36, plusGrand: 4, couronnes: 7 });
+  // Kingdomino ne change pas : ni clé de plus dans son décompte, ni volcan.
+  const k = kingdomino.depart();
+  k.royaumes.p1 = ['B1', 'B0', 'C', 'F0'];
+  assert.deepEqual(Object.keys(kingdomino.decompte(k, 'p1')), ['domaines', 'harmonie', 'milieu', 'total', 'plusGrand', 'couronnes']);
+});
+
+test('Kingdomino Origins, mode Totem : 1 point par ressource restante, totems à 3, 4, 5 et 6 tenus par un seul joueur', () => {
+  assert.deepEqual(TOTEMS.map((t) => [t.id, t.points]), [['mammouth', 3], ['poisson', 4], ['champignon', 5], ['silex', 6]]);
+  const d = kingdominoOrigins.depart({ mode: 'totem' });
+  d.royaumes.p1 = TERRITOIRE;
+  d.royaumes.p2 = TERRITOIRE;
+  assert.equal(kingdominoOrigins.changerRessources(d, 'p1', 4), 4);
+  assert.equal(kingdominoOrigins.changerRessources(d, 'p2', -1), 0);
+  assert.equal(kingdominoOrigins.donnerTotem(d, 'silex', 'p1'), 'p1');
+  assert.equal(kingdominoOrigins.donnerTotem(d, 'mammouth', 'p1'), 'p1');
+  assert.deepEqual(kingdominoOrigins.decompte(d, 'p1'), { domaines: 21, ressources: 4, totems: 9, tribu: 0, harmonie: 0, milieu: 0, total: 34, plusGrand: 4, couronnes: 7 });
+  // Le totem change de mains ; le retoucher chez son porteur le rend.
+  assert.equal(kingdominoOrigins.donnerTotem(d, 'silex', 'p2'), 'p2');
+  assert.equal(kingdominoOrigins.decompte(d, 'p1').totems, 3);
+  assert.equal(kingdominoOrigins.decompte(d, 'p2').totems, 6);
+  assert.equal(kingdominoOrigins.donnerTotem(d, 'silex', 'p2'), null);
+  assert.equal(kingdominoOrigins.decompte(d, 'p2').totems, 0);
+  // Les ressources restent entre 0 et le nombre de cases.
+  assert.equal(kingdominoOrigins.changerRessources(d, 'p1', 40), 25);
+  // En mode Découverte, ni ressources ni totems.
+  d.mode = 'decouverte';
+  assert.equal(kingdominoOrigins.total(d, 'p1'), 21);
+});
+
+test('Kingdomino Origins, mode Tribu : chaque homme des cavernes compte ce qui l’entoure, les guerriers par groupes', () => {
+  assert.deepEqual(TRIBU.map((t) => t.code), ['h', 'e', 'c', 's', 'a', 'f', 'm', 'x', 'y', 'z']);
+  const t = tribuDe(TRIBU_ESSAI, 5);
+  const points = Object.fromEntries(t.membres.map((m) => [m.sorte, m.points]));
+  // chasseur : 3 mammouths ; dame du feu : 2 feux ; sculpteur : 2 silex ; chamane : 3 hommes des cavernes ; peintre : 2 ressources
+  assert.deepEqual(points, { h: 9, f: 2, s: 10, m: 6, a: 4 });
+  // deux guerriers côte à côte (forces 1 et 2) : 2 × 3 ; un guerrier seul de force 3 : 3
+  assert.deepEqual(t.guerriers.map((g) => [g.nombre, g.force, g.points]), [[2, 3, 6], [1, 3, 3]]);
+  assert.equal(t.total, 40);
+  const d = kingdominoOrigins.depart({ mode: 'tribu' });
+  d.royaumes.p1 = TRIBU_ESSAI;
+  d.ressources = { p1: 5 };
+  d.totems = { silex: 'p1' };
+  // ni les ressources restantes ni les totems ne comptent en mode Tribu
+  assert.deepEqual(kingdominoOrigins.decompte(d, 'p1'), { domaines: 21, ressources: 0, totems: 0, tribu: 40, harmonie: 0, milieu: 0, total: 61, plusGrand: 4, couronnes: 7 });
+  // un pêcheur compte les poissons, une cueilleuse les champignons ; deux guerriers qui ne se touchent que par un coin restent seuls
+  const petit = tribuDe(['Lr', 'Le', 'Jr', 'Px', 'Jc', 'D0', 'D0', 'Py', 'C'], 3);
+  assert.deepEqual(Object.fromEntries(petit.membres.map((m) => [m.sorte, m.points])), { e: 3, c: 4 });
+  assert.deepEqual(petit.guerriers.map((g) => g.points), [1, 2]);
+});
+
+test('Kingdomino Origins : outils Feu, Ressource et Tribu', () => {
+  const O = TERRAINS_ORIGINS;
+  const un = (c, pinceau) => peindreCase([c], 0, pinceau, O)[0];
+  assert.deepEqual(['P0', 'P1', 'P2', 'P3'].map((c) => un(c, { outil: 'couronne' })), ['P1', 'P2', 'P3', 'P0']);
+  assert.equal(un('V0', { outil: 'couronne' }), 'V0'); // pas de feu sur un volcan
+  assert.equal(un('Pr', { outil: 'couronne' }), 'P1'); // le feu chasse la ressource
+  assert.equal(un('Ph', { outil: 'couronne' }), 'P1'); // et l'homme des cavernes
+  assert.deepEqual(['P0', 'Pr', 'P2', 'D0', 'V0', 'C', null].map((c) => un(c, { outil: 'ressource' })), ['Pr', 'P0', 'Pr', 'D0', 'V0', 'C', null]);
+  assert.deepEqual(['J0', 'Jh', 'Js', 'Jr', 'C', null].map((c) => un(c, { outil: 'tribu', sorte: 'h' })), ['Jh', 'J0', 'Jh', 'Jh', 'C', null]);
+  assert.equal(un('Ph', { outil: 'terrain', terrain: 'P' }), 'Ph'); // repeindre le même terrain garde ce qui est posé
+  assert.equal(un('Ph', { outil: 'terrain', terrain: 'L' }), 'L0');
+  assert.equal(un('P2', { outil: 'terrain', terrain: 'V' }), 'V0');
+  // Kingdomino n'a ni ressource ni tribu.
+  assert.equal(peindreCase(['B0'], 0, { outil: 'ressource' })[0], 'B0');
+  assert.equal(peindreCase(['B0'], 0, { outil: 'tribu', sorte: 'h' })[0], 'B0');
+});
+
+test('Kingdomino Origins : Néolithique à deux (7 × 7), blocages, égalité départagée par la plus grande région puis les feux', () => {
+  assert.equal(kingdominoOrigins.depart({ duel: 'oui', mode: 'tribu' }).taille, 7);
+  assert.deepEqual(kingdominoOrigins.optionsDe({ mode: 'totem', harmonie: true, milieu: false, taille: 7 }), { mode: 'totem', milieu: 'non', harmonie: 'oui', duel: 'oui' });
+  assert.equal(kingdominoOrigins.blocage(partie(3, kingdominoOrigins.depart({ duel: 'oui' }))), 'Le Néolithique se joue à 2 joueurs.');
+  const d = kingdominoOrigins.depart();
+  assert.equal(kingdominoOrigins.blocage(partie(2, d)), 'Il manque le territoire de 2 joueurs.');
+  d.royaumes.p1 = ['P1', 'P0', 'C', 'L0'];
+  d.royaumes.p2 = ['P1', 'P0', 'L0', 'L0'];
+  assert.equal(kingdominoOrigins.blocage(partie(2, d)), 'Il manque la hutte d’un territoire.');
+  d.royaumes.p2 = ['P2', 'C', 'J0', 'J0'];
+  assert.equal(kingdominoOrigins.blocage(partie(2, d)), null);
+  // 2 points chacun, plus grande région de 2 cases chacun : p2 a un feu de plus
+  assert.deepEqual(kingdominoOrigins.resultat(partie(2, d)).rangs, { p1: 2, p2: 1 });
 });

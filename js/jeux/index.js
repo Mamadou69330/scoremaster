@@ -21,7 +21,7 @@ import { scout } from './scout.js';
 import { phase10 } from './phase-10.js';
 import { citesPerdues } from './les-cites-perdues.js';
 import { septMerveilles } from './7-wonders.js';
-import { kingdomino } from './kingdomino.js';
+import { BOITES_KINGDOMINO } from './kingdomino.js';
 import { BOITES_AVENTURIERS } from './aventuriers-du-rail.js';
 import { citadelles } from './citadelles.js';
 import { dominion } from './dominion.js';
@@ -40,7 +40,7 @@ import { twilightStruggle } from './twilight-struggle.js';
 import { rajasOfTheGanges } from './rajas-of-the-ganges.js';
 
 const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
-  septMerveilles, kingdomino, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot, rummikub, milleBornes, sushiGo, sushiGoParty,
+  septMerveilles, ...BOITES_KINGDOMINO, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot, rummikub, milleBornes, sushiGo, sushiGoParty,
   twilightStruggle, rajasOfTheGanges].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };

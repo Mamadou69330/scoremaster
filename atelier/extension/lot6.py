@@ -98,7 +98,7 @@ dict(n=439, id='les-palais-de-carrara', nom='Les Palais de Carrara', en='The Pal
      source=RP + 'the-palaces-of-carrara/rulebook',
      scene='monts:#BFDCEC,#E8E8EC,#B8A078,blanc | dome:ivoire,#C4623A,blanc@32,55,1.35 | tour:#F0E0C0,#A84A2E@10,56,0.95 | tour:#E8D0B0,#A84A2E@54,56,0.95'),
 
-dict(n=440, id='kingdomino-origins', nom='Kingdomino Origins', categorie='Familial', mode='fin', sens='haut', annee=2021, ecran='sur mesure',
+dict(n=440, id='kingdomino-origins', nom='Kingdomino Origins', categorie='Familial', mode='fin', sens='haut', annee=2021, ecran='fait main',
      decompte='Cases × feux par région ; ressources, totems, cueilleurs', picto='montagne', couleur='#A8502A', joueurs=[2, 4],
      theme=th('#3E2418', '#FF9A3F', 'bricolage', 'montagnes', 'creature'),
      lignes=[L('domaines', 'Régions : cases × feux'), fois('ressources', 'Ressources restantes', 1), case('mammouth', 'Mammouth', 3), case('poisson', 'Poisson', 4),

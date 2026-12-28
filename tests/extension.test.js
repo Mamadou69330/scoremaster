@@ -884,11 +884,6 @@ test('Les Palais de Carrara : objets à 3, coût des bâtiments, 1 point par 5 p
   assert.equal(somme('les-palais-de-carrara', { piste: { a: 41 }, objets: { a: 6 }, batiments: { a: 22 }, pieces: { a: 14 } }, 'a'), 41 + 18 + 22 + 2);
 });
 
-test('Kingdomino Origins : totems à 3, 4, 5 et 6, primes de 10 et de 5', () => {
-  assert.deepEqual(['mammouth', 'poisson', 'champignon', 'silex', 'empire', 'habilis'].map((l) => pts('kingdomino-origins', l, { a: 1 })), [3, 4, 5, 6, 10, 5]);
-  assert.equal(somme('kingdomino-origins', { domaines: { a: 38 }, ressources: { a: 4 }, silex: { a: 1 }, poisson: { a: 0 } }, 'a'), 48);
-});
-
 test('Adrenaline : la piste des tirs mortels rapporte 8, 6, 4, 2, 1 selon la place', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => pts('adrenaline', 'tirs', { a: n })), [0, 8, 6, 4, 2, 1]);
   assert.equal(somme('adrenaline', { jetons: { a: 31 }, plateaux: { a: 6 }, tirs: { a: 2 } }, 'a'), 43);

@@ -4,7 +4,8 @@
 # attractions, exemple : 32), Autour du Monde (ports à 20, 30, 40, trois par joueur, exemple : 184), Allemagne
 # (voyageurs à 20 et 10 par couleur, Globe-trotter à 15, reprise après rechargement, petit écran), Märklin
 # (Globe-trotter à 10, pas de recompte). Totaux recalculés à part dans ce fichier.
-# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin.
+# Kingdomino Origins sur l'écran de Kingdomino (modes Tribu, Totem et Découverte, Néolithique à deux).
+# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -161,12 +162,198 @@ def marklin(p):
     finir(page, 'train', 'les-aventuriers-du-rail-marklin', {'p1': 119, 'p2': 101}, ['p1'])
     nav.close()
 
+# --- Kingdomino Origins, sur l'écran de Kingdomino ---
+TERRAINS_KO = {'P': 'Prairie', 'L': 'Lac', 'J': 'Jungle', 'Q': 'Carrière', 'D': 'Désert', 'V': 'Volcan'}
+RESSOURCES_KO = {'P': 'mammouth', 'L': 'poisson', 'J': 'champignon', 'Q': 'silex'}
+TRIBU_KO = {'h': ('Chasseur', 3, 'mammouth'), 'e': ('Pêcheur', 3, 'poisson'), 'c': ('Cueilleuse', 4, 'champignon'), 's': ('Sculpteur', 5, 'silex'),
+            'a': ('Peintre', 2, 'ressource'), 'f': ('Dame du feu', 1, 'feu'), 'm': ('Chamane', 2, 'tribu')}
+GUERRIERS_KO = {'x': ('Guerrier 1', 1), 'y': ('Guerrier 2', 2), 'z': ('Guerrier 3', 3)}
+# Le territoire des tests, en mode Tribu : 21 points de régions, 40 de tribu, complet, hutte au centre.
+TRIBU_ESSAI = [['Pr', 'Ph', 'Pr', 'L2', 'Lr'], ['Pr', 'J2', 'Jr', 'Lf', 'D0'], ['Qr', 'Js', 'C', 'Dx', 'Dy'], ['Q1', 'Qr', 'V0', 'D1', 'Pm'], ['L0', 'La', 'Jr', 'J1', 'Pz']]
+
+def score_ko(grille, mode='decouverte', feu=False, habilis=False, ressources=0, totems=0):
+    """Décompte d'Origins refait à part. Une case : '' vide, 'C' hutte, terrain + chiffre de feux, 'r' (ressource) ou
+    lettre d'un homme des cavernes. Rend (total, régions, tribu)."""
+    n = len(grille)
+    feux = lambda case: int(case[1]) if len(case) > 1 and case[1].isdigit() else 0
+    vus, regions = set(), 0
+    for r in range(n):
+        for c in range(n):
+            t = grille[r][c][:1]
+            if (r, c) in vus or t in ('', 'C', 'V'): continue
+            pile, cases, f = [(r, c)], 0, 0
+            vus.add((r, c))
+            while pile:
+                y, x = pile.pop(); cases += 1; f += feux(grille[y][x])
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    v = (y + dy, x + dx)
+                    if 0 <= v[0] < n and 0 <= v[1] < n and v not in vus and grille[v[0]][v[1]][:1] == t and grille[v[0]][v[1]] != 'C': vus.add(v); pile.append(v)
+            regions += cases * f
+    tribu = 0
+    autour = lambda r, c: [grille[y][x] for y in range(r - 1, r + 2) for x in range(c - 1, c + 2) if (y, x) != (r, c) and 0 <= y < n and 0 <= x < n]
+    for r in range(n):
+        for c in range(n):
+            sorte = grille[r][c][1:2]
+            if sorte not in TRIBU_KO: continue
+            _, vaut, quoi = TRIBU_KO[sorte]
+            for v in autour(r, c):
+                if quoi == 'feu': tribu += vaut * (feux(v) if v[:1] != 'V' else 0)
+                elif quoi == 'tribu': tribu += vaut * (v[1:2] in TRIBU_KO or v[1:2] in GUERRIERS_KO)
+                elif v[1:2] == 'r' and (quoi == 'ressource' or RESSOURCES_KO.get(v[0]) == quoi): tribu += vaut
+    vus = set()
+    for r in range(n):
+        for c in range(n):
+            if (r, c) in vus or grille[r][c][1:2] not in GUERRIERS_KO: continue
+            pile, nb, force = [(r, c)], 0, 0
+            vus.add((r, c))
+            while pile:
+                y, x = pile.pop(); nb += 1; force += GUERRIERS_KO[grille[y][x][1]][1]
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    v = (y + dy, x + dx)
+                    if 0 <= v[0] < n and 0 <= v[1] < n and v not in vus and grille[v[0]][v[1]][1:2] in GUERRIERS_KO: vus.add(v); pile.append(v)
+            tribu += nb * force
+    if mode != 'tribu': tribu = 0
+    plein = all(case for ligne in grille for case in ligne)
+    hutte = [(r, c) for r in range(n) for c in range(n) if grille[r][c] == 'C']
+    centre = bool(hutte) and all(not grille[r][c] or (abs(r - hutte[0][0]) <= n // 2 and abs(c - hutte[0][1]) <= n // 2) for r in range(n) for c in range(n))
+    total = regions + tribu + (ressources + totems if mode == 'totem' else 0) + (5 if habilis and plein else 0) + (10 if feu and centre else 0)
+    return total, regions, tribu
+
+def peindre_ko(page, grille):
+    """Dessine un territoire : les terrains, puis les feux, les ressources, les hommes des cavernes, enfin la hutte."""
+    n = len(grille)
+    cases = lambda vrai: [(r, c) for r in range(n) for c in range(n) if grille[r][c] not in ('', 'C') and vrai(grille[r][c])]
+    for code, nom in TERRAINS_KO.items():
+        la = cases(lambda x: x[0] == code)
+        if la: page.locator('.kd-pinceau', has_text=nom).click()
+        for r, c in la: case_kd(page, r, c, n).click()
+    page.locator('.kd-outil', has_text='Feu').click()
+    for r, c in cases(lambda x: x[1:].isdigit()):
+        for _ in range(int(grille[r][c][1:])): case_kd(page, r, c, n).click()
+    if cases(lambda x: x[1:] == 'r'):
+        page.locator('.kd-membre', has_text='Ressource').click()
+        for r, c in cases(lambda x: x[1:] == 'r'): case_kd(page, r, c, n).click()
+    for code, nom in [(k, v[0]) for k, v in {**TRIBU_KO, **GUERRIERS_KO}.items()]:
+        la = cases(lambda x: x[1:] == code)
+        if la: page.locator('.kd-membre', has_text=nom).click()
+        for r, c in la: case_kd(page, r, c, n).click()
+    hutte = [(r, c) for r in range(n) for c in range(n) if grille[r][c] == 'C']
+    if hutte and hutte[0] != (n // 2, n // 2):
+        page.locator('.kd-outil', has_text='Hutte').click(); case_kd(page, *hutte[0], n).click()
+        if not grille[n // 2][n // 2]: page.locator('.kd-outil', has_text='Gomme').click(); case_kd(page, n // 2, n // 2, n).click()
+
+def lu_ko(page, n=5):
+    """Le territoire tel que l'écran le montre : terrain, feux dessinés, ressource ou homme des cavernes de chaque case."""
+    cases = page.evaluate("[...document.querySelectorAll('.kd-corps .kd-case')].map((c) => [c.dataset.terrain, c.querySelectorAll('.kd-couronne').length, c.querySelector('.kd-ressource') ? 'r' : (c.querySelector('.kd-tuile')?.dataset.sorte ?? '')])")
+    plat = ['' if t == 'vide' else 'C' if t == 'chateau' else t + (pose or str(k)) for t, k, pose in cases]
+    return [plat[i * n:(i + 1) * n] for i in range(n)]
+
+def regles_ko(page, mode, feu=False, habilis=False, neolithique=False):
+    return lambda: (option(page, 'Mode de jeu', mode), option(page, 'Empire du feu', 'Avec' if feu else 'Sans'),
+                    option(page, 'Homo habilis', 'Avec' if habilis else 'Sans'), option(page, 'Néolithique', 'Avec' if neolithique else 'Sans'))
+
+def origins(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:5])
+    ko = ('kingdomino', 'kingdomino-origins')
+    # Mode Tribu, avec les deux primes : le territoire des tests, 21 + 40 + 10 + 5
+    nouvelle_partie(page, ko, TOUS[:2], '.jeu-kingdomino', avant=regles_ko(page, 'Tribu', True, True))
+    assert 'Origins' in page.locator('.entete-jeu .titre').inner_text(); titre_tient(page)
+    assert page.locator('.kd-case').count() == 25 and page.locator('.kd-pinceau').all_inner_texts() == list(TERRAINS_KO.values())
+    assert [t.strip() for t in page.locator('.kd-outil').all_inner_texts()] == ['Feu', 'Hutte', 'Gomme']
+    assert page.locator('.kd-membre').count() == 11 and page.locator('.kd-tot').count() == 0
+    rappel(page, 'feux')
+    peindre_ko(page, TRIBU_ESSAI)
+    assert lu_ko(page) == TRIBU_ESSAI, lu_ko(page)
+    total, regions, tribu = score_ko(TRIBU_ESSAI, 'tribu', True, True)
+    assert (total, regions, tribu) == (76, 21, 40) and totaux(page, '.lc-total') == [76, None]
+    assert page.locator('.kd-somme').inner_text().split() == ['Régions', '21']
+    assert page.locator('.kd-puce.acquis').all_inner_texts() == ['Tribu +40', 'Homo habilis +5', 'Empire du feu +10']
+    # Un feu chasse la ressource ; la retoucher la remet
+    page.locator('.kd-outil', has_text='Feu').click(); case_kd(page, 0, 0).click()
+    assert lu_ko(page)[0][0] == 'P1' and totaux(page, '.lc-total')[0] == 76 - 3 + 4  # un mammouth de moins pour le chasseur, la prairie prend un feu
+    page.locator('.kd-membre', has_text='Ressource').click(); case_kd(page, 0, 0).click()
+    assert lu_ko(page) == TRIBU_ESSAI
+    insets(page); page.wait_for_timeout(200)
+    tient(page, 390, 844, ['.lc-onglets', '.kd-grille', '.kd-pinceaux', '.kd-outils', '.kd-tribu', '.kd-domaines', '.barre-action'])
+    assert min(hauteurs(page, '.kd-corps .kd-case')) >= 44, hauteurs(page, '.kd-corps .kd-case')[:1]
+    touches_assez_grandes(page, '.kd-pinceau, .kd-outil'); touches_assez_grandes(page, '.kd-membre', 40)
+    calme(page); cap(page, 'e12-ko-tribu')
+    # Hugo : deux prairies, un feu ; la hutte se pose seule au centre
+    page.get_by_role('button', name='Joueur suivant').click()
+    page.locator('.kd-pinceau', has_text='Prairie').click(); case_kd(page, 0, 0).click(); case_kd(page, 0, 1).click()
+    page.locator('.kd-outil', has_text='Feu').click(); case_kd(page, 0, 0).click()
+    assert lu_ko(page)[2][2] == 'C' and totaux(page, '.lc-total') == [76, 12]
+    assert page.locator('.kd-puce').all_inner_texts() == ['Homo habilis : territoire incomplet', 'Empire du feu +10']
+    reprendre(page, ko, '.jeu-kingdomino')
+    assert totaux(page, '.lc-total') == [76, 12]
+    page.locator('.lc-onglet', has_text='Camille').click(); assert lu_ko(page) == TRIBU_ESSAI
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'creature')
+    fin = scores_fin(page)
+    assert fin['module'] == 'kingdomino-origins' and fin['scores'] == {'p1': 76, 'p2': 12} and fin['vainqueurs'] == ['p1'], fin
+    fin_puis_detail(page, '.detail-kd')
+    assert page.locator('.detail-kd .kd-grille.mini').count() == 2 and 'Tribu +40' in page.locator('.detail-kd .lc-fiche').first.inner_text()
+    calme(page); cap(page, 'e12-ko-detail')
+    page.get_by_role('button', name='Retour').click(); page.wait_for_selector('.ecran-fin'); page.get_by_role('button', name='Fermer').click()
+
+    # Mode Totem, à trois, sur un petit écran : ressources restantes et totems
+    page.set_viewport_size({'width': 320, 'height': 568})
+    nouvelle_partie(page, ko, TOUS[:3], '.jeu-kingdomino', avant=regles_ko(page, 'Totem'))
+    assert page.locator('.kd-membre').count() == 0 and page.locator('.kd-tot').count() == 4
+    simple = [['P1', 'P0', '', '', ''], ['', 'J2', '', '', ''], ['', '', 'C', '', ''], ['', '', '', '', ''], ['', '', '', '', '']]
+    peindre_ko(page, simple)
+    pas(page, 'ressources restantes', 4)
+    page.locator('.kd-tot', has_text='Silex').click(); page.locator('.kd-tot', has_text='Mammouth').click()
+    assert score_ko(simple, 'totem', ressources=4, totems=9)[0] == 2 + 2 + 4 + 9 == 17 and totaux(page, '.lc-total') == [17, None, None]
+    assert page.locator('.kd-puce.acquis').all_inner_texts() == ['Ressources +4', 'Totems +9']
+    # Sur un petit écran, la grille garde des cases de 34 px et le bas de la page défile jusqu'aux totems
+    assert min(hauteurs(page, '.kd-corps .kd-case')) >= 34, hauteurs(page, '.kd-corps .kd-case')[:1]
+    page.evaluate("document.querySelector('.kd-corps').scrollTo(0, 0)")
+    tient(page, 320, 568, ['.lc-onglets', '.kd-grille', '.kd-pinceaux', '.kd-outils', '.barre-action'])
+    page.evaluate("document.querySelector('.kd-corps').scrollTo(0, 999)")
+    tient(page, 320, 568, ['.lc-onglets', '.kd-outils', '.kd-totem', '.kd-domaines', '.barre-action'])
+    touches_assez_grandes(page, '.kd-tot, .kd-totem .ld-pas', 40)
+    calme(page); cap(page, 'e12-ko-totem-petit')
+    # Hugo prend le totem du silex : Camille le perd
+    page.get_by_role('button', name='Joueur suivant').click()
+    assert 'Camille' in page.locator('.kd-tot', has_text='Silex').inner_text()
+    page.locator('.kd-pinceau', has_text='Lac').click(); case_kd(page, 0, 0).click()
+    page.locator('.kd-tot', has_text='Silex').click()
+    assert totaux(page, '.lc-total') == [11, 6, None]
+    page.get_by_role('button', name='Joueur suivant').click()
+    page.locator('.kd-pinceau', has_text='Désert').click(); case_kd(page, 1, 1).click()
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'creature')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 11, 'p2': 6, 'p3': 0} and fin['detail']['totems'] == {'silex': 'p2', 'mammouth': 'p1'}, fin
+    fin_puis_detail(page, '.detail-kd')
+    assert 'Ressources +4' in page.locator('.detail-kd .lc-fiche').first.inner_text() and 'Totems +3' in page.locator('.detail-kd .lc-fiche').first.inner_text()
+    page.get_by_role('button', name='Retour').click(); page.wait_for_selector('.ecran-fin'); page.get_by_role('button', name='Fermer').click()
+    page.set_viewport_size({'width': 390, 'height': 844})
+
+    # Mode Découverte : ni totems ni tribu ; Néolithique refusé à trois, 49 cases à deux
+    nouvelle_partie(page, ko, TOUS[:3], '.jeu-kingdomino', avant=regles_ko(page, 'Découverte', neolithique=True))
+    message(page, 'Le Néolithique se joue à 2 joueurs')
+    assert page.locator('.kd-membre').count() == 0 and page.locator('.kd-tot').count() == 0
+    abandonner(page)
+    nouvelle_partie(page, ko, TOUS[:2], '.jeu-kingdomino', avant=regles_ko(page, 'Tribu', neolithique=True))
+    assert page.locator('.kd-case').count() == 49
+    page.locator('.kd-pinceau', has_text='Volcan').click(); case_kd(page, 0, 0, 7).click()
+    page.locator('.kd-outil', has_text='Feu').click(); case_kd(page, 0, 0, 7).click()
+    assert lu_ko(page, 7)[0][0] == 'V0' and lu_ko(page, 7)[3][3] == 'C'  # pas de feu sur un volcan
+    insets(page); page.wait_for_timeout(200)
+    tient(page, 390, 844, ['.lc-onglets', '.kd-grille', '.kd-pinceaux', '.kd-outils', '.kd-tribu', '.barre-action'])
+    calme(page); cap(page, 'e12-ko-neolithique')
+    abandonner(page)
+    nav.close()
+
 def principal():
-    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin']
+    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins']
     with sync_playwright() as p:
-        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin)):
+        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins)):
             if nom in voulus: parcours(p); print(nom, ': passé')
     assert not erreurs, erreurs
-    print('Étape 12, Aventuriers du Rail : tout est passé, console sans erreur.')
+    print('Étape 12 : tout est passé, console sans erreur.')
 
 principal()
