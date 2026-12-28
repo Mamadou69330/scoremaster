@@ -233,7 +233,7 @@ dict(n=631, id='strasbourg', nom='Strasbourg', categorie='Initié', mode='cours+
      source=RP + 'strasbourg/rulebook',
      scene='sol:#F4D8B4,#A87A5A,#6A4636 | cathedrale:#C8705A,#6A2E2A,#3A1A1A,or@32,55,1.08 | maison:ivoire,#8A3A2E,#4A2A1E@9,56,0.85 | maison:#F2DCA8,#A84A3A,#4A2A1E@55,56,0.85'),
 
-dict(n=632, id='medina', nom='Medina', categorie='Initié', mode='fin', sens='haut', annee=2001,
+dict(n=632, id='medina', nom='Medina', alias='Medina (deuxième édition)', categorie='Initié', mode='fin', sens='haut', annee=2001,
      decompte='Palais, étables, murs, marchands, tuiles, puits', picto='tour', couleur='#C8743A', joueurs=[2, 4],
      theme=th('#5A2A1A', '#F8D084', 'almendra', 'soleil', 'soleil'),
      lignes=[fois('batiments', 'Bâtiments', 1), fois('etables', 'Étables', 1), fois('murs', 'Murs voisins', 1), fois('marchands', 'Marchands voisins', 1), L('tuiles', 'Tuiles gagnées'), fois('puits', 'Près du puits', 4)],

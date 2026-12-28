@@ -2069,3 +2069,48 @@ test('les sept écartés de la séance 55 ne sont pas au catalogue', () => {
     assert.equal(catalogue.some((j) => nom.test(j.nom) || nom.test(j.en ?? '')), false, String(nom));
   }
 });
+
+// --- Rééditions des 300 premiers jeux (séance 56) : les 33 dernières lignes « fusion » du registre ---
+test('rééditions : chaque titre trouve la fiche qui le porte', () => {
+  const titres = {
+    eclipse: /Second Dawn/, 'great-western-trail': /deuxième édition/, agricola: /édition révisée/, concordia: /Concordia Venus/,
+    'through-the-ages': /Histoire vous appartient/, dominion: /Intrigue/, 'twilight-imperium': /troisième édition/,
+    '7-wonders': /deuxième édition/, 'camel-up': /deuxième édition/, 'century-la-route-des-epices': /Golem/, kemet: /Blood and Sand/,
+    dixit: /Odyssey/, azul: /Chocolatier/, 'smash-up': /Awesome Level 9000/, 'railroad-ink': /Blazing Red/,
+    'saint-petersbourg': /deuxième édition/, 'castles-of-mad-king-ludwig': /Collector/, kingsburg: /deuxième édition/,
+    'catan-le-jeu-de-cartes': /Rivals for Catan/, ascension: /Storm of Souls/, 'le-sherif-de-nottingham': /deuxième édition/,
+    'android-netrunner': /System Gateway/, '6-qui-prend': /25 Jahre/, carcassonne: /Hiver/, medina: /deuxième édition/, catan: /Star Trek/,
+  };
+  for (const [id, t] of Object.entries(titres)) assert.match(fiche(id).alias ?? '', t, id);
+  assert.match(fiche('dixit').alias, /Journey/);
+  for (const t of [/Science Fiction Double Feature/, /Pretty Pretty/, /Monster Smash/, /Your Fault/]) assert.match(fiche('smash-up').alias, t);
+  assert.match(fiche('ascension').alias, /Return of the Fallen/);
+  assert.match(fiche('dominion').alias, /deuxième édition/);
+});
+
+test('rééditions : le registre n’a plus aucune ligne à fusionner', () => {
+  const registre = JSON.parse(readFileSync(new URL('../atelier/extension/registre.json', import.meta.url), 'utf8'));
+  assert.equal(registre.filter((l) => l.st === 'fusion').length, 0);
+  const fusionnes = registre.filter((l) => l.st === 'fusionné');
+  assert.equal(fusionnes.length, 67);
+  for (const l of fusionnes) fiche(l.id);
+});
+
+test('rééditions : les fiches dont le décompte ou la tablée change', () => {
+  assert.deepEqual(fiche('dixit').joueurs, [3, 12]);
+  assert.match(fiche('dixit').rappel.join(' '), /seconde image/);
+  assert.ok(fiche('concordia').lignes.some((l) => l.id === 'venus'));
+  assert.deepEqual(fiche('concordia').joueurs, [2, 6]);
+  assert.deepEqual(controleFiche(fiche('concordia')), []);
+  assert.deepEqual(fiche('saint-petersbourg').joueurs, [2, 5]);
+  assert.match(fiche('saint-petersbourg').rappel.join(' '), /marché/);
+  assert.match(fiche('kemet').rappel.join(' '), /9 points/);
+  assert.match(fiche('eclipse').rappel.join(' '), /huit manches/i);
+  assert.match(fiche('catan-le-jeu-de-cartes').rappel.join(' '), /13 pour/);
+  assert.match(fiche('railroad-ink').rappel.join(' '), /lac de lave/);
+  assert.match(fiche('le-sherif-de-nottingham').rappel.join(' '), /adjoints/);
+});
+
+test('Millennium Blades : de 2 à 5 joueurs, cinq places de tournoi', () => {
+  assert.deepEqual(fiche('millennium-blades').joueurs, [2, 5]);
+});
