@@ -1941,7 +1941,7 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 .ts-echanger:active { background: var(--filet); }
 .ts-piste { flex: none; padding: 0 6px; }
 .ts-lecture { min-height: 52px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
-.ts-valeur { font-family: var(--titre-jeu, var(--titre)); font-size: 46px; line-height: 1; }
+.ts-valeur { font-family: var(--titre-jeu, var(--titre)); font-variant-numeric: lining-nums; font-size: 46px; line-height: 1; }
 .ts-sens { font-size: 15px; font-weight: 700; color: var(--second); }
 .ts-piste[data-camp="usa"] .ts-valeur, .ts-piste[data-camp="usa"] .ts-sens { color: var(--ts-usa-clair); }
 .ts-piste[data-camp="urss"] .ts-valeur, .ts-piste[data-camp="urss"] .ts-sens { color: var(--ts-urss-clair); }
@@ -1977,9 +1977,21 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 .ts-plus { min-height: 24px; font-size: 22px; }
 .ts-ecran { border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; }
 .ts-saisie { font-family: var(--titre); font-size: 26px; font-weight: 700; line-height: 1; }
-.ts-saisie:empty::before { content: 'points'; font-family: var(--texte-police); font-size: 12.5px; font-weight: 600; color: var(--second); }
+.ts-saisie:empty::before { content: attr(data-vide); font-family: var(--texte-police); font-size: 12.5px; font-weight: 600; color: var(--second); }
 .detail-ts .ts-piste { padding: 6px 0 0; }
 .ts-issue { margin: 0; text-align: center; font-size: 15px; line-height: 1.35; font-weight: 700; }
+/* Les autres bascules (étape 12) : mêmes classes, couleurs des camps posées par l'écran ; un nom de camp long
+   s'écrit plus petit sur son bouton, et à partir de neuf lettres les deux boutons de camp s'élargissent. */
+.ts-etiquette, .ts-bouts span { text-transform: uppercase; }
+.ts-pour-nom.ts-nom-7 { font-size: 13px; letter-spacing: 0.01em; }
+.ts-pour-nom.ts-nom-10 { font-size: 11.5px; letter-spacing: 0; }
+.ts-large .ts-pave { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr); }
+@media (max-width: 360px) { .ts-pour-nom.ts-nom-7 { font-size: 11.5px; letter-spacing: 0; } .ts-pour-nom.ts-nom-10 { font-size: 10px; } }
+/* Wilderness War : dans sa police de titre, « 11 » se lit « II » ; la valeur du marqueur prend la police des nombres. */
+:root[data-jeu="wilderness-war"] .ts-valeur { font-family: var(--titre); }
+/* Titres longs : sur deux lignes, comme les boîtes des Aventuriers du Rail. */
+:root[data-jeu="13-days"] .entete-jeu .titre, :root[data-jeu="13-days"] .entete-jeu .titre.long, :root[data-jeu="1989-l-aube-de-la-liberte"] .entete-jeu .titre, :root[data-jeu="1989-l-aube-de-la-liberte"] .entete-jeu .titre.long { font-size: 17px; line-height: 21px; white-space: normal; text-wrap: balance; }
+:root[data-jeu="combat-commander"] .entete-jeu .titre, :root[data-jeu="combat-commander"] .entete-jeu .titre.long { font-size: 21px; line-height: 44px; }
 
 .jeu-rajas { --rj-gloire: #F2C230; --rj-argent: #E9E4D8; --rj-encre: #501E10; }
 .rj-corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 16px 6px; display: flex; flex-direction: column; gap: 8px; }

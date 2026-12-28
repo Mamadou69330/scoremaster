@@ -676,7 +676,7 @@ dict(n=590, id='euthia', nom='Euthia : Torment of Resurrection', en='Euthia: Tor
 
 dict(n=592, id='wilderness-war', nom='Wilderness War', categorie='Expert', mode='fin', sens='haut', annee=2001,
      decompte='2 joueurs ; un marqueur de points à bascule, mort subite à 11', picto='epees', couleur='#3A5A3A', joueurs=[2, 2],
-     ecran='sur mesure', theme=th('#203A2A', '#E8B45A', 'almendra', 'branche', 'artifice'),
+     ecran='fait main', theme=th('#203A2A', '#E8B45A', 'almendra', 'branche', 'artifice'),
      rappel=['Un seul marqueur de points de victoire, entre Français et Britanniques. Sa case de départ dépend du scénario.',
              'Gains : 1 point pour une bataille contre des réguliers ou plus de quatre unités, 1 par palissade prise, 2 par fort et 3 par forteresse pris d’assaut, 1 pour Niagara ou Ohio Forks, un demi par raid réussi, arrondi au-dessus.',
              'Chaque année : 11 points ou plus font gagner aussitôt. Les Britanniques gagnent aussi en tenant toutes les forteresses, Niagara et Ohio Forks ; les Français avec 8 points en 1760 ou 5 en 1761.',

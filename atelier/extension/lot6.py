@@ -11,7 +11,7 @@ from lot3 import th  # noqa: E402
 
 FICHES = [
 dict(n=428, id='13-days', nom='13 Days : The Cuban Missile Crisis', en='13 Days: The Cuban Missile Crisis, 1962', categorie='Initié', mode='fin', sens='haut',
-     annee=2015, ecran='sur mesure', decompte='2 joueurs ; un marqueur de prestige à bascule (±5), objectifs et épilogue', picto='epees', couleur='#A8382A', joueurs=[2, 2],
+     annee=2015, ecran='fait main', decompte='2 joueurs ; un marqueur de prestige à bascule (±5), objectifs et épilogue', picto='epees', couleur='#A8382A', joueurs=[2, 2],
      theme=th('#2A2E34', '#E8543A', 'alfa-slab', 'etoiles', 'artifice'),
      rappel=['Un seul marqueur de prestige, parti de 0 : personne ne peut mener de plus de 5. Trois manches.',
              'Fin de manche, les deux objectifs choisis se comptent ensemble. Zone d’influence : l’écart en cubes, plus la prime de la zone. Piste DEFCON : l’écart en cases, plus 1. Lettre personnelle : 2 à qui la tient. À égalité, rien.',

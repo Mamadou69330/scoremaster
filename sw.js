@@ -94,6 +94,7 @@ const FICHIERS = [
   'js/jeux/coloretto.js',
   'js/jeux/7-wonders.js',
   'js/jeux/aventuriers-du-rail.js',
+  'js/jeux/bascule.js',
   'js/jeux/belote-coinche.js',
   'js/jeux/bridge.js',
   'js/jeux/citadelles.js',

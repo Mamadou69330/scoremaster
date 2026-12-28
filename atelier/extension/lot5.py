@@ -646,7 +646,7 @@ dict(n=401, id='nightmare-productions', nom='Nightmare Productions', alias='Trau
 
 dict(n=412, id='1989-l-aube-de-la-liberte', nom='1989 : L’Aube de la Liberté', en='1989: Dawn of Freedom', categorie='Expert', mode='fin', sens='haut',
      annee=2012, decompte='2 joueurs ; un marqueur de points à bascule (±20), décompte final', picto='epees', couleur='#2A5A9A', joueurs=[2, 2],
-     ecran='sur mesure', theme=th('#1E3A6A', '#F2C230', 'alfa-slab', 'etoiles', 'artifice'),
+     ecran='fait main', theme=th('#1E3A6A', '#F2C230', 'alfa-slab', 'etoiles', 'artifice'),
      rappel=['Un seul total, parti de 0 : le Démocrate le fait monter vers +20, le Communiste descendre vers −20.',
              'Victoire immédiate à 20 points de son côté, une fois résolue toute la lutte de pouvoir en cours. Garder une carte Décompte en main à la vérification fait perdre ; si les deux en gardent une, partie nulle.',
              'Décompte final après le tour 10 : chaque pays est compté sans lutte de pouvoir, puis le Communiste gagne 4, 8, 12, 16, 20 ou 24 points pour 1 à 6 pays où il tient encore le pouvoir.',

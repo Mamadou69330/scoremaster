@@ -849,10 +849,9 @@ test('Akrotiri, Tiny Epic Dinosaurs et Yedo : drachmes par 10, sommes, carte Cha
   assert.equal(somme('yedo', { piste: { a: 40 }, bonus: { a: 6 }, chantage: { a: 1 } }, 'a'), 48);
 });
 
-test('Pictomania et Nokosu Dice en quatre manches, Star Trek : Fleet Captains à 10 points, 1989 à deux', () => {
+test('Pictomania et Nokosu Dice en quatre manches, Star Trek : Fleet Captains à 10 points', () => {
   for (const id of ['pictomania', 'nokosu-dice']) assert.deepEqual([fiche(id).gabarit, fiche(id).nbManches], ['manches', 4]);
   assert.deepEqual([fiche('star-trek-fleet-captains').gabarit, fiche('star-trek-fleet-captains').seuil], ['seuil', 10]);
-  assert.deepEqual(fiche('1989-l-aube-de-la-liberte').joueurs, [2, 2]);
 });
 
 // Séance 43 : lot 6, lignes 428 à 451, sauf la 450.
@@ -919,10 +918,9 @@ test('Era : Medieval Age, bâtiments par valeur, plus grande enceinte à 10 pour
   assert.equal(somme('era-medieval-age', { b1: { a: 7 }, b2: { a: 2 }, b3: { a: 1 }, b4: { a: 2 }, b5: { a: 1 }, marche: { a: 6 }, des: { a: 8 }, culture: { a: 12 }, premier: { a: 1 }, cranes: { a: 9 } }, 'a'), 7 + 4 + 3 + 8 + 5 + 6 + 8 + 12 + 5 - 9);
 });
 
-test('Pictures en cinq manches, Spyfall manche par manche, 13 Days à deux', () => {
+test('Pictures en cinq manches, Spyfall manche par manche', () => {
   assert.deepEqual([fiche('pictures').gabarit, fiche('pictures').nbManches], ['manches', 5]);
   assert.deepEqual([fiche('spyfall').gabarit, fiche('spyfall').nbManches], ['manches', undefined]);
-  assert.deepEqual(fiche('13-days').joueurs, [2, 2]);
 });
 
 test('rééditions du lot 6 : Small World of Warcraft, Container, Here I Stand et Yedo répondent à leur titre', () => {
@@ -1498,12 +1496,6 @@ test('Euthia : or par 5, six catégories à 2, 5, 9 et 15 selon leurs propres pa
   assert.equal(somme('euthia', { reputation: { a: 11 }, or: { a: 34 }, morts: { a: 2 } }, 'a'), 11 + 6 - 4);
 });
 
-test('Wilderness War : deux joueurs, écran sur mesure à venir', () => {
-  const f = fiche('wilderness-war');
-  assert.deepEqual(f.joueurs, [2, 2]);
-  assert.match(f.rappel.join(' '), /11/);
-});
-
 test('Wild Space : exemple de la règle (Joachim), 20 + 15 + 8 + 8 + 6 = 57', () => {
   // Cinq chouettes et trois ours : trois et une cartes au-delà de la deuxième.
   assert.equal(somme('wild-space', { identiques: { a: 4 }, series: { a: 1 }, emissaires: { a: 8 }, robots: { a: 8 }, capitaine: { a: 6 } }, 'a'), 57);
@@ -1715,12 +1707,6 @@ test('Qwinto : exemple de la règle (Sarah), 4 + 16 + 6 + 27 - 10 = 43', () => {
 
 test('Carcassonne : South Seas, exemple de la règle, 24 de navires et 10 marchandises = 27', () => {
   assert.equal(somme('carcassonne-south-seas', { n2: { a: 1 }, n3: { a: 1 }, n4: { a: 2 }, n5: { a: 1 }, n6: { a: 1 }, marchandises: { a: 10 } }, 'a'), 27);
-});
-
-test('No Retreat! : deux joueurs, écran sur mesure à venir, victoire soviétique à 34 dans le rappel', () => {
-  const f = fiche('no-retreat');
-  assert.deepEqual(f.joueurs, [2, 2]);
-  assert.match(f.rappel.join(' '), /34/);
 });
 
 test('Medieval Academy : les écus perdus se retirent des écus gagnés', () => {

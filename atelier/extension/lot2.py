@@ -230,7 +230,7 @@ dict(n=123, id='kutna-hora', nom='Kutná Hora : La cité de l’argent', en='Kut
 
 dict(n=124, id='imperial-struggle', nom='Imperial Struggle', categorie='Expert', mode='fin', sens='haut', annee=2020,
      decompte='Un marqueur de points de victoire partagé, de 0 à 30', picto='epees', couleur='#2A3A6A', joueurs=[2, 2],
-     ecran='sur mesure', theme=dict(fond='#22305A', accent='#E8C24A', police='playfair', motif='couronne', fete='artifice'),
+     ecran='fait main', theme=dict(fond='#22305A', accent='#E8C24A', police='playfair', motif='couronne', fete='artifice'),
      rappel=['Un seul total de points, parti de 15 : la France le fait monter, la Grande-Bretagne descendre ; un point gagné par l’un est perdu par l’autre.',
              'Victoire automatique à la vérification d’un tour de paix : 30 ou plus pour la France, 0 ou moins pour la Grande-Bretagne. Après le décompte final du tour 6 : la France gagne à 16 ou plus, la Grande-Bretagne à 14 ou moins.',
              'À 15 tout juste : la plus grande dette disponible, sinon la Grande-Bretagne. Le score de chacun : la position du marqueur vue de son camp.'],

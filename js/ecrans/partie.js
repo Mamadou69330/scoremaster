@@ -90,6 +90,7 @@ const SUR_MESURE = {
   bridge: { comptage: pageComptageBridge, detail: detailBridge },
   tarot: { comptage: pageComptageTarot, detail: detailTarot },
   'twilight-struggle': { comptage: pageComptageTwilight, detail: detailTwilight },
+  ...Object.fromEntries(['paths-of-glory', 'combat-commander', 'imperial-struggle', '1989-l-aube-de-la-liberte', '13-days', 'wilderness-war', 'no-retreat'].map((id) => [id, { comptage: pageComptageTwilight, detail: detailTwilight }])),
   'rajas-of-the-ganges': { comptage: pageComptageRajas, detail: detailRajas },
 };
 

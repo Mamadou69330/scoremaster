@@ -6,7 +6,9 @@
 # (Globe-trotter à 10, pas de recompte). Totaux recalculés à part dans ce fichier.
 # Kingdomino Origins sur l'écran de Kingdomino (modes Tribu, Totem et Découverte, Néolithique à deux).
 # Sushi Roll sur l'écran de Sushi Go! (trois manches de dés, puddings et jetons à la fin).
-# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll.
+# Famille 2, la bascule : sept jeux sur l'écran de Twilight Struggle (Imperial Struggle, Paths of Glory, 13 Days,
+# 1989, Combat Commander, Wilderness War, No Retreat!).
+# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -441,12 +443,163 @@ def roll(p):
     F.abandonner(page)
     nav.close()
 
+# --- Famille 2 : la bascule, sept jeux sur l'écran de Twilight Struggle ---
+# Les gestes de cet écran (pion, coups, jouer un coup) sont ceux du parcours des finitions.
+_spec_t = importlib.util.spec_from_file_location('finitions', os.path.join(ICI, 'finitions.py'))
+T = importlib.util.module_from_spec(_spec_t); _spec_t.loader.exec_module(T)
+G, D = 'usa', 'urss'  # les classes des deux côtés de la piste, gauche et droite
+
+def camps_ecrits(page): return [t.upper() for t in page.locator('.ts-etiquette').all_inner_texts()]
+def graduations(page): return page.locator('.ts-graduations span').all_inner_texts()
+def ouvrir_fin(page):
+    F.bouton(page, 'Terminer la partie').click(); page.wait_for_selector('.feuille')
+    return [t.replace('\n', ' | ') for t in page.locator('.feuille .action .texte').all_inner_texts()]
+def fermer_fin(page):
+    page.locator('.feuille').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.voile', state='detached')
+def actions_fin(page):
+    textes = ouvrir_fin(page); fermer_fin(page)
+    return textes
+def finir_par(page, libelle, scene='artifice'):
+    ouvrir_fin(page); page.locator('.feuille .action', has_text=libelle).first.click()
+    F.fete_puis_fin(page, scene)
+    return F.scores_fin(page)
+def detail_puis_accueil(page, extrait):
+    F.bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-ts')
+    texte = page.locator('.detail-ts').inner_text(); assert extrait in texte, texte
+    assert '\u2014' not in texte and '\u2013' not in texte
+    F.accueil(page)
+def poser(page, n, cote):
+    T.taper(page, n); F.bouton(page, 'Menu du jeu').click(); page.locator('.feuille .action', has_text='Poser le marqueur').click()
+    page.locator('.feuille .action', has_text=f'À {n}, côté {cote}').click(); page.wait_for_selector('.voile', state='detached')
+
+def bascules(p):
+    nav, ctx, page = F.lancer(p)
+    duo = ['Camille', 'Hugo']
+    F.joueurs(page, duo + ['Inès'])
+
+    # Imperial Struggle : une piste graduée de 0 à 30, partie de 15 ; à 15, la dette départage.
+    F.ouvrir_jeu(page, 'imperial struggle'); F.bouton(page, 'Nouvelle partie').click(); page.wait_for_selector('.lancement')
+    F.table(page, duo + ['Inès']); F.bouton(page, 'Commencer la partie').click(); F.message(page, 'Imperial Struggle se joue à 2 joueurs.')
+    F.accueil(page)
+    F.nouvelle_partie(page, 'imperial struggle', duo, '.jeu-twilight'); F.insets(page)
+    assert camps_ecrits(page) == ['G.-BRETAGNE', 'FRANCE'] and graduations(page) == ['0', '5', '10', '15', '20', '25', '30']
+    assert T.pion(page) == {'valeur': '15', 'sens': 'Équilibre', 'gauche': 50}
+    rappel(page, 'dette'); titre_tient(page)
+    T.jouer_ts(page, 3, D)
+    assert T.pion(page) == {'valeur': '18', 'sens': 'vers la France', 'gauche': 60} and T.coups(page) == ['France +3']
+    assert actions_fin(page) == ['Fin au marqueur | Hugo gagne : marqueur à 18. Après le décompte final du tour 6.']
+    F.tient(page, 390, 844, ['.ts-piste', '.ts-pour-usa', '.ts-pour-urss', '.pave', '.barre-action'])
+    F.cap(page, 'e12-bascule-imperial')
+    T.jouer_ts(page, 3, G)
+    assert actions_fin(page) == ['La Grande-Bretagne a la plus grande dette disponible | Camille gagne. À égalité de dette aussi', 'La France a la plus grande dette disponible | Hugo gagne']
+    r = finir_par(page, 'La France a la plus grande dette')
+    assert r['module'] == 'imperial-struggle' and r['scores'] == {'p1': 0, 'p2': 0} and r['vainqueurs'] == ['p2'] and r['detail']['fin'] == {'type': 'departage', 'camp': 'france'}, r
+    detail_puis_accueil(page, 'Hugo (France) gagne : plus grande dette disponible.')
+
+    # Paths of Glory : parti de 10, seuils du scénario, traité de Brest-Litovsk ; le marqueur peut dépasser 20.
+    F.nouvelle_partie(page, 'paths of glory', duo, '.jeu-twilight', avant=lambda: option(page, 'Scénario', 'Campagne'))
+    assert camps_ecrits(page) == ['ALLIÉS', 'CENTRAUX'] and graduations(page) == ['0', '5', '10', '15', '20'] and T.pion(page)['valeur'] == '10'
+    rappel(page, 'Brest-Litovsk'); titre_tient(page)
+    T.jouer_ts(page, 3, D); T.jouer_ts(page, 2, G)
+    assert T.pion(page) == {'valeur': '11', 'sens': 'vers les Empires centraux', 'gauche': 55}
+    assert actions_fin(page) == ['Fin au marqueur | Partie nulle : marqueur à 11. Selon les seuils du scénario.', 'Fin au marqueur, Brest-Litovsk joué | Hugo gagne : marqueur à 11. Selon les seuils du scénario.']
+    T.jouer_ts(page, 12, D)
+    assert T.pion(page) == {'valeur': '23', 'sens': 'vers les Empires centraux', 'gauche': 100} and page.locator('.ts-victoire').is_visible()
+    T.jouer_ts(page, 12, G)
+    r = finir_par(page, 'Brest-Litovsk joué')
+    assert r['vainqueurs'] == ['p2'] and r['detail']['fin'] == {'type': 'marqueur', 'variante': 'brest'} and r['detail']['scenario'] == 'campagne', r
+    detail_puis_accueil(page, 'Hugo (Centraux) gagne : marqueur à 11.')
+    F.nouvelle_partie(page, 'paths of glory', duo, '.jeu-twilight', avant=lambda: option(page, 'Scénario', 'Introduction'))
+    T.jouer_ts(page, 1, D)
+    assert actions_fin(page) == ['Fin au marqueur | Partie nulle : marqueur à 11. Selon les seuils du scénario.']
+    F.abandonner(page)
+
+    # 13 Days : personne ne mène de plus de 5 ; à 0 la lettre personnelle ; la guerre nucléaire.
+    F.nouvelle_partie(page, '13 days', duo, '.jeu-twilight'); titre_tient(page)
+    assert camps_ecrits(page) == ['USA', 'URSS'] and graduations(page) == ['5', '4', '3', '2', '1', '0', '1', '2', '3', '4', '5']
+    assert page.locator('.ts-saisie').get_attribute('data-vide') == 'prestige'
+    assert len(actions_fin(page)) == 5 and actions_fin(page)[0] == 'Les USA tiennent la lettre personnelle | Camille gagne'
+    T.jouer_ts(page, 7, G)
+    assert T.pion(page) == {'valeur': '5', 'sens': 'vers les USA', 'gauche': 0} and not page.locator('.ts-victoire').is_visible()
+    T.jouer_ts(page, 2, D)
+    assert T.pion(page)['valeur'] == '3' and len(actions_fin(page)) == 4
+    F.cap(page, 'e12-bascule-13-days')
+    r = finir_par(page, 'Guerre nucléaire des deux côtés')
+    assert r['vainqueurs'] == ['p1', 'p2'] and r['scores'] == {'p1': 3, 'p2': -3}, r
+    detail_puis_accueil(page, 'Partie nulle : guerre nucléaire, les deux camps perdent.')
+
+    # 1989 : victoire immédiate à 20.
+    F.nouvelle_partie(page, '1989', duo, '.jeu-twilight'); titre_tient(page)
+    assert camps_ecrits(page) == ['DÉMOCRATE', 'COMMUNISTE'] and len(actions_fin(page)) == 4
+    T.jouer_ts(page, 6, D); T.jouer_ts(page, 26, G); F.message(page, '20 points : le Démocrate gagne')
+    T.jouer_ts(page, 1, D); F.message(page, 'La partie est finie')
+    F.cap(page, 'e12-bascule-1989')
+    F.bouton(page, 'Terminer la partie').click(); F.fete_puis_fin(page, 'artifice')
+    assert F.scores_fin(page)['scores'] == {'p1': 20, 'p2': -20}
+    detail_puis_accueil(page, 'Camille (Démocrate) gagne : le marqueur atteint 20.')
+
+    # Combat Commander : poser le marqueur à la valeur de départ, piste sans bout, reddition.
+    F.nouvelle_partie(page, 'combat commander', duo, '.jeu-twilight'); titre_tient(page)
+    assert camps_ecrits(page) == ['AXE', 'ALLIÉS'] and graduations(page) == ['40', '30', '20', '10', '0', '10', '20', '30', '40']
+    F.bouton(page, 'Menu du jeu').click(); page.locator('.feuille .action', has_text='Poser le marqueur').click(); F.message(page, 'Tape d’abord la case')
+    poser(page, 12, 'Alliés')
+    assert T.pion(page) == {'valeur': '12', 'sens': 'vers les Alliés', 'gauche': 65} and T.coups(page) == ['Alliés +12']
+    T.jouer_ts(page, 50, G); T.jouer_ts(page, 10, G)
+    assert T.pion(page) == {'valeur': '48', 'sens': 'vers l’Axe', 'gauche': 0}
+    assert actions_fin(page) == ['Fin au marqueur | Camille gagne : 48 vers l’Axe. Une fois révélés les pions d’objectif secrets.',
+                                 'Reddition ou dernière unité perdue : l’Axe | Camille perd : Hugo gagne', 'Reddition ou dernière unité perdue : les Alliés | Hugo perd : Camille gagne']
+    r = finir_par(page, 'Reddition ou dernière unité perdue : l’Axe')
+    assert r['vainqueurs'] == ['p2'] and r['scores'] == {'p1': 48, 'p2': -48}, r
+    detail_puis_accueil(page, 'Hugo (Alliés) gagne : reddition ou dernière unité perdue pour l’Axe.')
+
+    # Wilderness War : fin en 1762, mort subite à 11, forteresses ; boutons de camp élargis.
+    F.nouvelle_partie(page, 'wilderness war', duo, '.jeu-twilight', avant=lambda: option(page, 'Fin du scénario', '1762'))
+    assert camps_ecrits(page) == ['FRANÇAIS', 'BRITANNIQUES'] and page.locator('.jeu-twilight.ts-large').count() == 1
+    T.jouer_ts(page, 3, D)
+    fins = actions_fin(page)
+    assert fins[0] == 'Fin au marqueur | Partie nulle : 3 vers les Britanniques. À la fin du scénario.' and len(fins) == 3 and fins[1].startswith('Les Britanniques tiennent les forteresses | Hugo gagne : toutes les forteresses'), fins
+    T.jouer_ts(page, 2, D); assert actions_fin(page)[0].startswith('Fin au marqueur | Hugo gagne : 5 vers les Britanniques')
+    T.jouer_ts(page, 6, D); assert page.locator('.ts-victoire').is_visible()
+    F.tient(page, 390, 844, ['.ts-piste', '.ts-pour-usa', '.ts-pour-urss', '.pave', '.barre-action'])
+    F.cap(page, 'e12-bascule-wilderness')
+    r = finir_par(page, 'Les Français atteignent le seuil')
+    assert r['vainqueurs'] == ['p1'] and r['detail']['annee'] == '1762', r
+    detail_puis_accueil(page, 'Camille (Français) gagne : seuil de l’année atteint.')
+
+    # No Retreat! : on désigne le vainqueur ; le marqueur se pose côté soviétique quand l'initiative change.
+    F.nouvelle_partie(page, 'no retreat', duo, '.jeu-twilight')
+    assert camps_ecrits(page) == ['AXE', 'SOVIÉTIQUES']
+    T.jouer_ts(page, 18, G); poser(page, 12, 'Soviétiques')
+    assert T.pion(page) == {'valeur': '12', 'sens': 'vers les Soviétiques', 'gauche': 65} and T.coups(page) == ['Axe +18', 'Soviétiques +30']
+    fins = actions_fin(page)
+    assert len(fins) == 2 and fins[0].startswith('L’Axe gagne | Camille gagne. Mort subite') and fins[1].startswith('Les Soviétiques gagnent | Hugo gagne. Mort subite'), fins
+    F.recharger(page, 'no retreat', '.jeu-twilight')
+    assert T.pion(page)['valeur'] == '12'
+    r = finir_par(page, 'Les Soviétiques gagnent', 'neige')
+    assert r['vainqueurs'] == ['p2'] and r['detail']['fin'] == {'type': 'victoire', 'camp': 'sovietiques'}, r
+    detail_puis_accueil(page, 'Hugo (Soviétiques) gagne.')
+    nav.close()
+
+    # Petit écran avec encoche : les noms longs tiennent sur leurs boutons.
+    nav, ctx, page = F.lancer(p, 320, 568)
+    F.insets(page); F.joueurs(page, ['Camille', 'Maximilien'])
+    for recherche, capture in (('wilderness war', 'e12-bascule-wilderness-petit'), ('1989', 'e12-bascule-1989-petit'), ('imperial struggle', 'e12-bascule-imperial-petit')):
+        F.nouvelle_partie(page, recherche, ['Camille', 'Maximilien'], '.jeu-twilight')
+        for n, cote in [(2, D), (4, G), (1, D)]: T.jouer_ts(page, n, cote)
+        F.tient(page, 320, 568, ['.ts-piste', '.ts-pour-usa', '.ts-pour-urss', '.pave', '.barre-action'])
+        deborde = page.evaluate("[...document.querySelectorAll('.ts-pour-nom')].filter((e) => e.scrollWidth > e.parentElement.clientWidth).map((e) => e.textContent)")
+        assert not deborde, deborde
+        assert page.evaluate("/[\\u2014\\u2013]/.test(document.body.innerText)") is False
+        F.cap(page, capture)
+        F.abandonner(page)
+    nav.close()
+
 def principal():
-    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll']
+    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules']
     with sync_playwright() as p:
-        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll)):
+        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules)):
             if nom in voulus: parcours(p); print(nom, ': passé')
-    assert not erreurs and not F.erreurs, erreurs + F.erreurs
+    assert not erreurs and not F.erreurs and not T.erreurs, erreurs + F.erreurs + T.erreurs
     print('Étape 12 : tout est passé, console sans erreur.')
 
 principal()

@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import { BOITES_AVENTURIERS, aventuriers, aventuriersMarklin, aventuriersMonde, aventuriersLondres, aventuriersNewYork, aventuriersAllemagne } from '../js/jeux/aventuriers-du-rail.js';
 import { kingdomino, kingdominoOrigins, BOITES_KINGDOMINO, TERRAINS_ORIGINS, TOTEMS, TRIBU, domainesDe, peindreCase, tribuDe } from '../js/jeux/kingdomino.js';
 import { sushiGo, sushiRoll } from '../js/jeux/sushi-go.js';
+import { BASCULES, pathsOfGlory, combatCommander, imperialStruggle, aube1989, treizeJours, wildernessWar, noRetreat } from '../js/jeux/bascule.js';
+import { twilightStruggle } from '../js/jeux/twilight-struggle.js';
 import { moduleDuJeu, optionsDuJeu, rappelDuJeu, refusTablee } from '../js/jeux/index.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
@@ -322,4 +324,142 @@ test('Sushi Roll : on compte des dés', () => {
   assert.equal(sushiRoll.manque({ cartes: { p1: { tempura: 2 }, p2: { pudding: 1 } } }, partieRoll(2, []), nomDe), null);
   assert.equal(sushiRoll.des, true);
   assert.equal(sushiGo.des, false);
+});
+
+// --- Famille 2 : la bascule, un marqueur unique entre deux camps, sur l'écran de Twilight Struggle (séance 57) ---
+// Règles lues sur rulespal.com (adresses dans le registre de l'extension), relues le 28 décembre 2026 pour les seuils.
+const duel = (detail) => ({ participants: table(2), sens: 'haut', detail });
+const pousse = (jeu, coups, reglage = {}) => coups.reduce((d, [camp, n]) => jeu.ajouter(d, camp, n), jeu.depart(reglage));
+const gagnants = (jeu, detail) => jeu.issue(duel(detail)).gagnants;
+
+test('Bascule : sept jeux de plus sur l’écran de Twilight Struggle, chacun avec sa fiche au catalogue', () => {
+  assert.deepEqual(BASCULES.map((b) => b.id), ['paths-of-glory', 'combat-commander', 'imperial-struggle', '1989-l-aube-de-la-liberte', '13-days', 'wilderness-war', 'no-retreat']);
+  assert.deepEqual(BASCULES.map((b) => b.ordre), [['allies', 'centraux'], ['axe', 'allies'], ['gb', 'france'], ['democrate', 'communiste'], ['usa', 'urss'], ['francais', 'britanniques'], ['axe', 'sovietiques']]);
+  for (const b of BASCULES) {
+    const jeu = fiche(b.id);
+    assert.equal(moduleDuJeu(jeu), b, b.id);
+    assert.equal(jeu.gabarit, undefined, b.id);
+    assert.equal(jeu.rappel, undefined, b.id);
+    assert.ok(jeu.theme?.fond, b.id);
+    assert.deepEqual(b.joueurs, [2, 2]);
+    assert.equal(refusTablee(jeu, table(3)), `${jeu.nom} se joue à 2 joueurs.`);
+    assert.equal(rappelDuJeu(jeu).verifie, true);
+    assert.ok(rappelDuJeu(jeu).lignes.length >= 3, b.id);
+    for (const l of rappelDuJeu(jeu).lignes) assert.doesNotMatch(l, /[\u2013\u2014]/, b.id);
+    // le premier joueur tient le camp de gauche, chacun garde la position du marqueur vue de son camp
+    const d = b.ajouter(b.depart(), b.ordre[1], 3);
+    assert.deepEqual(b.camps(duel(d)), { [b.ordre[0]]: 'p1', [b.ordre[1]]: 'p2' });
+    assert.equal(b.position(d), -3);
+    assert.deepEqual(b.resultat(duel(d)).scores, { p1: -3, p2: 3 });
+    assert.equal(b.ajouter(d, 'chine', 2), null);
+    assert.deepEqual(b.camps(duel(b.echanger(d, duel(d)))), { [b.ordre[0]]: 'p2', [b.ordre[1]]: 'p1' });
+  }
+  assert.match(wildernessWar.rappel.join(' '), /11 points/);
+  assert.match(noRetreat.rappel.join(' '), /34 points/);
+  // Twilight Struggle sort de la même fabrique et ne change pas.
+  assert.equal(twilightStruggle.amplitude, 20);
+  assert.deepEqual(twilightStruggle.ordre, ['usa', 'urss']);
+  assert.deepEqual(twilightStruggle.depart(), { coups: [] });
+});
+
+test('1989 : de 20 à 20, victoire immédiate à 20, une carte Décompte gardée fait perdre', () => {
+  let d = pousse(aube1989, [['communiste', 6], ['democrate', 26]]);
+  assert.equal(aube1989.position(d), 20);
+  assert.equal(aube1989.finie(d), true);
+  assert.equal(aube1989.ajouter(d, 'communiste', 1), null);
+  assert.deepEqual(aube1989.issue(duel(d)), { gagnants: ['democrate'], raison: 'piste' });
+  d = pousse(aube1989, [['democrate', 4]]);
+  assert.deepEqual(gagnants(aube1989, { ...d, fin: { type: 'marqueur' } }), ['democrate']);
+  assert.deepEqual(aube1989.issue(duel({ ...d, fin: { type: 'decompte', camp: 'democrate' } })), { gagnants: ['communiste'], raison: 'decompte' });
+  assert.deepEqual(gagnants(aube1989, { ...d, fin: { type: 'decompte-deux' } }), ['democrate', 'communiste']);
+  assert.deepEqual(gagnants(aube1989, aube1989.depart()), ['democrate', 'communiste'], 'à 0, partie nulle');
+});
+
+test('13 Days : personne ne mène de plus de 5 ; à 0 la lettre personnelle départage ; la guerre nucléaire fait perdre', () => {
+  let d = pousse(treizeJours, [['usa', 7]]);
+  assert.equal(treizeJours.position(d), 5, 'le marqueur s’arrête à 5');
+  assert.equal(treizeJours.finie(d), false, 'mener de 5 ne finit pas la partie');
+  d = treizeJours.ajouter(d, 'urss', 2);
+  assert.equal(treizeJours.position(d), 3);
+  assert.deepEqual(gagnants(treizeJours, d), ['usa']);
+  assert.deepEqual(treizeJours.issue(duel({ ...d, fin: { type: 'nucleaire', camp: 'usa' } })), { gagnants: ['urss'], raison: 'nucleaire' });
+  assert.deepEqual(gagnants(treizeJours, { ...d, fin: { type: 'nucleaire-deux' } }), ['usa', 'urss']);
+  const zero = treizeJours.depart();
+  assert.deepEqual(gagnants(treizeJours, zero), ['usa', 'urss']);
+  assert.deepEqual(treizeJours.issue(duel({ ...zero, fin: { type: 'departage', camp: 'urss' } })), { gagnants: ['urss'], raison: 'departage' });
+  assert.deepEqual(gagnants(treizeJours, { ...d, fin: { type: 'departage', camp: 'urss' } }), ['usa'], 'la lettre ne compte qu’à 0');
+});
+
+test('Imperial Struggle : un total de 0 à 30 parti de 15 ; 16 et plus pour la France, 14 et moins pour la Grande-Bretagne', () => {
+  let d = imperialStruggle.depart();
+  assert.equal(imperialStruggle.valeur(d), 15);
+  d = imperialStruggle.ajouter(d, 'france', 3);
+  assert.equal(imperialStruggle.valeur(d), 18);
+  assert.deepEqual(imperialStruggle.issue(duel(d)), { gagnants: ['france'], raison: 'marqueur' });
+  d = pousse(imperialStruggle, [['gb', 20]]);
+  assert.equal(imperialStruggle.valeur(d), 0, 'le total s’arrête à 0');
+  assert.equal(imperialStruggle.finie(d), false, 'la victoire automatique se vérifie aux tours de paix : on peut encore marquer');
+  assert.deepEqual(gagnants(imperialStruggle, d), ['gb']);
+  assert.equal(imperialStruggle.valeur(pousse(imperialStruggle, [['france', 30]])), 30);
+  // À 15 tout juste : la plus grande dette disponible, sinon la Grande-Bretagne.
+  const quinze = pousse(imperialStruggle, [['france', 2], ['gb', 2]]);
+  assert.deepEqual(gagnants(imperialStruggle, quinze), ['gb']);
+  assert.deepEqual(imperialStruggle.issue(duel({ ...quinze, fin: { type: 'departage', camp: 'france' } })), { gagnants: ['france'], raison: 'departage' });
+  assert.equal(imperialStruggle.verdict(quinze), null, 'à 15, l’écran pose la question de la dette');
+});
+
+test('Paths of Glory : marqueur parti de 10, seuils de fin selon le scénario, traité de Brest-Litovsk', () => {
+  assert.equal(pathsOfGlory.depart().scenario, 'campagne');
+  assert.deepEqual(pathsOfGlory.optionsDe(pathsOfGlory.depart({ scenario: 'limitee' })), { scenario: 'limitee' });
+  assert.equal(pathsOfGlory.valeur(pathsOfGlory.depart()), 10);
+  const a = (scenario, valeur, variante) => {
+    const d = pousse(pathsOfGlory, valeur > 10 ? [['centraux', valeur - 10]] : valeur < 10 ? [['allies', 10 - valeur]] : [], { scenario });
+    assert.equal(pathsOfGlory.valeur(d), valeur);
+    return gagnants(pathsOfGlory, variante ? { ...d, fin: { type: 'marqueur', variante } } : d).join('+');
+  };
+  assert.deepEqual([14, 13, 11, 10].map((v) => a('introduction', v)), ['centraux', 'allies+centraux', 'allies+centraux', 'allies']);
+  assert.deepEqual([17, 16, 13, 12].map((v) => a('limitee', v)), ['centraux', 'allies+centraux', 'allies+centraux', 'allies']);
+  assert.deepEqual([13, 12, 10, 9].map((v) => a('campagne', v)), ['centraux', 'allies+centraux', 'allies+centraux', 'allies']);
+  assert.deepEqual([11, 10, 9].map((v) => a('campagne', v, 'brest')), ['centraux', 'allies+centraux', 'allies']);
+  // Le marqueur peut dépasser 20 ou passer sous 0 ; la victoire automatique se vérifie en fin de tour.
+  assert.equal(a('introduction', 25), 'centraux');
+  assert.equal(a('campagne', -2), 'allies');
+  assert.equal(pathsOfGlory.finie(pousse(pathsOfGlory, [['centraux', 12]])), false);
+  assert.deepEqual(pathsOfGlory.variantes(pathsOfGlory.depart()).map((v) => v.id), [null, 'brest']);
+  assert.deepEqual(pathsOfGlory.variantes(pathsOfGlory.depart({ scenario: 'introduction' })).map((v) => v.id), [null]);
+});
+
+test('Combat Commander : marqueur sans bout, à 0 la carte d’initiative départage, une reddition fait perdre', () => {
+  let d = pousse(combatCommander, [['axe', 45]]);
+  assert.equal(combatCommander.position(d), 45);
+  assert.equal(combatCommander.ajouter(d, 'axe', 100), null, '99 points au plus d’un coup');
+  assert.deepEqual(gagnants(combatCommander, d), ['axe']);
+  assert.deepEqual(combatCommander.issue(duel({ ...d, fin: { type: 'reddition', camp: 'axe' } })), { gagnants: ['allies'], raison: 'reddition' });
+  d = combatCommander.depart();
+  assert.equal(combatCommander.verdict(d), null);
+  assert.deepEqual(gagnants(combatCommander, { ...d, fin: { type: 'departage', camp: 'allies' } }), ['allies']);
+});
+
+test('Wilderness War : mort subite à 11, fin en 1759 ou en 1762, forteresses britanniques, seuil français de l’année', () => {
+  assert.equal(wildernessWar.depart().annee, '1759');
+  const a = (annee, coups, fin) => gagnants(wildernessWar, { ...pousse(wildernessWar, coups, { annee }), ...(fin ? { fin } : {}) }).join('+');
+  assert.deepEqual([[['francais', 1]], [], [['britanniques', 1]]].map((c) => a('1759', c)), ['francais', 'francais+britanniques', 'britanniques']);
+  assert.deepEqual([[['francais', 1]], [], [['britanniques', 4]], [['britanniques', 5]]].map((c) => a('1762', c)), ['francais', 'francais+britanniques', 'francais+britanniques', 'britanniques']);
+  assert.equal(a('1762', [['britanniques', 11]]), 'britanniques');
+  assert.equal(a('1759', [['francais', 3]], { type: 'forteresses', camp: 'britanniques' }), 'britanniques');
+  assert.equal(a('1759', [['francais', 3]], { type: 'forteresses', camp: 'francais' }), 'francais', 'les forteresses ne valent que pour les Britanniques : le marqueur décide');
+  assert.equal(a('1762', [['britanniques', 2]], { type: 'seuil', camp: 'francais' }), 'francais');
+  assert.equal(wildernessWar.position(pousse(wildernessWar, [['francais', 30]])), 30, 'le marqueur n’a pas de bout');
+});
+
+test('No Retreat! : le vainqueur se désigne ; le marqueur se pose d’un côté quand l’initiative change', () => {
+  let d = pousse(noRetreat, [['axe', 18]]);
+  assert.deepEqual(noRetreat.issue(duel({ ...d, fin: { type: 'victoire', camp: 'sovietiques' } })), { gagnants: ['sovietiques'], raison: 'victoire' });
+  assert.deepEqual(gagnants(noRetreat, d), ['axe'], 'sans vainqueur désigné, le marqueur décide');
+  d = noRetreat.poser(d, 'sovietiques', 12);
+  assert.equal(noRetreat.position(d), -12);
+  assert.deepEqual(d.coups[d.coups.length - 1], { c: 'sovietiques', n: 30 });
+  assert.equal(noRetreat.poser(d, 'sovietiques', 12), null, 'déjà en place');
+  assert.equal(noRetreat.position(noRetreat.poser(d, 'axe', 0)), 0);
+  assert.equal(noRetreat.verdicts, true);
 });

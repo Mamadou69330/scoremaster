@@ -368,7 +368,7 @@ dict(n=646, id='carcassonne-south-seas', nom='Carcassonne : South Seas', en='Car
      source=RP + 'carcassonne-south-seas/rulebook',
      scene='eau:#CDEFF2,#2EA8C0,#14708A | ile:#F8DC9A,#3E9A4A,#8A5A30@14,46,1.15 | voilier:#8A4A2A,ivoire,#4A2A18@42,49,1.25 | poisson:#F28A3E,ivoire,#14304A@17,56,0.7'),
 
-dict(n=648, id='no-retreat', nom='No Retreat!', en='No Retreat! The Russian Front', categorie='Expert', mode='fin', sens='haut', annee=2011, ecran='sur mesure',
+dict(n=648, id='no-retreat', nom='No Retreat!', en='No Retreat! The Russian Front', categorie='Expert', mode='fin', sens='haut', annee=2011, ecran='fait main',
      decompte='2 joueurs ; points de victoire, morts subites, 34', picto='epees', couleur='#5A6A72', joueurs=[2, 2],
      theme=th('#26323A', '#E8D4A0', 'alfa-slab', 'etoiles', 'neige'),
      rappel=['Un marqueur carré suit les points du camp qui a l’initiative : l’Axe d’abord, les Soviétiques à partir du tour 12. Un marqueur rond suit les points d’événements, 6 au plus.',
