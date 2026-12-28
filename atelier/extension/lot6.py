@@ -261,7 +261,7 @@ dict(n=456, id='signorie', nom='Signorie', categorie='Expert', mode='cours+fin',
      source=RP + 'signorie/rulebook',
      scene='collines:#F2D9B0,#A8A85A,#7A7A3E | tour:#C88A5A,#7A3A2A@12,54,1.05 | dome:#E8D0A8,#A8432E,#F6EAD0@44,55,1.2 | bouclier:#8A2A3A,#E8C070@26,42,1.15'),
 
-dict(n=457, id='les-aventuriers-du-rail-londres', nom='Les Aventuriers du Rail : Londres', en='Ticket to Ride: London', categorie='Familial', mode='cours+fin', sens='haut', annee=2019, ecran='sur mesure',
+dict(n=457, id='les-aventuriers-du-rail-londres', nom='Les Aventuriers du Rail : Londres', en='Ticket to Ride: London', categorie='Familial', mode='cours+fin', sens='haut', annee=2019, ecran='fait main',
      decompte='Piste (trajets) ; billets et quartiers', picto='rouage', couleur='#C8322E', joueurs=[2, 4],
      theme=th('#22304E', '#F2B83A', 'playfair', 'rails', 'vehicule'),
      lignes=[PISTE, L('reussis', 'Billets réussis'), L('rates', 'Billets ratés', moins=True), L('quartiers', 'Quartiers reliés')],

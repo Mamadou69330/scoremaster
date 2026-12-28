@@ -1067,8 +1067,7 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 :root[data-jeu="kingdomino"] .entete-jeu .titre { font-size: 29px; }
 :root[data-jeu^="les-aventuriers-du-rail"] .entete-jeu .titre, :root[data-jeu^="les-aventuriers-du-rail"] .entete-jeu .titre.long { font-size: 21px; }
 /* Europe et Scandinavie : le nom de la boîte passe sur une seconde ligne. */
-:root[data-jeu="les-aventuriers-du-rail-europe"] .entete-jeu .titre, :root[data-jeu="les-aventuriers-du-rail-europe"] .entete-jeu .titre.long,
-:root[data-jeu="les-aventuriers-du-rail-scandinavie"] .entete-jeu .titre, :root[data-jeu="les-aventuriers-du-rail-scandinavie"] .entete-jeu .titre.long { font-size: 17px; line-height: 21px; white-space: normal; text-wrap: balance; }
+:root[data-jeu^="les-aventuriers-du-rail-"] .entete-jeu .titre, :root[data-jeu^="les-aventuriers-du-rail-"] .entete-jeu .titre.long { font-size: 17px; line-height: 21px; white-space: normal; text-wrap: balance; }
 :root[data-jeu="citadelles"] .entete-jeu .titre, :root[data-jeu="dominion"] .entete-jeu .titre { font-size: 31px; }
 :root[data-jeu="7-wonders"] .bouton-contour, :root[data-jeu="7-wonders"] .bouton-danger, :root[data-jeu="kingdomino"] .bouton-contour, :root[data-jeu="kingdomino"] .bouton-danger,
 :root[data-jeu^="les-aventuriers-du-rail"] .bouton-contour, :root[data-jeu^="les-aventuriers-du-rail"] .bouton-danger, :root[data-jeu="citadelles"] .bouton-contour, :root[data-jeu="citadelles"] .bouton-danger,
@@ -1213,6 +1212,25 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 .jeu-aventuriers.avec-gares .ar-piste { padding: 5px 12px; min-height: 52px; }
 .jeu-aventuriers.avec-gares .ar-talons { margin-top: 6px; }
 .jeu-aventuriers.avec-gares .ar-bonus { gap: 4px; }
+/* Boîtes de l'étape 12 : compteurs en plus sur la feuille (ports, quartiers, attractions, voyageurs). */
+.ar-extras { display: flex; flex-direction: column; gap: 6px; }
+.ar-rang.ar-extras:empty { display: none; }
+.ar-extra .ld-libelle { flex: 1; font-size: 15px; }
+.ar-tete-extras { margin-bottom: 4px; }
+.ar-feuille .ld-pas { box-shadow: inset 0 0 0 1.5px #C9B48A; color: #2A2118; }
+.ar-feuille .ld-pas:active { background: #C9B48A; }
+.ar-feuille .ld-nombre { min-width: 30px; color: #2A2118; }
+.ar-points-extra { flex: none; min-width: 42px; text-align: right; font-family: var(--titre); font-size: 20px; font-weight: 700; line-height: 1; color: #6A5A43; }
+.ar-points-extra.reussis { color: #1F6B3A; }
+.ar-points-extra.rates { color: #A3231A; }
+.ar-pastille { display: inline-block; width: 14px; height: 14px; margin-right: 7px; border-radius: 50%; vertical-align: -1px; background: var(--c); box-shadow: inset 0 0 0 1.5px #2A2118; }
+.jeu-aventuriers.avec-extras .ar-extras { gap: 2px; }
+.jeu-aventuriers.avec-extras .ar-extra .ld-pas { height: 40px; }
+.ar-court { white-space: nowrap; }
+@media (max-width: 360px) {
+  .jeu-aventuriers.avec-extras .ar-extra .ld-pas { width: 38px; }
+  .jeu-aventuriers.avec-extras .ar-points-extra { min-width: 36px; font-size: 18px; }
+}
 .jeu-aventuriers.avec-gares .pave-plis button { height: 40px; }
 .ar-recompte { display: flex; flex-direction: column; }
 .ar-recompte .aide { margin: 0 0 6px; }

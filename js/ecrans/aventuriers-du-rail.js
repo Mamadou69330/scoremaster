@@ -1,8 +1,10 @@
-// Les Aventuriers du Rail : écran de comptage des trois boîtes (maquette « Billet de train », acceptée par Yanis le
+// Les Aventuriers du Rail : écran de comptage des huit boîtes (maquette « Billet de train », acceptée par Yanis le
 // 11 décembre 2026) et détail d'une partie. La logique de score est dans js/jeux/aventuriers-du-rail.js.
 // On tape le score de la piste, puis on ajoute les billets un par un (un talon par billet, qu'on touche pour le
 // retirer). Europe : les gares gardées. Scandinavie : le Globe-trotter est donné par l'app.
 // Le menu « … » propose de recompter les routes par longueur.
+// Boîtes de l'étape 12 : un rang de compteurs en plus (ports, quartiers, attractions, voyageurs), un pas à la fois ;
+// à New York, sans piste, le premier rang ouvre le compte des trajets par longueur.
 import { app, jeuDe } from '../contexte.js';
 import { h, dire, icone, ouvrirFeuille } from '../ui.js';
 import { BOITES_AVENTURIERS, BILLET_MAX, GARES } from '../jeux/aventuriers-du-rail.js';
@@ -60,6 +62,10 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
 
   async function taper(touche) {
     const f = feuille(vue.id);
+    if (vue.champ === 'piste' && boite.sansPiste) {
+      if (/^[0-9]$/.test(touche)) dire('Touche « Trajets posés » pour les compter par longueur.');
+      return;
+    }
     if (vue.champ === 'piste') {
       const n = pave.taper(touche, { max: PISTE_MAX });
       if (n === undefined) { if (/^[0-9]$/.test(touche)) dire(`Pas plus de ${PISTE_MAX} sur la piste.`); return; }
@@ -82,6 +88,13 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
   }
   async function basculerChemin() { const f = feuille(vue.id); f.chemin = f.chemin !== true; peindre(); await enregistrer(); }
   async function reglerGares(n) { feuille(vue.id).gares = n; peindre(); await enregistrer(); }
+  async function changerExtra(idExtra, delta) {
+    const refus = boite.refusExtra(detail, vue.id, idExtra, delta);
+    if (refus !== null) { if (refus) dire(refus); return; }
+    boite.changerExtra(detail, vue.id, idExtra, delta);
+    peindre();
+    await enregistrer();
+  }
 
   // Recompte des routes d'un joueur, longueur par longueur ; le total peut être reporté sur la piste.
   function recompter() {
@@ -92,21 +105,21 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
     const reporter = h('button', { class: 'bouton-plein', type: 'button' });
     const lignes = boite.longueurs.map((l) => {
       const points = h('span', { class: 'ar-points-routes num' });
-      const pas = pasAPas({ nom: `une route de ${l}`, lire: () => routes[l] ?? 0, changer: (delta) => { routes[l] = Math.max(0, Math.min(40, (routes[l] ?? 0) + delta)); maj(); } });
-      return { l, points, pas, ligne: h('div', { class: 'ar-route' }, h('span', { class: 'ar-longueur' }, h('span', { class: 'num' }, String(l)), ` wagon${l > 1 ? 's' : ''}`, h('small', {}, `${boite.bareme[l]} point${boite.bareme[l] > 1 ? 's' : ''}`)), pas, points) };
+      const pas = pasAPas({ nom: `${boite.sansPiste ? 'un trajet' : 'une route'} de ${l}`, lire: () => routes[l] ?? 0, changer: (delta) => { routes[l] = Math.max(0, Math.min(40, (routes[l] ?? 0) + delta)); maj(); } });
+      return { l, points, pas, ligne: h('div', { class: 'ar-route' }, h('span', { class: 'ar-longueur' }, h('span', { class: 'num' }, String(l)), ` ${boite.pieces[l > 1 ? 1 : 0]}`, h('small', {}, `${boite.bareme[l]} point${boite.bareme[l] > 1 ? 's' : ''}`)), pas, points) };
     });
     function maj() {
       for (const { l, points, pas } of lignes) { pas.actualiser(); points.textContent = String((routes[l] ?? 0) * boite.bareme[l]); }
       const pts = boite.pointsRoutes(routes);
       total.textContent = String(pts);
-      reporter.textContent = `Reporter ${pts} sur la piste`;
+      reporter.textContent = boite.sansPiste ? `Enregistrer : ${pts} point${pts > 1 ? 's' : ''}` : `Reporter ${pts} sur la piste`;
     }
     const sousFeuille = ouvrirFeuille({
-      titre: `Routes de ${nom(id)}`,
+      titre: `${boite.sansPiste ? 'Trajets' : 'Routes'} de ${nom(id)}`,
       contenu: h('div', { class: 'ar-recompte' },
-        h('p', { class: 'aide' }, 'Compte les routes posées, longueur par longueur.'),
+        h('p', { class: 'aide' }, boite.sansPiste ? 'Compte tes trajets posés, longueur par longueur.' : 'Compte les routes posées, longueur par longueur.'),
         lignes.map((x) => x.ligne),
-        h('div', { class: 'ar-total-routes' }, h('span', {}, 'Total des routes'), total),
+        h('div', { class: 'ar-total-routes' }, h('span', {}, boite.sansPiste ? 'Total des trajets' : 'Total des routes'), total),
         reporter),
     });
     reporter.addEventListener('click', async () => {
@@ -115,7 +128,7 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
       f.piste = boite.pointsRoutes(routes);
       sousFeuille.fermer();
       choisir(id, 'piste');
-      dire(`Piste de ${nom(id)} : ${f.piste}.`);
+      dire(boite.sansPiste ? `Trajets de ${nom(id)} : ${f.piste} point${f.piste > 1 ? 's' : ''}.` : `Piste de ${nom(id)} : ${f.piste}.`);
       await enregistrer();
     });
     maj();
@@ -128,7 +141,7 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
     const manque = boite.blocage(p);
     if (manque) {
       const sans = boite.sansSaisie(p);
-      dire(sans.length === 1 ? `Il manque le score de piste de ${nom(sans[0])}.` : manque);
+      dire(sans.length === 1 ? `Il manque ${boite.sansPiste ? 'les trajets' : 'le score de piste'} de ${nom(sans[0])}.` : manque);
       choisir(sans[0], 'piste');
       return;
     }
@@ -136,7 +149,7 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
   }
 
   const clavier = clavierDeSaisie(taper, suivant);
-  const menu = { actions: [{ icone: 'regle', libelle: 'Recompter les routes', precision: 'Si un score de piste paraît faux', agir: recompter }] };
+  const menu = { actions: boite.recompte && !boite.sansPiste ? [{ icone: 'regle', libelle: 'Recompter les routes', precision: 'Si un score de piste paraît faux', agir: recompter }] : [] };
 
   return {
     partie: idPartie, onglets: false, theme: themeDuJeu(jeu),
@@ -144,11 +157,21 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
     rendre() {
       clavier.brancher();
       const onglets = h('div', { class: 'lc-onglets' });
-      const rangPiste = h('button', { class: 'ar-rang ar-piste', type: 'button', onclick: () => choisir(vue.id, 'piste') });
+      const rangPiste = h('button', { class: 'ar-rang ar-piste', type: 'button', onclick: () => { choisir(vue.id, 'piste'); if (boite.sansPiste) recompter(); } });
       const rangs = { reussis: h('div', { class: 'ar-rang' }), rates: h('div', { class: 'ar-rang' }) };
       const rangBonus = h('div', { class: 'ar-rang ar-bonus' });
+      // Compteurs en plus : bâtis une fois (un bouton tenu enfoncé ne doit pas être remplacé), mis à jour par peindre().
+      const lignesExtras = boite.extras.map((e) => {
+        const pas = pasAPas({ nom: e.nom.toLowerCase(), lire: () => boite.extra(detail, vue.id, e.id), changer: (delta) => changerExtra(e.id, delta) });
+        const points = h('span', { class: 'ar-points-extra num' });
+        const titre = e.couleur ? [h('span', { class: 'ar-pastille', style: { '--c': e.couleur }, 'aria-hidden': 'true' }), e.court ?? e.nom] : [e.court ?? e.nom];
+        const libelle = h('span', { class: 'ld-libelle' }, ...[h('span', { class: e.court ? 'ar-court' : '' }, ...titre), e.sous ? h('span', { class: 'ld-sous' }, e.sous) : null].filter(Boolean));
+        return { e, pas, points, ligne: h('div', { class: 'ar-ligne-bonus ar-extra' }, libelle, pas, points) };
+      });
+      const teteExtras = boite.titreExtras ? [h('div', { class: 'ld-libelle ar-tete-extras' }, h('span', {}, boite.titreExtras[0]), h('span', { class: 'ld-sous' }, boite.titreExtras[1]))] : [];
+      const rangExtras = h('div', { class: 'ar-rang ar-extras' }, ...teteExtras, ...lignesExtras.map((x) => x.ligne));
       const principal = h('button', { class: 'bouton-plein grand', type: 'button', onclick: terminer });
-      const feuilleDePapier = h('div', { class: 'ar-feuille' }, rangPiste, rangs.reussis, rangs.rates, rangBonus);
+      const feuilleDePapier = h('div', { class: 'ar-feuille' }, rangPiste, rangs.reussis, rangs.rates, rangExtras, rangBonus);
 
       peindre = () => {
         const p = partie();
@@ -162,8 +185,17 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
 
         rangPiste.classList.toggle('actif', vue.champ === 'piste');
         rangPiste.setAttribute('aria-pressed', String(vue.champ === 'piste'));
-        rangPiste.setAttribute('aria-label', `Piste du plateau : ${nombre(f.piste) ? f.piste : 'à saisir'}`);
-        rangPiste.replaceChildren(h('span', { class: 'ld-libelle' }, h('span', {}, 'Piste du plateau'), h('span', { class: 'ld-sous' }, `Le score du pion de ${nom(vue.id)}`)), h('span', { class: 'ar-gros num' }, nombre(f.piste) ? String(f.piste) : '·'));
+        const titrePiste = boite.sansPiste ? 'Trajets posés' : 'Piste du plateau';
+        rangPiste.setAttribute('aria-label', `${titrePiste} : ${nombre(f.piste) ? f.piste : (boite.sansPiste ? 'à compter' : 'à saisir')}`);
+        rangPiste.replaceChildren(h('span', { class: 'ld-libelle' }, h('span', {}, titrePiste), h('span', { class: 'ld-sous' }, boite.sansPiste ? 'Touche pour les compter par longueur' : `Le score du pion de ${nom(vue.id)}`)), h('span', { class: 'ar-gros num' }, nombre(f.piste) ? String(f.piste) : '·'));
+
+        const pointsExtras = boite.extras.length ? boite.pointsExtras(p, vue.id) : {};
+        for (const { e, pas, points } of lignesExtras) {
+          const pts = pointsExtras[e.id] ?? 0;
+          pas.actualiser();
+          points.textContent = pts ? signe(pts) : '0';
+          points.className = `ar-points-extra num${pts > 0 ? ' reussis' : ''}${pts < 0 ? ' rates' : ''}`;
+        }
 
         for (const [sorte, s] of Object.entries(SORTES)) {
           const billets = Array.isArray(f[sorte]) ? f[sorte] : [];
@@ -194,7 +226,7 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
         if (boite.aLeGlobe) {
           bonus.push(h('div', { class: 'ar-ligne-bonus' },
             h('span', { class: 'ld-libelle' }, h('span', {}, 'Globe-trotter'), h('span', { class: 'ld-sous' }, 'Au plus grand nombre de billets réussis')),
-            h('span', { class: `ar-gros num${d.globe ? ' reussis' : ''}` }, d.globe ? '+10' : '0')));
+            h('span', { class: `ar-gros num${d.globe ? ' reussis' : ''}` }, d.globe ? signe(d.globe) : '0')));
         }
         rangBonus.replaceChildren(...bonus);
 
@@ -205,7 +237,7 @@ export function pageComptageAventuriers(idPartie, { correction = false } = {}) {
       };
       peindre();
 
-      return h('div', { class: `ecran-fixe jeu-aventuriers${boite.aLesGares ? ' avec-gares' : ''}` },
+      return h('div', { class: `ecran-fixe jeu-aventuriers${boite.aLesGares ? ' avec-gares' : ''}${boite.extras.length > 1 ? ' avec-extras' : ''}` },
         enteteComptage(jeu, idPartie, correction, menu),
         onglets,
         h('main', { class: 'ld-corps ar-corps' },
@@ -228,11 +260,13 @@ export function detailAventuriers(partie) {
   return h('div', { class: 'jeu-aventuriers detail-lc detail-ar' },
     duPremierAuDernier(partie).map((p) => {
       const d = boite.decompte(p0, p.id);
-      const bonus = [d.chemin ? 'chemin le plus long +10' : null, boite.aLesGares ? `gares ${signe(d.gares)}` : null, d.globe ? 'Globe-trotter +10' : null].filter(Boolean);
+      const pointsExtras = boite.extras.length ? boite.pointsExtras(p0, p.id) : {};
+      const bonus = [d.chemin ? 'chemin le plus long +10' : null, boite.aLesGares ? `gares ${signe(d.gares)}` : null, d.globe ? `Globe-trotter ${signe(d.globe)}` : null,
+        ...boite.extras.filter((e) => pointsExtras[e.id]).map((e) => `${e.nom.toLowerCase()} ${signe(pointsExtras[e.id])}`)].filter(Boolean);
       return h('div', { class: `lc-fiche${gagnants.includes(p.id) ? ' gagne' : ''}` },
         teteDeJoueur(partie, p, d.total),
         h('div', { class: 'ar-talons' }, h('span', { class: 'ar-talon num piste' }, String(d.piste)), talons(p.id, 'reussis'), talons(p.id, 'rates')),
-        h('p', { class: 'pied num' }, `Piste ${d.piste} · billets ${signe(d.reussis - d.rates)}${bonus.length ? ` · ${bonus.join(' · ')}` : ''}`));
+        h('p', { class: 'pied num' }, `${boite.sansPiste ? 'Trajets' : 'Piste'} ${d.piste} · billets ${signe(d.reussis - d.rates)}${bonus.length ? ` · ${bonus.join(' · ')}` : ''}`));
     }),
     h('p', { class: 'aide petit' }, 'À égalité, le plus de billets réussis l’emporte.'));
 }

@@ -367,7 +367,7 @@ dict(n=136, id='london', nom='London', en='London (Second Edition)', categorie='
 dict(n=139, id='les-aventuriers-du-rail-marklin', nom='Les Aventuriers du Rail : Märklin',
      en='Ticket to Ride: Märklin', categorie='Familial', mode='cours+fin', sens='haut', annee=2006,
      decompte='Piste (trajets, passagers) ; billets et bonus Globe-trotter', picto='vagues', couleur='#4A3A2A', joueurs=[2, 5],
-     ecran='sur mesure', theme=dict(fond='#3A3226', accent='#F2C14E', police='playfair', motif='rails', fete='train'),
+     ecran='fait main', theme=dict(fond='#3A3226', accent='#F2C14E', police='playfair', motif='rails', fete='train'),
      lignes=[PISTE, L('reussis', 'Billets réussis'), L('rates', 'Billets ratés', moins=True), case('globe', 'Globe-trotter', 10)],
      rappel=['Fin quand un joueur n’a plus que 0, 1 ou 2 wagons à la fin de son tour : chacun joue un dernier tour.',
              'La piste porte les trajets (1, 2, 4, 7, 10, 15 et 18 points de 1 à 7 wagons) et les jetons Marchandise ramassés par les passagers.',

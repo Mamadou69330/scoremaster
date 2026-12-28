@@ -343,7 +343,6 @@ test('Captain Flip : mousses au carré des colonnes, charpentiers, vigies, perro
 
 test('Trains, Rails & Sails, Witchstone : barèmes de fin de partie', () => {
   assert.equal(somme('trains', { gares1: { a: 3 }, gares2: { a: 2 }, gares3: { a: 1 } }, 'a'), 22);
-  assert.equal(somme('les-aventuriers-du-rail-autour-du-monde', { piste: { a: 90 }, reussis: { a: 60 }, rates: { a: 12 }, port1: { a: 1 }, port2: { a: 1 }, 'port-non': { a: 1 } }, 'a'), 184);
   assert.equal(somme('witchstone', { puces: { a: 3 }, sorts: { a: 1 }, 'non-accomplies': { a: 1 }, mineures: { a: 1 }, majeures: { a: 1 }, parfaites: { a: 1 } }, 'a'), 24);
 });
 
@@ -967,10 +966,6 @@ test('Habitats et Signorie : de simples sommes', () => {
   assert.equal(somme('signorie', { piste: { a: 60 }, politique: { a: 9 }, clerge: { a: 9 }, militaire: { a: 0 }, mariages: { a: 0 }, carrieres: { a: 14 } }, 'a'), 92);
 });
 
-test('Les Aventuriers du Rail : Londres, quartiers en plus et billets ratés en moins', () => {
-  assert.equal(somme('les-aventuriers-du-rail-londres', { piste: { a: 28 }, reussis: { a: 13 }, rates: { a: 4 }, quartiers: { a: 6 } }, 'a'), 43);
-});
-
 test('Thunder Alley : une ligne par voiture, six au plus', () => {
   assert.equal(somme('thunder-alley', { v1: { a: 30 }, v2: { a: 22 }, v3: { a: 9 }, meneur: { a: 4 } }, 'a'), 65);
   assert.equal(fiche('thunder-alley').lignes.filter((l) => /^v\d$/.test(l.id)).length, 6);
@@ -1174,10 +1169,6 @@ test('Majesty : variété au carré (4 lieux, 16 ; 6 lieux, 36), infirmerie selo
 test('Empires of the Void II et Northgard : piste ou jetons, puis la fin', () => {
   assert.equal(somme('empires-of-the-void-ii', { piste: { a: 27 }, empire: { a: 6 } }, 'a'), 33);
   assert.equal(somme('northgard', { gloire: { a: 31 }, ressources: { a: 8 }, cartes: { a: 12 }, troubles: { a: 2 } }, 'a'), 31 + 2 + 12 - 10);
-});
-
-test('Les Aventuriers du Rail : New York, trajets à 1, 2, 4, 7 et attractions à 1', () => {
-  assert.equal(somme('les-aventuriers-du-rail-new-york', { t1: { a: 1 }, t2: { a: 3 }, t3: { a: 1 }, t4: { a: 1 }, reussis: { a: 12 }, rates: { a: 3 }, attractions: { a: 5 } }, 'a'), 1 + 6 + 4 + 7 + 12 - 3 + 5);
 });
 
 test('A Study in Emerald : exemple de la règle (Mardi, 16 points puis 12), camp du dernier à -5', () => {
@@ -1649,14 +1640,6 @@ test('Ghost Blitz, Sons of Anarchy, Primordial Soup et Quartermaster General ne 
 });
 
 // Séance 52 : lot 8, lignes 628 à 649.
-test('Les Aventuriers du Rail : Allemagne, voyageurs à 20 et 10 par couleur, Globe-trotter à 15 pour chaque ex æquo', () => {
-  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'rouges', { a: 5, b: 3, c: 1 }), [20, 10, 0]);
-  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'verts', { a: 4, b: 4, c: 2 }), [20, 20, 0]);
-  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'bleus', { a: 4, b: 2, c: 2 }), [20, 10, 10]);
-  assert.deepEqual(tablee('les-aventuriers-du-rail-allemagne', 'nombre', { a: 2, b: 2, c: 1 }), [15, 15, 0]);
-  // Exemple de la règle : billets 9 et 12 réussis, 7 raté, premier en rouge, deuxième en vert.
-  assert.equal(somme('les-aventuriers-du-rail-allemagne', { reussis: { a: 21, b: 0 }, rates: { a: 7, b: 0 }, rouges: { a: 3, b: 1 }, verts: { a: 1, b: 2 } }, 'a'), 14 + 30);
-});
 
 test('On Tour : 1 point par État, 1 de plus par case cerclée ou étoile entourée', () => {
   assert.equal(somme('on-tour', { etats: { a: 27 }, cercles: { a: 6 } }, 'a'), 33);

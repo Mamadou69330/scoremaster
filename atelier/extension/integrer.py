@@ -7,7 +7,8 @@ Usage, depuis la racine du dépôt : python3 atelier/extension/integrer.py
 - le registre (atelier/extension/registre.json) passe la ligne n de la fiche à « fiche faite » (champ id),
   chaque entrée de FUSIONS à « fusionné » (champ id : la fiche qui porte son titre en alias),
   et chaque entrée de ECARTS à « écarté » avec son motif et sa source.
-Les champs n et ecran de FICHES restent dans l'atelier : ils ne vont pas au catalogue.
+Les champs n et ecran de FICHES restent dans l'atelier : ils ne vont pas au catalogue. Une fiche dont l'écran est
+fait à la main (ecran='fait main', étape 12) n'y verse que son identité et son thème : son module porte la règle.
 """
 import json, os, subprocess, sys
 
@@ -20,8 +21,13 @@ ORDRE = ['id', 'nom', 'en', 'alias', 'categorie', 'mode', 'sens', 'annee', 'deco
          'depasse', 'nbManches', 'lignes', 'max', 'paliers', 'joueurs', 'equipes', 'theme', 'rappel', 'source']
 
 
+# Champs que porte le module d'un écran fait à la main (étape 12) : la fiche du catalogue ne les garde pas.
+FAIT_MAIN = {'gabarit', 'seuil', 'depasse', 'nbManches', 'lignes', 'max', 'paliers', 'joueurs', 'equipes', 'rappel', 'source'}
+
+
 def fiche_catalogue(f):
-    if f.get('lignes') and not f.get('gabarit'): f = {**f, 'gabarit': 'categories'}  # l'écran calculé
+    if f.get('ecran') == 'fait main': f = {k: v for k, v in f.items() if k not in FAIT_MAIN}  # la fiche provisoire reste dans l'atelier
+    elif f.get('lignes') and not f.get('gabarit'): f = {**f, 'gabarit': 'categories'}  # l'écran calculé
     sortie = {k: f[k] for k in ORDRE if k in f and f[k] is not None}
     inconnus = set(f) - set(ORDRE) - {'n', 'ecran', 'scene'}
     if inconnus: raise SystemExit(f"{f['id']} : champs inconnus {sorted(inconnus)}")

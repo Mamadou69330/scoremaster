@@ -478,16 +478,7 @@ with sync_playwright() as p:
     terminer(page, 'Ana gagne')
     fermer(page)
 
-    # Allemagne, à trois : Globe-trotter et six couleurs de voyageurs, ex æquo en tête puis au deuxième rang.
-    partie(page, 'allemagne', ['Ana', 'Bilal', 'Chloé'])
-    saisir(page, [60, 72, 55, 21, 30, 12, 7, 0, 0, 2, 2, 1, 5, 3, 1, 4, 4, 2, 4, 2, 2, 0, 1, 0, 3, 0, 2, 1, 5, 4])
-    if points_sous(page, 3) != ['15 pts', '15 pts', '0 pt']: erreurs.append(f'Allemagne : Globe-trotter {points_sous(page, 3)}')
-    if points_sous(page, 5) != ['20 pts', '20 pts', '0 pt']: erreurs.append(f'Allemagne : verts {points_sous(page, 5)}')
-    if points_sous(page, 6) != ['20 pts', '10 pts', '10 pts']: erreurs.append(f'Allemagne : bleus {points_sous(page, 6)}')
-    if totaux(page) != [169, 197, 97]: erreurs.append(f'Allemagne : totaux {totaux(page)} au lieu de [169, 197, 97]')
-    controle(page, 'ext-allemagne'); cap(page, 'ext-allemagne')
-    terminer(page, 'Bilal gagne')
-    fermer(page)
+    # Les Aventuriers du Rail : Allemagne a son écran sur mesure depuis l'étape 12 : son parcours est dans verif/etape-12.py.
 
     # Imhotep : Le Duel, à deux, face A : l'exemple de la règle (69), l'adversaire devant aux obélisques.
     partie(page, 'the duel', ['Ana', 'Bilal'])

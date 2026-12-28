@@ -188,7 +188,7 @@ dict(n=627, id='elfenland', nom='Elfenland', categorie='Familial', mode='fin', s
      source=RP + 'elfenland/rulebook',
      scene='collines:#D0F0DC,#7ABF6A,#3A8A44 | nuage:blanc@15,12,0.9 | tour:#F2E4C4,#8A4A7A@11,51,0.95 | arbre:#2E7A3E,#5A3A20@54,55,1.15 | dragon:#4AB07A,#F8E08A,#143020@33,33,0.95'),
 
-dict(n=628, id='les-aventuriers-du-rail-allemagne', nom='Les Aventuriers du Rail : Allemagne', en='Ticket to Ride: Germany', categorie='Familial', mode='cours+fin', sens='haut', annee=2017, ecran='sur mesure',
+dict(n=628, id='les-aventuriers-du-rail-allemagne', nom='Les Aventuriers du Rail : Allemagne', en='Ticket to Ride: Germany', categorie='Familial', mode='cours+fin', sens='haut', annee=2017, ecran='fait main',
      decompte='Piste (trajets) ; billets, Globe-trotter, voyageurs', picto='rouage', couleur='#B8322E', joueurs=[2, 5],
      theme=th('#3A1E1E', '#F2C14E', 'playfair', 'rails', 'train'),
      lignes=[PISTE, L('reussis', 'Billets réussis'), L('rates', 'Billets ratés', moins=True), maj('nombre', 'Nombre de réussis', [15], egalite='plein'),

@@ -48,7 +48,7 @@ dict(n=278, id='feudum', nom='Feudum', categorie='Expert', mode='cours+fin', sen
 
 dict(n=280, id='les-aventuriers-du-rail-autour-du-monde', nom='Les Aventuriers du Rail : Autour du Monde',
      en='Ticket to Ride: Rails & Sails', categorie='Familial', mode='cours+fin', sens='haut', annee=2016,
-     decompte='Piste (trajets) ; billets et ports', picto='bateau', couleur='#1E5A7A', joueurs=[2, 5], ecran='sur mesure',
+     decompte='Piste (trajets) ; billets et ports', picto='bateau', couleur='#1E5A7A', joueurs=[2, 5], ecran='fait main',
      theme=th('#17435E', '#F2B84A', 'playfair', 'vagues', 'navire'),
      lignes=[PISTE, L('reussis', 'Billets réussis'), L('rates', 'Billets ratés', moins=True), fois('port1', 'Ports à 1 billet', 20),
              fois('port2', 'Ports à 2 billets', 30), fois('port3', 'Ports à 3 billets et +', 40),

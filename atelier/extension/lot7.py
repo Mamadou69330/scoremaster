@@ -16,7 +16,7 @@ def lot3(n): return [0, 1, 5][n % 3] + 10 * (n // 3)  # tempuras de Sushi Roll :
 
 
 FICHES = [
-dict(n=513, id='les-aventuriers-du-rail-new-york', nom='Les Aventuriers du Rail : New York', en='Ticket to Ride: New York', categorie='Familial', mode='fin', sens='haut', annee=2018, ecran='sur mesure',
+dict(n=513, id='les-aventuriers-du-rail-new-york', nom='Les Aventuriers du Rail : New York', en='Ticket to Ride: New York', categorie='Familial', mode='fin', sens='haut', annee=2018, ecran='fait main',
      decompte='Trajets, billets, attractions touristiques', picto='rouage', couleur='#E8B020', joueurs=[2, 4],
      theme=th('#1E2A44', '#FFC52E', 'alfa-slab', 'damier', 'vehicule'),
      lignes=[fois('t1', 'Trajets de 1 taxi', 1), fois('t2', 'Trajets de 2 taxis', 2), fois('t3', 'Trajets de 3 taxis', 4), fois('t4', 'Trajets de 4 taxis', 7), L('reussis', 'Billets réussis'), L('rates', 'Billets ratés', moins=True), fois('attractions', 'Attractions', 1)],
