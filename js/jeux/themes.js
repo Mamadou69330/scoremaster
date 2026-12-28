@@ -253,6 +253,9 @@ export const COULEURS_QWINTO = {
 // Encore! (étape 12) : le noir de la feuille (aussi l'encre des croix et des nombres) et les cinq couleurs de ses cases.
 // Lisibilité vérifiée dans tests/feuilles.test.js. Mêmes valeurs dans css/jeux.css.
 export const COULEURS_FEUILLE_ENCORE = { papier: '#0B1622', encre: '#0B1622', cases: { v: '#8CC63F', j: '#FFD21F', b: '#4FC3F0', r: '#EC3E8C', o: '#F7941D' } };
+// Next Station : London (étape 12) : le papier du plan, l'encre des stations, le jaune de la zone de score et les quatre
+// crayons. Lisibilité vérifiée dans tests/next-station.test.js. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_PLAN_LONDRES = { papier: '#FFFFFF', encre: '#27235C', score: '#FFE600', crayons: { vert: '#2E9E2B', rose: '#E6197E', bleu: '#0090D9', violet: '#662D91' } };
 // Très Futé, par zone : [couleur, fond de la zone]. Encre sombre sur toutes les couleurs ; « fois » : les ×2 et ×3 de l'orange.
 export const COULEURS_TRES_FUTE = {
   jaune: ['#F2C81E', '#3B3207'], bleu: ['#3D94EA', '#0E2A4A'], vert: ['#3BAA4A', '#0F3317'], orange: ['#F08A24', '#3E2206'], violet: ['#A57BE0', '#27143F'],

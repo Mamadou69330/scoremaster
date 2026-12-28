@@ -2190,3 +2190,70 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .en-grille { grid-auto-rows: 30px; }
   .en-lettres span { height: 18px; }
 }
+
+/* Next Station : London (étape 12) : le plan entier et sa zone de score, remplie par l'app. Couleurs fixes de la feuille
+   (papier, encre, jaune de la zone de score, quatre crayons) : lisibilité vérifiée dans tests/next-station.test.js. */
+.jeu-next-station { --ns-papier: #FFFFFF; --ns-encre: #27235C; --ns-score: #FFE600; --ns-vert: #2E9E2B; --ns-rose: #E6197E; --ns-bleu: #0090D9; --ns-violet: #662D91; }
+.jeu-next-station [data-couleur="vert"] { --c: var(--ns-vert); }
+.jeu-next-station [data-couleur="rose"] { --c: var(--ns-rose); }
+.jeu-next-station [data-couleur="bleu"] { --c: var(--ns-bleu); }
+.jeu-next-station [data-couleur="violet"] { --c: var(--ns-violet); }
+.jeu-next-station .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.ns-corps { flex: 1 1 auto; min-height: 0; padding: 8px 8px 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.ns-crayons { flex: none; display: flex; gap: 6px; padding: 0 2px; }
+.ns-crayon { flex: 1 1 0; min-width: 0; height: 46px; border-radius: 12px 12px 12px 12px; background: var(--c); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; opacity: 0.78; }
+.ns-crayon .ns-nom { font-size: 11.5px; font-weight: 700; line-height: 1; }
+.ns-crayon .ns-points { font-size: 17px; font-weight: 700; line-height: 1; }
+.ns-crayon[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--fond), 0 0 0 4.5px var(--ns-encre); }
+.ns-outil { flex: none; width: 46px; height: 46px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; color: var(--texte); font-size: 17px; font-weight: 700; }
+.ns-plan { flex: none; align-self: center; width: min(100%, calc(100dvh - var(--haut) - var(--bas) - 262px)); min-width: 250px; aspect-ratio: 1; padding: 0; border-radius: 14px; background: var(--ns-papier); box-shadow: inset 0 0 0 1.5px var(--filet); overflow: hidden; }
+.ns-plan svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.ns-eau { fill: none; stroke: #8FD8E6; stroke-width: 2.9; stroke-linejoin: round; }
+.ns-eau-fil { fill: none; stroke: #4BA9C8; stroke-width: 0.3; stroke-linejoin: round; }
+.ns-quartier { fill: none; stroke: #FFD400; stroke-width: 0.8; }
+.ns-pointilles { fill: none; stroke: #B4B7C6; stroke-width: 0.3; stroke-dasharray: 1.1 1.1; }
+.ns-section { stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; }
+.ns-etoile { fill: var(--ns-encre); stroke: none; }
+.ns-disque { fill: var(--ns-papier); stroke: var(--ns-encre); stroke-width: 0.55; }
+.ns-symbole { fill: none; stroke: var(--ns-encre); stroke-width: 0.65; stroke-linejoin: round; }
+.ns-symbole text, .ns-x2 text { fill: var(--ns-encre); stroke: none; font-family: var(--texte-police); font-size: 4.6px; font-weight: 700; }
+.ns-station.depart .ns-disque { fill: var(--c); stroke: var(--c); }
+.ns-station.depart .ns-symbole { stroke: #FFFFFF; stroke-width: 0.8; }
+.ns-x2 circle { fill: var(--c); stroke: var(--ns-papier); stroke-width: 0.4; }
+.ns-x2 text { fill: #FFFFFF; font-size: 2.5px; }
+.ns-possible { fill: none; stroke: var(--c); stroke-width: 0.55; stroke-dasharray: 1 0.9; }
+.ns-active { fill: none; stroke: var(--c); stroke-width: 1.15; }
+.ns-score { flex: none; margin-bottom: 6px; padding: 9px 9px 8px; border-radius: 14px; background: var(--ns-score); color: var(--ns-encre); display: flex; flex-direction: column; gap: 8px; }
+.ns-table { display: grid; grid-template-columns: 38px repeat(4, minmax(0, 1fr)); column-gap: 6px; align-items: center; }
+.ns-tete { position: relative; height: 30px; display: flex; align-items: center; justify-content: center; }
+.ns-picto { width: 26px; height: 26px; fill: none; stroke: var(--ns-encre); stroke-width: 2.1; stroke-linecap: round; }
+.ns-picto.eau { stroke: #2C8FB3; }
+.ns-deux { position: absolute; top: 0; right: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--ns-rose); color: #FFFFFF; font-size: 10.5px; font-weight: 700; line-height: 15px; text-align: center; }
+.ns-val { height: 30px; border-radius: 6px; background: #FFFFFF; color: var(--c, var(--ns-encre)); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; line-height: 1; }
+.ns-val.total { height: 34px; box-shadow: inset 0 0 0 2px var(--ns-rose); font-size: 21px; }
+.ns-entre { height: 13px; }
+.ns-signe { font-size: 13px; font-weight: 700; line-height: 13px; text-align: center; color: var(--ns-encre); }
+.ns-echelle { display: flex; justify-content: space-between; gap: 2px; }
+.ns-symbole.num { position: relative; flex: 0 1 28px; min-width: 0; aspect-ratio: 1; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 2px var(--ns-encre); display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; line-height: 1; color: var(--ns-encre); }
+.ns-symbole.coche { color: rgba(39, 35, 92, 0.45); }
+.ns-symbole.gagne { background: var(--ns-encre); color: #FFFFFF; }
+.ns-symbole .lb-croix { stroke: var(--ns-encre); }
+.ns-echanges-rang { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ns-corr { min-width: 0; height: 34px; border-radius: 8px; background: rgba(255, 255, 255, 0.55); display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ns-corr .ns-picto { width: 20px; height: 20px; }
+.ns-vaut { min-width: 18px; height: 18px; border-radius: 9px; background: var(--ns-vert); color: #FFFFFF; font-size: 12px; line-height: 18px; text-align: center; }
+.ns-nb { min-width: 26px; height: 26px; border-radius: 6px; background: #FFFFFF; font-size: 17px; font-weight: 700; line-height: 26px; text-align: center; }
+.ns-objectifs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ns-titre { grid-column: 1 / -1; font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+.ns-objectif { min-width: 0; height: 44px; padding: 0 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.45); color: var(--ns-encre); display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; font-weight: 700; line-height: 1.1; text-align: left; }
+.ns-objectif[aria-pressed="true"], .ns-objectif.pose { background: #FFFFFF; box-shadow: inset 0 0 0 2px var(--ns-bleu); }
+.ns-objectif.atteint { background: var(--ns-bleu); color: #FFFFFF; box-shadow: none; }
+.ns-etat { flex: none; font-size: 15px; }
+.ns-calcul { padding: 7px 8px; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+.ns-terme { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; line-height: 1; color: rgba(39, 35, 92, 0.75); }
+.ns-terme .num { font-size: 18px; font-weight: 700; line-height: 1; color: var(--ns-encre); }
+.ns-terme.total .num { min-width: 46px; box-sizing: border-box; padding: 4px 6px; border-radius: 7px; background: var(--ns-encre); color: #FFFFFF; text-align: center; }
+.detail-ns .ns-plan { width: 100%; max-width: 300px; }
+@media (max-height: 700px) {
+  .ns-corps { padding-top: 6px; gap: 6px; }
+}

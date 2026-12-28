@@ -10,7 +10,9 @@
 # 1989, Combat Commander, Wilderness War, No Retreat!).
 # Famille 3, les feuilles à cocher : Qwinto (les deux feuilles dessinées dans la règle, 43 et 33 points), Encore!
 # (colonne finie le premier ou après un autre, feuille cochée en entier : 73 points, solo de trente lancers).
-# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules, qwinto, encore.
+# Next Station : London : la feuille entière de John dessinée dans la règle (119 points), liaison prise, croisement,
+# mode avancé sur petit écran (objectifs communs, station double).
+# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules, qwinto, encore, station.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -870,10 +872,138 @@ def encore(p):
     assert scores_fin(page)['scores'] == {'p1': 8 - 30}
     nav.close()
 
+# --- Next Station : London ---
+
+LETTRES_NS = 'ABCDEFGHIJ'
+# La feuille de John (règle de l'éditeur, page 6) : 20, 16, 29 et 22 points, 7 passages par des sites, 9 correspondances, 119.
+JOHN_NS = {
+    'vert': ['D3-A3', 'A3-A4', 'A4-B5', 'B5-C6', 'C6-D7', 'B5-B9', 'B9-A10', 'D3-F1', 'F1-G2'],
+    'rose': ['H4-G3', 'G3-G2', 'G2-H1', 'H4-G4', 'G4-F4', 'F4-F5', 'F5-E6'],
+    'bleu': ['F8-F5', 'F5-G4', 'G4-J7', 'J7-J8', 'J8-I9', 'I9-J10', 'F8-G9', 'G9-F10', 'F10-E10', 'E10-D10'],
+    'violet': ['C6-E4', 'E4-D3', 'E4-F4', 'F4-E5', 'C6-C8', 'C8-D7', 'D7-D8', 'D8-F10', 'F10-F8'],
+}
+
+def st_ns(nom): return 10 * (int(nom[1:]) - 1) + LETTRES_NS.index(nom[0])
+
+def toucher_ns(page, nom):
+    """Touche le plan à l'endroit d'une station, écrite « D3 » (colonne de A à J, rang de 1 en haut à 10 en bas)."""
+    page.locator('.ns-corps').evaluate('(e) => { e.scrollTop = 0; }')
+    b = page.locator('.ns-corps .ns-plan').bounding_box()
+    page.mouse.click(b['x'] + b['width'] * (LETTRES_NS.index(nom[0]) + 0.5) / 10, b['y'] + b['height'] * (int(nom[1:]) - 0.5) / 10)
+
+def crayon_ns(page, couleur): page.locator(f'.ns-crayon[data-couleur="{couleur}"]').click()
+
+def tracer_ns(page, couleur, sections):
+    crayon_ns(page, couleur)
+    for s in sections:
+        de, vers = s.split('-'); toucher_ns(page, de); toucher_ns(page, vers)
+
+def sections_ns(page, couleur=None): return page.locator('.ns-corps .ns-section' + (f'[data-couleur="{couleur}"]' if couleur else '')).count()
+
+def rang_ns(page, rang): return [t.strip() for t in page.locator(f'.ns-score .ns-val[data-rang="{rang}"]').all_inner_texts()]
+
+def nombre_ns(page, classe): return int(page.locator(f'.ns-score {classe} .num').first.inner_text().replace('−', '-'))
+
+def active_ns(page): return int(page.locator('.ns-corps .ns-active').get_attribute('data-station'))
+
+def station(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:2])
+    nouvelle_partie(page, 'next station', TOUS[:2], '.jeu-next-station')
+    insets(page); titre_tient(page)
+    # Le plan affiché est celui de la feuille : 53 stations, cinq sites, quatre stations de départ, les pointillés
+    assert page.locator('.ns-plan .ns-station').count() == 53 and page.locator('.ns-plan .ns-etoile').count() == 5 and page.locator('.ns-plan .ns-station.depart').count() == 4
+    assert page.locator('.ns-plan .ns-pointilles').get_attribute('d').count('M') > 100 and page.locator('.ns-objectif').count() == 0 and page.locator('.ns-double').count() == 0
+    assert totaux(page, '.lc-total') == [0, 0] and sections_ns(page) == 0
+    tient(page, 390, 844, ['.lc-onglets', '.ns-crayons', '.ns-plan', '.barre-action']); touches_assez_grandes(page, '.jeu-next-station button')
+    rappel(page, 'Tamise')
+    calme(page); cap(page, 'e12-station-vide')
+    # Sans crayon, rien ne se trace
+    toucher_ns(page, 'D3'); message(page, 'Prends d’abord ton crayon'); assert sections_ns(page) == 0
+    calme(page); crayon_ns(page, 'vert')
+    assert active_ns(page) == st_ns('D3') and page.locator('.ns-plan .ns-possible').count() == 8
+    toucher_ns(page, 'C1'); message(page, 'Pas de liaison directe'); assert sections_ns(page) == 0
+    calme(page); cap(page, 'e12-station-depart')
+    # La ligne verte de John ; pour repartir de D3, on touche D3 ; F1 se relie seule à D3, la seule station qui l'atteint
+    tracer_ns(page, 'vert', JOHN_NS['vert'][:7])
+    assert sections_ns(page, 'vert') == 7 and active_ns(page) == st_ns('A10')
+    toucher_ns(page, 'F1'); assert sections_ns(page, 'vert') == 8 and active_ns(page) == st_ns('F1')
+    toucher_ns(page, 'G2')
+    assert [rang_ns(page, r)[0] for r in ('quartiers', 'stations', 'tamise', 'total')] == ['6', '3', '2', '20'] and totaux(page, '.lc-total') == [20 + 2, 0]
+    # La gomme retire la dernière section, « Annuler » la remet
+    page.get_by_role('button', name='Effacer la dernière section').click()
+    # (sans G2, la ligne garde ses 6 quartiers et ses 3 stations de l'ouest : 20 points, mais un seul site)
+    assert sections_ns(page, 'vert') == 8 and rang_ns(page, 'total')[0] == '20' and active_ns(page) == st_ns('F1') and page.locator('.ns-score .ns-symbole.coche').count() == 1
+    annuler(page); assert sections_ns(page, 'vert') == 9 and page.locator('.ns-score .ns-symbole.coche').count() == 2
+    for couleur in ('rose', 'bleu', 'violet'): tracer_ns(page, couleur, JOHN_NS[couleur])
+    assert sections_ns(page) == 35
+    assert rang_ns(page, 'quartiers') == ['6', '4', '5', '5'] and rang_ns(page, 'stations') == ['3', '4', '5', '4'] and rang_ns(page, 'tamise') == ['2', '0', '4', '2']
+    assert rang_ns(page, 'total') == ['20', '16', '29', '22'] and nombre_ns(page, '.ns-somme') == 87
+    assert page.locator('.ns-score .ns-symbole.coche').count() == 7 and nombre_ns(page, '.ns-tourisme') == 14
+    assert [t.strip() for t in page.locator('.ns-score .ns-nb').all_inner_texts()] == ['9', '0', '0'] and nombre_ns(page, '.ns-echanges') == 18
+    assert nombre_ns(page, '.ns-final') == 20 + 16 + 29 + 22 + 14 + 18 == 119 and totaux(page, '.lc-total') == [119, 0]
+    assert page.locator('.ns-plan .ns-station.correspondance').count() == 9
+    calme(page); cap(page, 'e12-station-john')
+    page.locator('.ns-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'e12-station-john-score')
+
+    # Hugo : une liaison ne sert qu'une fois, deux sections ne se croisent pas
+    onglet(page, 'Hugo'); assert sections_ns(page) == 0
+    tracer_ns(page, 'violet', ['C6-E4'])
+    tracer_ns(page, 'vert', ['D3-E4'])
+    toucher_ns(page, 'C6'); message(page, 'déjà tracée'); assert sections_ns(page) == 2
+    calme(page); tracer_ns(page, 'bleu', ['F8-F5', 'F5-E6'])
+    toucher_ns(page, 'C4'); message(page, 'croiserait'); assert sections_ns(page) == 4
+    # violet 2 × 1 + 2, vert 2 × 1, bleu 2 × 2 + 2 ; E4 est une correspondance à deux lignes
+    assert rang_ns(page, 'total')[:3] == ['4', '2', '6'] and nombre_ns(page, '.ns-echanges') == 2 and totaux(page, '.lc-total') == [119, 4 + 2 + 6 + 2]
+    # Reprise après rechargement : le crayon repris est celui de la dernière ligne commencée
+    reprendre(page, 'next station', '.jeu-next-station'); insets(page)
+    assert totaux(page, '.lc-total') == [119, 14] and sections_ns(page) == 35
+    assert page.locator('.ns-crayon[aria-pressed="true"]').get_attribute('data-couleur') == 'violet'
+    annuler(page); message(page, 'Rien à annuler')
+    # Terminer avant la fin : Hugo n'a que trois lignes
+    page.get_by_role('button', name='Terminer la partie').click()
+    assert 'Terminer avant la fin' in page.locator('.fenetre').inner_text()
+    page.locator('.fenetre').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.fenetre', state='detached')
+    onglet(page, 'Hugo'); tracer_ns(page, 'rose', ['H4-G4'])
+    assert totaux(page, '.lc-total') == [119, 16]
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'train')
+    fin = scores_fin(page)
+    assert fin['module'] == 'next-station-london' and fin['scores'] == {'p1': 119, 'p2': 16} and fin['vainqueurs'] == ['p1'], fin
+    fin_puis_detail(page, '.detail-ns')
+    fiches = page.locator('.detail-ns .lc-fiche')
+    assert fiches.count() == 2 and fiches.first.locator('.ns-section').count() == 35 and 'Lignes : 87' in fiches.first.inner_text() and '7 passages' in fiches.first.inner_text()
+    cap(page, 'e12-station-detail')
+    nav.close()
+
+    # Seul, sur petit écran, avec le mode avancé : deux objectifs communs, la station double
+    nav, ctx, page = lancer(p, 320, 568)
+    joueurs(page, TOUS[:1])
+    nouvelle_partie(page, 'next station', TOUS[:1], '.jeu-next-station', avant=lambda: (option(page, 'Objectifs communs', 'Avec'), option(page, 'Pouvoirs de crayon', 'Avec')))
+    insets(page, 20, 0); titre_tient(page)
+    tient(page, 320, 568, ['.lc-onglets', '.ns-crayons', '.ns-plan', '.barre-action']); touches_assez_grandes(page, '.jeu-next-station button')
+    assert page.locator('.ns-objectif').count() == 5 and page.locator('.ns-double').count() == 1
+    tracer_ns(page, 'rose', ['H4-G4', 'G4-F4'])
+    assert rang_ns(page, 'total')[0] == '4'
+    page.get_by_role('button', name='Station double').click()
+    assert page.locator('.ns-plan .ns-x2').count() == 1 and rang_ns(page, 'stations')[0] == '3' and rang_ns(page, 'total')[0] == '6'
+    calme(page); cap(page, 'e12-station-petit')
+    page.locator('.ns-objectif', has_text='5 sites').click(); page.locator('.ns-objectif', has_text='6 traversées').click()
+    page.locator('.ns-objectif', has_text='13 quartiers').click(); message(page, 'Deux objectifs')
+    assert page.locator('.ns-objectif[aria-pressed="true"]').count() == 2 and nombre_ns(page, '.ns-final') == 6 + 1
+    # Six traversées : l'objectif est atteint, 10 points
+    calme(page); tracer_ns(page, 'bleu', ['F8-F5', 'F5-H7', 'H7-H6', 'H6-I5', 'I5-I8'])
+    tracer_ns(page, 'rose', ['H4-H6'])
+    assert sections_ns(page, 'rose') == 3 and page.locator('.ns-objectif.atteint').count() == 0, 'cinq traversées'
+    tracer_ns(page, 'violet', ['C6-E4'])
+    assert page.locator('.ns-objectif.atteint').count() == 1 and nombre_ns(page, '.ns-bonus') == 10
+    page.locator('.ns-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); calme(page); cap(page, 'e12-station-petit-score')
+    nav.close()
+
 def principal():
-    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules', 'qwinto', 'encore']
+    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules', 'qwinto', 'encore', 'station']
     with sync_playwright() as p:
-        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules), ('qwinto', qwinto), ('encore', encore)):
+        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules), ('qwinto', qwinto), ('encore', encore), ('station', station)):
             if nom in voulus: parcours(p); print(nom, ': passé')
     assert not erreurs and not F.erreurs and not T.erreurs, erreurs + F.erreurs + T.erreurs
     print('Étape 12 : tout est passé, console sans erreur.')

@@ -35,6 +35,7 @@ import { pageComptageYams, detailYams } from './yams.js';
 import { pageComptageQwixx, detailQwixx } from './qwixx.js';
 import { pageComptageQwinto, detailQwinto } from './qwinto.js';
 import { pageComptageEncore, detailEncore } from './encore.js';
+import { pageComptageNextStation, detailNextStation } from './next-station-london.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
 import { pageComptageRummikub, detailRummikub } from './rummikub.js';
@@ -96,6 +97,7 @@ const SUR_MESURE = {
   'rajas-of-the-ganges': { comptage: pageComptageRajas, detail: detailRajas },
   qwinto: { comptage: pageComptageQwinto, detail: detailQwinto },
   encore: { comptage: pageComptageEncore, detail: detailEncore },
+  'next-station-london': { comptage: pageComptageNextStation, detail: detailNextStation },
 };
 
 const partieAbsente = (id) => ({

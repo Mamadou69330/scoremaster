@@ -556,7 +556,7 @@ dict(n=161, id='fantastic-factories', nom='Fantastic Factories', categorie='Init
 
 dict(n=162, id='next-station-london', nom='Next Station : London', en='Next Station: London', categorie='Familial',
      mode='fin', sens='haut', annee=2022, decompte='Feuille : quatre lignes, sites touristiques, échanges, objectifs',
-     picto='immeuble', couleur='#C8102E', joueurs=[1, 4], ecran='sur mesure',
+     picto='immeuble', couleur='#C8102E', joueurs=[1, 4], ecran='fait main',
      theme=dict(fond='#F2EEE6', accent='#C8102E', clair=True, police='bricolage', motif='rails', fete='train'),
      lignes=[L('ligne1', 'Ligne 1'), L('ligne2', 'Ligne 2'), L('ligne3', 'Ligne 3'), L('ligne4', 'Ligne 4'),
              L('sites', 'Sites touristiques'), fois('e2', 'Échanges à 2 lignes', 2), fois('e3', 'Échanges à 3 lignes', 5),
