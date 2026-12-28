@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BOITES_AVENTURIERS, aventuriers, aventuriersMarklin, aventuriersMonde, aventuriersLondres, aventuriersNewYork, aventuriersAllemagne } from '../js/jeux/aventuriers-du-rail.js';
 import { kingdomino, kingdominoOrigins, BOITES_KINGDOMINO, TERRAINS_ORIGINS, TOTEMS, TRIBU, domainesDe, peindreCase, tribuDe } from '../js/jeux/kingdomino.js';
+import { sushiGo, sushiRoll } from '../js/jeux/sushi-go.js';
 import { moduleDuJeu, optionsDuJeu, rappelDuJeu, refusTablee } from '../js/jeux/index.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
@@ -246,4 +247,79 @@ test('Kingdomino Origins : Néolithique à deux (7 × 7), blocages, égalité d�
   assert.equal(kingdominoOrigins.blocage(partie(2, d)), null);
   // 2 points chacun, plus grande région de 2 cases chacun : p2 a un feu de plus
   assert.deepEqual(kingdominoOrigins.resultat(partie(2, d)).rangs, { p1: 2, p2: 1 });
+});
+
+// --- Sushi Roll, sur l'écran de Sushi Go! (séance 57) ---
+// Règle lue : https://rulespal.com/sushi-roll/rulebook. Des dés à la place des cartes, trois manches ; puddings et
+// jetons (menus, baguettes) comptés à la fin.
+const partieRoll = (n, donnes) => ({ participants: table(n), detail: { ...sushiRoll.depart(), donnes } });
+
+test('Sushi Roll : une boîte de plus sur l’écran de Sushi Go!, avec sa fiche au catalogue', () => {
+  const jeu = fiche('sushi-roll');
+  assert.equal(moduleDuJeu(jeu), sushiRoll);
+  assert.equal(jeu.gabarit, undefined);
+  assert.equal(jeu.lignes, undefined);
+  assert.equal(jeu.source, undefined);
+  assert.ok(jeu.theme?.fond);
+  assert.deepEqual(sushiRoll.joueurs, [2, 5]);
+  assert.equal(sushiRoll.nbManches, 3);
+  assert.equal(rappelDuJeu(jeu).verifie, true);
+  assert.ok(rappelDuJeu(jeu).lignes.length >= 4);
+  for (const l of rappelDuJeu(jeu).lignes) assert.doesNotMatch(l, /[\u2013\u2014]/);
+  assert.equal(refusTablee(jeu, table(6)), 'Sushi Roll se joue de 2 à 5 joueurs.');
+  assert.deepEqual(optionsDuJeu(jeu), []);
+  assert.equal(sushiRoll.libelleFinal, 'Puddings et jetons, comptés à la fin');
+  assert.deepEqual(sushiRoll.cases(sushiRoll.depart()).map((c) => c.cle),
+    ['omelette', 'saumon', 'calamar', 'omelette3', 'saumon3', 'calamar3', 'maki', 'ravioli', 'tempura', 'sashimi', 'pudding', 'jetons']);
+  // Sushi Go! ne change pas.
+  assert.deepEqual(sushiGo.cases(sushiGo.depart()).map((c) => c.cle), ['omelette', 'saumon', 'calamar', 'omelette3', 'saumon3', 'calamar3', 'maki', 'tempura', 'sashimi', 'gyoza', 'flan']);
+});
+
+test('Sushi Roll : makis à 6 et 3, en entier pour chaque ex æquo (exemple de la règle)', () => {
+  const manche = { cartes: { p1: { maki: 4 }, p2: { maki: 4 }, p3: { maki: 3 }, p4: { maki: 3 } } };
+  assert.deepEqual(sushiRoll.marque(manche, partieRoll(4, [])).points, { p1: 6, p2: 6, p3: 3, p4: 3 });
+  const seul = { cartes: { p1: { maki: 5 }, p2: { maki: 2 }, p3: { maki: 1 }, p4: { omelette: 1 } } };
+  assert.deepEqual(sushiRoll.marque(seul, partieRoll(4, [])).points, { p1: 6, p2: 3, p3: 0, p4: 1 });
+});
+
+test('Sushi Roll : raviolis 2, 4, 8, tempuras 1, 5, 10, sashimis 0, 6, 13, puis une nouvelle série (exemple : 17)', () => {
+  const total = (des) => sushiRoll.comptes({ cartes: { p1: des, p2: {} } }, partieRoll(2, [])).p1.total;
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((k) => total({ ravioli: k })), [2, 4, 8, 10, 12, 16]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((k) => total({ tempura: k })), [1, 5, 10, 11, 15, 20]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((k) => total({ sashimi: k })), [0, 6, 13, 13, 19, 26]);
+  assert.equal(total({ tempura: 4, sashimi: 2 }), 17);
+  // nigiris : omelette 1, saumon 2, calamar 3, le triple sur un wasabi
+  assert.equal(total({ omelette: 1, saumon: 1, calamar: 1, saumon3: 1 }), 12);
+  const c = sushiRoll.comptes({ cartes: { p1: { tempura: 4, sashimi: 2, ravioli: 1 }, p2: {} } }, partieRoll(2, [])).p1;
+  assert.deepEqual(c.parts.map(([libelle, v]) => [libelle, v]), [['raviolis', 2], ['tempura', 11], ['sashimis', 6]]);
+});
+
+test('Sushi Roll : puddings à la fin (6 au plus, 6 de moins au moins, en entier aux ex æquo, pas de malus à deux), jetons à 1 point les deux', () => {
+  const fin = (puddings) => Object.values(sushiRoll.final(partieRoll(puddings.length, [{ cartes: Object.fromEntries(puddings.map((v, i) => [`p${i + 1}`, { tempura: 1, pudding: v }])) }])));
+  assert.deepEqual(fin([3, 1, 0]), [6, 0, -6]);
+  assert.deepEqual(fin([3, 3, 0, 0]), [6, 6, -6, -6]);
+  assert.deepEqual(fin([2, 2, 2]), [0, 0, 0]);
+  assert.deepEqual(fin([2, 0]), [6, 0]);
+  // Les puddings s'ajoutent de manche en manche ; les jetons sont ceux de la dernière manche jouée.
+  const manche = (p1, p2, p3) => ({ cartes: { p1: { tempura: 2, ...p1 }, p2: { ravioli: 1, ...p2 }, p3: { sashimi: 2, ...p3 } } });
+  const p = partieRoll(3, [manche({ pudding: 1, jetons: 4 }, {}, { pudding: 2 }), manche({ pudding: 2 }, { pudding: 1 }, {}), manche({ jetons: 5 }, { jetons: 2 }, { jetons: 1 })]);
+  assert.deepEqual(sushiRoll.desserts(p), { p1: { pudding: 3, jetons: 5 }, p2: { pudding: 1, jetons: 2 }, p3: { pudding: 2, jetons: 1 } });
+  assert.deepEqual(sushiRoll.final(p), { p1: 6 + 2, p2: -6 + 1, p3: 0 });
+  assert.equal(sushiRoll.finie(p), true);
+  assert.deepEqual(sushiRoll.resultat(p).scores, { p1: 15 + 8, p2: 6 - 5, p3: 18 });
+  // Égalité finale : le plus de puddings.
+  const egalite = partieRoll(3, [{ cartes: { p1: { tempura: 2, omelette: 1, pudding: 1 }, p2: { tempura: 3, saumon: 1, pudding: 0 }, p3: { calamar: 1, saumon3: 1, calamar3: 1, pudding: 1 } } }]);
+  assert.deepEqual(sushiRoll.resultat(egalite).scores, { p1: 12, p2: 6, p3: 24 });
+  const deux = partieRoll(2, [{ cartes: { p1: { tempura: 2, omelette: 1, pudding: 0 }, p2: { tempura: 2, omelette: 1, pudding: 0 } } }]);
+  assert.equal(sushiRoll.resultat(deux).vainqueurs.length, 2);
+  deux.detail.donnes[0].cartes.p2.pudding = 2;
+  assert.deepEqual(sushiRoll.resultat(deux).scores, { p1: 6, p2: 12 });
+});
+
+test('Sushi Roll : on compte des dés', () => {
+  const nomDe = (id) => ({ p1: 'Camille', p2: 'Hugo' })[id];
+  assert.match(sushiRoll.manque({ cartes: { p1: { tempura: 2 }, p2: {} } }, partieRoll(2, []), nomDe), /dés de Hugo/);
+  assert.equal(sushiRoll.manque({ cartes: { p1: { tempura: 2 }, p2: { pudding: 1 } } }, partieRoll(2, []), nomDe), null);
+  assert.equal(sushiRoll.des, true);
+  assert.equal(sushiGo.des, false);
 });

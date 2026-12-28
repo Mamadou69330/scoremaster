@@ -448,7 +448,7 @@ dict(n=574, id='julius-caesar', nom='Julius Caesar', en='Julius Caesar: Caesar, 
      source=RP + 'julius-caesar/rulebook',
      scene='halo:#3E1016,#6A1E26 | arc:#F2E6CC,#C8A47A@32,51,1.35 | colonne:ivoire,#D0C0A0@9,54,1.1 | colonne:ivoire,#D0C0A0@55,54,1.1 | bouclier:#C8322E,#E8C46A@32,46,0.85 | couronne:#E8C46A,#C8322E,#B8923A@32,9,0.6'),
 
-dict(n=575, id='sushi-roll', nom='Sushi Roll', categorie='Familial', mode='fin', sens='haut', annee=2019, ecran='sur mesure',
+dict(n=575, id='sushi-roll', nom='Sushi Roll', categorie='Familial', mode='fin', sens='haut', annee=2019, ecran='fait main',
      decompte='Trois manches de dés, puis puddings et jetons', picto='de', couleur='#E8607A', joueurs=[2, 5],
      theme=th('#5A1E34', '#FFC8A0', 'grandstander', 'des', 'confettis'),
      lignes=[l for k in range(1, 4) for l in (maj(f'm{k}', f'M{k} : makis', [6, 3], egalite='serre'), L(f'n{k}', f'M{k} : nigiris'), bar(f'r{k}', f'M{k} : raviolis', [0, 2, 4, 8, 10, 12, 16, 18, 20]),

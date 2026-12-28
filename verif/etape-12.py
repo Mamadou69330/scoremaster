@@ -5,7 +5,8 @@
 # (voyageurs à 20 et 10 par couleur, Globe-trotter à 15, reprise après rechargement, petit écran), Märklin
 # (Globe-trotter à 10, pas de recompte). Totaux recalculés à part dans ce fichier.
 # Kingdomino Origins sur l'écran de Kingdomino (modes Tribu, Totem et Découverte, Néolithique à deux).
-# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins.
+# Sushi Roll sur l'écran de Sushi Go! (trois manches de dés, puddings et jetons à la fin).
+# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -348,12 +349,104 @@ def origins(p):
     abandonner(page)
     nav.close()
 
+# --- Sushi Roll, sur l'écran de Sushi Go! ---
+# Les gestes de cet écran sont ceux du lot F (tête de joueurs, cartouche de manche) : on charge son fichier comme un module.
+import importlib.util
+_spec_f = importlib.util.spec_from_file_location('lot_f', os.path.join(ICI, 'lot-f.py'))
+F = importlib.util.module_from_spec(_spec_f); _spec_f.loader.exec_module(F)
+CASES_SR = ['maki', 'ravioli', 'tempura', 'sashimi', 'omelette', 'saumon', 'calamar', 'pudding', 'omelette3', 'saumon3', 'calamar3', 'jetons']
+SERIES_SR = {'ravioli': [0, 2, 4, 8], 'tempura': [0, 1, 5, 10], 'sashimi': [0, 0, 6, 13]}
+
+def sr_points(manche, noms):
+    """Recalcul à part de Sushi Roll : makis à 6 et 3 en entier aux ex æquo, nigiris, séries de trois dés."""
+    pts = {}
+    for n in noms:
+        c = manche.get(n, {})
+        pts[n] = sum(v * c.get(k, 0) for k, v in F.SUSHIS.items()) + sum((c.get(k, 0) // 3) * b[3] + b[c.get(k, 0) % 3] for k, b in SERIES_SR.items())
+    makis = {n: manche.get(n, {}).get('maki', 0) for n in noms}
+    for place, niveau in enumerate(sorted({v for v in makis.values() if v > 0}, reverse=True)[:2]):
+        for n in noms:
+            if makis[n] == niveau: pts[n] += (6, 3)[place]
+    return [pts[n] for n in noms]
+
+def sr_fin(manches, noms):
+    puddings = {n: sum(m.get(n, {}).get('pudding', 0) for m in manches) for n in noms}
+    jetons = [manches[-1].get(n, {}).get('jetons', 0) // 2 for n in noms]
+    if max(puddings.values()) == min(puddings.values()): return jetons
+    return [(6 if puddings[n] == max(puddings.values()) else 0) - (6 if puddings[n] == min(puddings.values()) and len(noms) > 2 else 0) + j for n, j in zip(noms, jetons)]
+
+def roll(p):
+    nav, ctx, page = F.lancer(p)
+    trois = F.QUATRE[:3]
+    F.joueurs(page, F.QUATRE + ['Lou', 'Max'])
+    F.nouvelle_partie(page, 'sushi roll', trois, '.jeu-sushi-roll')
+    F.police(page, 'Grandstander'); F.insets(page)
+    assert F.titre(page) == 'Manche 1 sur 3' and page.locator('.le-sous').inner_text() == 'Puddings et jetons comptés à la fin'
+    noms_cases = ['Makis', 'Raviolis', 'Tempuras', 'Sashimis', 'Omelette', 'Saumon', 'Calamar', 'Puddings', 'Omelette × 3', 'Saumon × 3', 'Calamar × 3']
+    assert page.locator('.su-carte:visible .su-nom').all_inner_texts() == noms_cases + ['Retirer']  # les jetons attendent la manche 3
+    assert page.locator('.su-aide-carte').nth(2).inner_text() == '1, 5, 10' and page.locator('.le-note').first.inner_text() == 'Touche un dé pour l’ajouter'
+    F.valider(page, 'manche'); F.message(page, 'Compte les dés de Camille')
+    manches = [
+        {'Camille': {'maki': 4, 'tempura': 4, 'sashimi': 2, 'pudding': 1}, 'Hugo': {'maki': 4, 'ravioli': 3, 'saumon3': 1}, 'Inès': {'maki': 3, 'omelette': 2, 'pudding': 2}},
+        {'Camille': {'ravioli': 4, 'pudding': 2}, 'Hugo': {'sashimi': 3, 'maki': 2, 'pudding': 1}, 'Inès': {'tempura': 2, 'calamar': 1}},
+        {'Camille': {'calamar3': 1, 'jetons': 5}, 'Hugo': {'tempura': 3, 'jetons': 2}, 'Inès': {'sashimi': 5, 'maki': 1, 'jetons': 1}},
+    ]
+    attendu = [0, 0, 0]
+    for i, manche in enumerate(manches):
+        assert F.titre(page) == f'Manche {i + 1} sur 3'
+        F.su_saisir(page, manche, CASES_SR)
+        pts = sr_points(manche, trois)
+        assert F.manche_ecrite(page) == [f'+{v}' for v in pts], (F.manche_ecrite(page), pts)
+        assert F.totaux(page) == attendu
+        if i == 0:
+            # L'exemple de la règle : 4 tempuras et 2 sashimis font 17 ; makis à égalité en tête, 6 chacun, et 3 au suivant.
+            assert pts == [23, 20, 5]
+            F.choisir(page, 'Camille')
+            assert F.resultat(page) == 'Manche 1 de Camille : 23 points'
+            assert F.lignes(page) == ['makis 6 (le plus d’icônes), tempura 11, sashimis 6', 'Puddings : 1 en tout. À la fin, le plus de puddings gagne 6 points, le moins en perd 6.'], F.lignes(page)
+            assert page.locator('.su-aide-carte').nth(2).inner_text() == '11 pts'
+            F.tient(page, 390, 844, ['.barre-action .bouton-plein', '.le-resultat', '.entete-jeu', '.su-notes']); F.sans_defilement(page)
+            F.cap(page, 'e12-roll-manche1')
+            F.recharger(page, 'sushi roll', '.jeu-sushi-roll'); F.insets(page)
+            assert F.titre(page) == 'Manche 1 sur 3' and F.manche_ecrite(page) == ['+23', '+20', '+5']
+        if i == 2:
+            F.choisir(page, 'Camille')
+            assert page.locator('.su-carte:visible .su-nom').all_inner_texts() == noms_cases + ['Jetons', 'Retirer']
+            assert F.lignes(page)[-1] == 'Jetons restants : 5, soit 2 points à la fin.', F.lignes(page)
+            F.tient(page, 390, 844, ['.barre-action .bouton-plein', '.le-resultat', '.entete-jeu']); F.sans_defilement(page)
+            F.cap(page, 'e12-roll-manche3')
+        attendu = [a + b for a, b in zip(attendu, pts)]
+        if i < 2:
+            F.valider(page, 'manche'); F.attendre_titre(page, f'Manche {i + 2} sur 3'); assert F.totaux(page) == attendu
+    assert attendu == [42, 49, 38]
+    F.bouton(page, 'Terminer la partie').click()
+    F.fete_puis_fin(page, 'confettis')
+    fin_sr = sr_fin(manches, trois)
+    assert fin_sr == [8, -5, 0]
+    final = [a + b for a, b in zip(attendu, fin_sr)]
+    fin = F.scores_fin(page)
+    assert fin['module'] == 'sushi-roll' and list(fin['scores'].values()) == final == [50, 44, 38] and fin['vainqueurs'] == ['p1'], (fin, final)
+    F.bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-donnes')
+    assert page.locator('.le-detail-donne').count() == 4 and 'Puddings et jetons, comptés à la fin' in page.locator('.le-detail-court').nth(3).inner_text()
+    assert [F.entier(t) for t in page.locator('.fs-total').all_inner_texts()] == final
+    F.cap(page, 'e12-roll-detail')
+    # À cinq, sur un petit écran
+    F.accueil(page); page.set_viewport_size({'width': 320, 'height': 568})
+    cinq = F.QUATRE + ['Lou']
+    F.nouvelle_partie(page, 'sushi roll', cinq, '.jeu-sushi-roll')
+    F.su_saisir(page, {n: {'tempura': 2, 'pudding': 1} for n in cinq}, CASES_SR)
+    assert F.manche_ecrite(page) == ['+5'] * 5
+    F.tient(page, 320, 568, ['.barre-action .bouton-plein', '.entete-jeu', '.lf-tete'])
+    F.cap(page, 'e12-roll-cinq-petit')
+    F.abandonner(page)
+    nav.close()
+
 def principal():
-    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins']
+    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll']
     with sync_playwright() as p:
-        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins)):
+        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll)):
             if nom in voulus: parcours(p); print(nom, ': passé')
-    assert not erreurs, erreurs
+    assert not erreurs and not F.erreurs, erreurs + F.erreurs
     print('Étape 12 : tout est passé, console sans erreur.')
 
 principal()

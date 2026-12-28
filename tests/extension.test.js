@@ -1375,15 +1375,6 @@ test('Three Kingdoms Redux : exemple de la règle (rangs), 9, 5 et 2 points ; en
   assert.equal(somme('three-kingdoms-redux', { empereur: { a: 1 }, deficit: { a: 2 } }, 'a'), 2 - 6);
 });
 
-test('Sushi Roll : exemples de la règle, 4 tempuras et 2 sashimis = 17, makis à 6, 6, 3, 3, puddings à ±6', () => {
-  assert.equal(somme('sushi-roll', { t1: { a: 4 }, s1: { a: 2 } }, 'a'), 17);
-  assert.deepEqual(tablee('sushi-roll', 'm2', { a: 4, b: 4, c: 3, d: 3 }), [6, 6, 3, 3]);
-  assert.deepEqual([0, 1, 2, 3, 4, 6, 8].map((n) => pts('sushi-roll', 'r3', { a: n })), [0, 2, 4, 8, 10, 16, 20]);
-  assert.deepEqual([1, 2, 3, 5, 6].map((n) => pts('sushi-roll', 's3', { a: n })), [0, 6, 13, 19, 26]);
-  assert.deepEqual(tablee('sushi-roll', 'puddings', { a: 6, b: 6, c: 0, d: 0 }), [6, 6, -6, -6]);
-  assert.equal(pts('sushi-roll', 'jetons', { a: 5 }), 2);
-});
-
 test('Loony Quest et Domaine ne sont pas au catalogue : tout se marque sur la piste', () => {
   assert.equal(catalogue.some((j) => /^(loony quest|domaine$)/i.test(j.nom)), false);
 });

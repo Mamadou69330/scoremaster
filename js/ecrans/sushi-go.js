@@ -1,8 +1,10 @@
 // Sushi Go! et Sushi Go Party! : écrans de comptage (maquettes « Comptoir » et « Soirée » du 12 décembre 2026,
 // acceptées par Yanis : « continue ») et détail d'une partie. La logique de score est dans js/jeux/sushi-go.js.
 // Pas de pavé : joueur par joueur, on touche une carte pour l'ajouter. Sushi Go Party! commence par le choix du menu.
+// Sushi Roll (étape 12) passe par le même comptoir : on y touche des dés, et la case des jetons ne se montre qu'à la
+// dernière manche.
 import { h, dire } from '../ui.js';
-import { sushiGo, sushiGoParty, TUILES, FAMILLES, MENUS, menuRefuse } from '../jeux/sushi-go.js';
+import { sushiGo, sushiGoParty, sushiRoll, TUILES, FAMILLES, MENUS, menuRefuse } from '../jeux/sushi-go.js';
 import { de, nombre } from '../jeux/donnes.js';
 import { themeDuJeu } from '../jeux/themes.js';
 import { enteteComptage, dessin } from './lot-c-commun.js';
@@ -42,6 +44,7 @@ const DESSINS = {
   ananas: '<ellipse cx="12" cy="14.5" rx="5.5" ry="7" fill="#F2B950"/><path d="M12 8c-2-3-4-3-5-2 2 0 3 1 3.5 2.4M12 8c2-3 4-3 5-2-2 0-3 1-3.5 2.4M12 8V3.5" stroke="#5CB85C" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
   orange: '<circle cx="12" cy="13" r="8" fill="#F59A23"/><path d="M12 5c1-2 3-2.5 4-2" stroke="#5CB85C" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
   wasabi: '<path d="M5 17c0-5 3-9 7-9s7 4 7 9z" fill="#9BD08A"/>',
+  jetons: `<circle cx="9" cy="10" r="6.5" fill="#6FB7EE"/><path d="M6.5 7.5l5 5M11.5 7.5l-5 5" stroke="${RIZ}" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="15" r="6" fill="#F2C14E"/><path d="M13.5 13.5h5M13.5 16.5h5" stroke="#7A5A12" stroke-width="1.5" stroke-linecap="round"/>`,
   retirer: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
 const image = (sorte, taille = 24) => dessin(`<svg aria-hidden="true" width="${taille}" height="${taille}" viewBox="0 0 24 24">${DESSINS[sorte]}</svg>`);
@@ -56,7 +59,7 @@ const AIDES = {
 };
 // La ligne du décompte que nourrit une case, et la valeur d'un sushi.
 const PART = { maki: 'makis', temaki: 'temaki', california: 'california', tempura: 'tempura', sashimi: 'sashimis', gyoza: 'gyoza', anguille: 'anguille', tofu: 'tofu',
-  edamame: 'edamame', miso: 'soupe miso', the: 'thé', soja: 'sauce soja', emporter: 'à emporter' };
+  edamame: 'edamame', miso: 'soupe miso', the: 'thé', soja: 'sauce soja', emporter: 'à emporter', ravioli: 'raviolis' };
 const SUSHI = { omelette: 1, saumon: 2, calamar: 3, omelette3: 3, saumon3: 6, calamar3: 9 };
 const PLACES = ['', '1er', '2e', '3e'];
 const pts = (v) => `${String(v).replace('-', '−')} pt${Math.abs(v) > 1 ? 's' : ''}`;
@@ -77,6 +80,8 @@ function pageComptageSushi(regles, classe, idPartie, { correction = false } = {}
   const atelier = atelierDeDonnes(idPartie, regles, { correction });
   const { jeu, ids, nom, detail, depot } = atelier;
   const party = regles.party;
+  const des = regles.des;
+  const objet = des ? ['un dé', 'le retirer'] : ['une carte', 'la retirer'];
   const racine = h('div', { class: `ecran-fixe jeu-donnes jeu-sushi ${classe}` });
   let qui = ids[0];
   let retrait = false;
@@ -164,7 +169,7 @@ function pageComptageSushi(regles, classe, idPartie, { correction = false } = {}
       choisi: () => qui, surChoix: (id) => { qui = id; atelier.repeindre(); },
       manche: (id) => (Object.values(cartesDe(id)).some((v) => v > 0) ? `+${comptes()[id].total}`.replace('+-', '−') : ''),
     });
-    const titre = titreDeDonne(atelier, () => (party ? 'Desserts comptés à la fin' : 'Flans comptés à la fin'));
+    const titre = titreDeDonne(atelier, () => (des ? 'Puddings et jetons comptés à la fin' : party ? 'Desserts comptés à la fin' : 'Flans comptés à la fin'));
     const legende = h('span', {});
     const mode = h('span', { class: 'le-note' });
     const cartes = cases.map((c) => {
@@ -177,7 +182,11 @@ function pageComptageSushi(regles, classe, idPartie, { correction = false } = {}
     const retirer = h('button', { class: 'su-carte su-retirer', type: 'button', 'aria-pressed': 'false', onclick: () => { retrait = !retrait; atelier.repeindre(); } }, image('retirer'), h('span', { class: 'su-nom' }, 'Retirer'));
     const resultat = cartoucheDeJoueur();
     const barre = barreDeDonnes(atelier);
-    const notes = [
+    const notes = des ? [
+      'Makis et puddings : compte les icônes, pas les dés.',
+      'Un nigiri posé sur un wasabi se compte dans la case « × 3 », juste dessous : il vaut le triple.',
+      'Les jetons Menu et Baguettes restants se comptent à la manche 3.',
+    ] : [
       menu.includes('maki') && 'Makis : compte les icônes en haut des cartes, pas les cartes.',
       menu.includes('wasabi') && 'Un sushi posé sur un wasabi se compte dans la case « × 3 », juste dessous : il vaut le triple.',
       menu.includes('california') && 'California : touche la case pour passer de 1er (8 points) à 2e (5), puis 3e (2).',
@@ -185,20 +194,25 @@ function pageComptageSushi(regles, classe, idPartie, { correction = false } = {}
       menu.includes('soja') && 'Sauce soja : « Couleurs » est le nombre de couleurs de fond différentes parmi tes cartes.',
     ].filter(Boolean);
 
+    const blocNotes = notes.length ? h('p', { class: 'le-rappel su-notes' }, notes.join(' ')) : null;
+
     atelier.brancher(() => {
       const mes = cartesDe();
+      // Sushi Roll, dernière manche : la case des jetons prend une rangée, les notes lui laissent la place.
+      if (blocNotes) blocNotes.hidden = des && atelier.vue.m === regles.nbManches - 1;
       const compte = comptes()[qui];
       const ligneDe = (libelle) => compte.parts.find(([l]) => l === libelle);
       tete.peindre(); titre.peindre(); barre.peindre();
-      legende.textContent = `Cartes ${de(nom(qui))}`;
-      mode.textContent = retrait ? 'Touche une carte pour la retirer' : 'Touche une carte pour l’ajouter';
+      legende.textContent = `${des ? 'Dés' : 'Cartes'} ${de(nom(qui))}`;
+      mode.textContent = retrait ? `Touche ${objet[0]} pour ${objet[1]}` : `Touche ${objet[0]} pour l’ajouter`;
       retirer.setAttribute('aria-pressed', String(retrait));
       for (const { c, bouton, aide, compte: pastille } of cartes) {
         const valeur = n(mes, c.cle);
         const ligne = valeur && PART[c.cle] ? ligneDe(PART[c.cle]) : null;
         const points = !valeur ? null : SUSHI[c.cle] ? pts(valeur * SUSHI[c.cle]) : ligne ? `${pts(ligne[1])}${ligne[2] && ligne[2].length < 16 ? ` : ${ligne[2]}` : ''}` : null;
         ecrireCompteur(pastille, !valeur ? '' : c.places ? PLACES[c.places.indexOf(valeur)] : String(valeur));
-        aide.textContent = points ?? AIDES[c.cle];
+        aide.textContent = points ?? c.indice ?? AIDES[c.cle];
+        bouton.hidden = Boolean(c.derniere) && atelier.vue.m !== regles.nbManches - 1;
         aide.classList.toggle('vif', points !== null);
         bouton.setAttribute('aria-label', `${c.nom}${c.aide ? ` (${c.aide})` : ''} : ${c.places ? PLACES[c.places.indexOf(valeur)] || 'pas de place' : valeur}. Toucher pour ${c.places ? 'changer' : retrait ? 'retirer' : 'ajouter'}`);
       }
@@ -206,7 +220,9 @@ function pageComptageSushi(regles, classe, idPartie, { correction = false } = {}
       resultat.ecrire({
         titre: `Manche ${atelier.vue.m + 1} ${de(nom(qui))} : ${pts(compte.total).replace('pt', 'point')}`,
         lignes: [
-          compte.parts.map(([libelle, v, precision]) => `${libelle} ${String(v).replace('-', '−')}${precision ? ` (${precision})` : ''}`).join(', ') || 'Aucune carte qui rapporte dans cette manche.',
+          compte.parts.map(([libelle, v, precision]) => `${libelle} ${String(v).replace('-', '−')}${precision ? ` (${precision})` : ''}`).join(', ') || (des ? 'Aucun dé qui rapporte dans cette manche.' : 'Aucune carte qui rapporte dans cette manche.'),
+          des && `Puddings : ${desserts.pudding} en tout. À la fin, le plus de puddings gagne 6 points, le moins en perd 6.`,
+          des && atelier.vue.m === regles.nbManches - 1 && `Jetons restants : ${desserts.jetons}, soit ${pts(Math.floor(desserts.jetons / 2)).replace('pt', 'point')} à la fin.`,
           menu.includes('flan') && `Flans : ${desserts.flan} en tout. À la fin, le plus de flans gagne 6 points, le moins en perd 6.`,
           menu.includes('glace') && `Glaces matcha : ${desserts.glace} en tout. À la fin, 12 points par quatre.`,
           menu.includes('fruits') && `Fruits en tout : pastèque ${desserts.pasteque}, ananas ${desserts.ananas}, orange ${desserts.orange}. Comptés à la fin, par sorte.`,
@@ -224,7 +240,7 @@ function pageComptageSushi(regles, classe, idPartie, { correction = false } = {}
         h('div', { class: 'le-legende' }, legende, mode),
         h('div', { class: `su-cartes${cartes.length > 15 ? ' serre' : ''}` }, cartes.map((x) => x.bouton), retirer),
         resultat.bloc,
-        notes.length ? h('p', { class: 'le-rappel su-notes' }, notes.join(' ')) : null),
+        blocNotes),
       barre.bloc,
     ];
   }
@@ -239,9 +255,11 @@ function pageComptageSushi(regles, classe, idPartie, { correction = false } = {}
 
 export const pageComptageSushiGo = (idPartie, options) => pageComptageSushi(sushiGo, 'jeu-sushi-go', idPartie, options);
 export const pageComptageSushiGoParty = (idPartie, options) => pageComptageSushi(sushiGoParty, 'jeu-sushi-go-party', idPartie, options);
+export const pageComptageSushiRoll = (idPartie, options) => pageComptageSushi(sushiRoll, 'jeu-sushi-roll', idPartie, options);
 
 // Détail d'une partie passée : une ligne par manche, les desserts comptés à la fin, les totaux ; pour Party, le menu joué.
 export const detailSushiGo = (partie) => detailDeDonnes(partie, sushiGo, { classe: 'jeu-sushi jeu-sushi-go' });
+export const detailSushiRoll = (partie) => detailDeDonnes(partie, sushiRoll, { classe: 'jeu-sushi jeu-sushi-roll' });
 export const detailSushiGoParty = (partie) => h('div', { class: 'su-detail' },
   h('p', { class: 'su-menu-joue' }, `Menu : ${sushiGoParty.menu(partie.detail).map((t) => TUILES[t].nom).join(', ')}`),
   detailDeDonnes(partie, sushiGoParty, { classe: 'jeu-sushi jeu-sushi-go-party' }));

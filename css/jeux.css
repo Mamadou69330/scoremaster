@@ -1822,6 +1822,7 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 :root[data-jeu="rummikub"] .entete-jeu .titre { font-size: 27px; }
 :root[data-jeu="sushi-go"] .entete-jeu .titre { font-size: 30px; }
 :root[data-jeu="sushi-go-party"] .entete-jeu .titre { font-size: 25px; }
+:root[data-jeu="sushi-roll"] .entete-jeu .titre { font-size: 30px; }
 /* Ce que partagent les quatre écrans : la tête de joueurs à toucher, les pastilles de compte, les outils. */
 .lf-tuile { text-align: center; }
 .lf-tuile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--or); }
@@ -1891,6 +1892,7 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 .su-cartes { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .su-carte { min-width: 0; height: 76px; padding: 5px 3px 4px; border-radius: 10px; background: var(--surface); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
 .su-cartes.serre .su-carte { height: 64px; padding-top: 3px; }
+.su-carte[hidden], .su-notes[hidden] { display: none; }
 .su-carte:active { background: var(--filet); }
 .su-carte.f-nigiri { box-shadow: inset 0 3px 0 var(--su-nigiri); }
 .su-carte.f-rouleau { box-shadow: inset 0 3px 0 var(--su-rouleau); }

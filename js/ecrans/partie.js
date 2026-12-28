@@ -37,7 +37,7 @@ import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
 import { pageComptageRummikub, detailRummikub } from './rummikub.js';
 import { pageComptageMilleBornes, detailMilleBornes } from './mille-bornes.js';
-import { pageComptageSushiGo, detailSushiGo, pageComptageSushiGoParty, detailSushiGoParty } from './sushi-go.js';
+import { pageComptageSushiGo, detailSushiGo, pageComptageSushiGoParty, detailSushiGoParty, pageComptageSushiRoll, detailSushiRoll } from './sushi-go.js';
 import { pageComptageBelote, detailBelote } from './belote-coinche.js';
 import { pageComptageBridge, detailBridge } from './bridge.js';
 import { pageComptageTarot, detailTarot } from './tarot.js';
@@ -85,6 +85,7 @@ const SUR_MESURE = {
   'mille-bornes': { comptage: pageComptageMilleBornes, detail: detailMilleBornes },
   'sushi-go': { comptage: pageComptageSushiGo, detail: detailSushiGo },
   'sushi-go-party': { comptage: pageComptageSushiGoParty, detail: detailSushiGoParty },
+  'sushi-roll': { comptage: pageComptageSushiRoll, detail: detailSushiRoll },
   'belote-coinche': { comptage: pageComptageBelote, detail: detailBelote },
   bridge: { comptage: pageComptageBridge, detail: detailBridge },
   tarot: { comptage: pageComptageTarot, detail: detailTarot },

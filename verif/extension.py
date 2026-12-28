@@ -401,16 +401,6 @@ with sync_playwright() as p:
     terminer(page, 'Ana gagne')
     fermer(page)
 
-    # Sushi Roll, à trois : makis en rangs serrés, séries qui recommencent, puddings à +6 et -6.
-    partie(page, 'sushi roll', ['Ana', 'Bilal', 'Chloé'])
-    saisir(page, [4, 4, 3, 2, 6, 1, 1, 0, 3, 4, 1, 0, 2, 0, 3] + [0, 5, 2, 3, 2, 9, 3, 0, 0, 0, 2, 3, 3, 1, 0] + [2, 0, 1, 1, 3, 4, 0, 4, 2, 3, 0, 1, 1, 2, 4] + [5, 2, 1, 3, 4, 1])
-    if points_sous(page, 0) != ['6 pts', '6 pts', '3 pts']: erreurs.append(f'Sushi Roll : makis {points_sous(page, 0)}')
-    if points_sous(page, 15) != ['6 pts', '0 pt', '−6 pts']: erreurs.append(f'Sushi Roll : puddings {points_sous(page, 15)}')
-    if totaux(page) != [27 + 24 + 17 + 7, 13 + 13 + 19 + 2, 25 + 22 + 25 - 6]: erreurs.append(f'Sushi Roll : totaux {totaux(page)}')
-    controle(page, 'ext-sushi-roll'); cap(page, 'ext-sushi-roll')
-    terminer(page, 'Ana gagne')
-    fermer(page)
-
     # Wendake, à deux : la plus basse piste de chaque paire (totaux de l'exemple de la règle).
     partie(page, 'wendake', ['Ana', 'Bilal'])
     saisir(page, [19, 25, 24, 17, 21, 19, 18, 19, 1, 0])
