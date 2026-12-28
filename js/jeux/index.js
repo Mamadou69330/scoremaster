@@ -28,6 +28,7 @@ import { dominion } from './dominion.js';
 import { BOITES_KING } from './king-of-tokyo.js';
 import { yams } from './yams.js';
 import { qwixx } from './qwixx.js';
+import { qwinto } from './qwinto.js';
 import { tresFute } from './tres-fute.js';
 import { tichu } from './tichu.js';
 import { beloteCoinche } from './belote-coinche.js';
@@ -42,7 +43,7 @@ import { rajasOfTheGanges } from './rajas-of-the-ganges.js';
 
 const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
   septMerveilles, ...BOITES_KINGDOMINO, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot, rummikub, milleBornes, sushiGo, sushiGoParty, sushiRoll,
-  twilightStruggle, ...BASCULES, rajasOfTheGanges].map((module) => [module.id, module]));
+  twilightStruggle, ...BASCULES, rajasOfTheGanges, qwinto].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);

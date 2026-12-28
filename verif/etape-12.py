@@ -8,7 +8,8 @@
 # Sushi Roll sur l'écran de Sushi Go! (trois manches de dés, puddings et jetons à la fin).
 # Famille 2, la bascule : sept jeux sur l'écran de Twilight Struggle (Imperial Struggle, Paths of Glory, 13 Days,
 # 1989, Combat Commander, Wilderness War, No Retreat!).
-# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules.
+# Famille 3, les feuilles à cocher : Qwinto (les deux feuilles dessinées dans la règle, 43 et 33 points).
+# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules, qwinto.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -594,10 +595,169 @@ def bascules(p):
         F.abandonner(page)
     nav.close()
 
+# --- Famille 3, les feuilles à cocher : Qwinto ---
+# La feuille : trois rangées décalées, cinq colonnes de trois cases dont une case est un pentagone.
+RANGEES_QW = {'orange': [3, 4, 5, 7, 8, 9, 10, 11, 12], 'jaune': [2, 3, 4, 5, 6, 8, 9, 10, 11], 'violet': [1, 2, 3, 4, 6, 7, 8, 9, 10]}
+BONUS_QW = [(3, 'violet'), (4, 'orange'), (8, 'orange'), (9, 'jaune'), (10, 'violet')]
+# Les deux feuilles dessinées dans la règle : Sarah (décompte : 43 avec deux lancers ratés) et Tim (inscription).
+SARAH_QW = {'jaune': {11: 16, 2: 2, 6: 10, 3: 3, 9: 12, 4: 7, 8: 11, 5: 8, 10: 15}, 'orange': {4: 5, 8: 10, 9: 13, 11: 17}, 'violet': {1: 2, 2: 4, 4: 6, 6: 7, 8: 9, 9: 11}}
+TIM_QW = {'orange': {3: 3, 8: 10, 9: 12, 12: 16}, 'jaune': {3: 2, 5: 7, 9: 15}, 'violet': {2: 3, 3: 6, 6: 7, 8: 9, 9: 11}}
+
+def onglet(page, nom): page.locator('.lc-onglet', has_text=nom).click()
+
+def annuler(page): page.get_by_role('button', name='Annuler', exact=True).click()
+
+def score_qw(feuille, rates=0):
+    total = 0
+    for r, colonnes in RANGEES_QW.items():
+        f = feuille.get(r, {})
+        total += f[colonnes[-1]] if len(f) == len(colonnes) else len(f)
+    for c, r in BONUS_QW:
+        if all(c in feuille.get(x, {}) for x in RANGEES_QW): total += feuille[r][c]
+    return total - 5 * rates
+
+def case_qw(page, rangee, colonne):
+    """Touche une rangée à l'endroit d'une case : la rangée entière est le bouton, le doigt choisit la case."""
+    b = page.locator(f'.qw-case[data-rangee="{rangee}"][data-colonne="{colonne}"]').bounding_box()
+    page.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+    page.wait_for_selector(f'.qw-case.choisie[data-rangee="{rangee}"][data-colonne="{colonne}"]')
+
+def touche_qw(page, n): return page.locator('.qw-pave').get_by_role('button', name=str(n), exact=True)
+
+def inscrire_qw(page, feuille):
+    for r, nombres in feuille.items():
+        for c, n in nombres.items():
+            case_qw(page, r, c); touche_qw(page, n).click()
+            page.wait_for_selector('.qw-case.choisie', state='detached')
+
+def lu_qw(page):
+    """La feuille affichée, relue case par case."""
+    return page.evaluate("""() => { const f = {}; for (const c of document.querySelectorAll('.qw-feuille .qw-case')) { const t = c.textContent.trim(); if (t) (f[c.dataset.rangee] ??= {})[c.dataset.colonne] = Number(t); } return f; }""")
+
+def calcul_qw(page): return [t.strip() for t in page.locator('.qw-calcul .num').all_inner_texts()]
+
+def qwinto(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:6])
+    noms = TOUS[:3]
+    nouvelle_partie(page, 'qwinto', noms, '.jeu-qwinto')
+    police(page, 'Grandstander'); insets(page); titre_tient(page)
+    assert page.locator('.qw-rangee').count() == 3 and page.locator('.qw-feuille .qw-case').count() == 27 and page.locator('.qw-feuille .qw-case.bonus').count() == 5
+    # Les cases d'une même colonne sont à la même abscisse, d'une rangée à l'autre : c'est ce qui fait les colonnes.
+    x = page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.qw-feuille .qw-case')].map((c) => [c.dataset.rangee + c.dataset.colonne, Math.round(c.getBoundingClientRect().left)]))""")
+    for c in (3, 4, 8, 9, 10): assert x[f'orange{c}'] == x[f'jaune{c}'] == x[f'violet{c}'], (c, x)
+    assert x['jaune2'] == x['violet2'] and x['orange5'] == x['jaune5'] and x['orange12'] > x['jaune11'] > x['violet10']
+    tient(page, 390, 844, ['.lc-onglets', '.qw-feuille', '.qw-rates', '.qw-calcul', '.qw-saisie', '.barre-action']); sans_defilement(page, '.qw-corps')
+    touches_assez_grandes(page, '.jeu-qwinto button')
+    rappel(page, 'pentagone')
+    assert 'Touche une case' in page.locator('.qw-saisie').inner_text() and page.locator('.qw-pave').count() == 0
+    calme(page); cap(page, 'e12-qwinto-vide')
+
+    # Camille remplit la feuille de Sarah, dans le désordre, et coche deux lancers ratés : 4 + 16 + 6 + 5 + 10 + 12 - 10 = 43
+    inscrire_qw(page, {'jaune': SARAH_QW['jaune']})
+    message(page, 'Rangée jaune pleine : elle vaut 16 points')
+    inscrire_qw(page, {r: f for r, f in SARAH_QW.items() if r != 'jaune'})
+    for i in (1, 2): page.get_by_role('button', name=f'Lancer raté {i}', exact=True).click()
+    assert score_qw(SARAH_QW, 2) == 43 and totaux(page, '.lc-total') == [43, 0, 0]
+    assert calcul_qw(page) == ['4', '16', '6', '', '5', '10', '12', '', '10', '43'], calcul_qw(page)
+    assert lu_qw(page) == {r: {str(c): n for c, n in f.items()} for r, f in SARAH_QW.items()}
+    calme(page); cap(page, 'e12-qwinto-sarah')
+    # Une case choisie : le pavé n'allume que les nombres qui entrent (entre 13 et 17 ici), le reste s'explique
+    case_qw(page, 'orange', 10)
+    assert 'Orange' in page.locator('.qw-quoi').inner_text() and 'case 7 sur 9' in page.locator('.qw-quoi').inner_text()
+    assert page.locator('.qw-pave button').count() == 18
+    assert page.evaluate("getComputedStyle(document.querySelector('.qw-pave button')).justifyContent") == 'center'
+    assert [t for t in page.locator('.qw-pave button:not(.refuse)').all_inner_texts()] == ['14', '16'], 'entre 13 et 17, sans le 15 de la colonne'
+    tient(page, 390, 844, ['.qw-feuille', '.qw-saisie', '.barre-action']); touches_assez_grandes(page, '.jeu-qwinto button')
+    calme(page); cap(page, 'e12-qwinto-pave')
+    touche_qw(page, 13).click(); message(page, 'les nombres montent de gauche à droite')
+    calme(page); touche_qw(page, 15).click(); message(page, 'Le 15 est déjà dans cette colonne')
+    assert lu_qw(page)['orange'].get('10') is None
+    # Les flèches déplacent le choix d'une case, sans sortir de la rangée ni s'arrêter sur la case manquante
+    case_qw(page, 'orange', 5); page.get_by_role('button', name='Case suivante').click()
+    assert page.locator('.qw-case.choisie').get_attribute('data-colonne') == '7' and 'case 4 sur 9' in page.locator('.qw-quoi').inner_text()
+    case_qw(page, 'orange', 3); assert page.get_by_role('button', name='Case précédente').is_disabled()
+    page.get_by_role('button', name='Case suivante').click(); assert 'pentagone' in page.locator('.qw-quoi').inner_text()
+    # Toucher la case manquante choisit sa voisine ; retoucher la case choisie referme le pavé
+    b = page.locator('.qw-case[data-rangee="orange"][data-colonne="5"]').bounding_box()
+    page.mouse.click(b['x'] + b['width'] * 1.3, b['y'] + b['height'] / 2); assert page.locator('.qw-case.choisie').get_attribute('data-colonne') == '5'
+    page.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+    page.wait_for_selector('.qw-pave', state='detached')
+    # Corriger, effacer, annuler
+    case_qw(page, 'orange', 11); assert page.locator('.qw-pave button.actuel').inner_text() == '17'
+    touche_qw(page, 18).click(); assert totaux(page, '.lc-total')[0] == 43 and lu_qw(page)['orange']['11'] == 18
+    case_qw(page, 'orange', 4); page.get_by_role('button', name='Effacer ce nombre').click()
+    assert totaux(page, '.lc-total')[0] == 43 - 1 - 5 and calcul_qw(page)[4] == ''
+    annuler(page); annuler(page); assert totaux(page, '.lc-total')[0] == 43 and lu_qw(page)['orange']['11'] == 17
+    case_qw(page, 'violet', 3); assert page.get_by_role('button', name='Effacer ce nombre').is_disabled()
+
+    # Hugo remplit la feuille de Tim : deux colonnes pleines (6 et 15), une case où plus rien n'entre
+    onglet(page, 'Hugo'); assert page.locator('.qw-pave').count() == 0
+    inscrire_qw(page, TIM_QW)
+    message(page, 'Colonne pleine : 15 points de bonus')
+    assert score_qw(TIM_QW) == 33 and totaux(page, '.lc-total') == [43, 33, 0] and calcul_qw(page) == ['4', '3', '5', '6', '', '', '15', '', '0', '33']
+    assert page.locator('.qw-feuille .qw-case.perdue').count() == 1 and page.locator('.qw-case.perdue').get_attribute('data-colonne') == '4'
+    calme(page); case_qw(page, 'violet', 4); message(page, 'Plus aucun nombre n’entre dans cette case')
+    assert page.locator('.qw-pave button:not(.refuse)').count() == 0
+    case_qw(page, 'jaune', 2); assert page.locator('.qw-pave button:not(.refuse)').all_inner_texts() == ['1']
+    calme(page); cap(page, 'e12-qwinto-tim')
+    # Reprise après rechargement : tout est là, plus rien à annuler
+    reprendre(page, 'qwinto', '.jeu-qwinto'); insets(page)
+    assert totaux(page, '.lc-total') == [43, 33, 0] and page.locator('.qw-rate.cochee').count() == 2
+    annuler(page); message(page, 'Rien à annuler')
+    # Terminer avant la fin : confirmation
+    page.get_by_role('button', name='Terminer la partie').click()
+    assert 'Terminer avant la fin' in page.locator('.fenetre').inner_text()
+    page.locator('.fenetre').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.fenetre', state='detached')
+    # Inès coche son quatrième lancer raté : la partie est finie. Toucher le dernier coché le retire.
+    onglet(page, 'Inès'); inscrire_qw(page, {'violet': {1: 1, 10: 18}})
+    for i in (1, 2, 3, 4): page.get_by_role('button', name=f'Lancer raté {i}', exact=True).click()
+    message(page, 'Quatrième lancer raté : la partie est finie')
+    assert totaux(page, '.lc-total') == [43, 33, 2 - 20]
+    page.get_by_role('button', name='Lancer raté 4', exact=True).click(); assert page.locator('.qw-rate.cochee').count() == 3
+    page.get_by_role('button', name='Lancer raté 4', exact=True).click()
+    calme(page); cap(page, 'e12-qwinto-fin')
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'confettis')
+    fin = scores_fin(page)
+    assert fin['module'] == 'qwinto' and fin['scores'] == {'p1': 43, 'p2': 33, 'p3': -18} and fin['vainqueurs'] == ['p1'], fin
+    fin_puis_detail(page, '.detail-qw')
+    fiches = page.locator('.detail-qw .lc-fiche')
+    assert fiches.count() == 3 and fiches.first.locator('.qw-case').count() == 27 and 'Bonus des colonnes : 5 + 10 + 12' in fiches.first.inner_text()
+    assert '2 lancers ratés : −10' in fiches.first.inner_text() and '4 lancers ratés : −20' in fiches.nth(2).inner_text()
+    cap(page, 'e12-qwinto-detail')
+    # Correction d'une partie passée : Hugo avait un 4 violet de plus (case 1), son total passe à 34
+    page.get_by_role('button', name='Corriger').click(); page.wait_for_selector('.jeu-qwinto.ecran-fixe')
+    onglet(page, 'Hugo'); inscrire_qw(page, {'violet': {1: 1}})
+    page.get_by_role('button', name='Enregistrer la correction').click(); message(page, 'Correction enregistrée')
+    assert scores_fin(page)['scores'] == {'p1': 43, 'p2': 34, 'p3': -18}
+    nav.close()
+
+    # Petit écran, six joueurs : la feuille et le pavé restent entiers ; deux rangées pleines finissent la partie
+    nav, ctx, page = lancer(p, 320, 568)
+    joueurs(page, TOUS[:6])
+    nouvelle_partie(page, 'qwinto', TOUS[:6], '.jeu-qwinto')
+    assert page.locator('.lc-onglet').count() == 6
+    pleine = lambda r, depart: {c: depart + i for i, c in enumerate(RANGEES_QW[r])}
+    feuille = {'orange': pleine('orange', 5), 'violet': pleine('violet', 10)}
+    inscrire_qw(page, feuille)
+    message(page, 'Deux rangées pleines : la partie est finie')
+    assert score_qw(feuille) == 13 + 18 == 31 and totaux(page, '.lc-total')[0] == 31
+    # Le libellé des lancers ratés ne passe pas sous les cases, les nombres du pavé sont au milieu de leur touche
+    assert page.evaluate("(() => { const t = document.querySelector('.qw-rates-texte').getBoundingClientRect(); const c = document.querySelector('.qw-rate').getBoundingClientRect(); return t.right <= c.left && document.querySelector('.qw-rates-texte').scrollWidth <= document.querySelector('.qw-rates-texte').clientWidth + 1; })()"), 'libellé des lancers ratés'
+    page.locator('.qw-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'e12-qwinto-petit-bas'); page.locator('.qw-corps').evaluate('(e) => { e.scrollTop = 0; }')
+    case_qw(page, 'jaune', 6)
+    tient(page, 320, 568, ['.lc-onglets', '.qw-feuille', '.qw-saisie', '.barre-action']); touches_assez_grandes(page, '.jeu-qwinto button')
+    calme(page); cap(page, 'e12-qwinto-petit')
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'confettis')
+    assert scores_fin(page)['scores']['p1'] == 31
+    nav.close()
+
 def principal():
-    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules']
+    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules', 'qwinto']
     with sync_playwright() as p:
-        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules)):
+        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules), ('qwinto', qwinto)):
             if nom in voulus: parcours(p); print(nom, ': passé')
     assert not erreurs and not F.erreurs and not T.erreurs, erreurs + F.erreurs + T.erreurs
     print('Étape 12 : tout est passé, console sans erreur.')

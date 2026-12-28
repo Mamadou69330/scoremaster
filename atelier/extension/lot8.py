@@ -346,7 +346,7 @@ dict(n=643, id='sentient', nom='Sentient', categorie='Initié', mode='cours+fin'
      source=RP + 'sentient/rulebook',
      scene='halo:#10283E,#1E4A6A | robot:#C8D4DE,#22384E,#5AE0E8@32,48,1.5 | de:#5AE0E8,#10283E,3@10,46,0.75,-10 | de:#F2B84A,#10283E,5@54,46,0.75,10'),
 
-dict(n=644, id='qwinto', nom='Qwinto', categorie='Familial', mode='fin', sens='haut', annee=2015, ecran='sur mesure',
+dict(n=644, id='qwinto', nom='Qwinto', categorie='Familial', mode='fin', sens='haut', annee=2015, ecran='fait main',
      decompte='Feuille : trois rangées, colonnes bonus, lancers ratés', picto='de', couleur='#7A4AA8', joueurs=[2, 6],
      theme=th('#321E4E', '#FFB84A', 'grandstander', 'des', 'confettis'),
      lignes=[L('orange', 'Rangée orange'), L('jaune', 'Rangée jaune'), L('violette', 'Rangée violette'), L('bonus', 'Colonnes bonus'), fois('rates', 'Lancers ratés', 5, moins=True)],

@@ -244,6 +244,12 @@ export const COULEURS_QWIXX = {
   rouge: ['#D8382E', '#FBE3DF', '#A1241C', '#FFFFFF'], jaune: ['#F2C200', '#FFF6CC', '#6E5300', '#231A00'],
   vert: ['#1B8236', '#DDF2E0', '#17642A', '#FFFFFF'], bleu: ['#2B6FD6', '#DCE8FA', '#1B4A96', '#FFFFFF'],
 };
+// Qwinto (étape 12) : le papier gris de la feuille, son encre, la case blanche ; par rangée : [bandeau, encre sur le bandeau].
+// Lisibilité vérifiée dans tests/feuilles.test.js. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_QWINTO = {
+  papier: '#E9E7EE', encre: '#1E1A2B', case: '#FFFFFF',
+  rangees: { orange: ['#E8641B', '#1E1A2B'], jaune: ['#F5C518', '#1E1A2B'], violet: ['#4B3A96', '#FFFFFF'] },
+};
 // Très Futé, par zone : [couleur, fond de la zone]. Encre sombre sur toutes les couleurs ; « fois » : les ×2 et ×3 de l'orange.
 export const COULEURS_TRES_FUTE = {
   jaune: ['#F2C81E', '#3B3207'], bleu: ['#3D94EA', '#0E2A4A'], vert: ['#3BAA4A', '#0F3317'], orange: ['#F08A24', '#3E2206'], violet: ['#A57BE0', '#27143F'],

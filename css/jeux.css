@@ -2068,3 +2068,67 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .ts-pave button, .ts-ecran { height: 40px; }
   .rj-pave button, .rj-ecran { height: 40px; }
 }
+
+/* --- Étape 12, famille 3 : les feuilles à cocher. Qwinto (« qw- ») : le papier gris de la feuille, ses trois rangées
+   décalées, les pentagones des colonnes à bonus. La rangée entière est le bouton (douze colonnes : une case seule
+   serait trop étroite pour le doigt). Couleurs fixes vérifiées dans tests/feuilles.test.js, mêmes valeurs dans
+   js/jeux/themes.js (COULEURS_QWINTO). --- */
+.jeu-qwinto { --qw-papier: #E9E7EE; --qw-encre: #1E1A2B; --qw-case: #FFFFFF; }
+.jeu-qwinto .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.qw-corps { flex: 1 1 auto; min-height: 0; padding: 10px 8px 0; overflow-y: auto; }
+.qw-papier { border-radius: 14px; background: var(--qw-papier); color: var(--qw-encre); padding: 8px 6px; display: flex; flex-direction: column; gap: 8px; }
+.qw-feuille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 52px; row-gap: 6px; }
+.qw-rangee { min-width: 0; padding: 0; border-radius: 10px; background: var(--c); display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: stretch; }
+.qw-rangee[data-rangee="orange"], .qw-boite[data-rangee="orange"], .qw-saisie[data-rangee="orange"] { --c: #E8641B; --sur: #1E1A2B; }
+.qw-rangee[data-rangee="jaune"], .qw-boite[data-rangee="jaune"], .qw-saisie[data-rangee="jaune"] { --c: #F5C518; --sur: #1E1A2B; }
+.qw-rangee[data-rangee="violet"], .qw-boite[data-rangee="violet"], .qw-saisie[data-rangee="violet"] { --c: #4B3A96; --sur: #FFFFFF; }
+.qw-case, .qw-trou { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.qw-forme { position: absolute; left: 1px; top: 3px; width: calc(100% - 2px); height: calc(100% - 6px); fill: var(--qw-case); stroke: rgba(30, 26, 43, 0.3); stroke-width: 1.2; stroke-linejoin: round; }
+.qw-case > .num { position: relative; font-size: 16px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--qw-encre); }
+.qw-case.bonus > .num { top: 2px; }
+.qw-case.perdue { opacity: 0.35; }
+.qw-case.choisie { z-index: 1; border-radius: 9px; background: var(--qw-encre); box-shadow: 0 0 0 2px #FFFFFF; }
+.qw-rates { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.qw-rates-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; white-space: nowrap; color: #4A4558; }
+.qw-rates-texte b { font-size: 14px; color: var(--qw-encre); }
+.qw-rate { position: relative; flex: none; width: 44px; height: 44px; border-radius: 8px; background: var(--qw-case); box-shadow: inset 0 0 0 1.5px rgba(30, 26, 43, 0.45); }
+.qw-rate .lb-croix { stroke: var(--qw-encre); }
+.qw-calcul { display: flex; align-items: center; gap: 3px; padding: 7px 6px; border-radius: 10px; background: #C2BECC; }
+.qw-boite { flex: 1.15 1 0; min-width: 0; height: 34px; border-radius: 7px; background: var(--c, var(--qw-case)); color: var(--sur, var(--qw-encre)); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; line-height: 1; }
+.qw-boite.perdu { box-shadow: inset 0 0 0 1.5px rgba(30, 26, 43, 0.45); }
+.qw-boite.total { flex-grow: 1.7; background: var(--qw-encre); color: #FFFFFF; }
+.qw-penta { position: relative; flex: 1 1 0; min-width: 0; height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+.qw-penta .qw-forme { left: 0; top: 0; width: 100%; height: 100%; }
+.qw-penta:not(.gagne) .qw-forme { fill: rgba(255, 255, 255, 0.5); }
+.qw-penta > .num { position: relative; top: 2px; font-size: 14px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--qw-encre); }
+.qw-signe { flex: none; font-size: 15px; font-weight: 700; line-height: 1; color: var(--qw-encre); }
+.qw-saisie { flex: none; margin: 8px 8px 0; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--c, transparent); display: flex; flex-direction: column; gap: 6px; }
+.qw-invite { margin: 0; min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1.3; color: var(--second); text-align: center; }
+.qw-tete { display: flex; align-items: center; gap: 6px; }
+.qw-fleche, .qw-effacer { flex: none; width: 44px; height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; color: var(--texte); }
+.qw-fleche:disabled, .qw-effacer:disabled { opacity: 0.35; }
+.qw-effacer { margin-left: 6px; }
+.qw-quoi { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; line-height: 1; color: var(--second); white-space: nowrap; }
+.qw-quoi b { font-family: var(--titre-jeu); font-size: 16px; color: var(--texte); }
+.qw-pave { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.qw-pave button { height: 44px; border-radius: 9px; background: var(--qw-case); color: var(--qw-encre); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; line-height: 1; }
+.qw-pave button.refuse { background: none; color: var(--second); box-shadow: inset 0 0 0 1.5px var(--filet); opacity: 0.6; }
+.qw-pave button.actuel { box-shadow: inset 0 0 0 3px var(--c); }
+.detail-qw .qw-papier { padding: 6px; }
+.detail-qw .qw-feuille { grid-auto-rows: 40px; row-gap: 4px; }
+.detail-qw .qw-case > .num { font-size: 14px; }
+/* Petits écrans : la feuille et le pavé restent entiers, le bas de la feuille se rejoint en faisant défiler. */
+@media (max-height: 700px) {
+  .qw-corps { padding-top: 6px; }
+  .qw-feuille { grid-auto-rows: 44px; row-gap: 4px; }
+  .qw-case > .num { font-size: 14px; }
+  .qw-boite { font-size: 14px; }
+  .qw-penta > .num { font-size: 12.5px; }
+  .qw-saisie { margin-top: 6px; padding: 5px; gap: 4px; }
+}
+/* Écran étroit : le libellé des lancers ratés passe sur deux lignes, sans sa précision. */
+@media (max-width: 350px) {
+  .qw-rates-texte { white-space: normal; }
+  .qw-rates-texte b { line-height: 1.15; }
+  .qw-rates-texte span { display: none; }
+}

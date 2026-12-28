@@ -52,7 +52,8 @@ def anciens_retouches(j):
     if j['id'] in {f['id'] for f in FICHES}: raise SystemExit(f"{j['id']} : ALIAS et RETOUCHES ne visent que les 300 premiers jeux")
     j = {**j, **RETOUCHES.get(j['id'], {})}
     if j['id'] in ALIAS:
-        titres = [t for t in (j.get('alias'), ALIAS[j['id']]) if t]
+        # Titre par titre : l'atelier se relance à chaque retouche, un titre déjà là ne s'ajoute pas une fois de plus.
+        titres = [t for bloc in (j.get('alias'), ALIAS[j['id']]) if bloc for t in bloc.split(' · ') if t]
         j['alias'] = ' · '.join(dict.fromkeys(titres))
     inconnus = set(j) - set(ORDRE)
     if inconnus: raise SystemExit(f"{j['id']} : champs inconnus {sorted(inconnus)}")

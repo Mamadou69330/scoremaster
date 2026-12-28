@@ -17,6 +17,16 @@ test('extension : toute fiche à recette passe le contrôle des fiches', () => {
   for (const j of calculees) assert.deepEqual(controleFiche(j), [], j.id);
 });
 
+// L'atelier se relance à chaque retouche d'une fiche : les titres rattachés ne doivent pas s'ajouter une fois de plus à chaque passage.
+test('extension : aucun titre n’est répété dans les alias d’une fiche', () => {
+  for (const j of catalogue) {
+    const titres = (j.alias ?? '').split(' · ').filter(Boolean);
+    assert.equal(new Set(titres).size, titres.length, `${j.id} : ${titres.length} titres, ${new Set(titres).size} différents`);
+  }
+  assert.equal(fiche('small-world').alias, 'Small World Underground · Small World of Warcraft');
+  assert.equal(fiche('time-s-up').alias, 'Time’s Up! Title Recall! · Time’s Up! Party');
+});
+
 test('Age of Innovation : zones à 18, 12, 6 et sciences à 8, 4, 2, égalités partagées, rien au niveau 0', () => {
   assert.equal(pts('age-of-innovation', 'zone', { a: 10, b: 10, c: 5 }), 15);
   assert.equal(pts('age-of-innovation', 'zone', { a: 10, b: 10, c: 5 }, 'c'), 6);
@@ -1699,10 +1709,6 @@ test('Sobek : 2 Joueurs, exemples de la règle, 4 tuiles et 6 scarabées = 24, 3
 
 test('Sentient : exemple de la règle, 12 + 2 + 0 + 3 + 0 = 17, plus les jetons', () => {
   assert.equal(somme('sentient', { jetons: { a: 30 }, i1: { a: 1 }, r1: { a: 2 }, i2: { a: 1 }, r2: { a: 0 }, i3: { a: 0 }, r3: { a: 3 }, i4: { a: 1 }, r4: { a: 3 }, i5: { a: 3 }, r5: { a: 4 } }, 'a'), 47);
-});
-
-test('Qwinto : exemple de la règle (Sarah), 4 + 16 + 6 + 27 - 10 = 43', () => {
-  assert.equal(somme('qwinto', { orange: { a: 4 }, jaune: { a: 16 }, violette: { a: 6 }, bonus: { a: 27 }, rates: { a: 2 } }, 'a'), 43);
 });
 
 test('Carcassonne : South Seas, exemple de la règle, 24 de navires et 10 marchandises = 27', () => {
