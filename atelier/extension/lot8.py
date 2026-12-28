@@ -1,7 +1,7 @@
 """Fiches du lot 8 de l'extension (lignes 605 et suivantes du fichier de Yanis), à partir de la séance 51.
 
 Même écriture que lot2.py à lot7.py ; fiches.py importe ce module à sa fin.
-Fait : 605 à 627 en séance 51 ; 628 à 649 en séance 52 ; 650 à 672 en séance 53 ; 671 à 685 en séance 54 (reste 686, règle introuvable à l'adresse essayée).
+Fait : 605 à 627 en séance 51 ; 628 à 649 en séance 52 ; 650 à 672 en séance 53 ; 671 à 685 en séance 54 ; 686 en séance 55 : le lot est clos.
 Nombre de joueurs : colonne « joueurs » du fichier CSV de Yanis, quand la règle lue ne le donne pas.
 """
 from fiches import L, PISTE, fois, par, case, maj, RP  # noqa: E402,F401
@@ -713,6 +713,16 @@ dict(n=685, id='unearth', nom='Unearth', categorie='Familial', mode='fin', sens=
              'Égalité : le plus de ruines à la plus haute valeur, puis à la valeur suivante.'],
      source=RP + 'unearth/rulebook',
      scene='monts:#FBD0A8,#C87A6A,#8A4A5A,#F2B08A | ziggourat:#E8B88A,#B8805A,#6AB0A8@22,56,1.15 | arc:#F2D8B0,#C87A6A@49,55,0.85 | de:#6AB0A8,ivoire,5@47,17,0.85,14'),
+dict(n=686, id='naga-raja', nom='Naga Raja', categorie='Initié', mode='fin', sens='haut', annee=2019,
+     decompte='Reliques visibles, amulettes ; 25 points pour gagner', picto='pyramide', couleur='#2E8A6A', joueurs=[2, 2],
+     theme=th('#123A32', '#F2C24A', 'almendra', 'pyramides', 'creature'),
+     lignes=[fois('r3', 'Reliques à 3', 3), fois('r4', 'Reliques à 4', 4), fois('r5', 'Reliques à 5', 5), fois('maudites', 'Reliques maudites', 6), L('amulettes', 'Amulettes')],
+     rappel=['On gagne aussitôt en atteignant 25 points, sauf si l’on a révélé ses trois reliques maudites. Révéler sa troisième relique maudite fait perdre aussitôt, quel que soit son total.',
+             'Reliques : seules celles qui sont visibles dans son temple comptent, 3 à 5 points pour les sacrées, 6 pour les maudites. Une relique retournée face cachée ne vaut plus rien.',
+             'Amulettes : leurs points imprimés ; elles restent cachées jusqu’à la fin.',
+             'Si un joueur pose sa neuvième tuile sans que rien ne se déclenche, le plus haut total gagne ; à égalité, celui qui a posé cette neuvième tuile.'],
+     source=RP + 'naga-raja/rulebook',
+     scene='halo:#123A32,#1E5A4A | temple:#E8D8A8,#C8A860,#5A3A1A@25,55,1.15 | gemme:#E8483A,#8A1A1A@50,17,1.3 | cristal:#F2C24A,#B8862A@51,45,0.9'),
 ]
 
 ECARTS = {

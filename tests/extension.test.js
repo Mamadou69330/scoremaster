@@ -1973,3 +1973,99 @@ test('Say Anything : le nombre de manches suit le nombre de joueurs', () => {
   assert.deepEqual([j.gabarit, j.joueurs], ['manches', [3, 8]]);
   assert.deepEqual([3, 4, 5, 6, 7, 8].map((n) => j.nbManches[n]), [9, 12, 10, 12, 7, 8]);
 });
+
+// Séance 55 : fin du lot 8 (686) et du lot 9 (694 à 724).
+test('Naga Raja : reliques à 3, 4, 5 et 6 points, amulettes en plus', () => {
+  assert.equal(somme('naga-raja', { r3: { a: 1 }, r4: { a: 2 }, r5: { a: 1 }, maudites: { a: 1 }, amulettes: { a: 4 } }, 'a'), 3 + 8 + 5 + 6 + 4);
+  assert.deepEqual(fiche('naga-raja').joueurs, [2, 2]);
+});
+
+test('Fire & Axe : villes au seul meneur, colonies doublées ou triplées, sagas à 10 et 5 par patrie', () => {
+  assert.deepEqual(tablee('fire-and-axe', 'villes', { a: 4, b: 4, c: 2 }), [12, 12, 0]);
+  assert.equal(somme('fire-and-axe', { route: { a: 31 }, seules: { a: 4 }, deux: { a: 5 }, trois: { a: 6 } }, 'a'), 31 + 4 + 10 + 18);
+  assert.deepEqual(tablee('fire-and-axe', 'norvege', { a: 3, b: 3, c: 2 }), [30, 30, 0]);
+  assert.deepEqual(tablee('fire-and-axe', 'danemark', { a: 1, b: 2, c: 2, d: 4 }), [0, 10, 10, 40]);
+});
+
+test('Mykerinos : exemple de la règle, 29 points au musée ; 5 par série', () => {
+  assert.equal(somme('mykerinos', { s3: { a: 3 }, s5: { a: 3 }, s2: { a: 2 }, s1: { a: 1 } }, 'a'), 29);
+  assert.equal(pts('mykerinos', 'series', { a: 2 }), 10);
+});
+
+test('Ca$h ’n Gun$ : billets par valeur, 5 000 de moins par marqueur Honte, en milliers', () => {
+  assert.equal(somme('cash-n-guns', { b5: { a: 3 }, b10: { a: 2 }, b20: { a: 1 }, honte: { a: 2 } }, 'a'), 15 + 20 + 20 - 10);
+});
+
+test('Fireball Island : trésors à 1, 3, 6, 10 et 15 par couleur, cœur à 7, clichés à 5, sou à 6', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 7].map((n) => pts('fireball-island', 't1', { a: n })), [0, 1, 3, 6, 10, 15, 15]);
+  assert.equal(somme('fireball-island', { t1: { a: 2 }, t2: { a: 1 }, coeur: { a: 1 }, photos: { a: 3 }, sou: { a: 1 } }, 'a'), 3 + 1 + 7 + 15 + 6);
+});
+
+test('Porta Nigra : séries de cartes à 2, 6, 12 et 20, 1 point par 3 sesterces ; exemple de la basilique', () => {
+  assert.equal(somme('porta-nigra', { s4: { a: 1 }, s3: { a: 1 }, s2: { a: 1 }, s1: { a: 1 }, reserve: { a: 5 }, sesterces: { a: 8 } }, 'a'), 20 + 12 + 6 + 2 + 5 + 2);
+  assert.equal(somme('porta-nigra', { piste: { a: 60 }, basilique: { a: 18 } }, 'a'), 78);
+});
+
+test('Wyatt Earp, L.A.M.A., Gang of Four, Crescendo, Kaleidos : marqués manche par manche', () => {
+  const lire = (id) => { const j = fiche(id); return [j.gabarit, j.sens, j.seuil ?? j.nbManches, j.joueurs]; };
+  assert.deepEqual(lire('wyatt-earp'), ['manches', 'haut', 25, [2, 4]]);
+  assert.deepEqual(lire('lama'), ['manches', 'bas', 40, [2, 6]]);
+  assert.deepEqual(lire('gang-of-four'), ['manches', 'bas', 100, [3, 4]]);
+  assert.deepEqual(lire('crescendo'), ['manches', 'haut', 3, [2, 6]]);
+  assert.deepEqual(lire('kaleidos'), ['manches', 'haut', 10, [2, 12]]);
+  assert.match(fiche('lama').alias, /Lama/);
+});
+
+test('Tournay et Symbiose : trois sommes à additionner', () => {
+  assert.equal(somme('tournay', { prestige: { a: 15 }, quartier: { a: 22 }, remparts: { a: 3 } }, 'a'), 40);
+  assert.equal(somme('symbiose', { gauche: { a: 8 }, centre: { a: 19 }, droite: { a: 6 } }, 'a'), 33);
+});
+
+test('Solenia : paires à 1, 3, 6 et 10 étoiles, 1 étoile par deux ressources', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => pts('solenia', 'paires', { a: n })), [0, 1, 3, 6, 10, 10]);
+  assert.equal(somme('solenia', { etoiles: { a: 12 }, livraisons: { a: 20 }, paires: { a: 3 }, ressources: { a: 5 } }, 'a'), 12 + 20 + 6 + 2);
+});
+
+test('Amyitis : la faveur dépend du nombre de joueurs', () => {
+  assert.deepEqual([2, 3, 4, 5].map((n) => pts('amyitis', 'jardins', { a: n, b: 0, c: 0, d: 0 })), [0, 5, 5, 10]);
+  assert.deepEqual([3, 4, 5, 6].map((n) => pts('amyitis', 'jardins', { a: n, b: 0, c: 0 })), [0, 5, 5, 10]);
+  assert.deepEqual([4, 5, 6, 7].map((n) => pts('amyitis', 'jardins', { a: n, b: 0 })), [0, 5, 5, 10]);
+  assert.equal(somme('amyitis', { piste: { a: 44 }, jardins: { a: 3, b: 1, c: 1, d: 1 }, ressources: { a: 2 } }, 'a'), 51);
+});
+
+test('Olympos : 1 point par territoire, 2 en Atlantide et par découverte, 2 de moins pour les Kères', () => {
+  assert.equal(somme('olympos', { temps: { a: 3 }, prestige: { a: 6 }, territoires: { a: 7 }, atlantide: { a: 2 }, decouvertes: { a: 5 }, merveilles: { a: 10 }, primes: { a: 8 }, destin: { a: 2 }, keres: { a: 1 } }, 'a'), 3 + 6 + 7 + 4 + 10 + 10 + 8 + 2 - 2);
+});
+
+test('FITS : quatre plateaux, cases vides en moins, paires à 3 et symboles seuls à -3', () => {
+  assert.equal(somme('fits', { l1: { a: 5 }, v1: { a: 3 }, n2: { a: 6 }, v2: { a: 2 }, n3: { a: -1 }, v3: { a: 4 }, p4: { a: 2 }, s4: { a: 1 }, v4: { a: 5 } }, 'a'), -1);
+});
+
+test('Happy City : exemple de la règle, 5 habitants et 8 cœurs font 40', () => {
+  assert.equal(somme('happy-city', { habitants: { a: 5 }, coeurs: { a: 8 } }, 'a'), 40);
+});
+
+test('Koryŏ : la valeur de la famille au seul majoritaire, rien à égalité', () => {
+  assert.deepEqual(tablee('koryo', 'f9', { a: 3, b: 2, c: 0 }), [9, 0, 0]);
+  assert.deepEqual(tablee('koryo', 'f6', { a: 2, b: 2, c: 1 }), [0, 0, 0]);
+  assert.deepEqual([9, 8, 7, 6, 5, 4, 3, 2].map((k) => pts('koryo', `f${k}`, { a: 1, b: 0 })), [9, 8, 7, 6, 5, 4, 3, 2]);
+  assert.equal(somme('koryo', { f1: { a: 1 }, jetons: { a: 3 }, evenements: { a: 2 } }, 'a'), 2);
+});
+
+test('For a Crown : l’héritage vaut 10 rubis, 1 de plus au plus riche, 1 de moins au plus de bandits', () => {
+  assert.deepEqual(tablee('for-a-crown', 'pieces', { a: 5, b: 5, c: 2 }), [1, 1, 0]);
+  assert.deepEqual(tablee('for-a-crown', 'bandits', { a: 2, b: 0, c: 1 }), [-1, 0, 0]);
+  assert.equal(somme('for-a-crown', { rubis: { a: 7 }, heritage: { a: 1 }, influent: { a: 1 } }, 'a'), 18);
+});
+
+test('Yin Yang : exemple de la règle, soie 15, Yang 9, trois royaumes 9', () => {
+  assert.equal(somme('yin-yang', { soie: { a: 5 }, yang: { a: 7 }, approbation: { a: 3 } }, 'a'), 33);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 8].map((n) => pts('yin-yang', 'jade', { a: n })), [1, 3, 6, 10, 15, 21, 21]);
+  assert.deepEqual([pts('yin-yang', 'temples', { a: 5 }), pts('yin-yang', 'avance', { a: 9 }), pts('yin-yang', 'missions', { a: 2 })], [6, 6, 12]);
+});
+
+test('les sept écartés de la séance 55 ne sont pas au catalogue', () => {
+  for (const nom of [/^imagine$/i, /^moustache$/i, /^jericho$/i, /^dreams$/i, /^mediterr[aá]neo$/i, /^showtime$/i, /^la famiglia$/i]) {
+    assert.equal(catalogue.some((j) => nom.test(j.nom) || nom.test(j.en ?? '')), false, String(nom));
+  }
+});

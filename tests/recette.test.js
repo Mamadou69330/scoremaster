@@ -444,3 +444,24 @@ test('contrôle et indice de l’arrondi au plancher et de « tete »', () => {
   assert.deepEqual(controleCalcul({ type: 'par', taille: 2, tete: true }), ['« tete » hors d’une recette « fois »']);
   assert.equal(indiceCalcul({ type: 'fois', valeur: 1, tete: true }), 'si en tête');
 });
+
+test('rang « décalé » : des ex æquo prennent chacun une place, le suivant descend d’autant (Fire & Axe)', () => {
+  const l = { id: 's', nom: 'Sagas', calcul: { type: 'rang', points: [10, 5, 0], decale: true } };
+  const lire = (v) => Object.keys(v).map((q) => pointsLigne(l, { s: v }, q, Object.keys(v)));
+  assert.deepEqual(lire({ a: 3, b: 2, c: 1 }), [30, 10, 0]);
+  assert.deepEqual(lire({ a: 3, b: 3, c: 2 }), [30, 30, 0]); // deux premiers : pas de deuxième
+  assert.deepEqual(lire({ a: 3, b: 2, c: 2 }), [30, 10, 10]); // deux deuxièmes : 5 par saga chacun
+  assert.deepEqual(lire({ a: 0, b: 2, c: 0 }), [0, 20, 0]);
+  assert.deepEqual(controleCalcul(l.calcul), []);
+  assert.notDeepEqual(controleCalcul({ type: 'fois', valeur: 1, decale: true }), []);
+  assert.notDeepEqual(controleCalcul({ type: 'rang', points: [1], decale: 1 }), []);
+});
+
+test('barème « selon » : un barème propre à un nombre de joueurs (Amyitis)', () => {
+  const l = { id: 'j', nom: 'Jardins', calcul: { type: 'bareme', points: [0, 0, 0, 5, 5, 10], selon: { 2: [0, 0, 0, 0, 0, 5, 5, 10], 3: [0, 0, 0, 0, 5, 5, 10] } } };
+  const lire = (n, ids) => pointsLigne(l, { j: { a: n } }, 'a', ids);
+  assert.deepEqual([2, 3, 4, 5, 8].map((n) => lire(n, ['a', 'b', 'c', 'd'])), [0, 5, 5, 10, 10]);
+  assert.deepEqual([3, 4, 5, 6].map((n) => lire(n, ['a', 'b', 'c'])), [0, 5, 5, 10]);
+  assert.deepEqual([4, 5, 6, 7, 9].map((n) => lire(n, ['a', 'b'])), [0, 5, 5, 10, 10]);
+  assert.deepEqual(controleCalcul(l.calcul), []);
+});

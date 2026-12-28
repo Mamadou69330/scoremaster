@@ -566,6 +566,26 @@ with sync_playwright() as p:
     if totaux(page) != [16, 29, 23]: erreurs.append(f'Monumental : totaux {totaux(page)} au lieu de [16, 29, 23]')
     controle(page, 'ext-monumental'); cap(page, 'ext-monumental')
     terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Fire & Axe, à trois, trouvé par son ancien titre : villes au seul meneur (ex æquo compris), sagas au rang décalé.
+    partie(page, 'viking fury', ['Ana', 'Bilal', 'Chloé'])
+    saisir(page, [30, 28, 25, 4, 4, 2, 3, 0, 2, 2, 4, 0, 0, 0, 3, 3, 3, 2, 1, 2, 2, 0, 1, 2])
+    if points_sous(page, 1) != ['12 pts', '12 pts', '0 pt']: erreurs.append(f'Fire & Axe : villes {points_sous(page, 1)}')
+    if points_sous(page, 5) != ['30 pts', '30 pts', '0 pt']: erreurs.append(f'Fire & Axe : Norvège {points_sous(page, 5)}')
+    if points_sous(page, 6) != ['0 pt', '20 pts', '20 pts']: erreurs.append(f'Fire & Axe : Suède {points_sous(page, 6)}')
+    if totaux(page) != [79, 103, 76]: erreurs.append(f'Fire & Axe : totaux {totaux(page)} au lieu de [79, 103, 76]')
+    controle(page, 'ext-fire-axe'); cap(page, 'ext-fire-axe')
+    terminer(page, 'Bilal gagne')
+    fermer(page)
+
+    # Amyitis, à deux : la faveur demande cinq jardins, puis sept.
+    partie(page, 'amyitis', ['Ana', 'Bilal'])
+    saisir(page, [40, 38, 6, 7, 2, 0])
+    if points_sous(page, 1) != ['5 pts', '10 pts']: erreurs.append(f'Amyitis : faveur {points_sous(page, 1)}')
+    if totaux(page) != [47, 48]: erreurs.append(f'Amyitis : totaux {totaux(page)} au lieu de [47, 48]')
+    controle(page, 'ext-amyitis'); cap(page, 'ext-amyitis')
+    terminer(page, 'Bilal gagne')
     nav.close()
 
 print('\n'.join(erreurs) if erreurs else 'extension : RAS')

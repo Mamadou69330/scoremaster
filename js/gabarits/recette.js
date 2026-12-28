@@ -11,7 +11,8 @@
 //   `tete: true` : seul le plus grand nombre de la tablée compte, tous les ex æquo compris (Le Petit Prince : les volcans) ;
 // - `par` : `valeur` (1 par défaut) par paquet complet de `taille` (1 point par 3 pièces) ; un paquet entamé compte
 //   avec `arrondi: 'haut'` (Riverboat : la moitié d'un port, arrondie au-dessus) ;
-// - `bareme` : `points[n]` (série de n cartes), au-delà le dernier, ou + `audela` par unité en plus ;
+// - `bareme` : `points[n]` (série de n cartes), au-delà le dernier, ou + `audela` par unité en plus ; `selon` : un barème
+//   propre à un nombre de joueurs, { 2: [...], 3: [...] } (Amyitis : la faveur demande plus de jardins à deux qu'à quatre) ;
 // - `case` : on saisit 1 (oui) ou 0 (non), 1 vaut `valeur` (prime de la plus longue route) ;
 // - `majorite` : primes `points` par rang entre les joueurs, au plus grand nombre (`ordre: 'bas'` : au plus petit) ;
 //   à égalité, `egalite` : `partage` (par défaut : les primes couvertes sont partagées, arrondi au plancher, ou au-dessus avec `arrondi: 'haut'`),
@@ -42,7 +43,8 @@
 //   à un nombre de joueurs donné, { 2: 2 } (Parade : à deux, deux cartes de plus que l'adversaire).
 // - `rang` : chaque unité vaut `points[rang]`, le rang étant celui du joueur dans la tablée, ex æquo au même rang sans
 //   décaler le suivant (au-delà du dernier, la dernière valeur) ; `neutre` : une maison neutre qui entre dans le
-//   classement à un nombre de joueurs donné, { 2: 3 } (Red Rising : 4, 2 ou 1 point par influence).
+//   classement à un nombre de joueurs donné, { 2: 3 } (Red Rising : 4, 2 ou 1 point par influence) ; `decale: true` :
+//   des ex æquo occupent chacun une place, le suivant descend d'autant (Fire & Axe : deux premiers, pas de deuxième).
 // Bornes facultatives : `max` et `min` (points de la ligne, avant `moins`).
 // Même définition que regle.js (qui importe ce module) : pas d'import en boucle.
 const saisi = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -121,10 +123,12 @@ function majoritaire(c, nombres, n, id, ids, valeur) {
   return saisi(valeur) ? valeur : undefined;
 }
 
-// Le nombre saisi × la valeur de son rang : on compte les nombres différents qui le dépassent, maison neutre comprise.
+// Le nombre saisi × la valeur de son rang : on compte les nombres différents qui le dépassent, maison neutre comprise ;
+// avec `decale`, on compte les joueurs qui le dépassent : deux premiers ex æquo ne laissent pas de deuxième.
 function rang(c, nombres, n, ids) {
   const autres = [...ids.map((i) => nombres?.[i]), c.neutre?.[ids.length]].filter(saisi);
-  const devant = new Set(autres.filter((x) => x > n)).size;
+  const plusHauts = autres.filter((x) => x > n);
+  const devant = c.decale ? plusHauts.length : new Set(plusHauts).size;
   return n * c.points[Math.min(devant, c.points.length - 1)];
 }
 
@@ -164,8 +168,9 @@ export function pointsLigne(ligne, valeurs, id, ids, lignes = []) {
       break;
     case 'par': pts = (c.arrondi === 'haut' ? Math.ceil : Math.floor)(v / c.taille) * (c.valeur ?? 1); break;
     case 'bareme': {
-      const der = c.points.length - 1;
-      pts = c.points[Math.max(0, Math.min(v, der))] + (saisi(c.audela) && v > der ? (v - der) * c.audela : 0);
+      const points = c.selon?.[ids.length] ?? c.points;
+      const der = points.length - 1;
+      pts = points[Math.max(0, Math.min(v, der))] + (saisi(c.audela) && v > der ? (v - der) * c.audela : 0);
       break;
     }
     case 'case': pts = v ? c.valeur : 0; break;
@@ -234,6 +239,7 @@ export function controleCalcul(c) {
   if (c.joker && c.type !== 'bas') soucis.push('joker hors d’une recette « bas »');
   if (c.type === 'majorite' && c.ordre !== undefined && !['haut', 'bas'].includes(c.ordre)) soucis.push(`ordre inconnu : ${c.ordre}`);
   if (c.tete !== undefined && !(c.type === 'fois' && c.tete === true)) soucis.push('« tete » hors d’une recette « fois »');
+  if (c.decale !== undefined && !(c.type === 'rang' && c.decale === true)) soucis.push('« decale » hors d’une recette « rang »');
   if (c.arrondi !== undefined && c.arrondi !== 'haut' && !(c.type === 'produit' && c.arrondi === 'bas')) soucis.push(`arrondi inconnu : ${c.arrondi}`);
   return soucis;
 }
