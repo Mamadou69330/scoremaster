@@ -1,10 +1,13 @@
 // Étape 12, famille 3 : les feuilles à cocher de l'extension, dans la lignée de Qwixx et de Très Futé !.
+// Encore! : la feuille (couleurs, étoiles, points des colonnes, jokers) est relue sur le dessin de la règle de l'éditeur
+// (Schmidt Spiele), le 28 décembre 2026 ; les règles viennent de son texte.
 // Qwinto : la feuille et les deux exemples chiffrés viennent de la règle lue le 28 décembre 2026 (texte sur rulespal.com,
 // dessins de la feuille sur ultraboardgames.com : l'exemple de Tim pour les règles d'inscription, celui de Sarah pour le décompte).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { qwinto, RANGEES_QWINTO, COLONNES_BONUS, NB_COLONNES, RATES_MAX, SOMME_MAX } from '../js/jeux/qwinto.js';
+import { encore, GRILLE_ENCORE, ETOILES_ENCORE, POINTS_COLONNES, BONUS_COULEUR, COULEURS_ENCORE, LETTRES_ENCORE, JOKERS, LANCERS_SOLO, caseDe } from '../js/jeux/encore.js';
 import { moduleDuJeu, rappelDuJeu, refusTablee, optionsDuJeu } from '../js/jeux/index.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
@@ -189,4 +192,183 @@ test('Qwinto : les couleurs fixes de la feuille restent lisibles', async () => {
     assert.ok(css.includes(bandeau), `${rangee} : même couleur dans css/jeux.css`);
   }
   for (const c of [COULEURS_QWINTO.encre, COULEURS_QWINTO.case, COULEURS_QWINTO.papier]) assert.ok(css.includes(c), `${c} dans css/jeux.css`);
+});
+
+// --- Encore! ---
+
+// Coche une suite de cases écrites « H1 », « G1 »… (colonne puis rang, de 1 en haut à 7 en bas).
+function cocherTout(detail, id, cases) {
+  let d = detail;
+  for (const c of cases) {
+    const suite = encore.cocher(d, id, caseDe(c));
+    assert.ok(suite, `${id} : ${c}`);
+    d = suite.detail;
+  }
+  return d;
+}
+const colonne = (lettre) => [1, 2, 3, 4, 5, 6, 7].map((r) => `${lettre}${r}`);
+
+test('Encore! : la feuille compte 21 cases par couleur, une étoile par colonne et trois par couleur', () => {
+  assert.equal(GRILLE_ENCORE.length, 7);
+  assert.ok(GRILLE_ENCORE.every((rang) => rang.length === 15));
+  assert.deepEqual(LETTRES_ENCORE, 'ABCDEFGHIJKLMNO'.split(''));
+  const toutes = GRILLE_ENCORE.join('');
+  for (const c of COULEURS_ENCORE) assert.equal([...toutes].filter((x) => x === c.id).length, 21, c.nom);
+  assert.deepEqual(COULEURS_ENCORE.map((c) => c.id), ['v', 'j', 'b', 'r', 'o']);
+  assert.equal(ETOILES_ENCORE.length, 15);
+  const parCouleur = {};
+  ETOILES_ENCORE.forEach((rang, col) => { const c = GRILLE_ENCORE[rang][col]; parCouleur[c] = (parCouleur[c] ?? 0) + 1; });
+  assert.deepEqual(parCouleur, { v: 3, j: 3, b: 3, r: 3, o: 3 });
+  // Quelques cases relues une à une sur la feuille.
+  assert.equal(GRILLE_ENCORE[0], 'vvvjjjjvbbbojjj');
+  assert.equal(GRILLE_ENCORE.map((r) => r[7]).join(''), 'vorbbjj', 'la colonne H, de haut en bas');
+  assert.equal(encore.etoile(caseDe('H1')), true);
+  assert.equal(encore.etoile(caseDe('M7')), true);
+  assert.equal(encore.etoile(caseDe('H2')), false);
+  assert.deepEqual(POINTS_COLONNES.map((p) => p[0]), [5, 3, 3, 3, 2, 2, 2, 1, 2, 2, 2, 3, 3, 3, 5]);
+  assert.deepEqual(POINTS_COLONNES.map((p) => p[1]), [3, 2, 2, 2, 1, 1, 1, 0, 1, 1, 1, 2, 2, 2, 3]);
+  assert.deepEqual(BONUS_COULEUR, [5, 3]);
+  assert.equal(JOKERS, 8);
+  assert.equal(LANCERS_SOLO, 30);
+});
+
+test('Encore! : au départ, huit jokers et quinze étoiles à cocher : 8 - 30 = -22', () => {
+  assert.deepEqual(encore.decompte(encore.depart(), 'p1'), { colonnes: 0, couleurs: 0, jokers: 8, etoiles: 15, perdu: 30, total: -22 });
+});
+
+test('Encore! : une croix part de la colonne H ou touche une case déjà cochée', () => {
+  let d = encore.depart();
+  assert.equal(encore.etat(d, 'p1', caseDe('G1')), 'loin');
+  assert.equal(encore.cocher(d, 'p1', caseDe('G1')), null);
+  assert.equal(encore.etat(d, 'p1', caseDe('H4')), 'libre');
+  d = cocherTout(d, 'p1', ['H4', 'G4']);
+  assert.equal(encore.etat(d, 'p1', caseDe('G4')), 'cochee');
+  assert.equal(encore.etat(d, 'p1', caseDe('F4')), 'libre', 'voisine de G4');
+  assert.equal(encore.etat(d, 'p1', caseDe('F3')), 'loin', 'en diagonale : pas voisine');
+  assert.equal(encore.cocher(d, 'p1', caseDe('G4')), null, 'déjà cochée');
+  assert.equal(encore.etat(d, 'p2', caseDe('G4')), 'loin', 'chacun sa feuille');
+  assert.equal(encore.cocher(d, 'p1', 105), null);
+  // Une croix se retire librement (correction).
+  d = encore.decocher(d, 'p1', caseDe('H4'));
+  assert.equal(encore.etat(d, 'p1', caseDe('H4')), 'libre');
+  assert.equal(encore.decocher(d, 'p1', caseDe('H4')), null);
+});
+
+test('Encore! : le premier à finir une colonne prend le nombre du haut, les suivants celui du bas', () => {
+  let d = cocherTout(encore.depart(), 'p1', colonne('H').slice(0, 6));
+  assert.equal(encore.decompte(d, 'p1').colonnes, 0);
+  const fin = encore.cocher(d, 'p1', caseDe('H7'));
+  assert.deepEqual(fin.gains, [{ genre: 'colonne', cle: 'H', rang: 'haut', points: 1 }]);
+  d = fin.detail;
+  assert.equal(encore.prise(d, 'p1', 'colonne', 'H'), 'haut');
+  assert.equal(encore.prisePar(d, 'colonne', 'H', 'p2'), true, 'pour p2, le nombre du haut est barré');
+  assert.equal(encore.prisePar(d, 'colonne', 'H', 'p1'), false);
+  // H1 est une étoile : il en reste 14. Colonnes 1, jokers 8, étoiles -28.
+  assert.deepEqual(encore.decompte(d, 'p1'), { colonnes: 1, couleurs: 0, jokers: 8, etoiles: 14, perdu: 28, total: -19 });
+  // p2 finit H plus tard (0 point), puis G le premier (2 points).
+  d = cocherTout(d, 'p2', colonne('H'));
+  assert.equal(encore.prise(d, 'p2', 'colonne', 'H'), 'bas');
+  d = cocherTout(d, 'p2', colonne('G'));
+  assert.equal(encore.prise(d, 'p2', 'colonne', 'G'), 'haut');
+  assert.equal(encore.decompte(d, 'p2').colonnes, 0 + 2);
+  // Au même lancer, tous prennent le nombre du haut : la prise se bascule à la main.
+  d = encore.basculer(d, 'p2', 'colonne', 'H');
+  assert.equal(encore.prise(d, 'p2', 'colonne', 'H'), 'haut');
+  assert.equal(encore.decompte(d, 'p2').colonnes, 1 + 2);
+  assert.equal(encore.basculer(d, 'p2', 'colonne', 'A'), null, 'colonne pas finie');
+  // Retirer une croix d'une colonne finie rend sa prise.
+  d = encore.decocher(d, 'p2', caseDe('G3'));
+  assert.equal(encore.prise(d, 'p2', 'colonne', 'G'), null);
+  assert.equal(encore.decompte(d, 'p2').colonnes, 1);
+});
+
+test('Encore! : une couleur finie vaut 5 au premier, 3 aux suivants ; la deuxième couleur d’un joueur finit la partie', () => {
+  // Un joueur coche toute sa feuille, de proche en proche depuis la colonne H ; on note l'état de la partie à chaque couleur finie.
+  function toutCocher(detail, id) {
+    let d = detail;
+    const fins = [];
+    for (let reste = true; reste;) {
+      reste = false;
+      for (let i = 0; i < 105; i += 1) {
+        if (encore.etat(d, id, i) !== 'libre') continue;
+        const suite = encore.cocher(d, id, i);
+        d = suite.detail;
+        reste = true;
+        for (const g of suite.gains) if (g.genre === 'couleur') fins.push([g.rang, g.points, encore.fin(partie(2, d))]);
+      }
+    }
+    return { d, fins };
+  }
+  assert.equal(encore.reste(encore.depart(), 'p1', 'v'), 21);
+  const un = toutCocher(encore.depart(), 'p1');
+  assert.deepEqual(un.fins.map((f) => f[0]), ['haut', 'haut', 'haut', 'haut', 'haut']);
+  assert.deepEqual(un.fins.map((f) => f[2]), [null, 'couleurs', 'couleurs', 'couleurs', 'couleurs'], 'la partie finit à la deuxième couleur');
+  assert.equal(encore.reste(un.d, 'p1', 'v'), 0);
+  // Tout coché le premier : 41 de colonnes, 25 de couleurs, 8 jokers, plus aucune étoile.
+  assert.deepEqual(encore.decompte(un.d, 'p1'), { colonnes: 41, couleurs: 25, jokers: 8, etoiles: 0, perdu: 0, total: 74 });
+  const deux = toutCocher(un.d, 'p2');
+  assert.deepEqual(deux.fins.map((f) => [f[0], f[1]]), Array(5).fill(['bas', 3]));
+  assert.deepEqual(encore.decompte(deux.d, 'p2'), { colonnes: 24, couleurs: 15, jokers: 8, etoiles: 0, perdu: 0, total: 47 });
+  assert.equal(encore.prisePar(deux.d, 'couleur', 'j', 'p2'), true);
+  assert.equal(encore.prise(deux.d, 'p2', 'couleur', 'j'), 'bas');
+  assert.equal(encore.prise(encore.basculer(deux.d, 'p2', 'couleur', 'j'), 'p2', 'couleur', 'j'), 'haut');
+});
+
+test('Encore! : un joker utilisé ne rapporte plus son point ; à égalité, le plus de jokers restants l’emporte', () => {
+  let d = encore.joker(encore.depart(), 'p1', 3);
+  assert.equal(encore.decompte(d, 'p1').jokers, 5);
+  assert.equal(encore.decompte(encore.joker(d, 'p1', 12), 'p1').jokers, 0);
+  assert.equal(encore.decompte(encore.joker(d, 'p1', -1), 'p1').jokers, 8);
+  // p1 : colonne H (1) et 3 jokers utilisés ; p2 : rien de coché mais 2 jokers utilisés, et une étoile de plus... on égalise à la main.
+  d = cocherTout(d, 'p1', colonne('H'));
+  assert.equal(encore.total(d, 'p1'), 1 + 5 - 28);
+  d = cocherTout(d, 'p2', ['H1']);
+  d = encore.joker(d, 'p2', 2);
+  assert.equal(encore.total(d, 'p2'), 6 - 28);
+  const r = encore.resultat(partie(2, d));
+  assert.deepEqual(r.scores, { p1: -22, p2: -22 });
+  assert.deepEqual(r.vainqueurs, ['p2'], '6 jokers restants contre 5');
+  assert.deepEqual(r.rangs, { p1: 2, p2: 1 });
+});
+
+test('Encore! : en solo, trente lancers', () => {
+  let d = encore.depart();
+  assert.equal(encore.lancers(d), 0);
+  for (let i = 0; i < 29; i += 1) d = encore.lancer(d, 1);
+  assert.equal(encore.fin(partie(1, d)), null);
+  d = encore.lancer(d, 1);
+  assert.equal(encore.lancers(d), 30);
+  assert.equal(encore.fin(partie(1, d)), 'lancers');
+  assert.equal(encore.lancers(encore.lancer(d, 1)), 30);
+  assert.equal(encore.lancers(encore.lancer(encore.depart(), -1)), 0);
+  assert.equal(encore.fin(partie(2, d)), null, 'à plusieurs, pas de compte des lancers');
+});
+
+test('Encore! : la fiche du catalogue passe à l’écran fait à la main', () => {
+  const jeu = fiche('encore');
+  assert.equal(moduleDuJeu(jeu), encore);
+  assert.equal(jeu.gabarit, undefined);
+  assert.equal(jeu.lignes, undefined);
+  assert.equal(jeu.source, undefined);
+  assert.ok(jeu.theme?.fond);
+  assert.deepEqual(encore.joueurs, [1, 6]);
+  assert.equal(refusTablee(jeu, table(1)), null);
+  assert.equal(refusTablee(jeu, table(7)), 'Encore! se joue de 1 à 6 joueurs.');
+  const rappel = rappelDuJeu(jeu);
+  assert.equal(rappel.verifie, true);
+  assert.ok(rappel.lignes.length >= 4);
+  for (const l of rappel.lignes) assert.doesNotMatch(l, /[\u2013\u2014]/, 'pas de tiret long');
+});
+
+test('Encore! : les couleurs fixes de la feuille restent lisibles', async () => {
+  const { contraste } = await import('../js/socle/theme.js');
+  const { COULEURS_FEUILLE_ENCORE } = await import('../js/jeux/themes.js');
+  const css = readFileSync(new URL('../css/jeux.css', import.meta.url), 'utf8');
+  for (const c of COULEURS_ENCORE) {
+    const teinte = COULEURS_FEUILLE_ENCORE.cases[c.id];
+    assert.ok(contraste(COULEURS_FEUILLE_ENCORE.encre, teinte) >= 4.5, `${c.nom} : la croix sur la case`);
+    assert.ok(contraste(teinte, COULEURS_FEUILLE_ENCORE.papier) >= 3, `${c.nom} : la case sur la feuille`);
+    assert.ok(css.includes(teinte), `${c.nom} : même couleur dans css/jeux.css`);
+  }
+  assert.ok(contraste(COULEURS_FEUILLE_ENCORE.encre, '#FFFFFF') >= 7, 'les nombres des colonnes');
 });

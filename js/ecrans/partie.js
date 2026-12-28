@@ -34,6 +34,7 @@ import { pageComptageKing, detailKing } from './king-of-tokyo.js';
 import { pageComptageYams, detailYams } from './yams.js';
 import { pageComptageQwixx, detailQwixx } from './qwixx.js';
 import { pageComptageQwinto, detailQwinto } from './qwinto.js';
+import { pageComptageEncore, detailEncore } from './encore.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
 import { pageComptageRummikub, detailRummikub } from './rummikub.js';
@@ -94,6 +95,7 @@ const SUR_MESURE = {
   ...Object.fromEntries(['paths-of-glory', 'combat-commander', 'imperial-struggle', '1989-l-aube-de-la-liberte', '13-days', 'wilderness-war', 'no-retreat'].map((id) => [id, { comptage: pageComptageTwilight, detail: detailTwilight }])),
   'rajas-of-the-ganges': { comptage: pageComptageRajas, detail: detailRajas },
   qwinto: { comptage: pageComptageQwinto, detail: detailQwinto },
+  encore: { comptage: pageComptageEncore, detail: detailEncore },
 };
 
 const partieAbsente = (id) => ({

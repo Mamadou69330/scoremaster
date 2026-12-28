@@ -260,7 +260,7 @@ dict(n=543, id='genotype', nom='Genotype', en='Genotype: A Mendelian Genetics Ga
      source=RP + 'genotype/rulebook',
      scene='halo:#1E4430,#2F6A4A | fleur:#C89AE0,jaune,#7AC05A@15,54,1.35 | fleur:ivoire,jaune,#7AC05A@49,54,1.35 | feuille:#7AC05A,#3E8A3A@32,26,1.75,35 | disque:#B8E070,3.6@27,33 | disque:#B8E070,3.6@32,26 | disque:#B8E070,3.6@37,19'),
 
-dict(n=545, id='encore', nom='Encore!', alias='Noch mal!', categorie='Familial', mode='fin', sens='haut', annee=2016, ecran='sur mesure',
+dict(n=545, id='encore', nom='Encore!', alias='Noch mal!', categorie='Familial', mode='fin', sens='haut', annee=2016, ecran='fait main',
      decompte='Colonnes, bonus de couleur, jokers, étoiles manquées', picto='de', couleur='#2A2A34', joueurs=[1, 6],
      theme=th('#1E1E28', '#F28A3A', 'bricolage', 'des', 'confettis'),
      lignes=[L('colonnes', 'Colonnes'), L('couleurs', 'Bonus de couleur'), fois('jokers', 'Jokers restants', 1), fois('etoiles', 'Étoiles non cochées', 2, moins=True)],

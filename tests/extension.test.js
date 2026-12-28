@@ -1283,11 +1283,6 @@ test('Genotype : exemple de la règle (Sara), 41 + 6 + 1 + 3 = 51', () => {
   assert.equal(somme('genotype', { plants: { a: 41 }, phenotypes: { a: 6 }, marqueurs: { a: 1 }, pieces: { a: 3 } }, 'a'), 51);
 });
 
-test('Encore! : jokers restants à 1, étoiles non cochées à -2', () => {
-  assert.equal(somme('encore', { colonnes: { a: 23 }, couleurs: { a: 8 }, jokers: { a: 3 }, etoiles: { a: 6 } }, 'a'), 23 + 8 + 3 - 12);
-  assert.equal(pts('encore', 'etoiles', { a: 15 }), -30);
-});
-
 test('Islebound : pièces à 1, bâtiments à leur coût, piste, jetons à 7', () => {
   assert.equal(somme('islebound', { pieces: { a: 6 }, batiments: { a: 38 }, piste: { a: 5 }, jetons: { a: 2 }, effets: { a: 4 } }, 'a'), 67);
 });

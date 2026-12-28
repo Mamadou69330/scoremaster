@@ -8,8 +8,9 @@
 # Sushi Roll sur l'écran de Sushi Go! (trois manches de dés, puddings et jetons à la fin).
 # Famille 2, la bascule : sept jeux sur l'écran de Twilight Struggle (Imperial Struggle, Paths of Glory, 13 Days,
 # 1989, Combat Commander, Wilderness War, No Retreat!).
-# Famille 3, les feuilles à cocher : Qwinto (les deux feuilles dessinées dans la règle, 43 et 33 points).
-# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules, qwinto.
+# Famille 3, les feuilles à cocher : Qwinto (les deux feuilles dessinées dans la règle, 43 et 33 points), Encore!
+# (colonne finie le premier ou après un autre, feuille cochée en entier : 73 points, solo de trente lancers).
+# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules, qwinto, encore.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -754,10 +755,125 @@ def qwinto(p):
     assert scores_fin(page)['scores']['p1'] == 31
     nav.close()
 
+
+# --- Famille 3, les feuilles à cocher : Encore! ---
+# La feuille relue sur la règle de l'éditeur : sept rangs de quinze cases, une étoile par colonne.
+GRILLE_EN = ['vvvjjjjvbbbojjj', 'ovjvjjoorbboovv', 'bvrvvvvrrrjjovv', 'brrvoobbvvjjorb', 'roooorbbooorrrr', 'rbbrrrrjjorbbbo', 'jjbbbbrjjjvvvoo']
+ETOILES_EN = [2, 5, 1, 5, 1, 3, 2, 0, 5, 1, 5, 0, 6, 3, 5]
+HAUT_EN = [5, 3, 3, 3, 2, 2, 2, 1, 2, 2, 2, 3, 3, 3, 5]
+BAS_EN = [3, 2, 2, 2, 1, 1, 1, 0, 1, 1, 1, 2, 2, 2, 3]
+LETTRES_EN = 'ABCDEFGHIJKLMNO'
+
+def toucher_en(page, zone, col, rang, rangs):
+    b = page.locator(zone).bounding_box()
+    page.mouse.click(b['x'] + b['width'] * (col + 0.5) / 15, b['y'] + b['height'] * (rang + 0.5) / rangs)
+
+def case_en(page, nom):
+    """Touche la grille à l'endroit d'une case, écrite « H1 » (colonne, puis rang de 1 en haut à 7 en bas)."""
+    toucher_en(page, '.en-grille', LETTRES_EN.index(nom[0]), int(nom[1]) - 1, 7)
+
+def cochees_en(page): return sorted(int(c) for c in page.evaluate("[...document.querySelectorAll('.en-corps .en-case.cochee')].map((c) => c.dataset.case)"))
+
+def calcul_en(page): return [int(t.replace('−', '-')) for t in page.locator('.en-calcul .num').all_inner_texts()]
+
+def encore(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:2])
+    nouvelle_partie(page, 'encore', TOUS[:2], '.jeu-encore')
+    insets(page); titre_tient(page)
+    # La grille affichée est celle de la feuille : couleurs case par case, quinze étoiles, points des colonnes
+    assert page.evaluate("[...document.querySelectorAll('.en-grille .en-case')].map((c) => c.dataset.couleur).join('')") == ''.join(GRILLE_EN)
+    assert page.evaluate("[...document.querySelectorAll('.en-grille .en-case')].map((c, i) => c.querySelector('.en-etoile') ? i : -1).filter((i) => i >= 0)") == sorted(15 * r + c for c, r in enumerate(ETOILES_EN))
+    assert [int(t) for t in page.locator('.en-pied .en-points').all_inner_texts()] == HAUT_EN + BAS_EN
+    assert totaux(page, '.lc-total') == [-22, -22] and calcul_en(page) == [0, 0, 8, 30, -22]
+    tient(page, 390, 844, ['.lc-onglets', '.en-papier', '.en-couleurs', '.en-jokers', '.en-calcul', '.barre-action']); sans_defilement(page, '.en-corps')
+    touches_assez_grandes(page, '.jeu-encore button')
+    rappel(page, 'colonne H')
+    calme(page); cap(page, 'e12-encore-vide')
+    # La première croix part de la colonne H
+    case_en(page, 'G1'); message(page, 'Une croix part de la colonne H'); assert cochees_en(page) == []
+    calme(page)
+    for r in range(1, 8): case_en(page, f'H{r}')
+    message(page, 'Colonne H finie : 1 point.')
+    assert cochees_en(page) == [15 * r + 7 for r in range(7)] and calcul_en(page) == [1, 0, 8, 28, -19] and totaux(page, '.lc-total') == [-19, -22]
+    assert page.locator('.en-pied .en-points.prise').count() == 1 and page.locator('.en-pied .en-points.prise').get_attribute('data-colonne') == 'H'
+    # Retoucher une croix la retire : la colonne n'est plus finie ; « Annuler » la remet
+    case_en(page, 'H3'); assert calcul_en(page) == [0, 0, 8, 28, -20] and page.locator('.en-pied .en-points.prise').count() == 0
+    annuler(page); assert calcul_en(page) == [1, 0, 8, 28, -19]
+    # Jokers : toucher la rangée en utilise un, la flèche en rend un
+    page.get_by_role('button', name='Utiliser un joker').click(); page.get_by_role('button', name='Utiliser un joker').click()
+    assert calcul_en(page)[2] == 6 and page.locator('.en-joker.utilise').count() == 2
+    page.get_by_role('button', name='Rendre un joker').click(); assert calcul_en(page) == [1, 0, 7, 28, -20]
+    # Une couleur pas finie dit ce qu'il reste ; les points d'une colonne pas finie ne se touchent pas
+    calme(page); page.locator('.en-couleur[data-couleur="j"]').click(); message(page, 'Il reste 19 cases jaunes')
+    calme(page); toucher_en(page, '.en-pied', 0, 0, 2); message(page, 'La colonne A n’est pas finie')
+    calme(page); cap(page, 'e12-encore-debut')
+
+    # Hugo finit la colonne H après Camille : le 1 est barré, il prend le 0 ; au même lancer, il bascule sur le 1
+    onglet(page, 'Hugo')
+    assert page.locator('.en-pied .en-points.barree').get_attribute('data-colonne') == 'H'
+    for r in range(1, 8): case_en(page, f'H{r}')
+    message(page, 'Un autre joueur l’avait finie avant')
+    assert calcul_en(page) == [0, 0, 8, 28, -20]
+    calme(page); toucher_en(page, '.en-pied', 7, 1, 2); message(page, 'Colonne H : 1 point.')
+    assert calcul_en(page) == [1, 0, 8, 28, -19]
+    calme(page); toucher_en(page, '.en-pied', 7, 0, 2); message(page, 'Colonne H : 0 point.'); assert calcul_en(page)[0] == 0
+    # Reprise après rechargement
+    reprendre(page, 'encore', '.jeu-encore'); insets(page)
+    assert totaux(page, '.lc-total') == [-20, -20] and cochees_en(page) == [15 * r + 7 for r in range(7)]
+    annuler(page); message(page, 'Rien à annuler')
+    # Terminer avant la fin : confirmation
+    page.get_by_role('button', name='Terminer la partie').click()
+    assert 'Terminer avant la fin' in page.locator('.fenetre').inner_text()
+    page.locator('.fenetre').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.fenetre', state='detached')
+    # Camille coche toute sa feuille, de proche en proche : la deuxième couleur finie annonce la fin
+    faites = {15 * r + 7 for r in range(7)}
+    voisines = lambda i: [j for j in (i - 15, i + 15, i - 1 if i % 15 else -1, i + 1 if i % 15 != 14 else -1) if 0 <= j < 105]
+    fin_dite = False
+    while len(faites) < 105:
+        for i in range(105):
+            if i in faites or not any(v in faites for v in voisines(i)): continue
+            toucher_en(page, '.en-grille', i % 15, i // 15, 7); faites.add(i)
+            if not fin_dite and page.locator('.message', has_text='Deuxième couleur finie').count(): fin_dite = True
+    assert fin_dite, 'la fin de partie n’a pas été annoncée'
+    assert cochees_en(page) == list(range(105)) and calcul_en(page) == [sum(HAUT_EN), 25, 7, 0, 41 + 25 + 7] and totaux(page, '.lc-total') == [73, -20]
+    assert page.locator('.en-couleur.finie').count() == 5 and page.locator('.en-pied .en-points.prise').count() == 15
+    calme(page); cap(page, 'e12-encore-pleine')
+    # Hugo voit les cinq 5 barrés, et le nombre du haut de chaque colonne
+    onglet(page, 'Hugo'); assert page.locator('.en-bonus b.barree').count() == 5 and page.locator('.en-pied .en-points.barree').count() == 15  # le 1 de la colonne H aussi : Hugo y a pris le 0
+    cap(page, 'e12-encore-hugo')
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'confettis')
+    fin = scores_fin(page)
+    assert fin['module'] == 'encore' and fin['scores'] == {'p1': 73, 'p2': -20} and fin['vainqueurs'] == ['p1'], fin
+    fin_puis_detail(page, '.detail-en')
+    fiches = page.locator('.detail-en .lc-fiche')
+    assert fiches.count() == 2 and fiches.first.locator('.en-case.cochee').count() == 105 and 'Colonnes 41, couleurs 25' in fiches.first.inner_text()
+    assert '14 étoiles non cochées : −28' in fiches.nth(1).inner_text()
+    cap(page, 'e12-encore-detail')
+    nav.close()
+
+    # Seul, sur petit écran : trente lancers à compter, la feuille reste entière
+    nav, ctx, page = lancer(p, 320, 568)
+    joueurs(page, TOUS[:1])
+    nouvelle_partie(page, 'encore', TOUS[:1], '.jeu-encore')
+    tient(page, 320, 568, ['.lc-onglets', '.en-papier', '.barre-action']); touches_assez_grandes(page, '.jeu-encore button')
+    case_en(page, 'H4'); case_en(page, 'G4'); assert cochees_en(page) == [51, 52]
+    page.locator('.en-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }')
+    assert '0 sur 30' in page.locator('.en-compte').inner_text()
+    for _ in range(30): page.get_by_role('button', name='Un lancer de plus').click()
+    message(page, 'Trentième lancer : la partie est finie'); assert '30 sur 30' in page.locator('.en-compte').inner_text()
+    assert page.locator('.en-corps').evaluate('(e) => e.scrollTop') > 0, 'la feuille est remontée toute seule'
+    calme(page); cap(page, 'e12-encore-solo')
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'confettis')
+    assert scores_fin(page)['scores'] == {'p1': 8 - 30}
+    nav.close()
+
 def principal():
-    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules', 'qwinto']
+    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules', 'qwinto', 'encore']
     with sync_playwright() as p:
-        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules), ('qwinto', qwinto)):
+        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules), ('qwinto', qwinto), ('encore', encore)):
             if nom in voulus: parcours(p); print(nom, ': passé')
     assert not erreurs and not F.erreurs and not T.erreurs, erreurs + F.erreurs + T.erreurs
     print('Étape 12 : tout est passé, console sans erreur.')

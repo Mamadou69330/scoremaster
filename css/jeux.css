@@ -2132,3 +2132,61 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .qw-rates-texte b { line-height: 1.15; }
   .qw-rates-texte span { display: none; }
 }
+
+/* Encore! (« en- ») : la feuille noire de la boîte, ses sept rangs de quinze cases de couleur, les points des colonnes
+   dessous. La grille et les points des colonnes sont chacun une seule surface : l'endroit touché donne la case.
+   Couleurs fixes vérifiées dans tests/feuilles.test.js, mêmes valeurs dans js/jeux/themes.js (COULEURS_FEUILLE_ENCORE). */
+.jeu-encore { --en-papier: #0B1622; --en-encre: #0B1622; }
+.jeu-encore .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.en-corps { flex: 1 1 auto; min-height: 0; padding: 8px 8px 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.en-papier { flex: none; border-radius: 14px; background: var(--en-papier); padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.en-lettres, .en-grille, .en-pied { padding: 0; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 2px; }
+.en-lettres span { height: 20px; border-radius: 5px; background: #FFFFFF; color: var(--en-encre); display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-size: 13px; font-weight: 700; line-height: 1; }
+.en-lettres .depart, .en-points.depart { color: #C81E1E; }
+.en-grille { grid-auto-rows: 36px; }
+.en-case { position: relative; min-width: 0; border-radius: 5px; background: var(--c); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.en-case[data-couleur="v"], .en-couleur[data-couleur="v"] { --c: #8CC63F; }
+.en-case[data-couleur="j"], .en-couleur[data-couleur="j"] { --c: #FFD21F; }
+.en-case[data-couleur="b"], .en-couleur[data-couleur="b"] { --c: #4FC3F0; }
+.en-case[data-couleur="r"], .en-couleur[data-couleur="r"] { --c: #EC3E8C; }
+.en-case[data-couleur="o"], .en-couleur[data-couleur="o"] { --c: #F7941D; }
+.en-etoile { width: 82%; fill: #FFFFFF; stroke: var(--en-encre); stroke-width: 1.3; stroke-linejoin: round; }
+.en-case.cochee { box-shadow: inset 0 0 0 100px rgba(11, 22, 34, 0.22); }
+.en-case.cochee .en-etoile { opacity: 0.45; }
+.en-case .lb-croix { stroke: var(--en-encre); }
+.en-pied { grid-auto-rows: 24px; }
+.en-points { min-width: 0; border-radius: 5px; background: #FFFFFF; color: var(--en-encre); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; line-height: 1; pointer-events: none; }
+.en-points.prise { background: var(--plein); color: var(--sur-plein); }
+.en-points.barree { opacity: 0.4; text-decoration: line-through; }
+.en-couleurs { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.en-couleur { min-width: 0; height: 50px; border-radius: 10px; background: var(--c); color: var(--en-encre); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.en-bonus { display: flex; gap: 4px; font-size: 17px; line-height: 1; }
+.en-bonus b { min-width: 22px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; }
+.en-bonus b.prise { background: var(--en-encre); color: #FFFFFF; }
+.en-bonus b.barree { opacity: 0.45; text-decoration: line-through; }
+.en-reste { font-size: 11px; font-weight: 700; line-height: 1; }
+.en-jokers, .en-lancers { flex: none; display: flex; align-items: center; gap: 6px; }
+.en-utiliser { flex: 1; min-width: 0; height: 46px; padding: 0 10px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; gap: 10px; }
+.en-titre { flex: none; font-size: 13.5px; font-weight: 700; line-height: 1; color: var(--texte); }
+.en-marques { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 2px; }
+.en-joker { position: relative; flex: 0 1 24px; min-width: 0; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--texte); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; line-height: 1; color: var(--texte); }
+.en-joker.utilise { opacity: 0.45; }
+.en-joker .lb-croix { stroke: var(--texte); }
+.en-rendre, .en-pas { flex: none; width: 46px; height: 46px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; color: var(--texte); }
+.en-lancers .en-titre { flex: 1; padding-left: 10px; }
+.en-compte { flex: none; min-width: 84px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1; color: var(--texte); }
+.en-calcul { flex: none; margin-bottom: 6px; padding: 7px 8px; border-radius: 12px; background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+.en-terme { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; line-height: 1; color: var(--second); }
+.en-terme .num { font-size: 18px; font-weight: 700; line-height: 1; color: var(--texte); }
+.en-terme.total .num { min-width: 42px; box-sizing: border-box; padding: 4px 6px; border-radius: 7px; background: var(--plein); color: var(--sur-plein); text-align: center; }
+.en-signe { flex: none; font-size: 15px; font-weight: 700; line-height: 1; color: var(--second); }
+.detail-en .en-papier { padding: 6px; }
+.detail-en .en-grille { grid-auto-rows: 20px; }
+.detail-en .en-lettres span { height: 16px; font-size: 11px; }
+.detail-en .en-pied { grid-auto-rows: 18px; }
+.detail-en .en-points { font-size: 11.5px; }
+@media (max-height: 700px) {
+  .en-corps { padding-top: 6px; gap: 6px; }
+  .en-grille { grid-auto-rows: 30px; }
+  .en-lettres span { height: 18px; }
+}
