@@ -227,9 +227,9 @@ test('Shikoku 1889 : exemple de la règle (6 actions à 110, 3 à 90, 840 yens, 
   assert.equal(somme('shikoku-1889', { argent: { a: 840 }, actions: { a: 6 * 110 + 3 * 90 }, privees: { a: 150 } }, 'a'), 1920);
 });
 
-test('AquaSphere, Three Sisters, Mountain King, Colosseum : barèmes et valeurs', () => {
+// Three Sisters a son écran fait à la main depuis la séance 62 : ses barèmes (cire, miel, framboises) sont dans tests/three-sisters.test.js.
+test('AquaSphere, Mountain King, Colosseum : barèmes et valeurs', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('aquasphere', 'lettres', { a: n })), [0, 1, 3, 6, 10, 15, 21]);
-  assert.deepEqual([1, 2, 3].map((n) => [pts('three-sisters', 'cire', { a: n }), pts('three-sisters', 'miel', { a: n }), pts('three-sisters', 'framboises', { a: n })]), [[2, 5, 1], [4, 10, 3], [9, 18, 6]]);
   assert.equal(somme('in-the-hall-of-the-mountain-king', { s2: { a: 1 }, s6: { a: 2 }, s10: { a: 2 } }, 'a'), 34);
   // Exemple de la règle de Colosseum : le Circus Maximus auquel il manque deux éléments attire 24 spectateurs.
   assert.equal(somme('colosseum', { programme: { a: 24 }, abonnes: { a: 1 }, anciens: { a: 3 }, vedettes: { a: 2 }, empereur: { a: 1 }, consuls: { a: 1 }, senateurs: { a: 2 } }, 'a'), 70);

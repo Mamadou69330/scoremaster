@@ -253,6 +253,14 @@ export const COULEURS_QWINTO = {
 // Encore! (étape 12) : le noir de la feuille (aussi l'encre des croix et des nombres) et les cinq couleurs de ses cases.
 // Lisibilité vérifiée dans tests/feuilles.test.js. Mêmes valeurs dans css/jeux.css.
 export const COULEURS_FEUILLE_ENCORE = { papier: '#0B1622', encre: '#0B1622', cases: { v: '#8CC63F', j: '#FFD21F', b: '#4FC3F0', r: '#EC3E8C', o: '#F7941D' } };
+// Three Sisters (étape 12) : le papier crème de la feuille, son encre, la case blanche, la terre des pieds et celle des
+// courges ; marchandises en orange, compost en brun, points en bleu, texte secondaire en gris vert ; la teinte de chaque
+// vivace entre deux courges. Lisibilité vérifiée dans tests/three-sisters.test.js. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_THREE_SISTERS = {
+  papier: '#F3EFD9', encre: '#23301C', case: '#FFFFFF', terre: '#DCE9B8', courges: '#F8DDB0',
+  marchandises: '#A33A0A', compost: '#6B4423', points: '#1A5FA8', gris: '#4C5A40',
+  vivaces: { tulipe: '#F6C9C4', hortensia: '#CBD6F7', iris: '#D9CCF2', jacinthe: '#F2C6EA', crocus: '#E6DCF7', jonquille: '#F7E7A1' },
+};
 // Next Station : London (étape 12) : le papier du plan, l'encre des stations, le jaune de la zone de score et les quatre
 // crayons. Lisibilité vérifiée dans tests/next-station.test.js. Mêmes valeurs dans css/jeux.css.
 export const COULEURS_PLAN_LONDRES = { papier: '#FFFFFF', encre: '#27235C', score: '#FFE600', crayons: { vert: '#2E9E2B', rose: '#E6197E', bleu: '#0090D9', violet: '#662D91' } };

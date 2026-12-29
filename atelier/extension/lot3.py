@@ -391,8 +391,8 @@ dict(n=233, id='cooper-island', nom='Cooper Island', categorie='Expert', mode='f
      scene='eau:azur,#2A9AB8,#1C6A88 | ile:sable,#4E9A4A,bois@34,46,1.15 | voilier:bois,blanc,brun@14,55,0.8 | voilier:bois,#F2B84A,brun@51,57,-0.8'),
 
 dict(n=235, id='three-sisters', nom='Three Sisters', categorie='Initié', mode='fin', sens='haut', annee=2022,
-     decompte='Feuille : jardin, vivaces, rucher, fruits, remise', picto='feuille', couleur='#4E8A3A', joueurs=[1, 4],
-     ecran='sur mesure', theme=th('#2F5A2A', '#F2C14E', 'grandstander', 'epis', 'feuilles'),
+     decompte='Feuille : jardin, vivaces, rucher, verger, remise', picto='feuille', couleur='#4E8A3A', joueurs=[1, 4],
+     ecran='fait main', theme=th('#2F5A2A', '#F2C14E', 'grandstander', 'epis', 'feuilles'),
      lignes=[fois('mais', 'Maïs récoltés', 3), fois('haricots', 'Haricots récoltés', 1), L('vivaces', 'Vivaces'),
              bar('cire', 'Cire', [0, 2, 4, 9]), bar('miel', 'Miel', [0, 5, 10, 18]), case('ruche', 'Ruche divisée', 3),
              fois('pommes', 'Pommes', 3), fois('mures', 'Mûres', 2), bar('framboises', 'Framboises', [0, 1, 3, 6]), L('remise', 'Remise')],

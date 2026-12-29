@@ -2331,3 +2331,132 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 /* Welcome to the Moon (étape 12) : l'écran de comptage est la feuille à catégories ; l'aventure jouée est rappelée
    au-dessus du détail d'une partie. Les huit aventures du lancement : `.segments-grille`, css/socle.css. */
 .g-titre-detail { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--second); text-align: center; }
+
+/* Three Sisters (« sis- », étape 12) : les deux feuilles du jeu en cinq volets sur un papier crème. Un plant du jardin
+   est un bouton (de bas en haut : ses cases, puis le rond de la récolte) ; une piste entière (vivace, rangée du verger,
+   section du rucher) est le bouton qui coche sa case suivante. Orange : marchandises ; brun : compost ; bleu : points.
+   Couleurs fixes vérifiées dans tests/three-sisters.test.js, mêmes valeurs dans js/jeux/themes.js (COULEURS_THREE_SISTERS). */
+.jeu-three-sisters { --sis-papier: #F3EFD9; --sis-encre: #23301C; --sis-case: #FFFFFF; --sis-terre: #DCE9B8; --sis-courges: #F8DDB0; --sis-m: #A33A0A; --sis-c: #6B4423; --sis-p: #1A5FA8; --sis-gris: #4C5A40; }
+.jeu-three-sisters .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.jeu-three-sisters .lc-onglet { height: 54px; gap: 2px; }
+.jeu-three-sisters .lc-total { font-size: 21px; }
+.sis-volets { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 8px 8px 0; }
+.sis-volet { min-width: 0; min-height: 44px; padding: 2px; text-align: center; border-radius: 10px 10px 0 0; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 12px; font-weight: 700; line-height: 1.1; color: var(--second); }
+.sis-volet[aria-pressed="true"] { background: var(--sis-papier); box-shadow: none; color: var(--sis-encre); }
+.sis-corps { flex: 1 1 auto; min-height: 0; padding: 0 8px; overflow-y: auto; }
+.sis-papier { box-sizing: border-box; min-height: 100%; border-radius: 0 0 14px 14px; background: var(--sis-papier); color: var(--sis-encre); padding: 8px 6px; display: flex; flex-direction: column; gap: 8px; }
+.detail-sis .sis-papier { min-height: 0; border-radius: 12px; }
+.sis-boite { position: relative; flex: none; box-sizing: border-box; width: 24px; height: 24px; border-radius: 5px; background: var(--sis-case); box-shadow: inset 0 0 0 1.5px rgba(35, 48, 28, 0.55); display: inline-flex; align-items: center; justify-content: center; color: var(--sis-encre); }
+.sis-boite.rond { border-radius: 14px; }
+.sis-boite .lb-croix { stroke: var(--sis-encre); }
+.sis-dans { font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+.sis-boite.m, .sis-sous.m, .sis-prime.m { color: var(--sis-m); }
+.sis-boite.c { color: var(--sis-c); }
+.sis-boite.p, .sis-sous.p, .sis-prime.p { color: var(--sis-p); }
+.sis-boite.cochee .sis-dans { opacity: 0.4; }
+.sis-aide { margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--sis-gris); }
+.sis-titre { margin: 4px 2px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); font-size: 16px; line-height: 1.1; }
+.sis-titre span { font-family: var(--texte-police); font-size: 12px; font-weight: 600; color: var(--sis-gris); }
+.sis-gestes { display: flex; flex-wrap: wrap; gap: 6px; }
+.sis-geste { flex: 1 1 0; min-width: 58px; min-height: 44px; padding: 0 8px; text-align: center; border-radius: 10px; background: var(--sis-case); box-shadow: inset 0 0 0 1.5px rgba(35, 48, 28, 0.55); font-size: 14px; font-weight: 700; line-height: 1.15; color: var(--sis-encre); }
+.sis-geste.premier { flex-grow: 2.4; background: var(--sis-encre); box-shadow: none; color: #FFFFFF; }
+.sis-geste.etire { flex-grow: 3; }
+.sis-geste.du-jour { box-shadow: inset 0 0 0 3px var(--sis-p); }
+/* Le jardin : les six zones, la ronde des courges de la zone, ses pieds de maïs et de haricots. */
+.sis-zones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.sis-zone { position: relative; min-width: 0; height: 44px; text-align: center; border-radius: 10px; background: var(--sis-case); box-shadow: inset 0 0 0 1.5px rgba(35, 48, 28, 0.55); font-size: 20px; font-weight: 700; line-height: 1; color: var(--sis-encre); }
+.sis-zone[aria-pressed="true"] { background: var(--sis-encre); box-shadow: none; color: #FFFFFF; }
+.sis-pastille { position: absolute; top: 3px; right: 3px; min-width: 15px; height: 15px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; background: var(--sis-p); color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 15px; }
+.sis-ronde { display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding: 6px 4px; border-radius: 10px; background: var(--sis-courges); }
+.sis-lien { flex: 1 1 0; min-width: 0; max-width: 62px; align-self: center; min-height: 32px; box-sizing: border-box; padding: 3px 1px; border-radius: 8px; background: var(--l); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; white-space: nowrap; }
+.sis-lien b { font-size: 11px; }
+.sis-lien span { font-size: 9px; }
+.sis-lien.fait { box-shadow: inset 0 0 0 2px var(--sis-encre); }
+.sis-lien[data-vivace="tulipe"] { --l: #F6C9C4; }
+.sis-lien[data-vivace="hortensia"] { --l: #CBD6F7; }
+.sis-lien[data-vivace="iris"] { --l: #D9CCF2; }
+.sis-lien[data-vivace="jacinthe"] { --l: #F2C6EA; }
+.sis-lien[data-vivace="crocus"] { --l: #E6DCF7; }
+.sis-lien[data-vivace="jonquille"] { --l: #F7E7A1; }
+.sis-plant { flex: none; width: 46px; min-height: 44px; padding: 3px 0 2px; border-radius: 9px; display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; color: var(--sis-encre); }
+.sis-tige { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sis-plant .sis-boite { height: 20px; }
+.sis-plant .sis-boite.rond { height: 24px; }
+.sis-prime { font-size: 11px; font-weight: 700; line-height: 1; }
+.sis-quoi { font-size: 9px; line-height: 1; color: var(--sis-gris); }
+.sis-plant.attend .sis-tige { opacity: 0.4; }
+.sis-plant.recolte .sis-boite { background: #EDF3E0; }
+.sis-pieds { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-evenly; row-gap: 4px; padding: 6px 2px; border-radius: 10px; background: var(--sis-terre); }
+.sis-pied { display: inline-flex; align-items: center; }
+/* Les pistes : vivaces, verger, rucher. */
+.sis-piste { width: 100%; min-height: 50px; box-sizing: border-box; padding: 5px 6px 3px; border-radius: 10px; background: rgba(255, 255, 255, 0.5); display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 6px; color: var(--sis-encre); text-align: left; }
+.sis-piste.verrou { opacity: 0.45; }
+.sis-nom { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 11px; line-height: 1.1; color: var(--sis-p); }
+.sis-nom b { font-size: 13px; color: var(--sis-encre); }
+.sis-cases { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; }
+.sis-case { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.sis-case .sis-boite { width: 100%; max-width: 46px; height: 28px; }
+.sis-sous { height: 10px; font-size: 9px; font-weight: 700; line-height: 10px; white-space: nowrap; color: var(--sis-gris); }
+/* La remise : quinze outils, trois par étagère. */
+.sis-remise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sis-outil { min-width: 0; min-height: 76px; padding: 6px 5px 5px; border-radius: 10px; background: rgba(255, 255, 255, 0.5); display: flex; flex-direction: column; align-items: stretch; gap: 3px; color: var(--sis-encre); text-align: left; }
+.sis-outil b { font-size: 12.5px; line-height: 1.1; }
+.sis-effet { flex: 1; font-size: 10px; line-height: 1.15; color: var(--sis-gris); }
+.sis-pied-outil { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; }
+.sis-cases-outil { flex: none; max-width: 52px; display: flex; flex-wrap: wrap; gap: 2px; }
+.sis-outil[data-outil="semoir"] .sis-cases-outil { max-width: 70px; }
+.sis-outil .sis-boite { width: 16px; height: 16px; border-radius: 3px; }
+.sis-outil .sis-boite.rond { border-radius: 8px; }
+.sis-vaut { font-size: 12px; font-weight: 700; line-height: 1; color: var(--sis-p); white-space: nowrap; }
+.sis-outil.fini { background: var(--sis-case); box-shadow: inset 0 0 0 2px var(--sis-p); }
+/* Les réserves : la piste des marchandises (une étoile toutes les cinq cases), le marché, le compost, le score. */
+.sis-grille { display: grid; gap: 2px; }
+.sis-grille.marchandises { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+.sis-grille.compost { grid-template-columns: repeat(10, minmax(0, 1fr)); padding: 0 16%; }
+.sis-grain { aspect-ratio: 1; border-radius: 3px; background: var(--sis-case); box-shadow: inset 0 0 0 1px rgba(35, 48, 28, 0.45); display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; line-height: 1; color: var(--sis-encre); }
+.sis-grain.etoile { border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sis-m); color: var(--sis-m); }
+.sis-grain.plein { background: var(--sis-encre); color: #FFFFFF; }
+.sis-grain.etoile.plein { background: var(--sis-m); }
+.sis-grain.depense { background: linear-gradient(to top right, transparent 44%, var(--sis-encre) 45%, var(--sis-encre) 55%, transparent 56%), #C9C3A6; }
+.sis-marche { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 12.5px; line-height: 1.2; }
+.sis-marche li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 6px; padding: 4px 8px; border-radius: 6px; }
+.sis-marche li.atteint { background: var(--sis-encre); color: #FFFFFF; font-weight: 700; }
+.sis-score { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.55); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; font-size: 13px; line-height: 1.2; }
+.sis-score dd { margin: 0; text-align: right; font-weight: 700; }
+.sis-score .total { margin-top: 2px; padding-top: 5px; border-top: 1.5px solid var(--sis-encre); font-size: 15px; font-weight: 700; }
+/* Sous la feuille : le carnet des actions à jouer, la manche et les deux réserves. */
+.sis-bandeau { flex: none; margin: 6px 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.sis-carnet { min-height: 48px; box-sizing: border-box; padding: 2px 4px 2px 10px; border-radius: 12px; background: var(--surface); display: flex; align-items: center; gap: 8px; }
+.sis-carnet-titre { flex: none; font-size: 12px; font-weight: 700; color: var(--second); }
+.sis-rien { font-size: 12.5px; color: var(--second); }
+.sis-puces { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.sis-puces::-webkit-scrollbar { display: none; }
+.sis-puce { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 13px; font-weight: 700; color: var(--texte); white-space: nowrap; }
+.sis-puce.etoile { box-shadow: inset 0 0 0 2px var(--or); color: var(--or); }
+.sis-etat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6px; }
+.sis-manche, .sis-compteurs { min-width: 0; min-height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; color: var(--texte); }
+.sis-manche { flex-direction: column; gap: 2px; font-size: 11.5px; line-height: 1; color: var(--second); }
+.sis-manche b { font-size: 13.5px; color: var(--texte); }
+.sis-manche:disabled { box-shadow: none; background: var(--surface); }
+.sis-compteurs { gap: 14px; font-size: 11px; line-height: 1; color: var(--second); }
+.sis-compteurs span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sis-compteurs b { font-size: 16px; color: var(--texte); }
+/* Écran étroit : les noms des pistes prennent moins de place, les cases gardent leur texte. */
+@media (max-width: 350px) {
+  .sis-volet { font-size: 11px; }
+  .sis-piste { grid-template-columns: 58px minmax(0, 1fr); gap: 4px; padding-left: 4px; padding-right: 4px; }
+  .sis-nom b { font-size: 12px; }
+  .sis-dans { font-size: 9px; letter-spacing: -0.04em; }
+  .sis-plant { width: 44px; }
+  .sis-outil b { font-size: 11.5px; }
+  .sis-outil .sis-boite { width: 15px; height: 15px; }
+  .sis-cases-outil { max-width: 49px; }
+  .sis-outil[data-outil="semoir"] .sis-cases-outil { max-width: 66px; }
+  .sis-geste { font-size: 13px; padding: 0 5px; }
+}
+/* Écran bas : moins de hauteur pour les onglets, pour laisser la feuille respirer. */
+@media (max-height: 620px) {
+  .jeu-three-sisters .lc-onglet { height: 46px; }
+  .jeu-three-sisters .lc-total { font-size: 18px; }
+  .sis-volets { padding-top: 5px; }
+}

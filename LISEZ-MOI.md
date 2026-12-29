@@ -276,6 +276,16 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     lignes de recette), son départage (`departage` : la ligne facteur qui départage et son sens), `sousTitre` et `titre` (l'aventure
     jouée, sous le titre de l'écran et au-dessus du détail). Une option de lancement à plus de quatre choix se range par quatre
     (`.segments-grille`, `css/socle.css`). Un produit peut porter son `indice` (« × valeur »).
+    `jeux/three-sisters.js` (Three Sisters, tests : `tests/three-sisters.test.js`, parcours : `verif/three-sisters.py`) : la feuille
+    entière, relue sur les dessins de la règle. `PIEDS` (vingt-quatre pieds de maïs et de haricots, `piedsDe(zone)`), `COURGES` (la
+    ronde des douze, `lien` : la vivace entre une courge et la suivante, `courgesDe(zone)`), `VIVACES`, `RUCHER`, `FRUITS`, `OUTILS`
+    (une case : `rond`, `m` marchandises, `c` compost, `a` actions, `p` points), `MARCHE`, `MANCHES`. Gestes : `planter`, `arroser`,
+    `pluie`, `avancer(section, piste)`, `marchandises`, `compost`, `depenser`, `pelle`, `provisions`, `marche`, `rayer`,
+    `mancheSuivante` ; `effets(avant, apres)` dit ce qu'un coup a rapporté. Le carnet (`carnet`) garde les actions à jouer : un
+    geste raye la plus précise qui lui correspond ; plusieurs plants à la suite dans une zone font une seule action (`semis`).
+    Son écran `ecrans/three-sisters.js` (préfixe `sis-`) : cinq volets (jardin zone par zone, vivaces, verger et rucher, remise,
+    réserves) ; un plant est un bouton, une piste entière est le bouton qui coche sa case suivante ; sous la feuille, le carnet,
+    la manche et les deux réserves. Couleurs fixes : `COULEURS_THREE_SISTERS` de `jeux/themes.js`. Le solo n'y est pas.
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).
