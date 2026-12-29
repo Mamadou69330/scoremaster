@@ -12,7 +12,9 @@
 # (colonne finie le premier ou après un autre, feuille cochée en entier : 73 points, solo de trente lancers).
 # Next Station : London : la feuille entière de John dessinée dans la règle (119 points), liaison prise, croisement,
 # mode avancé sur petit écran (objectifs communs, station double).
-# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules, qwinto, encore, station.
+# Les Châteaux de Bourgogne : Le Jeu de Dés : le duché A rempli à deux (fleuve, ville, pâturage, château, ventes au double
+# sablier, primes de couleur, passage en phase II : 50 à 23), puis seul sur petit écran (huit manches par phase).
+# Avec un nom en argument, un seul : londres, newyork, monde, allemagne, marklin, origins, roll, bascules, qwinto, encore, station, bourgogne.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -1000,10 +1002,174 @@ def station(p):
     page.locator('.ns-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); calme(page); cap(page, 'e12-station-petit-score')
     nav.close()
 
+# --- Les Châteaux de Bourgogne : Le Jeu de Dés ---
+BD = ('bourgogne', 'les-chateaux-de-bourgogne-le-jeu-de-des')
+RANGS_BD = [4, 5, 6, 7, 6, 5, 4]
+BLEU_BD = [(16, 5), (17, 6), (5, 1), (0, 5), (1, 6), (24, 1), (25, 5), (30, 6)]
+
+def centre_bd(i):
+    """Centre d'une case du duché, en parts de sa largeur et de sa hauteur (cases de 0 à 36, de gauche à droite et de haut en bas)."""
+    rang = 0
+    while i >= RANGS_BD[rang]: i -= RANGS_BD[rang]; rang += 1
+    cote = 3 ** 0.5 * 10
+    return ((2 * i + 7 - RANGS_BD[rang] + 1) * cote / 2 + 1.5) / (7 * cote + 3), (10 + 15 * rang + 1.5) / 113
+
+def toucher_bd(page, i):
+    page.locator('.bd-corps').evaluate('(e) => { e.scrollTop = 0; }')
+    b = page.locator('.bd-corps .bd-duche').bounding_box()
+    x, y = centre_bd(i)
+    page.mouse.click(b['x'] + b['width'] * x, b['y'] + b['height'] * y)
+
+def face_bd(page, n): page.locator('.bd-pave').get_by_role('button', name=f'Inscrire {n}', exact=True).click()
+
+def remplir_bd(page, coups):
+    for i, v in coups:
+        toucher_bd(page, i); face_bd(page, v)
+        assert nombre_bd(page, i) in (str(v), 'x'), (i, v, nombre_bd(page, i))
+
+def nombre_bd(page, i):
+    """Nombre inscrit dans une case ; « x » pour un château coché, None pour une case vide."""
+    c = page.locator(f'.bd-corps .bd-case[data-case="{i}"]')
+    if c.locator('.bd-coche').count(): return 'x'
+    return c.locator('.bd-nombre').text_content() if c.locator('.bd-nombre').count() else None
+
+def lancer_bd(page, n=1): page.get_by_role('button', name=('Double sablier' if n == 2 else 'Un sablier') + ' : manche suivante', exact=False).click()
+
+def jetons_bd(page): return [int(t) for t in page.locator('.bd-jeton .bd-nb').all_inner_texts()]
+
+def sous_totaux_bd(page): return [int(t.replace('−', '-')) for t in page.locator('.bd-sous-total .num').all_inner_texts()]
+
+def allumees_bd(page): return [k + 1 for k, c in enumerate(page.locator('.bd-pave .bd-face').evaluate_all('(l) => l.map((b) => b.className)')) if 'eteint' not in c]
+
+def prime_bd(page, terrain): return page.locator(f'.bd-prime[data-terrain="{terrain}"] .bd-valeur').evaluate_all('(l) => l.map((v) => v.className.includes("gagnee") ? "gagnee" : v.className.includes("partie") ? "partie" : "libre")')
+
+def bourgogne(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:2])
+    nouvelle_partie(page, BD, TOUS[:2], '.jeu-bourgogne-des')
+    insets(page); titre_tient(page)
+    # Le duché A : 37 cases, quatre châteaux et leur carré, trois colonnes de dix sabliers
+    assert page.locator('.bd-duche .bd-case').count() == 37 and page.locator('.bd-duche .bd-carre').count() == 4 and page.locator('.bd-colonnes .bd-sablier').count() == 30
+    assert [page.locator(f'.bd-duche .bd-case[data-terrain="{t}"]').count() for t in ('violet', 'gris', 'bleu', 'orange', 'vert', 'jaune')] == [7, 4, 6, 9, 4, 7]
+    assert totaux(page, '.lc-total') == [0, 0] and jetons_bd(page) == [0, 0, 0, 0] and allumees_bd(page) == []
+    tient(page, 390, 844, ['.lc-onglets', '.bd-temps', '.bd-duche', '.bd-pave', '.bd-secours', '.bd-bonus', '.barre-action']); touches_assez_grandes(page, '.jeu-bourgogne-des button')
+    rappel(page, 'dé Sablier')
+    calme(page); cap(page, 'e12-bourgogne-vide')
+    # Rien avant le château de départ
+    toucher_bd(page, 16); message(page, 'Marque d’abord ton château de départ'); calme(page)
+    face_bd(page, 5); message(page, 'Marque d’abord ton château de départ'); calme(page)
+    toucher_bd(page, 26); message(page, 'Château de départ marqué'); assert jetons_bd(page) == [1, 0, 0, 0] and totaux(page, '.lc-total') == [1, 0]
+    # Tant qu'aucune case n'est remplie, on change de château
+    toucher_bd(page, 10); assert jetons_bd(page) == [0, 0, 1, 0] and page.locator('.bd-case.depart').get_attribute('data-case') == '10' and nombre_bd(page, 26) is None
+    onglet(page, 'Hugo'); toucher_bd(page, 10); assert totaux(page, '.lc-total') == [1, 1]
+    onglet(page, 'Camille'); calme(page)
+    lancer_bd(page); message(page, 'Manche 1, phase I.'); assert page.locator('.bd-sablier.coche').count() == 1
+    # Une case loin des cases marquées, puis un fleuve : seuls le 5 et le 6 restent allumés
+    calme(page); toucher_bd(page, 0); message(page, 'ne touche encore aucune case'); calme(page)
+    toucher_bd(page, 16); assert page.locator('.bd-case.choisie').get_attribute('data-case') == '16' and allumees_bd(page) == [5, 6]
+    calme(page); cap(page, 'e12-bourgogne-choisie')
+    face_bd(page, 3); message(page, 'Un fleuve prend un 5 ou un 6'); assert nombre_bd(page, 16) is None
+    face_bd(page, 5); assert nombre_bd(page, 16) == '5' and allumees_bd(page) == []
+    calme(page); toucher_bd(page, 17); face_bd(page, 6); message(page, 'Fleuve fini : 4 points, bonus marchandise.')
+    assert totaux(page, '.lc-total') == [5, 1] and jetons_bd(page) == [0, 0, 2, 0]
+    # La gomme retire le dernier coup, « Annuler » le remet
+    page.get_by_role('button', name='Effacer le dernier coup').click(); assert nombre_bd(page, 17) is None and totaux(page, '.lc-total') == [1, 1]
+    annuler(page); assert nombre_bd(page, 17) == '6' and totaux(page, '.lc-total') == [5, 1]
+    # Une ville de quatre cases : tous les nombres diffèrent
+    calme(page); remplir_bd(page, [(5, 2), (4, 1), (9, 3)])
+    toucher_bd(page, 15); assert allumees_bd(page) == [4, 5, 6]
+    face_bd(page, 1); message(page, 'déjà dans cette ville'); calme(page)
+    face_bd(page, 4); message(page, 'Ville finie : 13 points, bonus ouvrier.')
+    assert totaux(page, '.lc-total') == [18, 1] and jetons_bd(page) == [0, 0, 2, 1]
+    # Les bonus : un ouvrier se barre, une marchandise se vend au double
+    calme(page); page.locator('.bd-jeton[data-bonus="ouvrier"]').click(); message(page, 'Ouvrier utilisé'); assert jetons_bd(page) == [0, 0, 2, 0]
+    calme(page); page.locator('.bd-jeton[data-bonus="ouvrier"]').click(); message(page, 'Pas de bonus ouvrier')
+    calme(page); page.locator('.bd-jeton[data-bonus="marchandise"]').click(); message(page, 'se vendent seules')
+    calme(page); lancer_bd(page, 2); message(page, 'Manche 2, phase I. Double : 3 marchandises vendues.')
+    assert totaux(page, '.lc-total') == [22, 3] and jetons_bd(page) == [0, 2, 0, 0] and page.locator('.bd-sablier.coche').count() == 3
+    # Un pâturage : le même nombre partout, compté double ; un château : un nombre voisin
+    calme(page); remplir_bd(page, [(11, 4)])
+    toucher_bd(page, 12); assert allumees_bd(page) == [4]
+    face_bd(page, 4); message(page, 'Pâturage fini, compté double : 8 points.'); assert totaux(page, '.lc-total') == [30, 3]
+    calme(page); toucher_bd(page, 13); assert allumees_bd(page) == [4]
+    face_bd(page, 4); message(page, 'Château fini : 1 point, bonus argent.')
+    assert nombre_bd(page, 13) == 'x' and totaux(page, '.lc-total') == [31, 3] and jetons_bd(page) == [0, 3, 0, 0]
+    # Le château voisin du fleuve prend un 5 ou un 6 ; toucher de nouveau la case la lâche
+    calme(page); toucher_bd(page, 23); assert allumees_bd(page) == [5, 6]
+    face_bd(page, 1); message(page, 'Un château prend un nombre déjà inscrit'); assert nombre_bd(page, 23) is None
+    toucher_bd(page, 23); assert page.locator('.bd-case.choisie').count() == 0 and allumees_bd(page) == []
+    calme(page); page.get_by_role('button', name='Rien à remplir').click(); message(page, 'un ouvrier entouré'); assert jetons_bd(page) == [0, 3, 0, 1]
+    # Un sablier touché par erreur se retire en touchant les colonnes du temps, sa vente avec lui
+    calme(page); lancer_bd(page, 2); message(page, 'Manche 3, phase I. Double : aucune marchandise à vendre.'); assert page.locator('.bd-sablier.coche').count() == 5
+    calme(page); page.locator('.bd-colonnes').click(); assert 'Retirer le dernier lancer' in page.locator('.fenetre').inner_text()
+    page.locator('.fenetre').get_by_role('button', name='Retirer').click(); page.wait_for_selector('.fenetre', state='detached')
+    assert page.locator('.bd-sablier.coche').count() == 3 and totaux(page, '.lc-total') == [31, 3]
+    # Les six cases bleues : la grande prime à Camille
+    calme(page); remplir_bd(page, [(0, 5), (1, 6), (24, 1), (25, 5)])
+    toucher_bd(page, 30); face_bd(page, 6); message(page, 'Fleuves : couleur finie, prime de 4 points.')
+    assert totaux(page, '.lc-total') == [43, 3] and prime_bd(page, 'bleu') == ['gagnee', 'partie'] and prime_bd(page, 'orange') == ['libre', 'libre']
+    assert page.locator('.bd-prime[data-terrain="bleu"] .bd-pastille').inner_text() == '6/6'
+    calme(page); cap(page, 'e12-bourgogne-camille')
+    page.locator('.bd-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'e12-bourgogne-camille-score')
+    # Hugo finit le bleu une manche plus tard : la petite prime
+    onglet(page, 'Hugo'); lancer_bd(page); message(page, 'Manche 3, phase I.')
+    calme(page); remplir_bd(page, BLEU_BD)
+    assert totaux(page, '.lc-total') == [43, 3 + 12 + 2] and prime_bd(page, 'bleu') == ['partie', 'gagnee'] and jetons_bd(page) == [0, 1, 3, 0]
+    calme(page); lancer_bd(page, 2); message(page, 'Manche 4, phase I. Double : 5 marchandises vendues.')
+    assert totaux(page, '.lc-total') == [47, 23] and jetons_bd(page) == [0, 4, 0, 0]
+    calme(page); lancer_bd(page, 2); message(page, 'Double : aucune marchandise à vendre.')
+    calme(page); lancer_bd(page, 2); message(page, 'Dernière manche de la phase I.')
+    assert page.locator('.bd-phase.pleine').count() == 1 and page.locator('.bd-phase.en-jeu .bd-chiffre').inner_text() == 'II'
+    # En phase II, un monastère de deux cases ne vaut plus que 3 points
+    calme(page); lancer_bd(page); message(page, 'Manche 7, phase II.')
+    onglet(page, 'Camille'); calme(page); toucher_bd(page, 18); assert allumees_bd(page) == [1, 2]
+    face_bd(page, 2); message(page, 'Monastère fini : 3 points, bonus moine.')
+    assert totaux(page, '.lc-total') == [50, 23] and sous_totaux_bd(page) == [47, 3, 0, 50] and jetons_bd(page) == [1, 5, 0, 1]
+    assert 'Départ 1 · Régions 37 · Ventes 8 · Primes 4' in page.locator('.bd-ligne').inner_text()
+    # Reprise après rechargement
+    reprendre(page, BD, '.jeu-bourgogne-des'); insets(page)
+    assert totaux(page, '.lc-total') == [50, 23] and nombre_bd(page, 18) == '2' and page.locator('.bd-sablier.coche').count() == 11
+    annuler(page); message(page, 'Rien à annuler')
+    # Terminer avant la fin, puis les deux dernières phases
+    page.get_by_role('button', name='Terminer la partie').click()
+    assert 'Terminer avant la fin' in page.locator('.fenetre').inner_text()
+    page.locator('.fenetre').get_by_role('button', name='Annuler').click(); page.wait_for_selector('.fenetre', state='detached')
+    for _ in range(10): calme(page); lancer_bd(page, 2)
+    message(page, 'Dernière manche de la partie.')
+    assert page.locator('.bd-sablier.coche').count() == 30 and page.locator('.bd-lancer.eteint').count() == 2 and totaux(page, '.lc-total') == [50, 23]
+    calme(page); lancer_bd(page); message(page, 'Les trois phases sont jouées')
+    calme(page); page.locator('.bd-corps').evaluate('(e) => { e.scrollTop = 0; }'); cap(page, 'e12-bourgogne-fin')
+    page.get_by_role('button', name='Terminer la partie').click()
+    fete_puis_fin(page, 'liesse')
+    fin = scores_fin(page)
+    assert fin['module'] == BD[1] and fin['scores'] == {'p1': 50, 'p2': 23} and fin['vainqueurs'] == ['p1'], fin
+    fin_puis_detail(page, '.detail-bd')
+    fiches = page.locator('.detail-bd .lc-fiche')
+    assert fiches.count() == 2 and fiches.first.locator('.bd-nombre').count() == 14 and fiches.first.locator('.bd-coche').count() == 2 and 'Phases : I 47, II 3, III 0.' in fiches.first.inner_text()
+    assert 'primes de couleur 4 (fleuves 4)' in fiches.first.inner_text() and '1 moine, 5 argent, 1 ouvrier' in fiches.first.inner_text()
+    cap(page, 'e12-bourgogne-detail')
+    nav.close()
+
+    # Seul, sur petit écran : huit manches par phase, une case par lancer
+    nav, ctx, page = lancer(p, 320, 568)
+    joueurs(page, TOUS[:1])
+    nouvelle_partie(page, BD, TOUS[:1], '.jeu-bourgogne-des')
+    insets(page, 20, 0); titre_tient(page)
+    tient(page, 320, 568, ['.lc-onglets', '.bd-temps', '.bd-duche', '.bd-pave', '.barre-action']); touches_assez_grandes(page, '.jeu-bourgogne-des button')
+    assert page.locator('.bd-colonnes .bd-sablier').count() == 24
+    toucher_bd(page, 26); assert jetons_bd(page) == [1, 0, 0, 0]
+    lancer_bd(page, 2); message(page, 'Manche 1, phase I. Double : aucune marchandise à vendre.'); assert page.locator('.bd-sablier.coche').count() == 1
+    calme(page); remplir_bd(page, [(25, 5), (30, 6)]); assert totaux(page, '.lc-total') == [5] and jetons_bd(page) == [1, 0, 1, 0]
+    calme(page); lancer_bd(page, 2); message(page, 'Double : 1 marchandise vendue.'); assert totaux(page, '.lc-total') == [7] and jetons_bd(page) == [1, 1, 0, 0]
+    calme(page); toucher_bd(page, 31); assert allumees_bd(page) == [1, 2]
+    cap(page, 'e12-bourgogne-petit')
+    page.locator('.bd-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'e12-bourgogne-petit-score')
+    nav.close()
+
 def principal():
-    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules', 'qwinto', 'encore', 'station']
+    voulus = sys.argv[1:] or ['londres', 'newyork', 'monde', 'allemagne', 'marklin', 'origins', 'roll', 'bascules', 'qwinto', 'encore', 'station', 'bourgogne']
     with sync_playwright() as p:
-        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules), ('qwinto', qwinto), ('encore', encore), ('station', station)):
+        for nom, parcours in (('londres', londres), ('newyork', newyork), ('monde', monde), ('allemagne', allemagne), ('marklin', marklin), ('origins', origins), ('roll', roll), ('bascules', bascules), ('qwinto', qwinto), ('encore', encore), ('station', station), ('bourgogne', bourgogne)):
             if nom in voulus: parcours(p); print(nom, ': passé')
     assert not erreurs and not F.erreurs and not T.erreurs, erreurs + F.erreurs + T.erreurs
     print('Étape 12 : tout est passé, console sans erreur.')

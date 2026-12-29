@@ -2257,3 +2257,73 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 @media (max-height: 700px) {
   .ns-corps { padding-top: 6px; gap: 6px; }
 }
+
+/* Les Châteaux de Bourgogne : Le Jeu de Dés (étape 12) : le duché entier, les colonnes du temps et la zone de score,
+   remplie par l'app. Couleurs fixes de la feuille (fond, parchemin, encre, six terrains) : lisibilité vérifiée dans
+   tests/chateaux-de-bourgogne-des.test.js. */
+.jeu-bourgogne-des { --bd-fond: #3A3324; --bd-parchemin: #F1E7CB; --bd-encre: #2A2416; --bd-violet: #8A63B8; --bd-gris: #8C9299; --bd-bleu: #3E8FD6; --bd-orange: #E8923C; --bd-vert: #3E8F46; --bd-jaune: #D4D63A; }
+.jeu-bourgogne-des [data-terrain="violet"], .jeu-bourgogne-des [data-bonus="moine"] { --t: var(--bd-violet); }
+.jeu-bourgogne-des [data-terrain="gris"], .jeu-bourgogne-des [data-bonus="argent"] { --t: var(--bd-gris); }
+.jeu-bourgogne-des [data-terrain="bleu"], .jeu-bourgogne-des [data-bonus="marchandise"] { --t: var(--bd-bleu); }
+.jeu-bourgogne-des [data-terrain="orange"], .jeu-bourgogne-des [data-bonus="ouvrier"] { --t: var(--bd-orange); }
+.jeu-bourgogne-des [data-terrain="vert"] { --t: var(--bd-vert); }
+.jeu-bourgogne-des [data-terrain="jaune"] { --t: var(--bd-jaune); }
+.jeu-bourgogne-des .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+:root[data-jeu="les-chateaux-de-bourgogne-le-jeu-de-des"] .entete-jeu .titre, :root[data-jeu="les-chateaux-de-bourgogne-le-jeu-de-des"] .entete-jeu .titre.long { font-size: 17px; line-height: 23px; white-space: normal; text-wrap: balance; }
+.jeu-bourgogne-des .eteint { opacity: 0.32; }
+.bd-corps { flex: 1 1 auto; min-height: 0; padding: 8px 8px 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.bd-temps { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px; gap: 6px; }
+.bd-colonnes { min-width: 0; padding: 7px 9px 7px 6px; border-radius: 12px; background: var(--bd-parchemin); color: var(--bd-encre); display: grid; text-align: left; gap: 4px; align-content: center; }
+.bd-phase { display: flex; align-items: center; gap: 3px; opacity: 0.6; }
+.bd-phase.en-jeu, .bd-phase.pleine { opacity: 1; }
+.bd-chiffre { font-family: var(--texte-police); font-weight: 700; line-height: 1; }
+.bd-phase .bd-chiffre { flex: none; width: 20px; font-size: 13px; text-align: center; }
+.bd-sablier { flex: 1 1 0; min-width: 0; height: 11px; border-radius: 3px; background: rgba(42, 36, 22, 0.16); }
+.bd-phase.en-jeu .bd-sablier { box-shadow: inset 0 0 0 1.5px var(--bd-encre); background: #FFFFFF; }
+.bd-phase .bd-sablier.coche { background: var(--bd-encre); box-shadow: none; }
+.bd-lancer { min-width: 0; min-height: 56px; border-radius: 12px; background: var(--plein); color: var(--sur-plein); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; line-height: 1; }
+.bd-glyphe { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bd-deux { display: flex; }
+.bd-deux .bd-glyphe + .bd-glyphe { margin-left: -7px; }
+.bd-duche { flex: none; display: block; align-self: center; width: min(100%, calc((100dvh - var(--haut) - var(--bas) - 446px) * 1.1)); min-width: 250px; padding: 0; border-radius: 14px; background: var(--bd-fond); overflow: hidden; }
+.bd-duche svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.bd-hexa { fill: var(--t); stroke: none; }
+.bd-blanc { fill: #FFFFFF; stroke: none; opacity: 0.34; }
+.bd-case.ouverte .bd-blanc, .bd-case.marquee .bd-blanc { opacity: 1; }
+.bd-nombre { fill: var(--bd-encre); stroke: none; font-family: var(--texte-police); font-size: 7.8px; font-weight: 700; }
+.bd-creneaux { fill: #FFFFFF; stroke: none; opacity: 0.92; }
+.bd-carre { fill: var(--t); stroke: #FFFFFF; stroke-width: 0.8; }
+.bd-coche { fill: none; stroke: var(--bd-encre); stroke-width: 1.35; stroke-linecap: round; }
+.bd-anneau { fill: none; stroke: #FFFFFF; stroke-width: 0.9; stroke-dasharray: 2.2 1.5; }
+.bd-repere { fill: none; stroke: #FFFFFF; stroke-width: 1.7; stroke-linejoin: round; }
+.bd-case.choisie .bd-blanc, .bd-case.choisie .bd-carre { stroke: var(--bd-encre); stroke-width: 1; }
+.bd-pave { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.bd-face { min-width: 0; height: 46px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; color: var(--texte); }
+.bd-bonus { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bd-jeton { min-width: 0; height: 52px; border-radius: 12px; background: var(--bd-parchemin); color: var(--bd-encre); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.bd-jeton.vide { opacity: 0.6; }
+.bd-nb { width: 26px; height: 26px; border-radius: 50%; background: var(--t); color: var(--bd-encre); font-size: 16px; font-weight: 700; line-height: 26px; text-align: center; }
+.bd-nom { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-secours { flex: none; display: flex; gap: 6px; }
+.bd-rien { flex: 1 1 auto; min-width: 0; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; color: var(--texte); font-size: 13.5px; font-weight: 600; }
+.bd-gomme { flex: none; width: 56px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; color: var(--texte); }
+.bd-score { flex: none; margin-bottom: 6px; padding: 9px 9px 8px; border-radius: 14px; background: var(--bd-parchemin); color: var(--bd-encre); display: flex; flex-direction: column; gap: 8px; }
+.bd-totaux { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bd-sous-total { min-width: 0; height: 48px; border-radius: 9px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.bd-sous-total .bd-chiffre { font-size: 12px; }
+.bd-sous-total .num { font-size: 21px; font-weight: 700; line-height: 1; }
+.bd-sous-total.total { background: var(--bd-encre); color: #FFFFFF; }
+.bd-primes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bd-prime { min-width: 0; height: 34px; padding: 0 6px 0 4px; border-radius: 9px; background: rgba(255, 255, 255, 0.6); display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.bd-prime.finie { background: #FFFFFF; }
+.bd-pastille { flex: none; min-width: 34px; height: 24px; padding: 0 4px; box-sizing: border-box; border-radius: 12px; background: var(--t); color: var(--bd-encre); font-size: 12.5px; font-weight: 700; line-height: 24px; text-align: center; }
+.bd-valeur { min-width: 20px; height: 24px; border-radius: 6px; font-size: 15.5px; font-weight: 700; line-height: 24px; text-align: center; }
+.bd-valeur.partie { text-decoration: line-through; opacity: 0.42; }
+.bd-valeur.gagnee { background: var(--bd-encre); color: #FFFFFF; }
+.bd-ligne { margin: 0; font-size: 12px; line-height: 1.2; text-align: center; color: rgba(42, 36, 22, 0.78); }
+.detail-bd .bd-duche { width: 100%; max-width: 300px; }
+@media (max-height: 700px) {
+  .bd-corps { padding-top: 6px; gap: 6px; }
+  .bd-lancer { min-height: 50px; }
+  .bd-face { height: 44px; }
+}

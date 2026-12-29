@@ -1866,10 +1866,6 @@ test('Monumental : 1 ou 2 points l’unité, 3 de plus à qui en a le plus, à c
   assert.equal(pts('monumental', 'automa', { a: 8 }), 2);
 });
 
-test('Les Châteaux de Bourgogne, le jeu de dés : trois phases additionnées', () => {
-  assert.equal(somme('les-chateaux-de-bourgogne-le-jeu-de-des', { p1: { a: 21 }, p2: { a: 18 }, p3: { a: 15 } }, 'a'), 54);
-});
-
 test('Museum : exemple de la règle (Vincent), avec les valeurs du tableau : 47 + 22 + 21 + 10 + 2 - 3 = 99', () => {
   assert.equal(somme('museum', { piste: { a: 47 }, c1: { a: 7 }, c2: { a: 6 }, d1: { a: 3 }, d2: { a: 3 }, d3: { a: 5 }, mecene: { a: 10 }, prestige: { a: 2 }, galeries: { a: 0 }, opinion: { a: 3 } }, 'a'), 99);
   assert.deepEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => pts('museum', 'c1', { a: n })), [0, 1, 3, 5, 9, 13, 17, 22, 28, 35, 43, 52, 62, 73, 85]);

@@ -656,7 +656,7 @@ dict(n=676, id='monumental', nom='Monumental', categorie='Expert', mode='fin', s
      source=RP + 'monumental/rulebook',
      scene='dunes:#FBE0A8,#E0A858,#B87A34 | soleil:#F2943A@52,12,0.75 | pyramide:#F2C86A,#C8923A@15,47,0.85 | temple:ivoire,#D8C8A8,#B8483A@41,55,1.15'),
 
-dict(n=678, id='les-chateaux-de-bourgogne-le-jeu-de-des', nom='Les Châteaux de Bourgogne : Le Jeu de Dés', en='The Castles of Burgundy: The Dice Game', categorie='Familial', mode='fin', sens='haut', annee=2017, ecran='sur mesure',
+dict(n=678, id='les-chateaux-de-bourgogne-le-jeu-de-des', nom='Les Châteaux de Bourgogne : Le Jeu de Dés', en='The Castles of Burgundy: The Dice Game', categorie='Familial', mode='fin', sens='haut', annee=2017, ecran='fait main',
      decompte='Feuille : trois phases additionnées', picto='de', couleur='#6A8A3A', joueurs=[1, 5],
      theme=th('#2E3E1A', '#F2D07A', 'grenze', 'des', 'liesse'),
      lignes=[fois(f'p{k}', f'Phase {k}', 1) for k in (1, 2, 3)],

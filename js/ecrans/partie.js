@@ -36,6 +36,7 @@ import { pageComptageQwixx, detailQwixx } from './qwixx.js';
 import { pageComptageQwinto, detailQwinto } from './qwinto.js';
 import { pageComptageEncore, detailEncore } from './encore.js';
 import { pageComptageNextStation, detailNextStation } from './next-station-london.js';
+import { pageComptageBourgogneDes, detailBourgogneDes } from './chateaux-de-bourgogne-des.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
 import { pageComptageRummikub, detailRummikub } from './rummikub.js';
@@ -98,6 +99,7 @@ const SUR_MESURE = {
   qwinto: { comptage: pageComptageQwinto, detail: detailQwinto },
   encore: { comptage: pageComptageEncore, detail: detailEncore },
   'next-station-london': { comptage: pageComptageNextStation, detail: detailNextStation },
+  'les-chateaux-de-bourgogne-le-jeu-de-des': { comptage: pageComptageBourgogneDes, detail: detailBourgogneDes },
 };
 
 const partieAbsente = (id) => ({
