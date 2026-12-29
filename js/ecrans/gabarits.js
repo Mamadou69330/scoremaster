@@ -314,8 +314,10 @@ export function detailManches(partie) {
 const nomLigne = (l) => [l.nom, l.calcul ? `· ${indiceCalcul(l.calcul)}` : '', l.moins ? '(−)' : ''].filter(Boolean).join(' ');
 const sousLigne = (l, partie) => (l.calcul && l.calcul.type !== 'facteur' ? (id) => pointsLigne(l, partie().detail.cases, id, partie().participants.map((p) => p.id), partie().detail.regle?.lignes) : undefined);
 
-export function pageCategories(idPartie, { correction = false } = {}) {
-  const a = atelier(idPartie, categories, correction);
+// Un jeu sur mesure peut reprendre cette feuille avec son module (`module` : ses lignes, son départage ; `module.sousTitre(detail)` et
+// `module.titre(detail)` : l'aventure jouée à Welcome to the Moon, sous le titre et au-dessus du détail). Voir js/ecrans/partie.js.
+export function pageCategories(idPartie, { correction = false, module = categories } = {}) {
+  const a = atelier(idPartie, module, correction);
   const { detail, ids } = a;
   const lignes = detail.regle?.lignes ?? [];
   detail.cases ??= {};
@@ -342,16 +344,16 @@ export function pageCategories(idPartie, { correction = false } = {}) {
       peindre = () => {
         const p = a.partie();
         table.peindre();
-        const sommes = categories.totaux(p);
-        const bloque = categories.blocage(p) !== null;
-        const meilleur = bloque ? [] : categories.resultat(p).vainqueurs;
+        const sommes = module.totaux(p);
+        const bloque = module.blocage(p) !== null;
+        const meilleur = bloque ? [] : module.resultat(p).vainqueurs;
         totaux.replaceChildren(ligneTotaux(ids, sommes, { devant: meilleur }));
         terminer.classList.toggle('en-attente', bloque);
       };
       peindre();
       return h('div', { class: 'ecran-fixe jeu-gabarit' },
         entete(a, idPartie, correction),
-        sousTitre(correction ? 'Correction' : 'Décompte', SENS_COURT[a.depart.sens]),
+        sousTitre(correction ? 'Correction' : module.sousTitre?.(detail) ?? 'Décompte', SENS_COURT[a.depart.sens]),
         h('main', { class: classeTable(ids.length, true), style: colonnes(ids.length) }, teteJoueurs(a.depart.participants), table.corps, totaux),
         paveNumerique(table.taper),
         h('footer', { class: 'barre-action' },
@@ -361,9 +363,11 @@ export function pageCategories(idPartie, { correction = false } = {}) {
   };
 }
 
-export function detailCategories(partie) {
+export function detailCategories(partie, module = categories) {
   const lignes = partie.detail.regle?.lignes ?? [];
-  return tableLue(partie, lignes.map((l) => ({ libelle: nomLigne(l), sous: sousLigne(l, () => partie), lire: (id) => partie.detail.cases?.[l.id]?.[id] })), categories.totaux(partie));
+  const table = tableLue(partie, lignes.map((l) => ({ libelle: nomLigne(l), sous: sousLigne(l, () => partie), lire: (id) => partie.detail.cases?.[l.id]?.[id] })), module.totaux(partie));
+  const titre = module.titre?.(partie.detail);
+  return titre ? [h('p', { class: 'g-titre-detail' }, titre), table] : table;
 }
 
 // --- Piste de score : pavé d'ajout, puis décompte final ---

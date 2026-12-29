@@ -85,6 +85,7 @@ const FICHIERS = [
   'js/ecrans/rajas-of-the-ganges.js',
   'js/jeux/chateau-combo.js',
   'js/jeux/chateaux-de-bourgogne-des.js',
+  'js/jeux/welcome-to-the-moon.js',
   'js/jeux/encore.js',
   'js/jeux/index.js',
   'js/jeux/vignettes.js',

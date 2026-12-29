@@ -414,7 +414,7 @@ dict(n=37, id='glen-more-ii', nom='Glen More II : Chronicles', en='Glen More II:
      scene='monts:ciel,#6F8FA8,#5C7A4A,blanc | chateau:pierre,#3A5A3A,brun@20,55,0.9 | mouton@34,58,0.6 | tonneau:#7A4A1E,#3A2414@48,56,0.95'),
 
 dict(n=39, id='welcome-to-the-moon', nom='Welcome to the Moon', categorie='Familial', mode='fin', sens='haut', annee=2021,
-     decompte='Total de la feuille de chaque aventure', picto='etoile', couleur='#2A2A5A', joueurs=[1, 6], ecran='sur mesure',
+     decompte='Zone de score de l’aventure jouée : missions, zones, pénalités', picto='etoile', couleur='#2A2A5A', joueurs=[1, 6], ecran='fait main',
      theme=dict(fond='#22264A', accent='#F2C14E', police='orbitron', motif='planete', fete='vaisseau'),
      rappel=['Huit aventures, chacune avec sa feuille ; on les joue seules ou en campagne, où chaque aventure rapporte des étoiles.',
              'Chaque feuille additionne les missions accomplies et ses zones de score, moins les pénalités des erreurs système ; les catégories changent d’une aventure à l’autre. On saisit le total de sa feuille.',

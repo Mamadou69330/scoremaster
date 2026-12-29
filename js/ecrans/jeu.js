@@ -234,7 +234,7 @@ export function pageLancement(idJeu, depart = null) {
             h('button', { type: 'button', 'aria-label': 'Une équipe de plus', disabled: nbEquipes >= 4, onclick: () => { nbEquipes += 1; repartir(); nav.rafraichir(); } }, '+'))),
         options.map((o) => h('section', { class: 'option-jeu' },
           titreSection(o.nom),
-          h('div', { class: 'segments', role: 'group', 'aria-label': o.nom }, o.choix.map((c) => h('button', { type: 'button', 'aria-pressed': String(choisies[o.id] === c.valeur), onclick: () => { choisies[o.id] = c.valeur; nav.rafraichir(); } },
+          h('div', { class: o.choix.length > 4 ? 'segments segments-grille' : 'segments', role: 'group', 'aria-label': o.nom }, o.choix.map((c) => h('button', { type: 'button', 'aria-pressed': String(choisies[o.id] === c.valeur), onclick: () => { choisies[o.id] = c.valeur; nav.rafraichir(); } },
             h('span', { class: 'fort' }, c.nom), c.precision ? h('small', {}, c.precision) : null))))),
         h('section', {},
           titreSection(`À table${tablee.length ? ` · ${tablee.length}` : ''}`, tablee.length > 1 && h('button', { class: 'bouton-texte avec-icone', type: 'button', onclick: () => {

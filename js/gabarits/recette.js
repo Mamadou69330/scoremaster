@@ -31,7 +31,7 @@
 //   dernier), et `sans` : ce que vaut chaque unité quand le facteur est vide ou nul (Dice Miner : un danger sans outil,
 //   -1), `arrondi: 'bas'` au plancher (Rialto : 11 points, puis 5, 2 et 1) (Le Bien & le Malt : case × valeur du maître brasseur ; Expeditions : jetons de gloire × 5, 6, 8 ou 10) ;
 // - `bas` : le plus petit de plusieurs totaux, celui de la ligne et ceux des lignes facteur `avec`, qui la précèdent ;
-//   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »).
+//   rien tant qu'un total manque (Beer & Bread : bière et pain). Un facteur peut porter son `indice` (« comparé »), un produit aussi (« × valeur »).
 //   Avec `joker: true`, le nombre de la ligne n'est pas un total : ce sont des points jokers, donnés un à un au total
 //   le plus faible des lignes `avec` ; le score est le plus petit total ainsi relevé (Yellow & Yangtze : le jaune).
 // - `haut` : le plus grand de plusieurs totaux, celui de la ligne et ceux des lignes facteur `avec` qui sont remplis
@@ -263,7 +263,7 @@ export function indiceCalcul(c) {
     case 'ecart': return 'écart';
     case 'rang': return 'selon le rang';
     case 'facteur': return c.indice ?? 'facteur';
-    case 'produit': return '× facteur';
+    case 'produit': return c.indice ?? '× facteur';
     case 'bas': return c.joker ? 'joker' : 'le plus bas';
     case 'haut': return 'le plus haut';
     case 'retenue': return `−${virgule(Math.round(1000 / c.parts) / 10)} %`;

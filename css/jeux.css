@@ -2327,3 +2327,7 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .bd-lancer { min-height: 50px; }
   .bd-face { height: 44px; }
 }
+
+/* Welcome to the Moon (étape 12) : l'écran de comptage est la feuille à catégories ; l'aventure jouée est rappelée
+   au-dessus du détail d'une partie. Les huit aventures du lancement : `.segments-grille`, css/socle.css. */
+.g-titre-detail { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--second); text-align: center; }

@@ -47,7 +47,8 @@ import { pageComptageBridge, detailBridge } from './bridge.js';
 import { pageComptageTarot, detailTarot } from './tarot.js';
 import { pageComptageTwilight, detailTwilight } from './twilight-struggle.js';
 import { pageComptageRajas, detailRajas } from './rajas-of-the-ganges.js';
-import { ECRANS_GABARITS } from './gabarits.js';
+import { ECRANS_GABARITS, pageCategories, detailCategories } from './gabarits.js';
+import { welcomeToTheMoon } from '../jeux/welcome-to-the-moon.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
@@ -55,6 +56,8 @@ const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 // Une partie jouée au « Total de fin de partie » garde le compteur ci-dessous.
 const SUR_MESURE = {
   ...ECRANS_GABARITS,
+  // Welcome to the Moon : la feuille à catégories, avec les lignes de l'aventure choisie et le départage du jeu.
+  'welcome-to-the-moon': { comptage: (id, o = {}) => pageCategories(id, { ...o, module: welcomeToTheMoon }), detail: (partie) => detailCategories(partie, welcomeToTheMoon) },
   skyjo: { comptage: pageComptageSkyjo, detail: detailSkyjo },
   'chateau-combo': { comptage: pageComptageChateau, detail: detailChateau },
   'skull-king': { comptage: pageComptageSkull, detail: detailSkull },

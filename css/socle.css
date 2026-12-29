@@ -261,3 +261,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* Option d'un jeu au lancement d'une partie (longueur de la partie au Renard des Bois). */
 .option-jeu .segments button { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .option-jeu .segments small { font-size: 11.5px; font-weight: 500; opacity: 0.8; }
+/* Une option à plus de quatre choix (les huit aventures de Welcome to the Moon) : des rangs de quatre. */
+.option-jeu .segments-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.option-jeu .segments-grille button { padding: 0 2px; }
+.option-jeu .segments-grille small { font-size: 10.5px; letter-spacing: -0.015em; }
