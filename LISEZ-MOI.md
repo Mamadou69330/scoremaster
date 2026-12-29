@@ -286,6 +286,17 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     Son écran `ecrans/three-sisters.js` (préfixe `sis-`) : cinq volets (jardin zone par zone, vivaces, verger et rucher, remise,
     réserves) ; un plant est un bouton, une piste entière est le bouton qui coche sa case suivante ; sous la feuille, le carnet,
     la manche et les deux réserves. Couleurs fixes : `COULEURS_THREE_SISTERS` de `jeux/themes.js`. Le solo n'y est pas.
+    `jeux/fleet-the-dice-game.js` (Fleet : The Dice Game, tests : `tests/fleet-the-dice-game.test.js`, parcours : `verif/fleet-des.py`) :
+    la feuille entière, relue sur la photo du bloc de la deuxième édition publiée par l'éditeur. `ESPECES` (points d'un bateau,
+    points de la licence de niveau 3), `COLONNE` (les douze cases d'une flotte : `L`, `B`, `?` pour « L ou B »), `PORT` (`P` : une
+    pêche pour soi), `QUAI`, `MARCHE`, `BONUS_CRABE`, `PHASES`. Gestes : `cocher(section, piste, option)` (`motif` dit s'il faut un
+    choix : `choix` au rond « L ou B », `bonus` à la licence du crabe royal), `hexagone`, `etoileChantier`, `pieces`, `deEnPiece`,
+    `marche`, `preferer` (ce que prennent les huîtres à la pêche), `rayer`, `avancer(detail, ids)` : la phase suivante, qui paie
+    les revenus de tous ou fait pêcher tous les bateaux. `etat` donne licences, bateaux lancés et pleins, poissons, revenus.
+    Ne pas nommer une méthode `options` : ce nom est celui des options de lancement d'une partie (`optionsDuJeu`).
+    Son écran `ecrans/fleet-the-dice-game.js` reprend les cases, les pistes, les réserves et le carnet de Three Sisters (classes
+    `sis-`, variables `--sis-*` reposées sous `.jeu-fleet-des`) et ajoute les siennes (préfixe `fl-`) : quatre volets (flottes,
+    port, quai, réserves). Couleurs fixes : `COULEURS_FLEET` de `jeux/themes.js`. Le solo n'y est pas.
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).

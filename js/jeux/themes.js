@@ -261,6 +261,13 @@ export const COULEURS_THREE_SISTERS = {
   marchandises: '#A33A0A', compost: '#6B4423', points: '#1A5FA8', gris: '#4C5A40',
   vivaces: { tulipe: '#F6C9C4', hortensia: '#CBD6F7', iris: '#D9CCF2', jacinthe: '#F2C6EA', crocus: '#E6DCF7', jonquille: '#F7E7A1' },
 };
+// Fleet : The Dice Game (étape 12) : le bleu pâle de l'eau de la feuille, son encre marine, la case blanche, le brun doré
+// des pièces, le bleu des points, le texte secondaire et la couleur de chaque espèce (texte blanc dessus).
+// Lisibilité vérifiée dans tests/fleet-the-dice-game.test.js. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_FLEET = {
+  papier: '#DCECF2', encre: '#12283A', case: '#FFFFFF', pieces: '#7A4E00', points: '#1A5FA8', gris: '#3F5566',
+  especes: { crevette: '#2E7D32', cabillaud: '#1F4FB5', homard: '#C62828', espadon: '#7A4B3A', huitre: '#6A3FA0' },
+};
 // Next Station : London (étape 12) : le papier du plan, l'encre des stations, le jaune de la zone de score et les quatre
 // crayons. Lisibilité vérifiée dans tests/next-station.test.js. Mêmes valeurs dans css/jeux.css.
 export const COULEURS_PLAN_LONDRES = { papier: '#FFFFFF', encre: '#27235C', score: '#FFE600', crayons: { vert: '#2E9E2B', rose: '#E6197E', bleu: '#0090D9', violet: '#662D91' } };

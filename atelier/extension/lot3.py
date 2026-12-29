@@ -59,7 +59,7 @@ dict(n=196, id='broom-service', nom='Broom Service', categorie='Familial', mode=
 
 dict(n=197, id='fleet-the-dice-game', nom='Fleet : The Dice Game', en='Fleet: The Dice Game', categorie='Initié', mode='fin',
      sens='haut', annee=2018, decompte='Feuille : poissons, bateaux, licences, bâtiments, bonus', picto='ancre',
-     couleur='#1E5A7A', joueurs=[1, 4], ecran='sur mesure', theme=th('#17405A', '#F2A33D', 'alfa-slab', 'vagues', 'navire'),
+     couleur='#1E5A7A', joueurs=[1, 4], ecran='fait main', theme=th('#17405A', '#F2A33D', 'alfa-slab', 'vagues', 'navire'),
      lignes=[fois('poissons', 'Poissons pêchés', 1), L('bateaux', 'Bateaux lancés'), L('licences', 'Licences'),
              fois('banque', 'Banque : cases', 2), bar('buffet', 'Buffet', [0, 1, 3, 6, 10, 15]),
              L('batiments', 'Autres bâtiments'), L('crabe', 'Bonus Crabe royal')],

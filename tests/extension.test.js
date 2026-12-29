@@ -171,12 +171,12 @@ test('Crusaders : 5 et 2 par peuple, pas de deuxième prix à égalité en tête
   assert.deepEqual(['a', 'b', 'c'].map((q) => pts('crusaders', 'slaves', { a: 4, b: 4, c: 2 }, q)), [3, 3, 0]);
 });
 
-test('River of Gold, Elysium, Fleet, Broom Service : barèmes', () => {
+// Fleet : The Dice Game a son écran fait à la main depuis la séance 63 : le barème du buffet est dans tests/fleet-the-dice-game.test.js.
+test('River of Gold, Elysium, Broom Service : barèmes', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 8].map((n) => pts('river-of-gold', 'clients', { a: n })), [0, 2, 5, 9, 14, 20, 27, 27]);
   assert.deepEqual([1, 2, 3, 4, 5].map((n) => pts('elysium', 'niveau2', { a: n })), [0, 2, 4, 8, 12]);
   assert.equal(pts('elysium', 'ares', { a: 5, b: 5, c: 1, d: 0 }), 12);
   assert.equal(pts('elysium', 'ares', { a: 5, b: 5, c: 1, d: 0 }, 'd'), 0);
-  assert.deepEqual([1, 3, 5].map((n) => pts('fleet-the-dice-game', 'buffet', { a: n })), [1, 6, 15]);
   assert.deepEqual([1, 2, 3].map((n) => pts('broom-service', 'amulettes', { a: n })), [4, 9, 15]);
 });
 

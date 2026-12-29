@@ -2460,3 +2460,70 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .jeu-three-sisters .lc-total { font-size: 18px; }
   .sis-volets { padding-top: 5px; }
 }
+/* Fleet : The Dice Game (« fl- », étape 12) : les deux demi-feuilles du jeu en quatre volets sur le bleu pâle de l'eau.
+   Les cases, les pistes, les gestes, les réserves et le carnet sont ceux de Three Sisters (« sis- ») ; « fl- » ajoute
+   les flottes (une colonne de douze cases, sa licence, ses trois bateaux et leurs poissons), le quai et ses hexagones.
+   Brun doré : pièces ; bleu : points. Couleurs fixes vérifiées dans tests/fleet-the-dice-game.test.js, mêmes valeurs
+   dans js/jeux/themes.js (COULEURS_FLEET). */
+.jeu-fleet-des { --sis-papier: #DCECF2; --sis-encre: #12283A; --sis-case: #FFFFFF; --sis-m: #7A4E00; --sis-c: #7A4E00; --sis-p: #1A5FA8; --sis-gris: #3F5566; }
+.jeu-fleet-des [data-espece="crevette"] { --e: #2E7D32; }
+.jeu-fleet-des [data-espece="cabillaud"] { --e: #1F4FB5; }
+.jeu-fleet-des [data-espece="homard"] { --e: #C62828; }
+.jeu-fleet-des [data-espece="espadon"] { --e: #7A4B3A; }
+.jeu-fleet-des [data-espece="huitre"] { --e: #6A3FA0; }
+.jeu-fleet-des .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.jeu-fleet-des .lc-onglet { height: 54px; gap: 2px; }
+.jeu-fleet-des .lc-total { font-size: 21px; }
+.jeu-fleet-des .sis-boite, .jeu-fleet-des .sis-geste, .jeu-fleet-des .sis-grain { box-shadow: inset 0 0 0 1.5px rgba(18, 40, 58, 0.55); }
+.jeu-fleet-des .sis-grain { box-shadow: inset 0 0 0 1px rgba(18, 40, 58, 0.45); }
+.jeu-fleet-des .sis-grain.etoile { box-shadow: inset 0 0 0 1.5px var(--sis-m); }
+.fl-flotte { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-left: 5px solid var(--e, var(--sis-encre)); border-radius: 10px; background: rgba(255, 255, 255, 0.4); }
+.fl-flotte .sis-piste { min-height: 48px; padding: 5px 6px 4px 5px; background: none; grid-template-columns: 66px minmax(0, 1fr); gap: 5px; }
+.fl-flotte .sis-nom b { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 2px 5px; border-radius: 6px; background: var(--e, var(--sis-encre)); color: #FFFFFF; font-size: 12px; line-height: 1.15; }
+.fl-flotte .sis-nom span { font-size: 10.5px; font-weight: 600; white-space: nowrap; color: var(--sis-gris); }
+.fl-flotte.port .sis-piste { grid-template-columns: 88px minmax(0, 1fr); }
+.fl-flotte.port .sis-nom span { white-space: normal; }
+.fl-flotte .sis-case .sis-boite { height: 26px; border-radius: 4px; }
+.fl-flotte .sis-case .sis-boite.rond { border-radius: 13px; }
+.fl-flotte .sis-dans { font-size: 11px; }
+.fl-licence { margin: 0 6px; font-size: 11.5px; line-height: 1.3; color: var(--sis-encre); }
+.fl-n3 { font-weight: 700; white-space: nowrap; color: var(--sis-p); }
+.fl-bateaux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 6px; }
+.fl-bateaux.seul { grid-template-columns: minmax(0, 1fr); padding: 0 25%; }
+.fl-bateau { min-width: 0; min-height: 30px; box-sizing: border-box; padding: 5px 3px 4px; border-radius: 4px 4px 14px 14px; background: var(--sis-case); box-shadow: inset 0 0 0 1.5px rgba(18, 40, 58, 0.55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.fl-bateau.a-quai { opacity: 0.4; }
+.fl-bateau.plein { box-shadow: inset 0 0 0 2.5px var(--sis-p); }
+.fl-poissons { display: grid; grid-template-columns: repeat(var(--n), 11px); gap: 3px; justify-content: center; }
+.fl-poisson { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(18, 40, 58, 0.6); }
+.fl-poisson.pris { background: var(--sis-encre); box-shadow: none; }
+.fl-poisson.ferme { opacity: 0.25; }
+.fl-vaut { font-size: 10.5px; font-weight: 700; line-height: 1; color: var(--sis-p); }
+.fl-huitres { padding: 0 6px; }
+.fl-choix { min-height: 44px; font-size: 12.5px; }
+.fl-choix[aria-pressed="true"] { background: var(--sis-encre); box-shadow: none; color: #FFFFFF; }
+.fl-quai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fl-quai .sis-outil { min-height: 72px; }
+.fl-quai .sis-cases-outil { max-width: none; }
+.fl-quai .sis-outil .sis-boite { width: 18px; height: 18px; }
+.fl-quai .sis-outil .sis-boite.rond { border-radius: 9px; }
+.fl-hexagones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.fl-hexagone { min-width: 0; height: 44px; padding: 0; border-radius: 10px; background: var(--sis-case); box-shadow: inset 0 0 0 2px var(--e); font-size: 12.5px; font-weight: 700; text-align: center; color: var(--sis-encre); }
+.fl-hexagone[aria-pressed="true"] { background: var(--e); box-shadow: none; color: #FFFFFF; }
+.fl-hexagone:disabled { opacity: 0.4; }
+.sis-grille.fl-pieces { grid-template-columns: repeat(20, minmax(0, 1fr)); }
+.fl-pieces .sis-grain { font-size: 7px; letter-spacing: -0.03em; }
+@media (max-width: 350px) {
+  :root[data-jeu="fleet-the-dice-game"] .entete-jeu .titre, :root[data-jeu="fleet-the-dice-game"] .entete-jeu .titre.long { font-size: 17px; line-height: 22px; white-space: normal; text-wrap: balance; }
+  .fl-flotte .sis-piste { grid-template-columns: 58px minmax(0, 1fr); gap: 3px; padding-left: 3px; padding-right: 4px; }
+  .fl-flotte .sis-nom b { font-size: 11px; padding: 2px 4px; }
+  .fl-flotte.port .sis-piste { grid-template-columns: 80px minmax(0, 1fr); }
+  .fl-flotte .sis-nom span { font-size: 9.5px; }
+  .fl-flotte .sis-cases { gap: 1.5px; }
+  .fl-poissons { grid-template-columns: repeat(var(--n), 9px); gap: 2.5px; }
+  .fl-poisson { width: 9px; height: 9px; }
+  .fl-choix { font-size: 11.5px; }
+}
+@media (max-height: 620px) {
+  .jeu-fleet-des .lc-onglet { height: 46px; }
+  .jeu-fleet-des .lc-total { font-size: 18px; }
+}
