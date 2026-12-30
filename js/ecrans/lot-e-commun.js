@@ -57,8 +57,9 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
   // Ce qui manque à une donne, avec les noms des joueurs dans le message.
   const manqueA = (d = donne()) => regles.manque(d, partie(), nom);
   // Partie en un nombre fixe de manches (Sushi Go!) : la dernière se valide par « Terminer la partie ».
-  const fixe = nombre(regles.nbManches) ? regles.nbManches : null;
-  const derniere = () => fixe !== null && !correction && detail.donnes.length >= fixe;
+  // Il peut dépendre de la partie (une manche de plus tant que la tête est à égalité) : il se relit à chaque fois.
+  const fixe = () => (regles.manches ? regles.manches(partie()) : nombre(regles.nbManches) ? regles.nbManches : null);
+  const derniere = () => fixe() !== null && !correction && detail.donnes.length >= fixe();
   // Totaux affichés : les donnes validées (toutes pendant une correction) ; la donne en cours s'ajoute à sa validation.
   const totaux = () => regles.totaux(partie(), correction ? Infinity : enCours());
   const validees = () => (correction ? detail.donnes.length : enCours());
@@ -82,7 +83,7 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
       const phrases = [`${pluriel(gardees.length, mot)} jouée${gardees.length > 1 ? 's' : ''}.`];
       if (abandonnee) phrases.push(`La ${mot} ${enCours() + 1}, incomplète, ne sera pas comptée.`);
       if (nombre(seuil) && !regles.finie(fige)) phrases.push(`Les ${seuil} points ne sont pas atteints.`);
-      if (fixe !== null && gardees.length < fixe) phrases.push(`La partie se joue en ${fixe} ${mot}s.`);
+      if (fixe() !== null && gardees.length < fixe()) phrases.push(`La partie se joue en ${fixe()} ${mot}s.`);
       if (!await confirmer({ titre: 'Terminer la partie ?', texte: phrases.join(' '), action: 'Terminer', danger: false })) return;
     }
     await conclure({ idPartie, detail: garde, resultat: regles.resultat(fige), correction });
@@ -98,7 +99,8 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
     if (regles.finie(partie())) {
       const sommes = regles.totaux(partie());
       const meneur = ids.reduce((a, b) => (sommes[b] > sommes[a] ? b : a));
-      if (await confirmer({ titre: 'Partie terminée ?', texte: `${nom(meneur)} : ${sommes[meneur]} points. La partie se joue en ${seuil} points.`, action: 'Terminer la partie', annuler: 'Continuer', danger: false })) {
+      const regle = regles.sens === 'bas' ? `La partie s’arrête à ${seuil} points.` : `La partie se joue en ${seuil} points.`;
+      if (await confirmer({ titre: 'Partie terminée ?', texte: `${nom(meneur)} : ${sommes[meneur]} points. ${regle}`, action: 'Terminer la partie', annuler: 'Continuer', danger: false })) {
         await conclure({ idPartie, detail, resultat: regles.resultat(partie()), correction });
         return;
       }
@@ -122,7 +124,8 @@ export function atelierDeDonnes(idPartie, regles, { correction = false, deuxTemp
 
   return {
     depot, depart, jeu, ids, detail, partie, participant, nom, mot, seuil, correction, deuxTemps, vue, regles,
-    enCours, donne, aller, passer, changer, marque, manqueA, totaux, validees, terminer, valider, principal, fixe,
+    enCours, donne, aller, passer, changer, marque, manqueA, totaux, validees, terminer, valider, principal,
+    get fixe() { return fixe(); },
     brancher(fonction, arrivee = () => {}) { peindre = fonction; surArrivee = arrivee; },
     repeindre: () => peindre(),
   };

@@ -59,6 +59,8 @@ import { welcomeToTheMoon } from '../jeux/welcome-to-the-moon.js';
 import { pageComptagePortefeuille, detailPortefeuille } from './portefeuille.js';
 import { PORTEFEUILLES } from '../jeux/portefeuilles.js';
 import { VALEURS_COMMUNES } from '../jeux/valeurs-communes.js';
+import { pageComptageBareme, detailBareme } from './bareme.js';
+import { BAREMES } from '../jeux/baremes.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
@@ -122,6 +124,8 @@ const SUR_MESURE = {
   'clever-cubed': { comptage: pageComptageCleverCubed, detail: detailCleverCubed },
   // Les dix jeux à portefeuille et les jeux à valeur commune : un seul écran, réglé par la description de chaque jeu.
   ...Object.fromEntries([...PORTEFEUILLES, ...VALEURS_COMMUNES].map((j) => [j.id, { comptage: pageComptagePortefeuille(j), detail: detailPortefeuille(j) }])),
+  // Les manches à barème (famille 6 de l'étape 12) : un seul écran aussi, réglé par les champs de chaque jeu.
+  ...Object.fromEntries(BAREMES.map((j) => [j.id, { comptage: pageComptageBareme(j), detail: detailBareme(j) }])),
 };
 
 const partieAbsente = (id) => ({

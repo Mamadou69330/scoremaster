@@ -7,7 +7,9 @@
 // « regle » : {
 //   id, nom, joueurs: [min, max], enEquipes (deux équipes de deux), mot (« donne » ou « manche »),
 //   reglage(options) → réglages rangés dans le détail, seuil(detail) → points à atteindre, ou null,
-//   nbManches (partie en un nombre fixe de manches), final(partie) → points comptés à la fin seulement,
+//   nbManches (partie en un nombre fixe de manches : un nombre, ou une fonction de la partie quand il dépend de la
+//   tablée ou d'une prolongation), sens (« bas » quand le plus petit total gagne ; « haut » par défaut),
+//   final(partie) → points comptés à la fin seulement,
 //   departage(partie) → { id: n } pour départager une égalité, refuse(participants) → message si la tablée ne convient pas,
 //   nouvelleDonne(), vide(donne), manque(donne, partie) → message ou null,
 //   marque(donne, partie, nom) → { points: { id: n }, titre, lignes, court } (« nom » rend le nom d'un participant ou d'un joueur),
@@ -52,9 +54,16 @@ export function jeuDeDonnes(regle) {
       return totaux;
     },
 
+    // Nombre de manches de cette partie, ou null si elle ne se joue pas en un nombre fixé de manches.
+    manches(partie) {
+      const nb = typeof regle.nbManches === 'function' ? regle.nbManches(partie) : regle.nbManches;
+      return nombre(nb) ? nb : null;
+    },
+
     // La partie est-elle arrivée à sa fin ? Un seuil atteint, ou toutes les manches jouées (jamais pour un jeu sans fin fixée).
     finie(partie) {
-      if (nombre(regle.nbManches)) return this.jouees(partie).filter((donne) => !regle.manque(donne, partie)).length >= regle.nbManches;
+      const nb = this.manches(partie);
+      if (nb !== null) return this.jouees(partie).filter((donne) => !regle.manque(donne, partie)).length >= nb;
       const seuil = (regle.seuil ?? (() => null))(partie.detail ?? {});
       return nombre(seuil) && Object.values(this.totaux(partie)).some((t) => t >= seuil);
     },
@@ -79,7 +88,7 @@ export function jeuDeDonnes(regle) {
       const manque = this.blocage(partie);
       if (manque) throw new ErreurSocle('scores-manquants', manque);
       const scores = this.scores(partie);
-      const { rangs, vainqueurs } = classer(partie.participants, scores, 'haut', regle.departage?.(partie) ?? null);
+      const { rangs, vainqueurs } = classer(partie.participants, scores, regle.sens === 'bas' ? 'bas' : 'haut', regle.departage?.(partie) ?? null);
       return { scores, rangs, vainqueurs };
     },
 

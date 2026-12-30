@@ -3129,3 +3129,50 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
   .pf-onglets.serre .lc-onglet { flex-basis: 50px; }
   .pf-onglets .lc-onglet.pf-table { flex-basis: 64px; }
 }
+
+/* --- Étape 12, famille 6 : manches à barème (js/ecrans/bareme.js), préfixe bm- --- */
+.jeu-bareme { --bm-carte: #FBF6EA; --bm-encre: #1D1408; }
+.bm-champ { flex: none; }
+.bm-champ[hidden] { display: none; }
+.bm-puces { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); gap: 5px; }
+.bm-puce { min-width: 0; height: 46px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 17px; font-weight: 700; line-height: 1; }
+.bm-puce small { font-size: 10.5px; font-weight: 600; color: var(--second); }
+.bm-puce[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
+.bm-puce[aria-pressed="true"] small { color: inherit; }
+.bm-puce:active { background: var(--filet); }
+.bm-rang { display: flex; align-items: center; gap: 6px; }
+.bm-rang + .bm-rang { margin-top: 6px; }
+.bm-rang-titre { flex: none; width: 38px; font-family: var(--titre); font-size: 16px; font-weight: 700; text-align: center; white-space: nowrap; }
+.bm-cartes { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); gap: 6px; }
+.bm-carte { position: relative; min-width: 0; height: 52px; border-radius: 8px; background: var(--bm-carte); color: var(--bm-encre); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14); display: inline-flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 700; line-height: 1; }
+.bm-carte.mot { font-size: 13px; }
+.bm-carte[aria-pressed="true"] { background: var(--plein); color: var(--sur-plein); box-shadow: inset 0 0 0 3px var(--bm-carte); }
+.bm-carte:active { filter: brightness(0.88); }
+.bm-outils { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.bm-coche { width: 100%; margin-top: 8px; padding: 0 12px; flex-direction: row; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.bm-coche small { flex: none; font-size: 13px; font-weight: 700; }
+.bm-pas { margin-top: 8px; min-height: 50px; padding: 3px 3px 3px 12px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bm-pas-texte { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; font-weight: 700; }
+.bm-pas-texte small { font-size: 11.5px; font-weight: 500; color: var(--second); }
+.jeu-bareme .le-champ { margin-top: 8px; }
+.jeu-bareme .le-champ-libelle, .jeu-bareme .le-champ-precision { overflow: hidden; text-overflow: ellipsis; }
+.jeu-bareme .le-pave { flex: none; padding: 6px 0 0; }
+.jeu-bareme .le-resultat { margin-bottom: 6px; }
+.bm-bas .le-detail-points.moins { color: var(--or); }
+/* L.A.M.A. : sept cartes, la septième est le lama. */
+.jeu-lama { --bm-encre: #7A1E2A; }
+/* Stick 'Em : les valeurs d'une couleur, de 0 à la plus haute de la tablée. */
+.jeu-stick-em .bm-carte { height: 46px; font-size: 19px; }
+/* Tumblin' Dice : un rang par niveau du plateau, du plus haut au niveau -1 ; les dés sont carrés. */
+.bm-des .bm-carte { height: 46px; border-radius: 11px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.14); }
+.bm-des .bm-rang-titre { color: var(--or); }
+.bm-des .bm-rang:last-child .bm-rang-titre { color: var(--alerte); }
+.bm-des .bm-rang:last-child .bm-carte { background: #E9DCC3; }
+@media (max-width: 359px) {
+  .jeu-lama .bm-cartes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .jeu-stick-em .bm-cartes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bm-rang-titre { width: 32px; font-size: 14.5px; }
+  .bm-des .bm-cartes { gap: 4px; }
+  .bm-rang { gap: 4px; }
+  .jeu-bareme .barre-action .grand { padding: 0 8px; font-size: 15px; white-space: nowrap; }
+}

@@ -176,7 +176,7 @@ dict(n=704, id='amyitis', nom='Amyitis', categorie='Expert', mode='cours+fin', s
      source=RP + 'amyitis/rulebook',
      scene='sol:#BFE4F0,#E8C078,#B8863A | soleil:#F2C85A@13,11,0.6 | ziggourat:#F2DCA8,#C8964A,#3E8A5A@26,56,1.2 | palmier:#3E8A5A,#7A4A26@53,56,0.85'),
 
-dict(n=705, id='lama', nom='L.A.M.A.', en='L.L.A.M.A.', alias='Lama · LAMA', categorie='Familial', mode='manches', sens='bas', annee=2019, ecran='sur mesure', joueurs=[2, 6],
+dict(n=705, id='lama', nom='L.A.M.A.', en='L.L.A.M.A.', alias='Lama · LAMA', categorie='Familial', mode='manches', sens='bas', annee=2019, ecran='fait main', joueurs=[2, 6],
      decompte='Manche par manche : valeurs restées en main, une fois chacune', picto='cartes', couleur='#E8483A', gabarit='manches', seuil=40,
      theme=th('#7A1E2A', '#F8D84A', 'grandstander', 'cartes', 'creature'),
      rappel=['À la fin de chaque manche, saisir ses points de pénalité : l’app remplace les jetons. La partie s’arrête quand un joueur a 40 points ou plus, et le total le plus bas gagne.',
@@ -221,7 +221,7 @@ dict(n=709, id='happy-city', nom='Happy City', categorie='Familial', mode='fin',
      source=RP + 'happy-city/rulebook',
      scene='collines:#BFE4F8,#8AD06A,#4A9A4A | soleil:#F8C84A@13,12,0.7 | ville:#F28A3A,#F8E0A0,#2A4A7A@30,56,1.25 | montgolfiere:#E8486A,ivoire,#F8C84A@52,16,0.7'),
 
-dict(n=710, id='gang-of-four', nom='Gang of Four', categorie='Familial', mode='manches', sens='bas', annee=1990, ecran='sur mesure', joueurs=[3, 4],
+dict(n=710, id='gang-of-four', nom='Gang of Four', categorie='Familial', mode='manches', sens='bas', annee=1990, ecran='fait main', joueurs=[3, 4],
      decompte='Manche par manche : cartes restées en main, au barème', picto='cartes', couleur='#C8322E', gabarit='manches', seuil=100,
      theme=th('#5A1418', '#F2C84A', 'kaisei', 'pagode', 'dragon'),
      rappel=['À la fin de chaque manche, saisir ses points de pénalité. La partie s’arrête quand un joueur atteint 100 points, et le total le plus bas gagne.',
@@ -287,7 +287,7 @@ dict(n=718, id='yin-yang', nom='Yin Yang', categorie='Expert', mode='fin', sens=
      source=RP + 'yin-yang-2019/rulebook',
      scene='halo:#8A2420,#B8382E | disque:ivoire,10@24,23 | disque:#1E1E26,3.2@24,23 | disque:#1E1E26,10@41,37 | disque:ivoire,3.2@41,37'),
 
-dict(n=723, id='crescendo', nom='Crescendo', categorie='Familial', mode='manches', sens='haut', annee=2026, ecran='sur mesure', joueurs=[2, 6],
+dict(n=723, id='crescendo', nom='Crescendo', categorie='Familial', mode='manches', sens='haut', annee=2026, ecran='fait main', joueurs=[2, 6],
      decompte='Trois manches : annonce, suite juste, cartes défaussées', picto='cartes', couleur='#7A3AB0', gabarit='manches', nbManches=3,
      theme=th('#2A1A4A', '#F2C85A', 'playfair', 'cartes', 'confettis'),
      rappel=['Trois manches : saisir son total à la fin de chacune ; il peut être négatif.',

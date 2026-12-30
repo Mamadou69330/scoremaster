@@ -338,7 +338,7 @@ dict(n=555, id='railroad-revolution', nom='Railroad Revolution', categorie='Expe
      source=RP + 'railroad-revolution/rulebook',
      scene='dunes:#F8D8A0,#D89A58,#A8683A | soleil:#E8743A@51,13,0.7 | rails:#3A2018,#8A5A34@32,57,1.2 | train:#8A2E2A,#F2BE5A,#F8E8C8@31,53,0.98'),
 
-dict(n=557, id='stick-em', nom='Stick ’Em', en="Stick 'Em", alias='Sticheln', categorie='Initié', mode='manches', sens='haut', annee=1993, ecran='sur mesure', joueurs=[3, 8],
+dict(n=557, id='stick-em', nom='Stick ’Em', en="Stick 'Em", alias='Sticheln', categorie='Initié', mode='manches', sens='haut', annee=1993, ecran='fait main', joueurs=[3, 8],
      decompte='Cinq manches : 1 par carte prise, sa couleur maudite en moins', picto='cartes', couleur='#C83A4A', gabarit='manches', nbManches=5,
      theme=th('#3E1424', '#8AE0A0', 'bricolage', 'cartes', 'confettis'),
      rappel=['Cinq manches. Au début de chacune, chaque joueur pose face cachée une carte de sa couleur maudite ; tous la révèlent ensemble, et elle comptera contre lui.',

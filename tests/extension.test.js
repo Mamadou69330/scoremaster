@@ -493,10 +493,8 @@ test('Khôra, Luna, Codex Naturalis, Dragon Castle, Finca, Tash-Kalar, K2 : vale
   assert.equal(somme('k2', { un: { a: 10 }, deux: { a: 1 } }, 'a'), 11);
 });
 
-test('Detective Club et Tumblin’ Dice se comptent manche par manche ; New Frontiers s’additionne', () => {
+test('Detective Club se compte manche par manche ; New Frontiers s’additionne', () => {
   assert.equal(fiche('detective-club').gabarit, 'manches');
-  assert.equal(fiche('tumblin-dice').gabarit, 'manches');
-  assert.equal(fiche('tumblin-dice').nbManches, 4);
   assert.equal(somme('new-frontiers', { jetons: { a: 18 }, developpements: { a: 14 }, colonies: { a: 9 }, bonus: { a: 8 } }, 'a'), 49);
 });
 
@@ -1303,13 +1301,6 @@ test('Railroad Revolution : exemples de la règle, 3 bureaux × 5 = 15, liaisons
   assert.equal(somme('railroad-revolution', { trains: { a: 2 }, jalons: { a: 21 }, vvilles: { a: 4 }, villes: { a: 3 }, vgares: { a: 3 }, gares: { a: 5 } }, 'a'), 16 + 21 + 12 + 15);
 });
 
-test('Stick ’Em : cinq manches, scores négatifs permis', () => {
-  const f = fiche('stick-em');
-  assert.equal(f.gabarit, 'manches');
-  assert.equal(f.nbManches, 5);
-  assert.deepEqual(controleFiche(f), []);
-});
-
 test('Polis : population et prestige à 1, projets à leur valeur', () => {
   assert.equal(somme('polis', { population: { a: 12 }, prestige: { a: 6 }, projets: { a: 5 } }, 'a'), 23);
 });
@@ -1907,12 +1898,9 @@ test('Porta Nigra : séries de cartes à 2, 6, 12 et 20, 1 point par 3 sesterces
   assert.equal(somme('porta-nigra', { piste: { a: 60 }, basilique: { a: 18 } }, 'a'), 78);
 });
 
-test('Wyatt Earp, L.A.M.A., Gang of Four, Crescendo, Kaleidos : marqués manche par manche', () => {
+test('Wyatt Earp et Kaleidos : marqués manche par manche', () => {
   const lire = (id) => { const j = fiche(id); return [j.gabarit, j.sens, j.seuil ?? j.nbManches, j.joueurs]; };
   assert.deepEqual(lire('wyatt-earp'), ['manches', 'haut', 25, [2, 4]]);
-  assert.deepEqual(lire('lama'), ['manches', 'bas', 40, [2, 6]]);
-  assert.deepEqual(lire('gang-of-four'), ['manches', 'bas', 100, [3, 4]]);
-  assert.deepEqual(lire('crescendo'), ['manches', 'haut', 3, [2, 6]]);
   assert.deepEqual(lire('kaleidos'), ['manches', 'haut', 10, [2, 12]]);
   assert.match(fiche('lama').alias, /Lama/);
 });

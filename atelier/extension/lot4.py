@@ -474,7 +474,7 @@ dict(n=322, id='trismegistus', nom='Trismegistus : The Ultimate Formula', en='Tr
      scene='plat:#5A4424,#3A2A14 | fiole:#D8E8F0,#C4302A,bois@14,40,1.15 | fiole:#D8E8F0,#3A9A8A,bois@50,40,1.15 | cristal:#F2C14E,#C8862A@32,24,1.5 | bougie:ivoire,orange,or@32,58,0.7'),
 
 dict(n=323, id='tumblin-dice', nom='Tumblin’ Dice', en="Tumblin' Dice", categorie='Ambiance', mode='manches', sens='haut', annee=2004,
-     decompte='Quatre manches ; valeur des dés × niveau de la piste', picto='de', couleur='#B5702A', joueurs=[2, 6], ecran='sur mesure',
+     decompte='Quatre manches ; valeur des dés × niveau de la piste', picto='de', couleur='#B5702A', joueurs=[2, 6], ecran='fait main',
      gabarit='manches', nbManches=4, theme=th('#5A3418', '#F2D04E', 'bricolage', 'des', 'confettis'),
      rappel=['Quatre manches de quatre dés chacun. Chaque dé vaut son chiffre × le niveau où il s’arrête : -1, 1, 2, 3 ou 4, soit de -6 à 24 points. Un dé tombé du plateau ne vaut rien.',
              'On saisit le total de ses dés à chaque manche ; il peut être négatif. Autre façon de jouer, celle des règles françaises : jusqu’à 301 points.',

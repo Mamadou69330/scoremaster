@@ -7,8 +7,8 @@ import { nombre, signe, moins } from '../jeux/donnes.js';
 // Tête de joueurs à toucher : une tuile par participant, son total, les points de la manche regardée, sa jauge
 // vers le seuil. Le joueur dont on saisit la manche est cerclé ; le total du meneur est en couleur.
 // « choisi() » rend le participant en cours de saisie ; « surChoix(id) » le change ; « manche(id) » rend le texte
-// écrit sous le total (les points de la manche), ou une chaîne vide.
-export function teteDeJoueurs(atelier, { choisi, surChoix, signes = false, manche = null }) {
+// écrit sous le total (les points de la manche), ou une chaîne vide. « bas » : le plus petit total mène.
+export function teteDeJoueurs(atelier, { choisi, surChoix, signes = false, manche = null, bas = false }) {
   const nb = atelier.depart.participants.length;
   const tuiles = atelier.depart.participants.map((p) => {
     const total = h('span', { class: 'le-total num' });
@@ -25,7 +25,7 @@ export function teteDeJoueurs(atelier, { choisi, surChoix, signes = false, manch
     bloc,
     peindre() {
       const sommes = atelier.totaux();
-      const max = Math.max(...Object.values(sommes));
+      const max = (bas ? Math.min : Math.max)(...Object.values(sommes));
       const seul = Object.values(sommes).filter((v) => v === max).length === 1;
       for (const t of tuiles) {
         const ecrit = signes && sommes[t.id] ? signe(sommes[t.id]) : moins(sommes[t.id]);
