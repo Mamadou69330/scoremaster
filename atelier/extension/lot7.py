@@ -652,7 +652,7 @@ dict(n=550, id='le-lievre-et-la-tortue', nom='Le Lièvre et la Tortue', en='Tale
      scene='collines:#BFE6F2,#8CC46A,#4E9A3E | fanion:ivoire,#22242E,bois@27,29,0.7 | tortue:#2E7A4A,#D8E87A,#1E2A24@22,46,-1.15 | lapin:#F6EEDC,#F2A0A8,#2A2A32@50,30,0.8'),
 
 dict(n=556, id='1862', nom='1862 : Railway Mania in the Eastern Counties', en='1862: Railway Mania in the Eastern Counties', categorie='Expert', mode='fin', sens='haut', annee=2013,
-     decompte='Fortune : argent et actions au cours', picto='rouage', couleur='#2E5A6A', joueurs=[2, 8], ecran='sur mesure',
+     decompte='Fortune : argent et actions au cours', picto='rouage', couleur='#2E5A6A', joueurs=[2, 8], ecran='fait main',
      theme=th('#1C3A48', '#F2B45A', 'alfa-slab', 'rails', 'train'),
      lignes=[fois('argent', 'Argent', 1), L('actions', 'Actions (au cours)')],
      rappel=['La partie s’arrête à la fin du tour d’exploitation en cours si une compagnie atteint le sommet de la bourse, à la fin de la série si la banque se vide, ou après la nationalisation qui suit l’achat du premier train H.',

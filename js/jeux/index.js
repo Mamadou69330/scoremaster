@@ -51,10 +51,11 @@ import { sushiGo, sushiGoParty, sushiRoll } from './sushi-go.js';
 import { twilightStruggle } from './twilight-struggle.js';
 import { BASCULES } from './bascule.js';
 import { rajasOfTheGanges } from './rajas-of-the-ganges.js';
+import { PORTEFEUILLES } from './portefeuilles.js';
 
 const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
   septMerveilles, ...BOITES_KINGDOMINO, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot, rummikub, milleBornes, sushiGo, sushiGoParty, sushiRoll,
-  twilightStruggle, ...BASCULES, rajasOfTheGanges, qwinto, encore, nextStationLondon, chateauxDeBourgogneDes, welcomeToTheMoon, threeSisters, fleetDes, fliptown, paperDungeons, twilightInscription, vraimentTresFute, cleverCubed].map((module) => [module.id, module]));
+  twilightStruggle, ...BASCULES, rajasOfTheGanges, qwinto, encore, nextStationLondon, chateauxDeBourgogneDes, welcomeToTheMoon, threeSisters, fleetDes, fliptown, paperDungeons, twilightInscription, vraimentTresFute, cleverCubed, ...PORTEFEUILLES].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);

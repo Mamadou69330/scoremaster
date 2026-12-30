@@ -71,7 +71,7 @@ dict(n=197, id='fleet-the-dice-game', nom='Fleet : The Dice Game', en='Fleet: Th
 
 dict(n=198, id='1846', nom='1846 : The Race for the Midwest', en='1846: The Race for the Midwest', categorie='Expert',
      mode='fin', sens='haut', annee=2005, decompte='Fortune : argent, actions au cours, compagnies privées', picto='rouage',
-     couleur='#7A3A1E', joueurs=[3, 5], ecran='sur mesure', theme=th('#3E2A20', '#F2B84A', 'alfa-slab', 'rails', 'train'),
+     couleur='#7A3A1E', joueurs=[3, 5], ecran='fait main', theme=th('#3E2A20', '#F2B84A', 'alfa-slab', 'rails', 'train'),
      lignes=[fois('argent', 'Argent', 1), L('actions', 'Actions (au cours)'), L('privees', 'Compagnies privées')],
      rappel=['La partie s’arrête à la fin de la série (une bourse, deux tours d’exploitation) où la banque se vide, ou s’il ne reste qu’un joueur sans faillite.',
              'La fortune de chacun : son argent, plus ses actions au cours final. L’argent des compagnies ne compte pas. Les compagnies privées ne comptent, à leur prix d’achat affiché, que si la partie finit avant la phase III.',
@@ -268,7 +268,7 @@ dict(n=217, id='skyrise', nom='Skyrise', categorie='Initié', mode='cours+fin', 
 
 dict(n=219, id='shikoku-1889', nom='Shikoku 1889', categorie='Expert', mode='fin', sens='haut', annee=2004,
      decompte='Fortune : argent, actions au cours, compagnies privées', picto='rouage', couleur='#1E5A4A', joueurs=[2, 6],
-     ecran='sur mesure', theme=th('#173E36', '#F2B84A', 'kaisei', 'rails', 'train'),
+     ecran='fait main', theme=th('#173E36', '#F2B84A', 'kaisei', 'rails', 'train'),
      lignes=[fois('argent', 'Argent', 1), L('actions', 'Actions (au cours)'), L('privees', 'Compagnies privées')],
      rappel=['La partie s’arrête quand un joueur fait faillite, ou à la fin de la série de tours d’exploitation quand la banque saute : 7 000 yens réunis chez les joueurs et dans les compagnies (pendant une bourse, on la finit, puis on joue encore une série).',
              'La fortune de chacun : son argent, ses actions au cours final, la valeur nominale de ses compagnies privées. L’argent des compagnies ne compte pas.',
@@ -765,7 +765,7 @@ dict(n=271, id='everdell-farshore', nom='Everdell Farshore', categorie='Initié'
 
 dict(n=273, id='chicago-1875', nom='Chicago 1875 : City of the Big Shoulders', en='Chicago 1875: City of the Big Shoulders',
      categorie='Expert', mode='fin', sens='haut', annee=2019, decompte='Fortune : argent, actions au cours, objectifs publics',
-     picto='immeuble', couleur='#4A3A3A', joueurs=[2, 4], ecran='sur mesure',
+     picto='immeuble', couleur='#4A3A3A', joueurs=[2, 4], ecran='fait main',
      theme=th('#2E2626', '#F2B84A', 'alfa-slab', 'tours', 'pieces'),
      lignes=[fois('argent', 'Argent', 1), L('actions', 'Actions (au cours)'), fois('objectifs', 'Objectifs publics', 200)],
      rappel=['Cinq décennies. La partie s’arrête après la phase d’exploitation de la cinquième, quand toutes les compagnies ont opéré.',

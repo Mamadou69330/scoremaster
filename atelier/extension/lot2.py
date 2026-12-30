@@ -446,7 +446,7 @@ dict(n=148, id='woodcraft', nom='Woodcraft', categorie='Expert', mode='cours+fin
 
 dict(n=149, id='skymines', nom='Skymines', categorie='Expert', mode='fin', sens='haut', annee=2022,
      decompte='CrypCoins, parts des quatre compagnies × pièces visibles, hélium-3, recherche', picto='etoile',
-     couleur='#2A2A5A', joueurs=[1, 4], ecran='sur mesure',
+     couleur='#2A2A5A', joueurs=[1, 4], ecran='fait main',
      theme=dict(fond='#1E2440', accent='#7FC4C9', police='orbitron', motif='planete', fete='vaisseau'),
      lignes=[fois('liquidites', 'Liquidités', 1),
              fac('v-astrogo', 'Astrogo (pièces)'), prod('astrogo', 'Parts Astrogo', 'v-astrogo'),
@@ -504,7 +504,7 @@ dict(n=154, id='here-i-stand', nom='Here I Stand', alias='Here I Stand: 500th An
 
 dict(n=156, id='stockpile', nom='Stockpile', categorie='Initié', mode='fin', sens='haut', annee=2015,
      decompte='Argent ; actions au cours final, majorités des compagnies', picto='rouage', couleur='#2A4A3A', joueurs=[2, 5],
-     ecran='sur mesure', theme=dict(fond='#1E3A2E', accent='#E8C24A', police='alfa-slab', motif='pieces', fete='pieces'),
+     ecran='fait main', theme=dict(fond='#1E3A2E', accent='#E8C24A', police='alfa-slab', motif='pieces', fete='pieces'),
      lignes=[L('argent', 'Argent (milliers)'), L('actions', 'Actions vendues'), fois('seul', 'Majorités seules', 10),
              fois('partagees', 'Majorités partagées', 5)],
      rappel=['En milliers de dollars. On attribue d’abord les majorités : 10 au plus gros actionnaire de chaque compagnie (actions de split comptées double), 5 à chacun en cas d’égalité.',

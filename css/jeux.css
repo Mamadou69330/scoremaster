@@ -3043,3 +3043,69 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
   .cc-des .tf-faces { gap: 2px; }
   .jeu-cc .tf-zone-tete { font-size: 11px; }
 }
+
+/* Étape 12, famille 4 : les portefeuilles (1830, 1846, Shikoku 1889, 1862, 18Chesapeake, Imperial, Skymines, Stockpile,
+   Chicago 1875, Panamax). Un seul écran (js/ecrans/portefeuille.js), dans la lignée des tuiles de Dominion : l'onglet
+   de la table porte la valeur commune de chaque titre, un onglet par joueur porte ses parts. Préfixe : « pf- ». */
+:root[data-jeu="1830"] .entete-jeu .titre, :root[data-jeu="1830"] .entete-jeu .titre.long, :root[data-jeu="1846"] .entete-jeu .titre, :root[data-jeu="1846"] .entete-jeu .titre.long,
+:root[data-jeu="1862"] .entete-jeu .titre, :root[data-jeu="1862"] .entete-jeu .titre.long, :root[data-jeu="chicago-1875"] .entete-jeu .titre, :root[data-jeu="chicago-1875"] .entete-jeu .titre.long { font-size: 16px; line-height: 20px; white-space: normal; text-wrap: balance; }
+:root[data-jeu="18chesapeake"] .entete-jeu .titre, :root[data-jeu="shikoku-1889"] .entete-jeu .titre, :root[data-jeu="stockpile"] .entete-jeu .titre { font-size: 26px; }
+:root[data-jeu="imperial"] .entete-jeu .titre, :root[data-jeu="panamax"] .entete-jeu .titre, :root[data-jeu="skymines"] .entete-jeu .titre { font-size: 28px; }
+.jeu-portefeuille .bouton-contour, .jeu-portefeuille .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.pf-onglets { flex: none; position: relative; display: flex; gap: 6px; padding: 0 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.pf-onglets::-webkit-scrollbar { display: none; }
+.pf-onglets .lc-onglet { flex: 1 0 62px; }
+.pf-onglets .lc-total { font-size: 19px; }
+.pf-onglets .lc-total.pf-long { font-size: 15px; }
+.pf-onglets .lc-qui { font-size: 12.5px; gap: 4px; }
+.pf-onglets.serre .lc-onglet { flex-basis: 52px; }
+.pf-onglets.serre .lc-onglet:not(.pf-table) .lc-qui .ell { display: none; }
+.pf-compte { font-family: var(--titre); font-weight: 700; font-size: 17px; line-height: 1; color: var(--second); }
+.pf-corps { padding-bottom: 4px; }
+.pf-defile { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; scrollbar-width: none; }
+.pf-defile::-webkit-scrollbar { display: none; }
+.pf-tuiles { flex: none; display: grid; grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); gap: 6px; }
+.pf-tuile { position: relative; min-width: 0; height: 70px; box-sizing: border-box; overflow: hidden; border-radius: 8px; background: var(--surface); padding: 11px 7px 6px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.pf-tuile.actif::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--or); pointer-events: none; }
+.pf-lisere { position: absolute; inset: 0 0 auto 0; height: 7px; background: var(--c, var(--filet)); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.2); }
+.pf-nom { max-width: 100%; font-size: 13px; font-weight: 700; line-height: 15px; white-space: nowrap; overflow: hidden; }
+.pf-regle { max-width: 100%; min-height: 13px; font-size: 10.5px; line-height: 13px; color: var(--second); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-nombre { margin-top: auto; font-family: var(--titre); font-size: 22px; font-weight: 700; line-height: 1; }
+.pf-tuile.vide .pf-nombre { opacity: 0.5; }
+.pf-tuile.sans-cours .pf-regle { font-style: italic; }
+.pf-points { position: absolute; right: 5px; bottom: 6px; min-width: 22px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--fond); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; line-height: 1; }
+/* Six colonnes (Stockpile) : la tuile est étroite, la pastille passe sous le nombre. */
+.pf-tuiles.pf-etroit .pf-tuile { height: 82px; padding-left: 6px; padding-right: 4px; }
+.pf-tuiles.pf-etroit .pf-nombre { margin-top: 3px; }
+.pf-tuiles.pf-etroit .pf-points { position: static; margin-top: 3px; height: 15px; min-width: 0; padding: 0 4px; font-size: 10px; }
+.pf-intertitre { flex: none; margin: 4px 4px 0; font-size: 11px; font-weight: 700; line-height: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--second); }
+.pf-vide, .pf-bilan { flex: none; margin: 2px 4px; font-size: 12.5px; line-height: 17px; color: var(--second); }
+.pf-bilan b { color: var(--texte); }
+/* Le pavé, ou les jetons de la tuile choisie : la zone garde la même hauteur. */
+.pf-saisie { flex: none; }
+.pf-jetons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 44px; align-content: start; gap: 6px; padding: 6px 16px; min-height: 194px; -webkit-user-select: none; user-select: none; }
+.pf-jeton { min-width: 0; border-radius: var(--rayon-touche, 14px); box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pf-jeton[aria-pressed="true"] { background: var(--or); color: var(--fond); box-shadow: none; }
+.pf-jeton-nom { max-width: 100%; font-family: var(--titre); font-size: 17px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.pf-jeton-sous { max-width: 100%; box-sizing: border-box; padding: 0 4px; font-size: 10.5px; line-height: 12px; color: var(--second); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-jeton[aria-pressed="true"] .pf-jeton-sous { color: inherit; opacity: 0.8; }
+.pf-jeton.pris { background: var(--surface); }
+/* Détail d'une partie : les cours de la table, puis une ligne par avoir. */
+.pf-cotes { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-cote { height: 26px; padding: 0 10px 0 13px; border-radius: 13px; background: var(--surface); box-shadow: inset 5px 0 0 var(--c, var(--filet)); display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700; }
+.pf-lignes-detail { display: flex; flex-direction: column; gap: 5px; }
+.pf-lignes-detail > div { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
+.pf-lignes-detail .num { font-weight: 700; }
+.pf-puce { width: 14px; height: 14px; border-radius: 4px; background: var(--c, var(--filet)); }
+@media (max-height: 700px) {
+  .pf-tuile { height: 62px; padding: 10px 6px 5px; }
+  .pf-tuiles.pf-etroit .pf-tuile { height: 76px; }
+  .pf-nombre { font-size: 20px; }
+  .pf-jetons { grid-auto-rows: 40px; min-height: 178px; }
+}
+@media (max-width: 360px) {
+  .pf-tuiles.pf-etroit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pf-nom { font-size: 11.5px; }
+  .pf-tuile { padding-left: 5px; padding-right: 5px; }
+  .pf-onglets .lc-onglet { flex-basis: 58px; }
+}

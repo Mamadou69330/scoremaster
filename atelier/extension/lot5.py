@@ -307,7 +307,7 @@ dict(n=380, id='un-monde-sans-fin', nom='Un monde sans fin', en='World Without E
      source=RP + 'world-without-end/rulebook',
      scene='collines:#CFE0EA,#A8A86A,#6A7A4A | cathedrale:creme,acier,brun,or@22,55,0.85 | tour:pierre,#8A5A30@50,56,1.1 | vols:brun,2@44,12'),
 
-dict(n=381, id='panamax', nom='Panamax', categorie='Expert', ecran='sur mesure', mode='fin', sens='haut', annee=2014,
+dict(n=381, id='panamax', nom='Panamax', categorie='Expert', ecran='fait main', mode='fin', sens='haut', annee=2014,
      decompte='Argent, conseillers, primes, actions au cours du marché', picto='bateau', couleur='#1E6A8A', joueurs=[2, 4],
      theme=th('#12394C', '#F2A83A', 'bricolage', 'vagues', 'navire'),
      lignes=[L('argent', 'Argent personnel'), L('conseillers', 'Deux conseillers'), L('primes', 'Primes de directeur')]

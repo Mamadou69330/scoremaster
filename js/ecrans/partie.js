@@ -56,6 +56,8 @@ import { pageComptageTwilight, detailTwilight } from './twilight-struggle.js';
 import { pageComptageRajas, detailRajas } from './rajas-of-the-ganges.js';
 import { ECRANS_GABARITS, pageCategories, detailCategories } from './gabarits.js';
 import { welcomeToTheMoon } from '../jeux/welcome-to-the-moon.js';
+import { pageComptagePortefeuille, detailPortefeuille } from './portefeuille.js';
+import { PORTEFEUILLES } from '../jeux/portefeuilles.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
@@ -117,6 +119,8 @@ const SUR_MESURE = {
   'twilight-inscription': { comptage: pageComptageTwilightInscription, detail: detailTwilightInscription },
   'vraiment-tres-fute': { comptage: pageComptageVraimentTresFute, detail: detailVraimentTresFute },
   'clever-cubed': { comptage: pageComptageCleverCubed, detail: detailCleverCubed },
+  // Les dix jeux à portefeuille : un seul écran, réglé par la description de chaque jeu.
+  ...Object.fromEntries(PORTEFEUILLES.map((j) => [j.id, { comptage: pageComptagePortefeuille(j), detail: detailPortefeuille(j) }])),
 };
 
 const partieAbsente = (id) => ({

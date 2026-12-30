@@ -123,7 +123,7 @@ dict(n=619, id='paper-dungeons', nom='Paper Dungeons', en='Paper Dungeons: A Dun
      scene='plat:#4A3E6E,#2A2444 | feuillet:#F8F0DC,#C8B894@25,30,1.75,-5 | crane:#5A4A8A,#F8F0DC@25,33,1.0 | crayon:#F2C06A,#2A2444,#E87A7A@50,36,1.5,16'),
 
 dict(n=620, id='18chesapeake', nom='18Chesapeake', categorie='Expert', mode='fin', sens='haut', annee=2018,
-     decompte='Fortune : argent, actions au cours, privées', picto='rouage', couleur='#2E6A9A', joueurs=[2, 6], ecran='sur mesure',
+     decompte='Fortune : argent, actions au cours, privées', picto='rouage', couleur='#2E6A9A', joueurs=[2, 6], ecran='fait main',
      theme=th('#16344E', '#F2A84A', 'alfa-slab', 'rails', 'train'),
      lignes=[fois('argent', 'Argent', 1), L('actions', 'Actions (au cours)'), L('privees', 'Privées')],
      rappel=['Si la banque se vide pendant une phase d’exploitation, on finit la série en cours ; pendant une phase de bourse, on la termine puis on joue une dernière série. Une faillite arrête tout aussitôt.',

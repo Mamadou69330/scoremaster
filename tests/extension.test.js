@@ -223,9 +223,8 @@ test('First Class et Golem : deux nombres multipliés ; exemple de la règle de 
   assert.equal(somme('golem', { golems: { a: 3 }, mgolems: { a: 4 }, livres: { a: 2 }, mlivres: { a: 5 }, objectifs: { a: 3 }, types: { a: 3 }, restes: { a: 9 } }, 'a'), 34);
 });
 
-test('Shikoku 1889 : exemple de la règle (6 actions à 110, 3 à 90, 840 yens, compagnie à 150)', () => {
-  assert.equal(somme('shikoku-1889', { argent: { a: 840 }, actions: { a: 6 * 110 + 3 * 90 }, privees: { a: 150 } }, 'a'), 1920);
-});
+// Les dix jeux à portefeuille (1830, 1846, Shikoku 1889, 1862, 18Chesapeake, Imperial, Skymines, Stockpile, Chicago 1875, Panamax)
+// ont leur écran fait à la main depuis la séance 68 : leurs exemples chiffrés sont dans tests/portefeuilles.test.js.
 
 // Three Sisters a son écran fait à la main depuis la séance 62 : ses barèmes (cire, miel, framboises) sont dans tests/three-sisters.test.js.
 test('AquaSphere, Mountain King, Colosseum : barèmes et valeurs', () => {
@@ -284,12 +283,10 @@ test('Struggle of Empires : troubles à 7 et 4, pénalité entière à égalité
   assert.deepEqual(['a', 'b'].map((q) => pts('struggle-of-empires', 'troubles', { a: 9, b: 6 }, q)), [-7, 0]);
 });
 
-test('fortunes : Automobile, L’Auberge Sanglante, The Colonists, Chicago 1875, Roads & Boats', () => {
+test('fortunes : Automobile, L’Auberge Sanglante, The Colonists, Roads & Boats', () => {
   assert.equal(somme('automobile', { argent: { a: 3200 }, usines: { a: 1500 }, pieces: { a: 1 }, emprunts: { a: 2 } }, 'a'), 4000);
   assert.equal(somme('l-auberge-sanglante', { piste: { a: 32 }, cheques: { a: 4 }, cadavres: { a: 1 } }, 'a'), 62);
   assert.equal(somme('the-colonists', { batiments: { a: 25 }, ameliorations: { a: 4 }, dollars: { a: 8 }, fermiers: { a: 1 }, citoyens: { a: 1 }, marchands: { a: 1 } }, 'a'), 61);
-  // Exemple de la règle de Chicago 1875 : deux actions d'une compagnie à 100 dollars.
-  assert.equal(somme('chicago-1875', { argent: { a: 350 }, actions: { a: 200 }, objectifs: { a: 1 } }, 'a'), 750);
   assert.equal(somme('roads-and-boats', { or: { a: 3 }, pieces: { a: 2 }, titres: { a: 1 }, merveille: { a: 17 } }, 'a'), 247);
 });
 
@@ -680,10 +677,6 @@ test('Un monde sans fin et Gentes : ressources, or, cubes et sabliers', () => {
   assert.equal(somme('un-monde-sans-fin', { piste: { a: 41 }, materiaux: { a: 3 }, or: { a: 5 } }, 'a'), 46.5);
   assert.deepEqual([0, 1, 2, 3, 4, 6].map((n) => pts('gentes', 'sabliers', { a: n })), [0, -2, -4, -8, -16, -16]);
   assert.equal(somme('gentes', { piste: { a: 70 }, main: { a: 4 }, injouables: { a: 3 }, pieces: { a: 28 }, cubes: { a: 5 } }, 'a'), 70 + 4 - 3 + 2 + 2);
-});
-
-test('Panamax : actions au cours du marché, 15 dollars par renflouement', () => {
-  assert.equal(somme('panamax', { argent: { a: 60 }, conseillers: { a: 20 }, k1: { a: 9 }, x1: { a: 3 }, k2: { a: 6 }, x2: { a: 1 }, renflouements: { a: 2 } }, 'a'), 60 + 20 + 27 + 6 - 30);
 });
 
 test('Coffee Roaster : arômes 1, 3, 6, 10, grains identiques, défauts, tasse incomplète', () => {
@@ -1485,11 +1478,6 @@ test('Le Lièvre et la Tortue : exemple de la règle, 8, 5 et 4 points ; trois c
   assert.equal(somme('le-lievre-et-la-tortue', { a1: { a: 1 }, b2: { a: 2 }, c3: { a: 1 } }, 'a'), 5 + 6 + 2);
 });
 
-test('1862 : argent et actions au cours, l’argent des compagnies reste dehors', () => {
-  assert.equal(somme('1862', { argent: { a: 1240 }, actions: { a: 3310 } }, 'a'), 4550);
-  assert.deepEqual(fiche('1862').joueurs, [2, 8]);
-});
-
 test('Euthia : or par 5, six catégories à 2, 5, 9 et 15 selon leurs propres paliers, 2 de moins par mort', () => {
   const paliers = { jetons: [4, 7, 10, 14], elementaires: [7, 10, 14, 20], commerce: [1, 2, 4, 5], adverses: [1, 2, 3, 4], quetes: [2, 4, 6, 8], elites: [1, 2, 4, 6] };
   for (const [l, seuils] of Object.entries(paliers)) {
@@ -1580,10 +1568,6 @@ test('Crisis : crédits par 5, emprunts à -2, pénalités à -1 et -3', () => {
 
 test('Caylus Magna Carta : jetons du château à 4, 3 et 2, or à 1, cubes et deniers par 3', () => {
   assert.equal(somme('caylus-magna-carta', { batiments: { a: 22 }, j4: { a: 2 }, j3: { a: 1 }, j2: { a: 3 }, or: { a: 2 }, cubes: { a: 7 }, deniers: { a: 5 } }, 'a'), 22 + 8 + 3 + 6 + 2 + 2 + 1);
-});
-
-test('18Chesapeake : argent, actions au cours, compagnies privées', () => {
-  assert.equal(somme('18chesapeake', { argent: { a: 812 }, actions: { a: 4100 }, privees: { a: 0 } }, 'a'), 4912);
 });
 
 test('Steam Park : la saleté se retire des danari', () => {

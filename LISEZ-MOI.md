@@ -354,6 +354,19 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     l'écran porte `jeu-tf jeu-fu` et sa propre classe (`jeu-vf`, `jeu-cc`). Un jeu donne `corps(o)` (ses zones) et `bandeau(o)` (ce
     que le bandeau du bas propose pour la rangée choisie ; `haut: true` : deux étages). Couleurs des zones : `COULEURS_FUTE` de
     `jeux/themes.js`. Parcours des deux : `verif/fute.py` (arguments `vraiment`, `cubed`), avec un simulateur écrit à part.
+  - Famille 4, les portefeuilles (tests : `tests/portefeuille.test.js` pour le socle, `tests/portefeuilles.test.js` pour les dix jeux) :
+    `jeux/portefeuille.js` est la fabrique `portefeuille(regles)` des jeux où la fortune est faite de parts multipliées par une
+    valeur commune à la table, saisie une seule fois (`cours`, `facteur`), plus des lignes propres à chacun : parts au pavé
+    (`sortes` pondérées : action fractionnée), obligations en jetons uniques par titre, lignes en nombre (`fois`) ou en jetons
+    (`unique`), `majorite`, `departage` par une ligne, par les crédits ou par une question, titres choisis par une option de
+    lancement (`variantes`). Les écritures (`fixerCours`, `fixerLigne`, `fixerParts`, `basculer`) rendent un nouveau détail.
+    `jeux/portefeuilles.js` décrit les dix jeux (`PORTEFEUILLES` : 1830, 1846, Shikoku 1889, 1862, 18Chesapeake, Imperial et
+    Imperial 2030, Skymines, Stockpile, Chicago 1875, Panamax), avec les textes de l'écran (`textes`) et sa mise en grille
+    (`colonnes`, `colonnesTable`, `colonnesLignes`, `filtre` : un portefeuille ne montre que les titres cotés ou détenus).
+    Un seul écran, `ecrans/portefeuille.js` (`pageComptagePortefeuille(module)`, `detailPortefeuille(module)` ; préfixe `pf-`) :
+    l'onglet de la table puis un onglet par joueur (rangée qui défile, pastille seule à partir de cinq joueurs), des tuiles
+    qu'on touche (`data-cle` : `cours:prr`, `ligne:argent`, `parts:<sorte>:<titre>`, `titre:<nation>`), le pavé ou les jetons
+    de la tuile choisie. Parcours : `verif/portefeuille.py` (arguments `1830`, `imperial`, `stockpile`, `panamax`, `1862`, `autres`).
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).

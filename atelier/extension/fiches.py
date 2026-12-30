@@ -584,7 +584,7 @@ dict(n=60, id='vindication', nom='Vindication', categorie='Expert', mode='cours+
 
 dict(n=63, id='1830', nom='1830 : Railways & Robber Barons', en='1830: Railways & Robber Barons', categorie='Expert',
      mode='fin', sens='haut', annee=1986, decompte='Fortune : argent, actions au cours, compagnies privées', picto='rouage',
-     couleur='#2A3A5A', joueurs=[2, 7], ecran='sur mesure',
+     couleur='#2A3A5A', joueurs=[2, 7], ecran='fait main',
      theme=dict(fond='#2A2E3A', accent='#E8B84A', police='alfa-slab', motif='rails', fete='train'),
      lignes=[fois('argent', 'Argent', 1), L('actions', 'Actions (au cours)'), L('privees', 'Compagnies privées')],
      rappel=['La partie s’arrête quand la banque est vide (on finit alors la série d’opérations en cours, ou la bourse et une série d’opérations), ou aussitôt qu’un joueur fait faillite.',
@@ -812,7 +812,7 @@ dict(n=86, id='manhattan-project-energy-empire', nom='The Manhattan Project : En
 
 dict(n=89, id='imperial', nom='Imperial', alias='Imperial 2030', categorie='Expert', mode='fin', sens='haut', annee=2006,
      decompte='Intérêts des obligations × facteur de puissance des nations, argent', picto='colonnes', couleur='#5A2A3A',
-     joueurs=[2, 6], ecran='sur mesure',
+     joueurs=[2, 6], ecran='fait main',
      theme=dict(fond='#3A2230', accent='#E8C24A', police='playfair', motif='couronne', fete='liesse'),
      lignes=[fois('argent', 'Argent (millions)', 1), L('obligations', 'Obligations')],
      rappel=['La partie s’arrête dès qu’une nation atteint 25 points de puissance.',

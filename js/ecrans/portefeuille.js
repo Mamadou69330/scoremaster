@@ -1,0 +1,327 @@
+// Portefeuilles : l'écran commun aux dix jeux de la famille 4 de l'étape 12 (1830, 1846, Shikoku 1889, 1862,
+// 18Chesapeake, Imperial, Skymines, Stockpile, Chicago 1875, Panamax) et le détail d'une partie.
+// La logique de score est dans js/jeux/portefeuille.js, la description de chaque jeu dans js/jeux/portefeuilles.js.
+//
+// Dans la lignée de Dominion (lot D) : des tuiles qu'on touche, puis un nombre au pavé. Le premier onglet est celui
+// de la table (la Bourse, les Puissances, les Stations, le Marché) : la valeur commune de chaque titre s'y saisit une
+// seule fois. Puis un onglet par joueur : ses lignes (argent...), ses parts de chaque titre, et ce qu'elles valent.
+// Une tuile à jetons (compagnies privées, primes, obligations d'une nation) remplace le pavé par ses jetons : un
+// jeton unique quitte son porteur quand un autre joueur le prend.
+// Préfixe des classes : « pf- ».
+import { app, jeuDe } from '../contexte.js';
+import { h, dire, ouvrirFeuille, action } from '../ui.js';
+import { themeDuJeu } from '../jeux/themes.js';
+import { de } from '../jeux/donnes.js';
+import { clavierDeSaisie } from './commun-jeu.js';
+import { copie, enteteComptage, ongletsJoueurs, conclure, teteDeJoueur, duPremierAuDernier } from './lot-c-commun.js';
+import { saisieAuPave } from './lot-d-commun.js';
+import { pavePlis, signe, moins } from './plis-a-paris.js';
+import { preparerFete } from './fete.js';
+
+const TABLE = 'table';
+const couleur = (c) => (c ? { '--c': c } : null);
+const points = (n) => (n ? signe(n) : '0');
+
+export function pageComptagePortefeuille(module) {
+  const textes = module.regles.textes;
+  const nomSorte = (s) => (module.sortes.length > 1 ? `${s.nom}${s.precision ? ` · ${s.precision}` : ''}` : textes.parts ?? (module.obligations ? 'Obligations' : 'Actions'));
+
+  return function pageComptage(idPartie, { correction = false } = {}) {
+    const depot = app.depot;
+    const depart = depot.partie(idPartie);
+    const jeu = jeuDe(depart.jeu);
+    const ids = depart.participants.map((p) => p.id);
+    let detail = { ...module.depart(), ...copie(depart.detail) };
+    detail.cours ??= {};
+    detail.mains ??= {};
+    const titres = module.titres(detail);
+    const partie = () => ({ ...depot.partie(idPartie), detail });
+    const nom = (id) => depot.nomParticipant(depart.participants.find((p) => p.id === id));
+    const enregistrer = () => (correction ? null : depot.enregistrerSaisie(idPartie, detail));
+    const cotes = () => titres.filter((t) => module.cours(detail, t.id) !== null).length;
+
+    // Les tuiles d'un onglet, dans l'ordre de l'écran. « groupe » : la grille où la tuile se range.
+    function tuilesDe(onglet) {
+      if (onglet === TABLE) return titres.map((titre) => ({ cle: `cours:${titre.id}`, type: 'cours', titre, groupe: 'titres' }));
+      const lignes = module.lignes.map((ligne) => ({ cle: `ligne:${ligne.id}`, type: ligne.jetons ? 'jetons' : 'ligne', ligne, jetons: ligne.id, groupe: 'lignes' }));
+      const montres = module.regles.filtre ? module.enJeu(partie()) : titres;
+      if (module.obligations) return [...lignes, ...montres.map((titre) => ({ cle: `titre:${titre.id}`, type: 'jetons', titre, jetons: titre.id, groupe: 'parts' }))];
+      return [...lignes, ...module.sortes.flatMap((sorte) => montres.map((titre) => ({ cle: `parts:${sorte.id}:${titre.id}`, type: 'parts', sorte, titre, groupe: sorte.id })))];
+    }
+    function vide(onglet, t) {
+      if (t.type === 'cours') return module.cours(detail, t.titre.id) === null;
+      if (t.type === 'ligne') return module.nombre(detail, onglet, t.ligne.id) === null;
+      if (t.type === 'parts') return module.parts(detail, onglet, t.sorte.id, t.titre.id) === null;
+      return module.jetons(detail, onglet, t.jetons).length === 0;
+    }
+    const premiere = (onglet) => { const tuiles = tuilesDe(onglet); return (tuiles.find((t) => vide(onglet, t)) ?? tuiles[0])?.cle ?? null; };
+
+    const sansRien = ids.find((id) => !module.saisi(detail, id));
+    const vue = { onglet: cotes() > 0 && sansRien ? sansRien : TABLE, cle: null };
+    vue.cle = premiere(vue.onglet);
+    const pave = saisieAuPave();
+    let peindre = () => {};
+
+    const active = () => tuilesDe(vue.onglet).find((t) => t.cle === vue.cle) ?? null;
+    function choisir(onglet, cle = premiere(onglet)) { Object.assign(vue, { onglet, cle }); pave.commencer(); peindre(); }
+    const ordre = [TABLE, ...ids];
+    const ongletSuivant = () => choisir(ordre[(ordre.indexOf(vue.onglet) + 1) % ordre.length]);
+    // « Suivant » (touche Entrée) : la tuile d'après, puis l'onglet d'après.
+    function suivant() {
+      const tuiles = tuilesDe(vue.onglet);
+      const i = tuiles.findIndex((t) => t.cle === vue.cle);
+      if (i >= 0 && i < tuiles.length - 1) choisir(vue.onglet, tuiles[i + 1].cle);
+      else ongletSuivant();
+    }
+
+    async function taper(touche) {
+      const t = active();
+      if (!t || t.type === 'jetons') return;
+      const max = t.type === 'cours' ? module.coursRegle.max : t.type === 'parts' ? module.partsRegle.max : t.ligne.max ?? 99999;
+      const n = pave.taper(touche, { max });
+      if (n === undefined) { if (/^[0-9]$/.test(touche)) dire(`Pas plus de ${max}.`); return; }
+      if (t.type === 'cours') detail = module.fixerCours(detail, t.titre.id, n);
+      else if (t.type === 'parts') detail = module.fixerParts(detail, vue.onglet, t.sorte.id, t.titre.id, n);
+      else detail = module.fixerLigne(detail, vue.onglet, t.ligne.id, n);
+      peindre();
+      await enregistrer();
+    }
+    async function prendre(idJeton) {
+      const t = active();
+      if (!t || t.type !== 'jetons') return;
+      const { detail: suite, repris } = module.basculer(detail, ids, vue.onglet, t.jetons, idJeton);
+      detail = suite;
+      if (repris) dire(`Repris à ${nom(repris)}.`);
+      peindre();
+      await enregistrer();
+    }
+
+    // Égalité en tête, quand la règle la départage par une question (l'ordre du tour final à Panamax).
+    function demanderDepartage(egaux) {
+      const q = module.regles.departage;
+      return new Promise((resoudre) => {
+        let reponse = null;
+        const feuille = ouvrirFeuille({
+          titre: q.titre,
+          contenu: [
+            h('p', { class: 'aide' }, q.question),
+            ...egaux.map((id) => action('joueur', nom(id), { precision: q.gagne, onclick: () => { reponse = id; feuille.fermer(); } })),
+            action('couronne', 'On ne sait plus', { precision: 'La victoire est partagée', onclick: () => { reponse = 'egal'; feuille.fermer(); } }),
+          ],
+          surFermeture: () => resoudre(reponse),
+        });
+      });
+    }
+
+    async function terminer() {
+      preparerFete(jeu); // ce toucher autorise le son de la fête et charge celui de ce jeu
+      let p = partie();
+      // D'abord ce qui manque, égalité mise à part ; la question du départage ne vient qu'ensuite.
+      const manque = module.blocage({ ...p, detail: { ...detail, departage: 'egal' } });
+      if (manque) {
+        const sans = module.sansSaisie(p);
+        const [sansCours] = module.sansCours(p);
+        if (sans.length) { dire(sans.length === 1 ? `Il manque le portefeuille ${de(nom(sans[0]))}.` : manque); choisir(sans[0]); }
+        else if (sansCours) { dire(manque); choisir(TABLE, `cours:${sansCours.id}`); }
+        else dire(manque);
+        return;
+      }
+      const egaux = module.aDepartager(p);
+      if (egaux.length && !module.departageValable(p)) {
+        const reponse = await demanderDepartage(egaux);
+        if (!reponse) return;
+        detail = { ...detail, departage: reponse };
+        await enregistrer();
+        p = partie();
+      }
+      await conclure({ idPartie, detail, resultat: module.resultat(p), correction });
+    }
+
+    const clavier = clavierDeSaisie(taper, suivant);
+
+    // Ce qu'une tuile affiche : nom, ligne de règle, nombre, et la pastille de ce que cela vaut.
+    function contenu(onglet, t) {
+      if (t.type === 'cours') {
+        const v = module.cours(detail, t.titre.id);
+        return { nom: t.titre.court, regle: t.titre.nom !== t.titre.court ? t.titre.nom : '', nombre: v, pastille: v !== null && textes.facteur ? textes.facteur(v, module.facteur(detail, t.titre.id)) : null, couleur: t.titre.couleur };
+      }
+      if (t.type === 'ligne') {
+        const n = module.nombre(detail, onglet, t.ligne.id);
+        return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: n, pastille: n && (t.ligne.fois ?? 1) !== 1 ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
+      }
+      if (t.type === 'jetons' && t.ligne) {
+        const n = module.jetons(detail, onglet, t.jetons).length;
+        return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: n || null, pastille: n ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
+      }
+      // Un titre dans le portefeuille d'un joueur : ses parts (ou l'intérêt de ses obligations) et leur valeur.
+      const v = module.cours(detail, t.titre.id);
+      const prix = v === null ? textes.sansPrix : textes.prix(v, module.facteur(detail, t.titre.id));
+      const unites = t.type === 'parts' ? module.parts(detail, onglet, t.sorte.id, t.titre.id) : module.unites(detail, onglet, t.titre.id) || null;
+      const valeur = (unites ?? 0) * (t.sorte?.poids ?? 1) * module.facteur(detail, t.titre.id);
+      return { nom: t.titre.court, regle: prix, nombre: unites, pastille: unites ? (v === null ? '?' : points(valeur)) : null, couleur: t.titre.couleur, sansCours: v === null };
+    }
+
+    return {
+      partie: idPartie, onglets: false, theme: themeDuJeu(jeu),
+      quitter() { clavier.debrancher(); },
+      rendre() {
+        clavier.brancher();
+        const onglets = h('div', { class: 'pf-onglets' });
+        const titre = h('span', { class: 'ld-titre' });
+        const aide = h('span', {});
+        const defile = h('div', { class: 'pf-defile' });
+        const saisie = h('div', { class: 'pf-saisie' });
+        const clavierPave = pavePlis(taper);
+        const principal = h('button', { class: 'bouton-plein grand', type: 'button', onclick: terminer });
+
+        // Garde à l'écran l'onglet choisi et la tuile choisie quand leur rangée défile.
+        function montrer() {
+          const o = onglets.querySelector('[aria-pressed="true"]');
+          if (o) {
+            const gauche = o.offsetLeft - 16;
+            const droite = o.offsetLeft + o.offsetWidth + 16 - onglets.clientWidth;
+            if (onglets.scrollLeft > gauche) onglets.scrollLeft = gauche; else if (onglets.scrollLeft < droite) onglets.scrollLeft = droite;
+          }
+          const t = defile.querySelector('.pf-tuile.actif');
+          if (t) {
+            const haut = t.offsetTop - 4;
+            const bas = t.offsetTop + t.offsetHeight + 4 - defile.clientHeight;
+            if (defile.scrollTop > haut) defile.scrollTop = haut; else if (defile.scrollTop < bas) defile.scrollTop = bas;
+          }
+        }
+
+        function tuile(t) {
+          const c = contenu(vue.onglet, t);
+          const actif = t.cle === vue.cle;
+          return h('button', { class: `pf-tuile${actif ? ' actif' : ''}${c.nombre === null ? ' vide' : ''}${c.sansCours ? ' sans-cours' : ''}`, type: 'button', 'data-cle': t.cle,
+            'aria-pressed': String(actif), 'aria-label': `${t.titre?.nom ?? t.ligne.nom} : ${c.nombre ?? 'rien'}`, onclick: () => choisir(vue.onglet, t.cle) },
+          h('span', { class: 'pf-lisere', 'aria-hidden': 'true', style: couleur(c.couleur) }),
+          h('span', { class: 'pf-nom' }, c.nom),
+          h('span', { class: 'pf-regle' }, c.regle),
+          h('span', { class: 'pf-nombre num' }, c.nombre === null ? '·' : moins(c.nombre)),
+          c.pastille === null ? null : h('span', { class: 'pf-points num' }, c.pastille));
+        }
+
+        function jetonsDe(t) {
+          const autres = ids.filter((id) => id !== vue.onglet);
+          return h('div', { class: 'pf-jetons' }, module.jetonsDe(t.jetons).map((j) => {
+            const mien = module.jetons(detail, vue.onglet, t.jetons).includes(j.id);
+            const chez = mien ? null : module.porteur(detail, autres, t.jetons, j.id);
+            const sous = chez ? `chez ${nom(chez)}` : textes.sousJeton ? textes.sousJeton(j) : String(j.valeur);
+            return h('button', { class: `pf-jeton${chez ? ' pris' : ''}`, type: 'button', 'aria-pressed': String(mien), 'aria-label': `${j.long ?? j.nom} : ${sous}`, onclick: () => prendre(j.id) },
+              h('span', { class: 'pf-jeton-nom num' }, textes.jeton ? textes.jeton(j) : j.nom),
+              h('span', { class: 'pf-jeton-sous' }, sous));
+          }));
+        }
+
+        peindre = () => {
+          const p = partie();
+          const totaux = module.totaux(p);
+          const saisis = ids.filter((id) => module.saisi(detail, id));
+          const maxi = saisis.length ? Math.max(...saisis.map((id) => totaux[id])) : null;
+          const surTable = vue.onglet === TABLE;
+          const texteTotal = (id) => (module.saisi(detail, id) ? moins(totaux[id]) : '·');
+
+          onglets.replaceChildren(
+            h('button', { class: 'lc-onglet pf-table', type: 'button', 'aria-pressed': String(surTable), 'aria-label': `${textes.table} : ${cotes()} sur ${titres.length}`, onclick: () => choisir(TABLE) },
+              h('span', { class: 'lc-qui' }, h('span', { class: 'ell' }, textes.table)),
+              h('span', { class: 'pf-compte num' }, `${cotes()}/${titres.length}`)),
+            ...ongletsJoueurs({ participants: depart.participants, choisi: vue.onglet, texte: texteTotal, enTete: (id) => saisis.length > 1 && saisis.includes(id) && totaux[id] === maxi, surChoix: (id) => choisir(id) }));
+          for (const o of onglets.querySelectorAll('.lc-total')) o.classList.toggle('pf-long', o.textContent.length > 4);
+          onglets.classList.toggle('serre', ids.length >= 5); // au-delà de cinq onglets, la pastille seule
+
+          const tuiles = tuilesDe(vue.onglet);
+          const t = active();
+          titre.textContent = surTable ? textes.titreTable : `Portefeuille ${de(nom(vue.onglet))}`;
+          aide.textContent = surTable ? textes.aideTable : t?.type === 'jetons' ? t.ligne?.titre ?? textes.titreJetons?.(t.titre) ?? textes.aideMain : textes.aideMain;
+
+          // Six colonnes : des tuiles étroites, la pastille passe en haut (css/jeux.css).
+          const grille = (groupe, colonnes) => h('div', { class: `pf-tuiles${colonnes >= 6 ? ' pf-etroit' : ''}`, style: { '--colonnes': String(colonnes) } }, tuiles.filter((x) => x.groupe === groupe).map(tuile));
+          const colonnes = module.regles.colonnes ?? 4;
+          if (surTable) defile.replaceChildren(grille('titres', module.regles.colonnesTable ?? colonnes));
+          else {
+            const nbLignes = module.lignes.length;
+            const groupes = module.obligations ? [{ id: 'parts', nom: nomSorte(null) }] : module.sortes.map((s) => ({ id: s.id, nom: nomSorte(s) }));
+            const aDesTitres = tuiles.some((x) => x.titre);
+            const majorites = Object.entries(module.majorites(p)).filter(([, m]) => m.ids.includes(vue.onglet));
+            // Jamais de null dans replaceChildren : il s'écrirait en toutes lettres.
+            defile.replaceChildren(...[
+              grille('lignes', module.regles.colonnesLignes ?? Math.min(nbLignes, 4)),
+              ...(aDesTitres ? groupes.flatMap((g) => [h('p', { class: 'pf-intertitre' }, g.nom), grille(g.id, colonnes)])
+                : [h('p', { class: 'pf-vide' }, `Rien à détenir pour l’instant : commence par l’onglet ${textes.table}.`)]),
+              majorites.length ? h('p', { class: 'pf-bilan' }, 'Majorités : ',
+                majorites.map(([idTitre, m], i) => [i ? ', ' : null, h('b', { class: 'num' }, `${titres.find((x) => x.id === idTitre).court} +${m.prime}`)])) : null,
+            ].filter(Boolean));
+          }
+          saisie.replaceChildren(t?.type === 'jetons' ? jetonsDe(t) : clavierPave);
+
+          principal.textContent = correction ? 'Enregistrer la correction' : 'Terminer la partie';
+          principal.classList.toggle('en-attente', module.blocage({ ...p, detail: { ...detail, departage: 'egal' } }) !== null);
+          montrer();
+        };
+        peindre();
+        requestAnimationFrame(montrer);
+
+        return h('div', { class: 'ecran-fixe jeu-portefeuille', 'data-pf': module.id },
+          enteteComptage(jeu, idPartie, correction),
+          onglets,
+          h('main', { class: 'ld-corps pf-corps' },
+            h('div', { class: 'ld-consigne' }, titre, aide),
+            defile),
+          saisie,
+          h('footer', { class: 'barre-action' },
+            h('button', { class: 'bouton-contour grand', type: 'button', onclick: ongletSuivant }, 'Suivant'),
+            principal));
+      },
+    };
+  };
+}
+
+// Détail d'une partie passée : les cours de la table, puis le portefeuille de chacun, du premier au dernier.
+export function detailPortefeuille(module) {
+  const textes = module.regles.textes;
+  return function detailDePartie(partie) {
+    const detail = { ...module.depart(), ...(partie.detail ?? {}) };
+    const p = { ...partie, detail };
+    const titres = module.titres(detail);
+    const gagnants = partie.resultat?.vainqueurs ?? [];
+    const majorites = module.majorites(p);
+    const departage = module.aDepartager(p).includes(detail.departage) ? detail.departage : null;
+    const rang = (puce, libelle, valeur) => h('div', {}, h('span', { class: 'pf-puce', style: couleur(puce) }), h('span', { class: 'ell' }, libelle), h('span', { class: 'num' }, valeur));
+    const cote = (t) => { const v = module.cours(detail, t.id); return `${t.court} ${v}${textes.facteur ? ` ${textes.facteur(v, module.facteur(detail, t.id))}` : ''}`; };
+
+    return h('div', { class: 'jeu-portefeuille detail-lc detail-pf' },
+      h('div', { class: 'pf-cotes' }, titres.filter((t) => module.cours(detail, t.id) !== null).map((t) => h('span', { class: 'pf-cote num', style: couleur(t.couleur) }, cote(t)))),
+      duPremierAuDernier(partie).map((joueur) => {
+        const id = joueur.id;
+        const lignes = module.lignes.flatMap((l) => {
+          if (l.jetons) {
+            const pris = l.jetons.filter((j) => module.jetons(detail, id, l.id).includes(j.id));
+            return pris.length ? [rang(null, `${l.titre ?? l.nom} : ${pris.map((j) => j.nom).join(', ')}`, moins(module.pointsLigne(detail, id, l.id)))] : [];
+          }
+          const n = module.nombre(detail, id, l.id);
+          if (!n) return [];
+          return [rang(null, (l.fois ?? 1) !== 1 ? `${l.nom} × ${n}` : l.nom, moins(module.pointsLigne(detail, id, l.id)))];
+        });
+        const parts = titres.flatMap((t) => {
+          const v = module.cours(detail, t.id);
+          const prix = v === null ? textes.sansPrix.toLowerCase() : textes.prix(v, module.facteur(detail, t.id)).toLowerCase();
+          if (module.obligations) {
+            const prises = module.obligations.filter((o) => module.jetons(detail, id, t.id).includes(o.id));
+            return prises.length ? [rang(t.couleur, `${t.nom} : ${prises.map((o) => (textes.jeton ? textes.jeton(o) : o.nom)).join(', ')} (${prix})`, moins(module.valeur(detail, id, t.id)))] : [];
+          }
+          return module.sortes.flatMap((s) => {
+            const n = module.parts(detail, id, s.id, t.id);
+            return n ? [rang(t.couleur, `${t.court} × ${n}${s.court ? ` ${s.court}` : ''} ${prix}`, moins(n * (s.poids ?? 1) * module.facteur(detail, t.id)))] : [];
+          });
+        });
+        const primes = Object.entries(majorites).filter(([, m]) => m.ids.includes(id))
+          .map(([idTitre, m]) => rang(titres.find((t) => t.id === idTitre).couleur, `Majorité ${titres.find((t) => t.id === idTitre).court}`, `+${m.prime}`));
+        return h('div', { class: `lc-fiche${gagnants.includes(id) ? ' gagne' : ''}` },
+          teteDeJoueur(partie, joueur, module.total(p, id)),
+          h('div', { class: 'pf-lignes-detail' }, lignes, parts, primes),
+          departage === id ? h('p', { class: 'pied' }, 'Gagne l’égalité.') : null);
+      }),
+      h('p', { class: 'aide petit' }, module.rappel.at(-1)));
+  };
+}
