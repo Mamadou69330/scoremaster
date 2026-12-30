@@ -46,7 +46,9 @@ export function planFete(scene) {
 }
 
 // La fête ne part que pour une partie terminée à l'instant.
-export const feteVoulue = (partie, { vientDeFinir = false } = {}) => Boolean(vientDeFinir && partie?.etat === 'terminee');
+// Sans vainqueur (battu par le jeu), pas de fête ; un score commun n'a jamais de vainqueur, il se fête.
+const perdue = (partie) => partie.sens !== 'commun' && partie.resultat?.vainqueurs?.length === 0;
+export const feteVoulue = (partie, { vientDeFinir = false } = {}) => Boolean(vientDeFinir && partie?.etat === 'terminee' && !perdue(partie));
 
 // Feu d'artifice : départ de chaque fusée (secondes), point d'éclatement (% de l'écran). L'image et le son suivent ce tableau.
 export const MONTEE = 0.28; // secondes entre le départ d'une fusée et son éclatement

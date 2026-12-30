@@ -325,6 +325,17 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     Son écran `ecrans/paper-dungeons.js` (préfixe `pd-`, classes `sis-` reposées sous `.jeu-paper-dungeons`) : quatre volets (donjon,
     équipe, vie, cartes) ; le plan est une grille de boutons sous un calque SVG (murs, rivières, route) ; une puce du carnet ouvre
     la feuille qui joue ou raye l'action. Couleurs fixes : `COULEURS_DONJON` de `jeux/themes.js`. Pas de mode campagne.
+    `jeux/twilight-inscription.js` (Twilight Inscription, tests : `tests/twilight-inscription.test.js`, parcours :
+    `verif/twilight-inscription.py`) : le décompte des quatre feuilles et la table, pas les 32 feuilles (toutes différentes). Valeurs
+    imprimées communes : `PISTE_POPULATION`, `INDUSTRIE`, `UNITES`, `MECATOL` et `MECATOL_IA`, `PISTE_IA` ; `OBJECTIFS` (trois cartes
+    par feuille : 5/3, 7/4, 9/5) ; `PLAFONDS`. Gestes d'un joueur : `compter`, `cercle`, `relique`, `atteindre`, `ajuster` (par feuille).
+    Table : `choisirObjectif`, `conquerir(detail, qui, avecAvant, nb)` et `placeMecatol` (à la même étape, tous prennent la case la
+    plus haute), `frontieres` (paires de voisins : le joueur suivant est à gauche ; à un ou deux, « ia » ferme le tour, `changerCote`),
+    `noterForce`, `noterForceIA`, `noterIssue`, `guerre`, `guerresDe`, `prochaineGuerre`. `niveau` : titre ou défaite contre l'IA ;
+    battu, personne ne gagne (`vainqueurs` vide : la page de fin écrit « Défaite » et la fête ne part pas, pour tout jeu).
+    Son écran `ecrans/twilight-inscription.js` (préfixe `in-`, classes `sis-` reposées sous `.jeu-twilight-inscription`, fond sombre) :
+    quatre volets, un par feuille, avec leur sous-total ; le bouton de guerre demande une à une les forces qui manquent. Couleurs
+    fixes : `COULEURS_INSCRIPTION` de `jeux/themes.js`.
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).

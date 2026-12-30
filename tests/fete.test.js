@@ -64,6 +64,9 @@ test('la fête ne part qu’à la fin d’une partie qui vient d’être termin�
   assert.equal(feteVoulue({ etat: 'terminee' }, { vientDeFinir: true }), true);
   assert.equal(feteVoulue({ etat: 'terminee' }), false, 'partie rouverte depuis l’historique ou après une correction');
   assert.equal(feteVoulue({ etat: 'abandonnee' }, { vientDeFinir: true }), false);
+  // Battu par le jeu (Twilight Inscription contre l'IA) : personne ne gagne, pas de fête. Un score commun, lui, se fête.
+  assert.equal(feteVoulue({ etat: 'terminee', sens: 'haut', resultat: { vainqueurs: [] } }, { vientDeFinir: true }), false);
+  assert.equal(feteVoulue({ etat: 'terminee', sens: 'commun', resultat: { vainqueurs: [] } }, { vientDeFinir: true }), true);
   assert.equal(feteVoulue({ etat: 'en-cours' }, { vientDeFinir: true }), false);
   assert.equal(feteVoulue(null, { vientDeFinir: true }), false);
 });

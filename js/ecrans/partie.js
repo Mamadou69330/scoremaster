@@ -40,6 +40,7 @@ import { pageComptageThreeSisters, detailThreeSisters } from './three-sisters.js
 import { pageComptageFleetDes, detailFleetDes } from './fleet-the-dice-game.js';
 import { pageComptageFliptown, detailFliptown } from './fliptown.js';
 import { pageComptagePaperDungeons, detailPaperDungeons } from './paper-dungeons.js';
+import { pageComptageTwilightInscription, detailTwilightInscription } from './twilight-inscription.js';
 import { pageComptageBourgogneDes, detailBourgogneDes } from './chateaux-de-bourgogne-des.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
@@ -111,6 +112,7 @@ const SUR_MESURE = {
   'fleet-the-dice-game': { comptage: pageComptageFleetDes, detail: detailFleetDes },
   fliptown: { comptage: pageComptageFliptown, detail: detailFliptown },
   'paper-dungeons': { comptage: pageComptagePaperDungeons, detail: detailPaperDungeons },
+  'twilight-inscription': { comptage: pageComptageTwilightInscription, detail: detailTwilightInscription },
 };
 
 const partieAbsente = (id) => ({
@@ -217,6 +219,7 @@ function titreFin(partie) {
   const depot = app.depot;
   if (partie.sens === 'commun') return `Score commun : ${partie.resultat.scores[partie.participants[0].id]}`;
   const gagnants = partie.participants.filter((p) => partie.resultat.vainqueurs.includes(p.id));
+  if (!gagnants.length) return 'Défaite'; // le jeu a gagné (contre une IA)
   if (gagnants.length === 1) return `${depot.nomParticipant(gagnants[0])} ${gagnants[0].joueurs.length > 1 ? 'gagnent' : 'gagne'}`;
   const noms = gagnants.map((p) => depot.nomParticipant(p));
   return `Égalité : ${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`;

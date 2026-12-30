@@ -719,7 +719,7 @@ dict(n=267, id='a-wild-venture', nom='A Wild Venture', categorie='Initié', mode
 
 dict(n=268, id='twilight-inscription', nom='Twilight Inscription', categorie='Initié', mode='fin', sens='haut', annee=2022,
      decompte='Quatre feuilles : navigation, expansion, industrie, guerre', picto='etoile', couleur='#2A2A6A', joueurs=[1, 8],
-     ecran='sur mesure', theme=th('#16163E', '#F2C230', 'orbitron', 'etoiles', 'vaisseau'),
+     ecran='fait main', theme=th('#16163E', '#F2C230', 'orbitron', 'etoiles', 'vaisseau'),
      lignes=[L('navigation', 'Navigation'), L('expansion', 'Expansion'), L('industrie', 'Industrie'), L('guerre', 'Guerre'),
              par('marchandises', 'Marchandises', 2)],
      rappel=['La partie s’arrête une fois résolue la carte Événement de l’étape V, « Un trône à prendre ».',
