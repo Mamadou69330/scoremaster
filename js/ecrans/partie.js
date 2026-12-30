@@ -38,6 +38,7 @@ import { pageComptageEncore, detailEncore } from './encore.js';
 import { pageComptageNextStation, detailNextStation } from './next-station-london.js';
 import { pageComptageThreeSisters, detailThreeSisters } from './three-sisters.js';
 import { pageComptageFleetDes, detailFleetDes } from './fleet-the-dice-game.js';
+import { pageComptageFliptown, detailFliptown } from './fliptown.js';
 import { pageComptageBourgogneDes, detailBourgogneDes } from './chateaux-de-bourgogne-des.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
@@ -107,6 +108,7 @@ const SUR_MESURE = {
   'les-chateaux-de-bourgogne-le-jeu-de-des': { comptage: pageComptageBourgogneDes, detail: detailBourgogneDes },
   'three-sisters': { comptage: pageComptageThreeSisters, detail: detailThreeSisters },
   'fleet-the-dice-game': { comptage: pageComptageFleetDes, detail: detailFleetDes },
+  fliptown: { comptage: pageComptageFliptown, detail: detailFliptown },
 };
 
 const partieAbsente = (id) => ({

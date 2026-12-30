@@ -268,6 +268,12 @@ export const COULEURS_FLEET = {
   papier: '#DCECF2', encre: '#12283A', case: '#FFFFFF', pieces: '#7A4E00', points: '#1A5FA8', gris: '#3F5566',
   especes: { crevette: '#2E7D32', cabillaud: '#1F4FB5', homard: '#C62828', espadon: '#7A4B3A', huitre: '#6A3FA0' },
 };
+// Fliptown (étape 12) : le sable du plateau, son encre brune, la case ivoire, le brun des dollars et des pépites, le
+// rouge des étoiles, le texte secondaire, le rouge et le noir des couleurs de cartes.
+// Lisibilité vérifiée dans tests/fliptown.test.js. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_FLIPTOWN = {
+  papier: '#F7E3C0', encre: '#3A1A0E', case: '#FFFDF6', dollars: '#7A4A00', points: '#A3231A', gris: '#5C4033', rouge: '#B3261E', noir: '#1E1A17',
+};
 // Next Station : London (étape 12) : le papier du plan, l'encre des stations, le jaune de la zone de score et les quatre
 // crayons. Lisibilité vérifiée dans tests/next-station.test.js. Mêmes valeurs dans css/jeux.css.
 export const COULEURS_PLAN_LONDRES = { papier: '#FFFFFF', encre: '#27235C', score: '#FFE600', crayons: { vert: '#2E9E2B', rose: '#E6197E', bleu: '#0090D9', violet: '#662D91' } };

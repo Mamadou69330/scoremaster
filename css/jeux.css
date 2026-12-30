@@ -2527,3 +2527,122 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
   .jeu-fleet-des .lc-onglet { height: 46px; }
   .jeu-fleet-des .lc-total { font-size: 18px; }
 }
+/* Fliptown (« ft- », étape 12) : le plateau entier en six volets sur son sable. Les gestes, les réserves, le carnet et
+   le bandeau sont ceux de Three Sisters (« sis- ») ; « ft- » ajoute les lieux du plateau (arrêts de la piste, cibles,
+   salles de la mine, bâtiments, tombes), les cartes de poker et les grilles des feuilles de choix. Rouge : étoiles ;
+   brun : dollars et pépites. Couleurs fixes vérifiées dans tests/fliptown.test.js, mêmes valeurs dans
+   js/jeux/themes.js (COULEURS_FLIPTOWN). */
+.jeu-fliptown { --sis-papier: #F7E3C0; --sis-encre: #3A1A0E; --sis-case: #FFFDF6; --sis-m: #7A4A00; --sis-c: #7A4A00; --sis-p: #A3231A; --sis-gris: #5C4033; --ft-rouge: #B3261E; --ft-noir: #1E1A17; }
+.jeu-fliptown .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.jeu-fliptown .lc-onglet { height: 54px; gap: 2px; }
+.jeu-fliptown .lc-total { font-size: 21px; }
+.jeu-fliptown .sis-geste { box-shadow: inset 0 0 0 1.5px rgba(58, 26, 14, 0.55); }
+.jeu-fliptown .sis-volets { gap: 3px; }
+.ft-enseigne { flex: none; display: inline-block; stroke: none; fill: #1E1A17; }
+.ft-enseigne.rouge { fill: #B3261E; }
+.ft-volet { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; letter-spacing: -0.01em; }
+.ft-volet .ft-enseigne, .ft-puce .ft-enseigne { fill: currentColor; }
+.ft-volet[aria-pressed="true"] .ft-enseigne { fill: var(--ft-noir); }
+.ft-volet[aria-pressed="true"] .ft-enseigne.rouge { fill: var(--ft-rouge); }
+.ft-etoile { font-size: 14px; line-height: 15px; }
+.ft-volet[aria-pressed="true"] .ft-etoile { color: var(--sis-p); }
+.ft-puce { display: inline-flex; align-items: center; gap: 5px; }
+/* Un lieu du plateau : un arrêt de la piste, une cible, une salle, une tombe. Entouré : cerclé d'encre. */
+.ft-lieu { position: relative; min-width: 0; min-height: 58px; box-sizing: border-box; padding: 5px 3px; border-radius: 10px; background: rgba(255, 255, 255, 0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--sis-encre); text-align: center; font-size: 11px; line-height: 1.15; }
+.ft-lieu.entoure { background: var(--sis-case); box-shadow: inset 0 0 0 2.5px var(--sis-encre); }
+.ft-lieu.saute { opacity: 0.45; }
+.ft-lieu.saute .ft-gains { text-decoration: line-through; }
+.ft-carte { flex: none; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 5px; border-radius: 4px; background: var(--sis-case); box-shadow: inset 0 0 0 1.5px rgba(58, 26, 14, 0.55); display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.ft-gains { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px 6px; font-weight: 700; }
+.ft-gains .e { color: var(--sis-p); white-space: nowrap; }
+.ft-gains .d { color: var(--sis-m); }
+.ft-gains .a { font-weight: 600; white-space: nowrap; }
+.ft-gains .s { color: var(--sis-gris); }
+.ft-gains .b { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; white-space: nowrap; }
+.ft-objets { display: flex; flex-wrap: wrap; gap: 4px; }
+.ft-objet { padding: 4px 9px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(58, 26, 14, 0.4); font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--sis-gris); }
+.ft-objet.acquis { background: var(--sis-encre); box-shadow: none; color: #FFFFFF; }
+.ft-piste { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+/* Les Badlands : quatre rangs de trois cibles. */
+.ft-rang { display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.35); }
+.ft-rang-tete { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }
+.ft-rang-tete b { font-size: 13.5px; }
+.ft-trio { font-weight: 500; color: var(--sis-gris); }
+.ft-trio.prise, .ft-prime.prise, .ft-entre.prise { opacity: 0.4; text-decoration: line-through; }
+.ft-cibles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.ft-cibles .ft-lieu { min-height: 48px; flex-direction: row; gap: 8px; font-size: 13px; }
+.ft-lieu.rate { box-shadow: inset 0 0 0 2.5px var(--sis-gris); }
+.ft-lieu.rate .d { color: var(--sis-gris); }
+/* La mine : une pyramide de quatre niveaux ; chaque salle porte, en haut, les cartes du passage qui y descend. */
+.ft-mine { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px 3px; }
+.ft-mine::before { content: "Entrée"; grid-column: 4 / span 4; grid-row: 1; justify-self: center; padding: 3px 14px; border-radius: 10px 10px 0 0; background: var(--sis-encre); color: #FFFFFF; font-size: 11px; font-weight: 700; }
+.ft-salle { min-height: 64px; padding: 3px 2px 4px; justify-content: flex-start; gap: 3px; font-size: 10.5px; }
+.ft-salle.fermee { opacity: 0.5; }
+.ft-acces { align-self: stretch; min-height: 12px; padding: 0 2px; display: flex; justify-content: space-between; gap: 2px; font-size: 10px; font-weight: 700; line-height: 12px; color: var(--sis-gris); white-space: nowrap; }
+.ft-salle .ft-gains { flex: 1; align-content: center; flex-direction: column; gap: 1px; }
+/* La ville : treize bâtiments sur deux colonnes. */
+.ft-ville { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ft-batiment { min-width: 0; min-height: 84px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.5); display: flex; flex-direction: column; align-items: stretch; gap: 4px; color: var(--sis-encre); text-align: left; }
+.ft-batiment.entoure { background: var(--sis-case); box-shadow: inset 0 0 0 2px var(--sis-encre); }
+.ft-fronton { display: flex; align-items: center; gap: 5px; }
+.ft-fronton b { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.1; }
+.ft-prime { flex: none; font-size: 12px; }
+.ft-batiment .sis-effet { flex: 1; }
+.ft-tenu { font-size: 10.5px; font-weight: 700; line-height: 1.15; color: var(--sis-p); }
+/* Le cimetière : neuf tombes, une récompense entre deux voisines. */
+.ft-cimetiere { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1fr); grid-template-rows: auto 34px auto 34px auto; gap: 4px; align-items: center; }
+.ft-tombe { min-height: 62px; border-radius: 26px 26px 6px 6px; background: rgba(58, 26, 14, 0.12); }
+.ft-rip { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--sis-gris); }
+.ft-entre { min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 11.5px; line-height: 1.1; text-align: center; }
+/* Les réserves : poker, shérif, les six compteurs, le score. */
+.ft-poker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ft-colonne { min-width: 0; padding: 5px; border-radius: 10px; background: rgba(255, 255, 255, 0.35); display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+.ft-colonne.ft-du-jour { background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 0 0 2px var(--sis-encre); }
+.ft-colonne h4 { margin: 0 0 1px; font-size: 11px; line-height: 1.2; text-align: center; }
+.ft-jouee { height: 26px; border-radius: 5px; background: var(--sis-case); box-shadow: inset 0 0 0 1.5px rgba(58, 26, 14, 0.55); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; line-height: 1; color: #1E1A17; }
+.ft-jouee.ft-libre { background: none; box-shadow: inset 0 0 0 1.5px rgba(58, 26, 14, 0.22); }
+.ft-main { min-height: 26px; font-size: 10.5px; font-weight: 700; line-height: 1.2; text-align: center; color: var(--sis-p); }
+.ft-main .num { display: block; font-weight: 600; color: var(--sis-m); }
+.jeu-fliptown .sis-marche li { grid-template-columns: minmax(0, 1fr) auto; padding: 3px 8px; }
+.ft-reserves { display: grid; gap: 4px; }
+.ft-reserve { min-height: 44px; padding-left: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.5); display: grid; grid-template-columns: minmax(0, 1fr) auto 46px 46px; align-items: center; gap: 6px; font-size: 13px; line-height: 1.15; }
+.ft-reserve small { font-size: 11px; color: var(--sis-gris); }
+.ft-reserve b { min-width: 30px; font-size: 20px; text-align: right; }
+.ft-reserve .sis-geste { min-width: 0; padding: 0; font-size: 20px; }
+.ft-titre { font-family: var(--titre-jeu); font-weight: var(--graisse-jeu); font-size: 14px; color: var(--sis-p); }
+dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 600; color: var(--sis-gris); align-self: center; }
+.jeu-fliptown .sis-etat { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.jeu-fliptown .sis-compteurs { gap: 10px; }
+.jeu-fliptown .sis-manche span { max-width: 100%; padding: 0 4px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Les feuilles de choix (hors du plateau, aux couleurs de l'app) : valeurs et couleurs d'une carte, nombres, grille. */
+.ft-note { margin: 2px 8px 6px; font-size: 14px; line-height: 1.35; color: var(--second); }
+.ft-posees { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ft-posees .ft-jouee { width: 44px; background: #FFFDF6; box-shadow: none; }
+.ft-grille-valeurs, .ft-grille-couleurs, .ft-grille-nombres { display: grid; gap: 5px; padding: 4px 8px 8px; }
+.ft-grille-valeurs { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ft-grille-couleurs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ft-grille-nombres { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ft-grille-valeurs button, .ft-grille-couleurs button, .ft-grille-nombres button, .ft-terrain button { min-width: 0; height: 48px; padding: 0; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; text-align: center; color: var(--texte); }
+.ft-grille-valeurs button[aria-pressed="true"], .ft-terrain button[aria-pressed="true"] { background: var(--plein); box-shadow: none; color: var(--sur-plein); }
+.ft-grille-couleurs button { height: 56px; background: #FFFDF6; box-shadow: none; }
+.ft-grille-valeurs button:disabled, .ft-grille-couleurs button:disabled, .ft-grille-nombres button:disabled, .ft-terrain button:disabled { opacity: 0.3; }
+.ft-terrain { display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; justify-content: center; padding: 6px 0; }
+.ft-terrain button { height: 56px; font-size: 16px; }
+.ft-terrain button:disabled { text-decoration: line-through; }
+/* Écran étroit : six volets et cinq salles de front tiennent encore. */
+@media (max-width: 350px) {
+  .ft-volet { font-size: 9.5px; letter-spacing: -0.03em; }
+  .ft-lieu { font-size: 10.5px; }
+  .ft-salle { font-size: 9.5px; }
+  .ft-acces { font-size: 9px; padding: 0 1px; }
+  .ft-fronton b { font-size: 11.5px; }
+  .ft-objet { padding: 4px 7px; font-size: 10.5px; }
+  .ft-reserve { grid-template-columns: minmax(0, 1fr) auto 44px 44px; }
+  .jeu-fliptown .sis-compteurs { gap: 7px; font-size: 10px; }
+  .jeu-fliptown .sis-compteurs b { font-size: 14px; }
+  .jeu-fliptown .sis-manche b { font-size: 12.5px; }
+}
+@media (max-height: 620px) {
+  .jeu-fliptown .lc-onglet { height: 46px; }
+  .jeu-fliptown .lc-total { font-size: 18px; }
+}

@@ -297,6 +297,21 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     Son écran `ecrans/fleet-the-dice-game.js` reprend les cases, les pistes, les réserves et le carnet de Three Sisters (classes
     `sis-`, variables `--sis-*` reposées sous `.jeu-fleet-des`) et ajoute les siennes (préfixe `fl-`) : quatre volets (flottes,
     port, quai, réserves). Couleurs fixes : `COULEURS_FLEET` de `jeux/themes.js`. Le solo n'y est pas.
+    `jeux/fliptown.js` (Fliptown, tests : `tests/fliptown.test.js`, parcours : `verif/fliptown.py`) : le plateau entier, relu sur
+    les photos du plateau imprimé (le livret « Not Final » donne + 3 et + 6 aux armes, le plateau + 2 et + 4 : le plateau fait
+    foi). `PISTE` (treize arrêts), `CIBLES` (quatre rangs de trois), `MINE` (quatorze salles ; `acces` : salle du dessus et cartes
+    du passage ; `compte` : ce que comptent les étoiles d'argent d'une salle du fond), `VILLE` (treize bâtiments et leur `prime`
+    de première visite), `CIMETIERE` (douze récompenses entre tombes voisines), `MAINS`, `PEINES`. Une récompense s'écrit
+    `{ etoiles, dollars, or, avis, gracie, batee, marteau, bonus }` (`gracie` : avis barrés ; `bonus` : une action dans une
+    région, notée au carnet et rayée par le geste suivant dans cette région). Gestes : `arret`, `braquer(carte, reussi)`,
+    `descendre`, `visiter(batiment, choix)` (`motifVisite` dit pourquoi une visite est refusée), `fouiller`, `banquePaie`,
+    `prime`, `poser` et `reprendre` (cartes de poker), `ajuster`, `rayer`. Manches : `avancer(detail, ids)` finit les tours (la
+    main lue par `mainDe` est payée, puis batées et marteaux ; 0 ou 1 avis : libre d'office) ou passe à la manche suivante ;
+    shérif : `soudoyer`, `reveler(detail, carte)` (une carte pour la table), `juger(choix)`, `verdict`.
+    Son écran `ecrans/fliptown.js` (préfixe `ft-`, classes `sis-` reposées sous `.jeu-fliptown`) : six volets (piste, Badlands,
+    mine, ville, tombes, réserves) ; le bouton de la manche pose la carte de poker du tour, finit la manche, appelle le shérif.
+    Les formes des couleurs de cartes viennent de `ecrans/bridge.js` (`FORMES`). Couleurs fixes : `COULEURS_FLIPTOWN` de
+    `jeux/themes.js`. Ni personnages, ni cartes Prime, ni cowbots.
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).

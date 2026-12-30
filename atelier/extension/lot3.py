@@ -540,7 +540,7 @@ dict(n=249, id='the-colonists', nom='The Colonists', categorie='Expert', mode='f
 
 dict(n=250, id='fliptown', nom='Fliptown', categorie='Initié', mode='fin', sens='haut', annee=2023,
      decompte='Feuille : étoiles, étoiles d’argent, dollars et or', picto='cartes', couleur='#A8562A', joueurs=[1, 4],
-     ecran='sur mesure', theme=th('#5A2E1A', '#F2C14E', 'alfa-slab', 'cartes', 'soleil'),
+     ecran='fait main', theme=th('#5A2E1A', '#F2C14E', 'alfa-slab', 'cartes', 'soleil'),
      lignes=[fois('etoiles', 'Étoiles gagnées', 1), L('mine', 'Mine : étoiles d’argent'), L('hotel', 'Hôtel : étoile d’argent'),
              par('dollars', 'Dollars', 4), par('or', 'Pépites d’or', 2)],
      rappel=['Trois manches de cinq tours : à chaque tour, des cartes sont retournées et chacun coche sa feuille.',

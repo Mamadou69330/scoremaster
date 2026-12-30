@@ -7,8 +7,8 @@ import { themeDuJeu } from '../jeux/themes.js';
 import { enteteComptage, dessin, maintien } from './lot-c-commun.js';
 import { atelierDeDonnes, teteDeScores, titreDeDonne, sousTitreDe, groupeDeJetons, cartoucheDeResultat, feuilleDeMarque, barreDeDonnes, detailDeDonnes } from './lot-e-commun.js';
 
-// Les quatre couleurs, dessinées pour l'app (viewBox de 24).
-const FORMES = {
+// Les quatre couleurs, dessinées pour l'app (viewBox de 24). Elles servent aussi à Fliptown.
+export const FORMES = {
   T: '<circle cx="12" cy="7.2" r="4.3"/><circle cx="6.9" cy="13.8" r="4.3"/><circle cx="17.1" cy="13.8" r="4.3"/><path d="M12 11c0 4.6-1.1 7.4-3.2 9.8h6.4C13.1 18.4 12 15.6 12 11z"/>',
   K: '<path d="M12 2.4l7.4 9.6-7.4 9.6L4.6 12z"/>',
   C: '<path d="M12 20.8C5.7 16.2 2.4 12.8 2.4 8.7A5 5 0 0 1 12 6.6a5 5 0 0 1 9.6 2.1c0 4.1-3.3 7.5-9.6 12.1z"/>',

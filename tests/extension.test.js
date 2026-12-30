@@ -293,12 +293,11 @@ test('fortunes : Automobile, L’Auberge Sanglante, The Colonists, Chicago 1875,
   assert.equal(somme('roads-and-boats', { or: { a: 3 }, pieces: { a: 2 }, titres: { a: 1 }, merveille: { a: 17 } }, 'a'), 247);
 });
 
-test('Carson City, Creature Caravan, Zoo Vadis, Fliptown, Twilight Inscription : valeurs et plafonds', () => {
+test('Carson City, Creature Caravan, Zoo Vadis, Twilight Inscription : valeurs et plafonds', () => {
   assert.equal(somme('carson-city', { points: { a: 21 }, batiments: { a: 4 }, maisons: { a: 3 }, montagnes: { a: 1 }, dollars: { a: 29 } }, 'a'), 41);
   assert.equal(pts('creature-caravan', 'colonnes', { a: 31 }), 25);
   assert.equal(somme('creature-caravan', { eastrey: { a: 1 }, colonnes: { a: 25 }, camps: { a: 10 }, jetons: { a: 2 } }, 'a'), 38);
   assert.equal(somme('zoo-vadis', { l1: { a: 2 }, l2: { a: 1 }, l3: { a: 2 }, l4: { a: 0 }, l5: { a: 1 } }, 'a'), 15);
-  assert.equal(somme('fliptown', { etoiles: { a: 30 }, mine: { a: 6 }, hotel: { a: 4 }, dollars: { a: 11 }, or: { a: 5 } }, 'a'), 44);
   assert.equal(pts('twilight-inscription', 'marchandises', { a: 7 }), 3);
 });
 
