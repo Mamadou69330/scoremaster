@@ -391,21 +391,28 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   - Famille 6, les manches à barème (tests : `tests/bareme.test.js` pour le socle, `tests/baremes.test.js` pour les jeux) :
     `jeux/bareme.js` est la fabrique `jeuABareme(regle)`, posée sur le socle des donnes (`jeux/donnes.js`) : une manche est
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :
-    `jetons` (un choix), `puces` (un nombre, une puce par nombre, avec une note dessous), `cartes` (des cartes ou des dés à
-    toucher, en rangs ; `fois`, `total`, `rien`), `pave` (un nombre tapé), `coche`, `pas` (pas à pas). Un champ peut ne se
+    `jetons` (un choix ; `colonnes`), `puces` (un nombre, une puce par nombre, avec une note dessous ; `ruban` : une seule
+    rangée qui défile), `cartes` (des cartes ou des dés à toucher, en rangs ; `fois`, `total`, `rien`, `facultatif`), `pave`
+    (un nombre tapé), `coche`, `pas` (pas à pas). La tablée prend des jetons, des puces, une coche ou un pas à pas (pas de
+    cartes ni de pavé). Un champ peut ne se
     montrer que sous condition (`si`) : ce qu'il portait s'efface quand il se cache. `main(main, contexte)` rend les points
-    et le calcul en toutes lettres d'un joueur ; `controle` refuse une manche qui ne tient pas debout ; `court` la résume.
+    et le calcul en toutes lettres d'un joueur ; `compter(donne, partie, contexte)` le remplace quand les joueurs dépendent
+    les uns des autres (l'aperçu attend alors une manche complète et qui tient debout) ; `controle` refuse une manche qui ne
+    tient pas debout ; `court` la résume ; `final` et `libelleFinal` comptent à la fin seulement (pénalités de When I Dream).
     Écritures pures : `poser`, `toucher`, `retirer` ; lectures : `champsDe`, `tousLesChamps`, `tableDe`, `complete`,
     `apercu` (les points d'un joueur dès que sa main est complète). `jeux/baremes.js` décrit les jeux (`BAREMES` :
-    L.A.M.A., Gang of Four, Stick 'Em, Tumblin' Dice, Crescendo). Un seul écran, `ecrans/bareme.js`
+    L.A.M.A., Gang of Four, Stick 'Em, Tumblin' Dice, Crescendo, puis Nokosu Dice, Haggis, When I Dream et Blueprints
+    depuis la séance 71). Haggis remplace `finie` après coup : à égalité en tête, le seuil ne suffit pas. Un seul écran,
+    `ecrans/bareme.js`
     (`pageComptageBareme(module)`, `detailBareme(module)` ; préfixe `bm-`, classes `jeu-bareme` et `jeu-<id>`), dans la
     lignée du lot F : tête de joueurs à toucher, manche entre deux flèches, champs du joueur choisi (bâtis une fois, puis
     cachés ou montrés), cartouche du calcul, pavé seulement si le jeu a un champ `pave`. Un champ `avance: true` fait passer
     au joueur suivant qui reste à saisir. Pour ce socle, `jeux/donnes.js` accepte `sens: 'bas'` (le plus petit total gagne)
     et un `nbManches` qui est une fonction de la partie (`manches(partie)` le lit : la prolongation de Tumblin' Dice) ;
     l'atelier de `ecrans/lot-e-commun.js` relit ce nombre à chaque fois (`atelier.fixe`) et `teteDeJoueurs` (lot F) prend
-    `bas`. Parcours : `verif/baremes.py` (arguments `lama`, `gang`, `stick`, `tumblin`, `crescendo`, `petits` ; il reprend
-    les aides de `verif/lot-f.py` ; tout rejouer prend environ quatre minutes ; après une retouche de `lot-e-commun.js` ou
+    `bas`. Parcours : `verif/baremes.py` (arguments `lama`, `gang`, `stick`, `tumblin`, `crescendo`, `nokosu`, `haggis`,
+    `reve`, `plans`, `petits`, `petits2` ; il reprend les aides de `verif/lot-f.py` ; tout rejouer prend environ dix minutes,
+    en deux fois ; son contrôle refuse aussi une légende coupée ; après une retouche de `lot-e-commun.js` ou
     de `lot-f-commun.js`, rejouer aussi `verif/lot-e.py` et `verif/lot-f.py`).
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées

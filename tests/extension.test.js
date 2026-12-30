@@ -836,8 +836,9 @@ test('Akrotiri, Tiny Epic Dinosaurs et Yedo : drachmes par 10, sommes, carte Cha
   assert.equal(somme('yedo', { piste: { a: 40 }, bonus: { a: 6 }, chantage: { a: 1 } }, 'a'), 48);
 });
 
-test('Pictomania et Nokosu Dice en quatre manches, Star Trek : Fleet Captains à 10 points', () => {
-  for (const id of ['pictomania', 'nokosu-dice']) assert.deepEqual([fiche(id).gabarit, fiche(id).nbManches], ['manches', 4]);
+test('Pictomania en quatre manches, Star Trek : Fleet Captains à 10 points', () => {
+  // Nokosu Dice a son écran fait à la main depuis l'étape 12 (tests/baremes.test.js).
+  assert.deepEqual([fiche('pictomania').gabarit, fiche('pictomania').nbManches], ['manches', 4]);
   assert.deepEqual([fiche('star-trek-fleet-captains').gabarit, fiche('star-trek-fleet-captains').seuil], ['seuil', 10]);
 });
 
@@ -1066,8 +1067,9 @@ test('Legacy, Paper Tales, Irish Gauge et Archaeology : des sommes', () => {
   assert.equal(somme('archaeology-the-new-expedition', { talismans: { a: 42 }, pieces: { a: 30 } }, 'a'), 72); // exemple de la règle : Adèle
 });
 
-test('Jump Drive et Haggis : manche par manche, jusqu’à 50 et 250 points', () => {
-  assert.deepEqual(['jump-drive', 'haggis'].map((id) => [fiche(id).gabarit, fiche(id).seuil, fiche(id).joueurs]), [['manches', 50, [2, 4]], ['manches', 250, [2, 4]]]);
+test('Jump Drive : manche par manche, jusqu’à 50 points', () => {
+  // Haggis a son écran fait à la main depuis l'étape 12 (tests/baremes.test.js).
+  assert.deepEqual([fiche('jump-drive').gabarit, fiche('jump-drive').seuil, fiche('jump-drive').joueurs], ['manches', 50, [2, 4]]);
 });
 
 test('Age of Industry : 1 point par 5 dollars, dette à -5 par tranche de 10 dollars', () => {
@@ -1265,15 +1267,6 @@ test('Firenze, Warhammer Underworlds et Automobiles ne sont pas au catalogue', (
 });
 
 // Séance 48 : lot 7, lignes 548 à 575.
-test('When I Dream : une manche par joueur, le plus haut total gagne', () => {
-  const f = fiche('when-i-dream');
-  assert.equal(f.gabarit, 'manches');
-  assert.equal(f.sens, 'haut');
-  assert.deepEqual(f.joueurs, [4, 10]);
-  for (let n = 4; n <= 10; n += 1) assert.equal(f.nbManches[n], n);
-  assert.deepEqual(controleFiche(f), []);
-});
-
 test('Merchant of Venus : exemple de la règle, 1000 + 700 de primes, doublées par les dés', () => {
   // Cinq spatioports, 37 de renommée moins 2 d'infamie, dés doubles : 1000 + 20 × 35.
   assert.equal(somme('merchant-of-venus', { credits: { a: 840 }, ports: { a: 5 }, doubles: { a: 1 }, renommee: { a: 37 }, infamie: { a: 2 } }, 'a'), 2540);
@@ -1424,14 +1417,6 @@ test('Diamonds : exemple de la règle, 21 au coffre et 5 en vitrine = 47', () =>
 test('Hansa : marchandises vendues à 1 plus leurs tonneaux, villes à 2, monopoles à 4', () => {
   assert.deepEqual(['v1', 'v2', 'v3'].map((l) => pts('hansa', l, { a: 1 })), [2, 3, 4]);
   assert.equal(somme('hansa', { invendues: { a: 3 }, v1: { a: 2 }, v3: { a: 1 }, villes: { a: 3 }, monopoles: { a: 1 } }, 'a'), 3 + 4 + 4 + 6 + 4);
-});
-
-test('Blueprints : trois manches, le plus haut total gagne', () => {
-  const f = fiche('blueprints');
-  assert.equal(f.gabarit, 'manches');
-  assert.equal(f.nbManches, 3);
-  assert.equal(f.sens, 'haut');
-  assert.deepEqual(controleFiche(f), []);
 });
 
 test('Dead Man’s Draw : la plus forte carte des dix familles, 5 de plus avec les Écailles dorées', () => {

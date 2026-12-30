@@ -667,7 +667,7 @@ dict(n=414, id='grove', nom='Grove', categorie='Familial', mode='fin', sens='hau
      scene='collines:#D8F0C0,#8CC46A,#5C9C48 | arbre:#3E8A3E,brun@17,55,1.35 | arbre:#4EA84A,brun@48,56,1.15 | disque:orange,3@13,34 | disque:orange,3@22,31 | disque:jaune,3@45,39 | disque:jaune,3@52,43 | de:#F28C28,ivoire,5@33,46,0.85,-10'),
 
 dict(n=415, id='nokosu-dice', nom='Nokosu Dice', categorie='Initié', mode='manches', sens='haut', annee=2016, joueurs=[3, 4],
-     decompte='Manche par manche : 1 par pli, prime du pari réussi', picto='de', couleur='#2A7A8A', ecran='sur mesure', gabarit='manches', nbManches=4,
+     decompte='Manche par manche : 1 par pli, prime du pari réussi', picto='de', couleur='#2A7A8A', ecran='fait main', gabarit='manches', nbManches=4,
      theme=th('#143A48', '#FF8A5A', 'kaisei', 'des', 'confettis'),
      rappel=['Quatre manches de plis. 1 point par pli gagné, puis une prime à qui réussit son pari : autant de plis que la valeur du dé qu’il a gardé, ou aucun pli s’il a annoncé zéro.',
              'La prime dépend du nombre de paris réussis. À quatre joueurs : 30 points pour un seul, 20 chacun à deux, 10 chacun à trois, rien à quatre. À trois joueurs : 20 pour un seul, 10 chacun à deux, rien à trois.',

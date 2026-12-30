@@ -3,12 +3,12 @@
 // provisoires de l'étape 11.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BAREMES, lama, gangOfFour, stickEm, tumblinDice, crescendo, penaliteGang, cartesStickEm } from '../js/jeux/baremes.js';
+import { BAREMES, lama, gangOfFour, stickEm, tumblinDice, crescendo, nokosuDice, haggis, whenIDream, blueprints, penaliteGang, cartesStickEm } from '../js/jeux/baremes.js';
 import { moduleDuJeu, departDuJeu, refusTablee, rappelDuJeu, optionsDuJeu, optionsDe } from '../js/jeux/index.js';
 
 const table = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, joueurs: [`j${i + 1}`] }));
 const partieDe = (module, n, donnes, reglage = {}) => ({ participants: table(n), detail: { ...module.depart(reglage), donnes } });
-const NOMS = { p1: 'Camille', p2: 'Hugo', p3: 'Inès', p4: 'Yanis' };
+const NOMS = { p1: 'Camille', p2: 'Hugo', p3: 'Inès', p4: 'Yanis', p5: 'Léa', p6: 'Tom' };
 const nom = (id) => NOMS[id] ?? id;
 const mains = (m, tablee = {}) => ({ table: tablee, mains: m });
 
@@ -265,17 +265,282 @@ test('Crescendo : trois manches ; égalité : les points gagnés en annonçant, 
   assert.equal(crescendo.finie(deux), false);
 });
 
+// --- Nokosu Dice ---
+// Règle relue sur rulespal.com le 30 décembre 2026 : 1 point par pli ; prime à qui fait autant de plis que son dernier dé
+// (ou aucun s'il a annoncé zéro), selon le nombre de paris tenus ; 10 de plus pour un zéro tenu.
+
+const nokosu = (paris, plis) => mains(Object.fromEntries(paris.map((pari, i) => [`p${i + 1}`, { pari, plis: plis[i] }])));
+
+test('Nokosu Dice à quatre : 1 point par pli, 30, 20 ou 10 points selon le nombre de paris tenus, rien si tous le tiennent', () => {
+  const p = partieDe(nokosuDice, 4, []);
+  const deux = nokosu([5, 4, 1, 0], [5, 4, 3, 2]);
+  assert.equal(nokosuDice.manque(deux, p, nom), null);
+  const m = nokosuDice.marque(deux, p, nom);
+  assert.deepEqual(m.points, { p1: 25, p2: 24, p3: 3, p4: 2 });
+  assert.deepEqual(m.parJoueur.p1.lignes, ['5 plis : 5', 'Pari de 5 tenu, comme un autre joueur : 20']);
+  assert.deepEqual(m.parJoueur.p3.lignes, ['3 plis : 3', 'Pari de 1 manqué']);
+  assert.deepEqual(m.parJoueur.p4.lignes, ['2 plis : 2', 'Zéro annoncé, manqué']);
+  assert.equal(m.court, 'Paris tenus : Camille et Hugo');
+  assert.deepEqual(nokosuDice.marque(nokosu([6, 1, 1, 1], [6, 5, 3, 0]), p, nom).points, { p1: 36, p2: 5, p3: 3, p4: 0 }, 'seul à tenir : 30');
+  assert.deepEqual(nokosuDice.marque(nokosu([6, 5, 3, 1], [6, 5, 3, 0]), p, nom).points, { p1: 16, p2: 15, p3: 13, p4: 0 }, 'trois paris tenus : 10');
+  const tous = nokosuDice.marque(nokosu([6, 4, 3, 1], [6, 4, 3, 1]), p, nom);
+  assert.deepEqual(tous.points, { p1: 6, p2: 4, p3: 3, p4: 1 }, 'quatre paris tenus : rien');
+  assert.deepEqual(tous.parJoueur.p1.lignes, ['6 plis : 6', 'Pari de 6 tenu, comme tous : pas de prime']);
+  assert.equal(nokosuDice.marque(nokosu([1, 1, 1, 1], [5, 4, 3, 2]), p, nom).court, 'Aucun pari tenu');
+});
+
+test('Nokosu Dice : un zéro annoncé et tenu rapporte 10 points de plus ; aucun pli sans l’avoir annoncé ne rapporte rien', () => {
+  const p = partieDe(nokosuDice, 4, []);
+  const m = nokosuDice.marque(nokosu([0, 6, 2, 1], [0, 6, 5, 3]), p, nom);
+  assert.deepEqual(m.points, { p1: 30, p2: 26, p3: 5, p4: 3 });
+  assert.deepEqual(m.parJoueur.p1.lignes, ['Aucun pli', 'Zéro tenu, comme un autre joueur : 20', 'Prime du zéro : 10']);
+  assert.deepEqual(nokosuDice.marque(nokosu([0, 1, 1, 1], [0, 7, 4, 3]), p, nom).points, { p1: 40, p2: 7, p3: 4, p4: 3 }, 'seul : 30 + 10');
+  assert.equal(nokosuDice.marque(nokosu([3, 1, 2, 2], [0, 7, 4, 3]), p, nom).points.p1, 0);
+});
+
+test('Nokosu Dice à trois : douze plis, 20 points pour un seul pari tenu, 10 à deux, rien à trois', () => {
+  const p = partieDe(nokosuDice, 3, []);
+  assert.deepEqual(nokosuDice.champsDe(p, nokosuDice.nouvelleDonne(), 'p1').map((c) => [c.cle, c.min, c.max]), [['pari', 0, 6], ['plis', 0, 12]]);
+  assert.equal(nokosuDice.champsDe(partieDe(nokosuDice, 4, []), nokosuDice.nouvelleDonne(), 'p1')[1].max, 14);
+  assert.deepEqual(nokosuDice.marque(nokosu([6, 1, 1], [6, 4, 2]), p, nom).points, { p1: 26, p2: 4, p3: 2 });
+  assert.deepEqual(nokosuDice.marque(nokosu([6, 4, 1], [6, 4, 2]), p, nom).points, { p1: 16, p2: 14, p3: 2 });
+  assert.deepEqual(nokosuDice.marque(nokosu([6, 4, 2], [6, 4, 2]), p, nom).points, { p1: 6, p2: 4, p3: 2 });
+  assert.deepEqual(nokosuDice.marque(nokosu([0, 6, 1], [0, 6, 6]), p, nom).points, { p1: 20, p2: 16, p3: 6 }, 'zéro tenu à trois : 10 + 10');
+});
+
+test('Nokosu Dice : le total des plis est contrôlé, la partie dure quatre manches, l’égalité se partage', () => {
+  const p4 = partieDe(nokosuDice, 4, []);
+  assert.match(nokosuDice.manque(nokosu([5, 4, 1, 0], [5, 4, 3, 1]), p4, nom), /14 plis à quatre joueurs : 13 sont comptés/);
+  assert.match(nokosuDice.manque(nokosu([6, 4, 2], [6, 4, 3]), partieDe(nokosuDice, 3, []), nom), /12 plis à trois joueurs : 13 sont comptés/);
+  assert.match(nokosuDice.manque(mains({ p1: { pari: 5, plis: 5 }, p2: { plis: 4 }, p3: { pari: 1, plis: 3 }, p4: { pari: 0, plis: 2 } }), p4, nom), /pari de Hugo/);
+  const manche = nokosu([6, 4, 2], [6, 4, 2]);
+  assert.equal(nokosuDice.finie(partieDe(nokosuDice, 3, [manche, manche, manche])), false);
+  const fin = partieDe(nokosuDice, 3, [manche, manche, manche, nokosu([2, 4, 6], [2, 4, 6])]);
+  assert.equal(nokosuDice.finie(fin), true);
+  assert.deepEqual(nokosuDice.resultat(fin).scores, { p1: 20, p2: 16, p3: 12 });
+  const egal = partieDe(nokosuDice, 3, [manche, manche, nokosu([4, 6, 2], [4, 6, 2]), nokosu([4, 6, 2], [4, 6, 2])]);
+  assert.deepEqual(nokosuDice.resultat(egal).vainqueurs, ['p1', 'p2']);
+});
+
+// --- Haggis ---
+// Règle relue sur rulespal.com le 30 décembre 2026. Points des cartes prises : 3, 5, 7 et 9 valent 1, valet 2, dame 3,
+// roi 5 (36 points à deux, 50 à trois) ; 5 points par carte restée chez l'adversaire à qui sort ; paris de 5, 15 ou 30.
+
+test('Haggis à deux : l’exemple de la règle, pari tenu par celui qui sort, pari manqué versé à l’adversaire', () => {
+  const manche = mains({ p1: { pari: 30, adverse: 2, cartes: 30 }, p2: { pari: 15, cartes: 6 } }, { premier: 'p1' });
+  const p = partieDe(haggis, 2, [manche]);
+  assert.deepEqual(haggis.tableDe(p).map((c) => c.cle), ['premier']);
+  assert.deepEqual(haggis.champsDe(p, manche, 'p1').map((c) => c.cle), ['pari', 'adverse', 'cartes']);
+  assert.deepEqual(haggis.champsDe(p, manche, 'p2').map((c) => c.cle), ['pari', 'cartes']);
+  assert.equal(haggis.manque(manche, p, nom), null);
+  const m = haggis.marque(manche, p, nom);
+  assert.deepEqual(m.points, { p1: 85, p2: 6 });
+  assert.deepEqual(m.parJoueur.p1.lignes, ['Cartes prises : 30', '2 cartes restées à Hugo × 5 = 10', 'Pari de 30 tenu : 30', 'Pari manqué de Hugo : 15']);
+  assert.deepEqual(m.parJoueur.p2.lignes, ['Cartes prises : 6', 'Pari de 15 manqué']);
+  assert.equal(m.court, 'Camille sort');
+  // Sans pari : les cartes et les cartes restées.
+  const simple = mains({ p1: { cartes: 20 }, p2: { adverse: 5, cartes: 16 } }, { premier: 'p2' });
+  assert.deepEqual(haggis.marque(simple, p, nom).points, { p1: 20, p2: 41 });
+});
+
+test('Haggis à trois : l’exemple de la règle, un pari manqué va au premier sorti et à qui n’avait pas parié', () => {
+  const manche = mains({ p1: { pari: 30, adverse: 6, cartes: 22 }, p2: { pari: 15, cartes: 10 }, p3: { dernier: 3, cartes: 18 } }, { premier: 'p1', deuxieme: 'p3' });
+  const p = partieDe(haggis, 3, [manche]);
+  assert.deepEqual(haggis.tableDe(p).map((c) => c.cle), ['premier', 'deuxieme']);
+  assert.deepEqual(haggis.champsDe(p, manche, 'p1').map((c) => c.cle), ['pari', 'adverse', 'cartes']);
+  assert.deepEqual(haggis.champsDe(p, manche, 'p3').map((c) => c.cle), ['pari', 'dernier', 'cartes']);
+  assert.deepEqual(haggis.champsDe(p, manche, 'p2').map((c) => c.cle), ['pari', 'cartes']);
+  assert.equal(haggis.manque(manche, p, nom), null);
+  const m = haggis.marque(manche, p, nom);
+  assert.deepEqual(m.points, { p1: 22 + 30 + 30 + 15, p2: 10, p3: 18 + 15 + 15 });
+  assert.deepEqual(m.parJoueur.p3.lignes, ['Cartes prises : 18', '3 cartes restées au dernier × 5 = 15', 'Pari manqué de Hugo : 15']);
+  assert.equal(m.court, 'Camille sort, puis Inès');
+  // Deux paris manqués : le premier sorti prend les deux ; un parieur ne touche rien du pari de l'autre.
+  const rates = mains({ p1: { adverse: 4, cartes: 30 }, p2: { pari: 15, dernier: 1, cartes: 12 }, p3: { pari: 5, cartes: 8 } }, { premier: 'p1', deuxieme: 'p2' });
+  assert.deepEqual(haggis.marque(rates, p, nom).points, { p1: 30 + 20 + 15 + 5, p2: 12 + 5, p3: 8 });
+});
+
+test('Haggis : les points des cartes sont contrôlés (36 à deux, 50 à trois), le deuxième sorti n’est pas le premier', () => {
+  const p2 = partieDe(haggis, 2, []);
+  assert.match(haggis.manque(mains({ p1: { adverse: 2, cartes: 30 }, p2: { cartes: 7 } }, { premier: 'p1' }), p2, nom), /36 points à deux joueurs : 37 sont comptés/);
+  assert.match(haggis.manque(mains({ p1: { cartes: 30 }, p2: { cartes: 6 } }, { premier: 'p1' }), p2, nom), /cartes restaient à l’adversaire de Camille/);
+  assert.match(haggis.manque(mains({ p1: { adverse: 2, cartes: 30 }, p2: { cartes: 6 } }), p2, nom), /qui est sorti/);
+  const p3 = partieDe(haggis, 3, []);
+  const meme = mains({ p1: { adverse: 6, cartes: 22 }, p2: { cartes: 10 }, p3: { cartes: 18 } }, { premier: 'p1', deuxieme: 'p1' });
+  assert.match(haggis.manque(meme, p3, nom), /deuxième sorti/);
+  const faux = mains({ p1: { adverse: 6, cartes: 22 }, p2: { cartes: 10 }, p3: { dernier: 3, cartes: 17 } }, { premier: 'p1', deuxieme: 'p3' });
+  assert.match(haggis.manque(faux, p3, nom), /50 points à trois joueurs : 49 sont comptés/);
+});
+
+test('Haggis : partie en 250 points, ou 350 ; à égalité en tête, on joue une manche de plus', () => {
+  assert.equal(haggis.seuil(haggis.depart()), 250);
+  assert.equal(haggis.seuil(haggis.depart({ seuil: 350 })), 350);
+  assert.deepEqual(optionsDuJeu({ id: 'haggis' }).map((o) => o.id), ['seuil']);
+  const grosse = (qui) => mains({ p1: { pari: qui === 'p1' ? 30 : 0, adverse: qui === 'p1' ? 14 : undefined, cartes: qui === 'p1' ? 36 : 0 }, p2: { pari: qui === 'p2' ? 30 : 0, adverse: qui === 'p2' ? 14 : undefined, cartes: qui === 'p2' ? 36 : 0 } }, { premier: qui });
+  const une = partieDe(haggis, 2, [grosse('p1')]);
+  assert.deepEqual(haggis.totaux(une), { p1: 136, p2: 0 });
+  assert.equal(haggis.finie(une), false);
+  const deux = partieDe(haggis, 2, [grosse('p1'), grosse('p1')]);
+  assert.equal(haggis.finie(deux), true, '272 points');
+  assert.deepEqual(haggis.resultat(deux).vainqueurs, ['p1']);
+  assert.equal(haggis.finie(partieDe(haggis, 2, [grosse('p1'), grosse('p1')], { seuil: 350 })), false);
+  const egal = partieDe(haggis, 2, [grosse('p1'), grosse('p1'), grosse('p2'), grosse('p2')]);
+  assert.equal(haggis.finie(egal), false, '272 partout : la partie continue');
+});
+
+// --- When I Dream ---
+// Règle relue sur rulespal.com le 30 décembre 2026 : une manche par joueur ; fées 1 point par carte jaune, croque-mitaines
+// 1 par carte bleue, rêveur 1 par carte jaune et 2 de plus s'il cite tous les mots ; marchands de sable selon l'écart.
+
+const reve = (roles, jaunes, bleues, recit = false, penalites = {}) => mains(
+  Object.fromEntries(Object.entries(roles).map(([id, role]) => [id, { role, ...(penalites[id] ? { penalites: penalites[id] } : {}) }])),
+  { jaunes, bleues, ...(recit ? { recit: true } : {}) });
+
+test('When I Dream : l’exemple de la règle, trois cartes jaunes et deux bleues', () => {
+  const manche = reve({ p1: 'fee', p2: 'fee', p3: 'reveur', p4: 'croque', p5: 'croque', p6: 'marchand' }, 3, 2, true);
+  const p = partieDe(whenIDream, 6, [manche]);
+  assert.deepEqual(whenIDream.tableDe(p).map((c) => [c.cle, c.type]), [['jaunes', 'pas'], ['bleues', 'pas'], ['recit', 'coche']]);
+  assert.deepEqual(whenIDream.champsDe(p, manche, 'p1').map((c) => [c.cle, c.type]), [['role', 'jetons'], ['penalites', 'pas']]);
+  assert.equal(whenIDream.manque(manche, p, nom), null);
+  const m = whenIDream.marque(manche, p, nom);
+  assert.deepEqual(m.points, { p1: 3, p2: 3, p3: 5, p4: 2, p5: 2, p6: 3 });
+  assert.deepEqual(m.parJoueur.p3.lignes, ['Rêveur : 3 cartes jaunes', 'Tous les mots cités : 2']);
+  assert.deepEqual(m.parJoueur.p1.lignes, ['Fée : 3 cartes jaunes']);
+  assert.deepEqual(m.parJoueur.p4.lignes, ['Croque-mitaine : 2 cartes bleues']);
+  assert.deepEqual(m.parJoueur.p6.lignes, ['Marchand de sable : une carte d’écart, le plus grand côté, 3']);
+  assert.equal(m.court, 'Inès rêve : 3 jaunes, 2 bleues');
+});
+
+test('When I Dream : le marchand de sable selon l’écart entre les deux côtés', () => {
+  const p = partieDe(whenIDream, 4, []);
+  const marchand = (jaunes, bleues) => whenIDream.marque(reve({ p1: 'reveur', p2: 'fee', p3: 'croque', p4: 'marchand' }, jaunes, bleues), p, nom);
+  assert.equal(marchand(3, 3).points.p4, 5, 'égalité : les cartes jaunes, plus 2');
+  assert.deepEqual(marchand(3, 3).parJoueur.p4.lignes, ['Marchand de sable : égalité des deux côtés, 3 + 2']);
+  assert.equal(marchand(4, 3).points.p4, 4);
+  assert.equal(marchand(2, 3).points.p4, 3);
+  assert.equal(marchand(5, 2).points.p4, 2, 'deux cartes d’écart ou plus : le plus petit côté');
+  assert.deepEqual(marchand(5, 2).parJoueur.p4.lignes, ['Marchand de sable : 3 cartes d’écart, le plus petit côté, 2']);
+  assert.equal(marchand(1, 4).points.p4, 1);
+  assert.equal(marchand(4, 0).points.p1, 4, 'sans le récit, le rêveur ne marque que les cartes jaunes');
+});
+
+test('When I Dream : un rêveur par manche, chacun une seule fois, et pas plus de rôles que le jeu n’en compte', () => {
+  const p = partieDe(whenIDream, 4, []);
+  assert.match(whenIDream.manque(reve({ p1: 'fee', p2: 'croque', p3: 'marchand', p4: 'marchand' }, 3, 2), p, nom), /Personne ne rêve/);
+  assert.match(whenIDream.manque(reve({ p1: 'reveur', p2: 'reveur', p3: 'marchand', p4: 'marchand' }, 3, 2), p, nom), /Un seul rêveur/);
+  assert.match(whenIDream.manque(reve({ p1: 'reveur', p2: 'fee', p3: 'fee', p4: 'marchand' }, 3, 2), p, nom), /une seule fée à 4 joueurs/);
+  assert.match(whenIDream.manque(reve({ p1: 'reveur', p2: 'croque', p3: 'croque', p4: 'marchand' }, 3, 2), p, nom), /un seul croque-mitaine à 4 joueurs/);
+  assert.equal(whenIDream.manque(reve({ p1: 'reveur', p2: 'marchand', p3: 'croque', p4: 'marchand' }, 3, 2), p, nom), null, 'deux marchands de sable à quatre');
+  assert.match(whenIDream.manque(reve({ p1: 'reveur', p2: 'fee', p3: 'croque', p4: 'marchand' }, 0, 0), p, nom), /Compte les cartes/);
+  assert.match(whenIDream.manque(mains({ p1: { role: 'reveur' }, p2: { role: 'fee' }, p3: { role: 'croque' } }, { jaunes: 3, bleues: 2 }), p, nom), /rôle de Yanis/);
+  // À huit : quatre fées, trois croque-mitaines, un marchand de sable.
+  const huit = partieDe(whenIDream, 8, []);
+  assert.match(whenIDream.manque(reve({ p1: 'reveur', p2: 'marchand', p3: 'marchand', p4: 'fee', p5: 'fee', p6: 'fee', p7: 'croque', p8: 'croque' }, 3, 2), huit, nom), /un seul marchand de sable à 8 joueurs/);
+  // Chacun rêve une fois : Camille ne peut pas rêver deux manches.
+  const m1 = reve({ p1: 'reveur', p2: 'fee', p3: 'croque', p4: 'marchand' }, 3, 2);
+  const m2 = reve({ p1: 'reveur', p2: 'marchand', p3: 'fee', p4: 'croque' }, 1, 1);
+  assert.match(whenIDream.manque(m2, partieDe(whenIDream, 4, [m1, m2]), nom), /Camille a déjà rêvé à la manche 1/);
+  assert.equal(whenIDream.manque(m1, partieDe(whenIDream, 4, [m1, m2]), nom), null, 'la première manche reste juste');
+});
+
+test('When I Dream : autant de manches que de joueurs, pénalités ôtées à la fin, égalité au moins de pénalités', () => {
+  const tour = (reveur, penalites = {}) => {
+    const autres = ['fee', 'croque', 'marchand'];
+    return reve(Object.fromEntries(['p1', 'p2', 'p3', 'p4'].map((id) => [id, id === reveur ? 'reveur' : autres.shift()])), 3, 3, false, penalites);
+  };
+  assert.equal(whenIDream.manches(partieDe(whenIDream, 4, [])), 4);
+  assert.equal(whenIDream.manches(partieDe(whenIDream, 7, [])), 7);
+  const trois = partieDe(whenIDream, 4, [tour('p1'), tour('p2'), tour('p3')]);
+  assert.equal(whenIDream.finie(trois), false);
+  const p = partieDe(whenIDream, 4, [tour('p1', { p2: 2 }), tour('p2'), tour('p3', { p1: 1 }), tour('p4')]);
+  assert.equal(whenIDream.finie(p), true);
+  const totaux = whenIDream.totaux(p);
+  const r = whenIDream.resultat(p);
+  assert.equal(r.scores.p2, totaux.p2 - 2, 'deux cartes de pénalité : deux points de moins à la fin');
+  assert.equal(r.scores.p1, totaux.p1 - 1);
+  assert.equal(r.scores.p3, totaux.p3);
+  // Même total : celui qui a le moins de pénalités passe devant.
+  const a = reve({ p1: 'reveur', p2: 'fee', p3: 'croque', p4: 'marchand' }, 4, 3, false, { p2: 1 });
+  const fin = partieDe(whenIDream, 4, [a]);
+  assert.deepEqual(whenIDream.marque(a, fin, nom).points, { p1: 4, p2: 4, p3: 3, p4: 4 });
+  assert.deepEqual(whenIDream.scores(fin), { p1: 4, p2: 3, p3: 3, p4: 4 });
+  assert.equal(whenIDream.departage(fin).p3 > whenIDream.departage(fin).p2, true);
+});
+
+// --- Blueprints ---
+// Règle relue sur rulespal.com le 30 décembre 2026 ; valeur des cartes recoupée sur deux critiques : or 3, argent 2,
+// bronze 1, chaque prix 2. À deux, l'argent seul ; à trois, l'or et l'argent.
+
+const plans = (m, rangs = {}) => mains(Object.fromEntries(Object.entries(m).map(([id, v]) => [id, { batiment: Array.isArray(v) ? v[0] : v, ...(Array.isArray(v) ? { prix: v.slice(1) } : {}), ...(rangs[id] ? { rang: rangs[id] } : {}) }])));
+
+test('Blueprints à quatre : l’or, l’argent et le bronze aux trois meilleurs bâtiments, 2 points par prix', () => {
+  const manche = plans({ p1: [23, 'gratte-ciel'], p2: 19, p3: 30, p4: [12, 'integrite', 'materiaux'] });
+  const p = partieDe(blueprints, 4, [manche]);
+  assert.deepEqual(blueprints.champsDe(p, manche, 'p1').map((c) => c.cle), ['batiment', 'prix']);
+  assert.equal(blueprints.manque(manche, p, nom), null);
+  const m = blueprints.marque(manche, p, nom);
+  assert.deepEqual(m.points, { p1: 4, p2: 1, p3: 3, p4: 4 });
+  assert.deepEqual(m.parJoueur.p3.lignes, ['Bâtiment à 30 points, le meilleur : médaille d’or, 3']);
+  assert.deepEqual(m.parJoueur.p1.lignes, ['Bâtiment à 23 points, le deuxième : médaille d’argent, 2', 'Prix du gratte-ciel : 2']);
+  assert.deepEqual(m.parJoueur.p2.lignes, ['Bâtiment à 19 points, le troisième : médaille de bronze, 1']);
+  assert.deepEqual(m.parJoueur.p4.lignes, ['Bâtiment à 12 points : pas de médaille', 'Deux prix (intégrité, matériaux) : 4']);
+  assert.equal(m.court, 'Or : Inès');
+});
+
+test('Blueprints à deux et à trois : l’argent seul à deux, l’or et l’argent à trois', () => {
+  const deux = blueprints.marque(plans({ p1: 14, p2: 21 }), partieDe(blueprints, 2, []), nom);
+  assert.deepEqual(deux.points, { p1: 0, p2: 2 });
+  assert.deepEqual(deux.parJoueur.p2.lignes, ['Bâtiment à 21 points, le meilleur : médaille d’argent, 2']);
+  assert.equal(deux.court, 'Argent : Hugo');
+  assert.deepEqual(blueprints.marque(plans({ p1: 14, p2: 21, p3: [9, 'geometre'] }), partieDe(blueprints, 3, []), nom).points, { p1: 2, p2: 3, p3: 2 });
+});
+
+test('Blueprints : à égalité de bâtiments, l’app demande qui passe devant ; un prix ne va qu’à un joueur', () => {
+  const p = partieDe(blueprints, 3, []);
+  const egal = plans({ p1: 23, p2: 23, p3: 10 });
+  assert.deepEqual(blueprints.champsDe(p, egal, 'p1').map((c) => c.cle), ['batiment', 'rang', 'prix']);
+  assert.deepEqual(blueprints.champsDe(p, egal, 'p3').map((c) => c.cle), ['batiment', 'prix']);
+  assert.match(blueprints.manque(egal, p, nom), /Camille/);
+  // L'exemple de la règle : A et B à 23 points, B l'emporte aux matériaux demandés.
+  const tranche = plans({ p1: 23, p2: 23, p3: 10 }, { p1: 2, p2: 1 });
+  assert.equal(blueprints.manque(tranche, p, nom), null);
+  assert.deepEqual(blueprints.marque(tranche, p, nom).points, { p1: 2, p2: 3, p3: 0 });
+  assert.match(blueprints.manque(plans({ p1: 23, p2: 23, p3: 10 }, { p1: 1, p2: 1 }), p, nom), /Camille et Hugo ont 23 points/);
+  assert.match(blueprints.manque(plans({ p1: [23, 'gratte-ciel'], p2: [20, 'gratte-ciel'], p3: 10 }), p, nom), /prix du gratte-ciel/);
+});
+
+test('Blueprints : trois manches ; égalité finale aux prix, puis aux médailles d’or, d’argent, de bronze', () => {
+  const m1 = plans({ p1: 30, p2: [20, 'gratte-ciel'], p3: 10 });
+  assert.equal(blueprints.finie(partieDe(blueprints, 3, [m1, m1])), false);
+  const p = partieDe(blueprints, 3, [m1, plans({ p1: 10, p2: 30, p3: 20 }), plans({ p1: [20, 'integrite', 'geometre'], p2: 10, p3: 30 })]);
+  assert.equal(blueprints.finie(p), true);
+  assert.deepEqual(blueprints.resultat(p).scores, { p1: 9, p2: 7, p3: 5 });
+  // Camille et Inès à 5 points : Camille a un prix, Inès aucun.
+  const serre = partieDe(blueprints, 3, [plans({ p1: [10, 'gratte-ciel'], p2: 30, p3: 20 }), plans({ p1: 10, p2: 20, p3: 30 }), plans({ p1: 30, p2: 10, p3: 10 }, { p2: 1, p3: 2 })]);
+  assert.deepEqual(blueprints.resultat(serre).scores, { p1: 5, p2: 7, p3: 5 });
+  const d = blueprints.departage(serre);
+  assert.equal(d.p1 > d.p3, true, 'un prix passe devant');
+  const sansPrix = partieDe(blueprints, 3, [plans({ p1: 30, p2: 20, p3: 10 }), plans({ p1: 10, p2: 20, p3: 30 }), plans({ p1: 10, p2: 30, p3: 20 })]);
+  assert.deepEqual(blueprints.resultat(sansPrix).scores, { p1: 3, p2: 7, p3: 5 });
+  const or = blueprints.departage(partieDe(blueprints, 4, [plans({ p1: 40, p2: 30, p3: 20, p4: 10 }), plans({ p1: 10, p2: 30, p3: 40, p4: 20 })]));
+  assert.equal(or.p1 > or.p2, true, 'sans prix, une médaille d’or passe devant deux médailles d’argent');
+});
+
 // --- Branchement ---
 
-test('Barèmes : les cinq jeux sont branchés, avec leurs bornes, leur rappel et leur sens', () => {
-  assert.deepEqual(BAREMES.map((j) => j.id), ['lama', 'gang-of-four', 'stick-em', 'tumblin-dice', 'crescendo']);
+test('Barèmes : les neuf jeux sont branchés, avec leurs bornes, leur rappel et leur sens', () => {
+  assert.deepEqual(BAREMES.map((j) => j.id), ['lama', 'gang-of-four', 'stick-em', 'tumblin-dice', 'crescendo', 'nokosu-dice', 'haggis', 'when-i-dream', 'blueprints']);
   for (const j of BAREMES) {
     assert.equal(moduleDuJeu({ id: j.id }), j);
     assert.equal(rappelDuJeu({ id: j.id }).verifie, true);
     assert.ok(j.rappel.length >= 3);
     assert.deepEqual(departDuJeu({ id: j.id }, 3).detail.donnes, [{ table: {}, mains: {} }]);
   }
-  assert.deepEqual(BAREMES.map((j) => j.sens ?? 'haut'), ['bas', 'bas', 'haut', 'haut', 'haut']);
+  assert.deepEqual(BAREMES.map((j) => j.sens ?? 'haut'), ['bas', 'bas', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut']);
+  assert.match(refusTablee({ id: 'haggis', nom: 'Haggis' }, table(4)), /de 2 à 3 joueurs/);
+  assert.match(refusTablee({ id: 'when-i-dream', nom: 'When I Dream' }, table(3)), /de 4 à 10 joueurs/);
+  assert.match(refusTablee({ id: 'nokosu-dice', nom: 'Nokosu Dice' }, table(5)), /de 3 à 4 joueurs/);
+  assert.equal(refusTablee({ id: 'blueprints', nom: 'Blueprints' }, table(2)), null);
   assert.match(refusTablee({ id: 'gang-of-four', nom: 'Gang of Four' }, table(2)), /de 3 à 4 joueurs/);
   assert.equal(refusTablee({ id: 'stick-em', nom: 'Stick ’Em' }, table(8)), null);
   assert.match(refusTablee({ id: 'lama', nom: 'L.A.M.A.' }, table(7)), /de 2 à 6 joueurs/);

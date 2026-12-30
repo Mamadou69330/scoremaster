@@ -1,10 +1,10 @@
 # Vérification des manches à barème de l'étape 12 (famille 6 : L.A.M.A., Gang of Four, Stick 'Em, Tumblin' Dice,
-# Crescendo), jouée par Claude dans un navigateur à la taille d'un iPhone. Une partie complète par jeu, points
+# Crescendo, Nokosu Dice, Haggis, When I Dream, Blueprints), jouée par Claude dans un navigateur à la taille d'un iPhone. Une partie complète par jeu, points
 # recalculés à part dans ce fichier, contrôles refusés, reprise après rechargement, retour sur une manche passée,
 # fin de partie, fête, détail, correction, tablées extrêmes sur petit écran.
-# Avec un nom de jeu en argument, un seul : lama, gang, stick, tumblin, crescendo, petits.
+# Avec un nom de jeu en argument, un seul : lama, gang, stick, tumblin, crescendo, nokosu, haggis, reve, plans, petits, petits2.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
-import sys, pathlib, importlib.util
+import re, sys, pathlib, importlib.util
 sys.dont_write_bytecode = True
 from playwright.sync_api import sync_playwright
 
@@ -18,6 +18,7 @@ totaux, manche_ecrite, choisir, choisi, titre, signe, attendre_titre = f.totaux,
 TROIS = ['Camille', 'Hugo', 'Inès']
 QUATRE = TROIS + ['Yanis']
 HUIT = QUATRE + ['Lou', 'Max', 'Zoé', 'Tom']
+DIX = HUIT + ['Léa', 'Noé']
 
 def sous(page): return page.locator('.le-sous').inner_text()
 def carte(page, valeur): return page.locator(f'.bm-champ:not([hidden]) .bm-carte[data-valeur="{valeur}"]')
@@ -29,6 +30,19 @@ def visibles(page, selecteur): return page.locator(f'{selecteur}:visible')
 def principal_dit(page): return page.locator('.barre-action .bouton-plein').inner_text()
 def touche(page, t): page.locator('.le-pave button', has_text=t).first.click()
 def meneur(page): return page.locator('.lf-tuile.meneur .le-qui .ell').all_inner_texts()
+def groupe(page, texte): return page.locator('.bm-champ:not([hidden])', has_text=texte)
+def jeton(page, texte, nom): return groupe(page, texte).locator('.le-jeton').filter(has_text=re.compile(f'^{re.escape(nom)}'))
+def puce_de(page, texte, n): return groupe(page, texte).locator('.bm-puce').nth(n)
+def en_vue(page):
+    """Dans la rangée qui défile, le nombre choisi est-il à l'écran ?"""
+    return page.evaluate("""() => {
+      const r = document.querySelector('.bm-champ:not([hidden]) .bm-ruban'), b = r.querySelector('[aria-pressed="true"]');
+      const a = r.getBoundingClientRect(), c = b.getBoundingClientRect();
+      return c.left >= a.left - 1 && c.right <= a.right + 1;
+    }""")
+def taper(page, n):
+    for c in str(n): touche(page, c)
+def details(page): return [re.sub(r'^\d+\s*', '', d) for d in page.locator('.le-detail-court').all_inner_texts()]
 
 def controle(page, nom, w, h, fichier, mini=40):
     """Rien ne déborde, aucun texte ne sort de son cadre, aucune cible n'est trop petite ; puis une capture."""
@@ -41,7 +55,7 @@ def controle(page, nom, w, h, fichier, mini=40):
         if (e.scrollHeight > e.clientHeight + 1) s.push('déborde en hauteur : ' + e.className + ' ' + e.textContent.slice(0, 40));
         for (const x of e.children) if (x.offsetParent && !x.classList.contains('lf-compte') && !dans(x, e)) s.push('sort de son cadre : ' + e.className + ' ' + e.textContent.slice(0, 30) + ' / ' + x.textContent.slice(0, 20));
       }
-      for (const e of document.querySelectorAll('.le-total, .lf-manche, .bm-carte .num, .bm-puce .num, .bm-puce small, .le-champ-valeur, .le-champ-libelle, .le-champ-precision, .ld-nombre, .bm-rang-titre, .le-titre, .le-jeton small, .barre-action button')) if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) s.push('coupé : ' + e.className + ' ' + e.textContent);
+      for (const e of document.querySelectorAll('.le-legende > span, .bm-pas-titre, .bm-pas-texte small, .le-total, .lf-manche, .bm-carte .num, .bm-puce .num, .bm-puce small, .le-champ-valeur, .le-champ-libelle, .le-champ-precision, .ld-nombre, .bm-rang-titre, .le-titre, .le-jeton small, .barre-action button')) if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) s.push('coupé : ' + e.className + ' ' + e.textContent);
       for (const e of document.querySelectorAll('.bm-carte, .bm-puce, .bm-champ .le-jeton, .ld-pas, .le-pave button, .le-fleche, .lf-tuile')) {
         if (!e.offsetParent) continue;
         const r = e.getBoundingClientRect();
@@ -388,6 +402,337 @@ def crescendo(p):
     cap(page, 'bm-crescendo-02-detail')
     nav.close()
 
+# --- Nokosu Dice ---
+
+def nokosu_points(paris, plis):
+    tenus = [i for i in range(len(paris)) if paris[i] == plis[i]]
+    prime = {3: {1: 20, 2: 10}, 4: {1: 30, 2: 20, 3: 10}}[len(paris)].get(len(tenus), 0)
+    return [plis[i] + (prime if i in tenus else 0) + (10 if i in tenus and paris[i] == 0 else 0) for i in range(len(paris))]
+
+def nokosu_saisir(page, noms, paris, plis):
+    for nom, pari, n in zip(noms, paris, plis):
+        choisir(page, nom); puce_de(page, 'Dernier dé', pari).click(); puce_de(page, 'Plis', n).click()
+
+def nokosu(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, QUATRE + ['Lou'])
+    ouvrir_jeu(page, 'nokosu'); bouton(page, 'Nouvelle partie').click(); page.wait_for_selector('.lancement')
+    table(page, QUATRE + ['Lou']); bouton(page, 'Commencer la partie').click(); message(page, 'de 3 à 4 joueurs')
+    table(page, QUATRE); bouton(page, 'Commencer la partie').click(); page.wait_for_selector('.jeu-nokosu-dice')
+    insets(page)
+    assert titre(page) == 'Manche 1 sur 4', titre(page)
+    assert groupe(page, 'Dernier dé').locator('.bm-puce').count() == 7 and groupe(page, 'Plis').locator('.bm-puce').count() == 15
+    assert resultat(page) == 'Manche de Camille' and 'pari de Camille' in manque(page)
+    cap(page, 'bm-nokosu-01-vide')
+    valider(page, 'manche'); message(page, 'Indique le pari de Camille')
+    # Manche 1 : Camille et Hugo tiennent leur pari, Inès non, Yanis a annoncé zéro et fait deux plis.
+    puce_de(page, 'Dernier dé', 5).click(); assert choisi(page) == 'Camille', 'le pari seul ne fait pas passer au suivant'
+    puce_de(page, 'Plis', 5).click(); assert choisi(page) == 'Hugo', 'les plis saisis, on passe au joueur suivant'
+    nokosu_saisir(page, QUATRE[1:], [4, 1, 0], [4, 3, 1])
+    assert manche_ecrite(page) == ['', '', '', ''] or manche_ecrite(page) == [' ', ' ', ' ', ' '], manche_ecrite(page)
+    valider(page, 'manche'); message(page, '14 plis à quatre joueurs : 13 sont comptés')
+    choisir(page, 'Yanis'); puce_de(page, 'Plis', 2).click()
+    attendu = nokosu_points([5, 4, 1, 0], [5, 4, 3, 2])
+    assert manche_ecrite(page) == [signe(v) for v in attendu] == ['+25', '+24', '+3', '+2'], manche_ecrite(page)
+    assert lignes(page) == ['2 plis : 2', 'Zéro annoncé, manqué'], lignes(page)
+    choisir(page, 'Camille'); assert resultat(page) == 'Camille : 25 points' and lignes(page) == ['5 plis : 5', 'Pari de 5 tenu, comme un autre joueur : 20']
+    controle(page, 'Nokosu Dice, manche 1', 390, 844, 'bm-nokosu-02-manche')
+    valider(page, 'manche'); attendre_titre(page, 'Manche 2 sur 4'); assert totaux(page) == attendu
+    recharger(page, 'nokosu', '.jeu-nokosu-dice'); insets(page); assert totaux(page) == attendu and titre(page) == 'Manche 2 sur 4'
+    # Manche 2 : Inès annonce zéro et le tient, seule. Manche 3 : tous tiennent. Manche 4 : personne.
+    manches = [([6, 3, 0, 2], [7, 4, 0, 3]), ([6, 4, 3, 1], [6, 4, 3, 1]), ([1, 1, 1, 1], [5, 4, 3, 2])]
+    for m, (paris, plis) in enumerate(manches, start=2):
+        nokosu_saisir(page, QUATRE, paris, plis)
+        pts = nokosu_points(paris, plis)
+        assert manche_ecrite(page) == [signe(v) for v in pts], (m, manche_ecrite(page), pts)
+        if m == 2:
+            choisir(page, 'Inès'); assert lignes(page) == ['Aucun pli', 'Zéro tenu, seul : 30', 'Prime du zéro : 10'], lignes(page)
+        if m == 3:
+            choisir(page, 'Hugo'); assert lignes(page) == ['4 plis : 4', 'Pari de 4 tenu, comme tous : pas de prime'], lignes(page)
+        attendu = [a + b for a, b in zip(attendu, pts)]
+        if m < 4: valider(page, 'manche'); attendre_titre(page, f'Manche {m + 1} sur 4'); assert totaux(page) == attendu
+    assert principal_dit(page) == 'Terminer la partie'
+    bouton(page, 'Terminer la partie').click(); fete_puis_fin(page, 'confettis')
+    fin = scores_fin(page)
+    assert list(fin['scores'].values()) == attendu == [43, 36, 49, 8], (fin['scores'], attendu)
+    assert fin['vainqueurs'] == [fin['participants'][2]]
+    bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-donnes')
+    assert details(page) == ['Paris tenus : Camille et Hugo', 'Pari tenu : Inès', 'Paris tenus : Camille, Hugo, Inès et Yanis', 'Aucun pari tenu'], details(page)
+    cap(page, 'bm-nokosu-03-detail')
+    # À trois : douze plis.
+    accueil(page); nouvelle_partie(page, 'nokosu', TROIS, '.jeu-nokosu-dice'); insets(page)
+    assert groupe(page, 'Plis').locator('.bm-puce').count() == 13
+    nokosu_saisir(page, TROIS, [6, 4, 1], [6, 4, 2])
+    assert manche_ecrite(page) == ['+16', '+14', '+2']
+    controle(page, 'Nokosu Dice à trois', 390, 844, 'bm-nokosu-04-trois')
+    nav.close()
+
+# --- Haggis ---
+
+def haggis_points(noms, premier, manche, deuxieme=None):
+    """manche : { joueur: (pari, cartes comptées à sa sortie, points des cartes) }."""
+    pts = {}
+    for nom, (pari, compte, cartes) in manche.items():
+        total = cartes + 5 * (compte or 0) + (pari if nom == premier else 0)
+        for autre, (pari_autre, _, _) in manche.items():
+            if autre != nom and autre != premier and pari_autre and (nom == premier or not pari): total += pari_autre
+        pts[nom] = total
+    return [pts[n] for n in noms]
+
+def haggis_saisir(page, premier, manche, deuxieme=None):
+    jeton(page, 'Qui est sorti', premier).click()
+    if deuxieme: jeton(page, 'Et le deuxième', deuxieme).click()
+    for nom, (pari, compte, cartes) in manche.items():
+        choisir(page, nom)
+        jeton(page, 'Son pari', str(pari) if pari else 'Aucun').click()
+        if compte: puce(page, compte - 1).click()
+        taper(page, cartes)
+
+def haggis(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, QUATRE)
+    ouvrir_jeu(page, 'haggis'); bouton(page, 'Nouvelle partie').click(); page.wait_for_selector('.lancement')
+    assert page.locator('.lancement [aria-pressed="true"]', has_text='250 points').count() == 1
+    table(page, QUATRE); bouton(page, 'Commencer la partie').click(); message(page, 'de 2 à 3 joueurs')
+    table(page, TROIS); bouton(page, 'Commencer la partie').click(); page.wait_for_selector('.jeu-haggis')
+    insets(page)
+    assert titre(page) == 'Manche 1' and sous(page) == 'Partie en 250 points', (titre(page), sous(page))
+    assert groupe(page, 'Qui est sorti le premier').locator('.le-jeton').all_inner_texts() == TROIS
+    assert visibles(page, '.bm-puce').count() == 0, 'personne n’est sorti : pas de cartes à compter'
+    cap(page, 'bm-haggis-01-vide')
+    valider(page, 'manche'); message(page, 'Indique qui est sorti le premier')
+    # Manche 1, l'exemple de la règle : Camille sort la première avec un pari de 30, Hugo avait parié 15, Inès sort deuxième.
+    jeton(page, 'Qui est sorti', 'Camille').click()
+    assert visibles(page, '.bm-puce').count() == 17 and 'plus chargé' in groupe(page, 'plus chargé').inner_text()
+    assert visibles(page, '.bm-ruban').count() == 1 and visibles(page, '.bm-ruban').bounding_box()['height'] < 60, 'les dix-sept nombres tiennent sur une rangée qui défile'
+    jeton(page, 'Et le deuxième', 'Camille').click()
+    m1 = {'Camille': (30, 6, 22), 'Hugo': (15, None, 10), 'Inès': (0, None, 18)}
+    haggis_saisir(page, 'Camille', m1, 'Camille')
+    valider(page, 'manche'); message(page, 'Le deuxième sorti ne peut pas être le premier')
+    jeton(page, 'Et le deuxième', 'Inès').click()
+    choisir(page, 'Inès'); assert 'dernier joueur' in manque(page), manque(page)
+    puce(page, 2).click()
+    m1['Inès'] = (0, 3, 18)
+    pts = haggis_points(TROIS, 'Camille', m1)
+    assert manche_ecrite(page) == [signe(v) for v in pts] == ['+97', '+10', '+48'], (manche_ecrite(page), pts)
+    assert lignes(page) == ['Cartes prises : 18', '3 cartes restées au dernier × 5 = 15', 'Pari manqué de Hugo : 15'], lignes(page)
+    choisir(page, 'Camille')
+    assert lignes(page) == ['Cartes prises : 22', '6 cartes chez l’adversaire le plus chargé × 5 = 30', 'Pari de 30 tenu : 30', 'Pari manqué de Hugo : 15'], lignes(page)
+    controle(page, 'Haggis à trois, manche 1', 390, 844, 'bm-haggis-02-manche')
+    page.locator('.le-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'bm-haggis-02-manche-bas')
+    choisir(page, 'Hugo'); assert visibles(page, '.bm-puce').count() == 0 and lignes(page) == ['Cartes prises : 10', 'Pari de 15 manqué']
+    # Les points des cartes sont contrôlés.
+    taper(page, 9); valider(page, 'manche'); message(page, '50 points à trois joueurs : 49 sont comptés')
+    choisir(page, 'Hugo'); taper(page, 10)
+    valider(page, 'manche'); attendre_titre(page, 'Manche 2'); assert totaux(page) == pts
+    recharger(page, 'haggis', '.jeu-haggis'); insets(page); assert totaux(page) == pts
+    f.abandonner(page)
+    # À deux, en 350 points : l'égalité en tête fait jouer une manche de plus.
+    def longue(): page.locator('.lancement button', has_text='350 points').click()
+    nouvelle_partie(page, 'haggis', TROIS[:2], '.jeu-haggis', avant=longue); insets(page)
+    assert sous(page) == 'Partie en 350 points' and page.locator('.le-groupe.bm-champ', has_text='Et le deuxième').count() == 0
+    grosse = lambda qui: {n: ((30, 14, 36) if n == qui else (0, None, 0)) for n in TROIS[:2]}
+    attendu = [0, 0]
+    for m, qui in enumerate(['Camille', 'Camille', 'Hugo', 'Hugo', 'Hugo'], start=1):
+        haggis_saisir(page, qui, grosse(qui))
+        pts = haggis_points(TROIS[:2], qui, grosse(qui))
+        assert manche_ecrite(page) == [signe(v) for v in pts], (m, manche_ecrite(page))
+        if m == 1:
+            choisir(page, 'Camille'); assert lignes(page) == ['Cartes prises : 36', '14 cartes restées à Hugo × 5 = 70', 'Pari de 30 tenu : 30'], lignes(page)
+            controle(page, 'Haggis à deux', 390, 844, 'bm-haggis-03-deux')
+        attendu = [a + b for a, b in zip(attendu, pts)]
+        valider(page, 'manche')
+        if m < 5: attendre_titre(page, f'Manche {m + 1}'); assert totaux(page) == attendu, (m, totaux(page))
+        # Après la manche 4 : 272 partout, sous les 350 points ; après la cinquième : Hugo à 408.
+    terminer_au_seuil(page, 'Hugo : 408 points. La partie se joue en 350 points.', 'creature')
+    fin = scores_fin(page)
+    assert list(fin['scores'].values()) == [272, 408] and fin['vainqueurs'] == [fin['participants'][1]] and fin['detail']['seuil'] == 350, fin
+    bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-donnes')
+    assert details(page) == ['Camille sort', 'Camille sort', 'Hugo sort', 'Hugo sort', 'Hugo sort'], details(page)
+    cap(page, 'bm-haggis-04-detail')
+    # En 250 points : à 272 partout, la partie continue.
+    accueil(page); ouvrir_jeu(page, 'haggis'); bouton(page, 'Nouvelle partie').click(); page.wait_for_selector('.lancement')
+    assert page.locator('.lancement [aria-pressed="true"]', has_text='350 points').count() == 1, 'la partie suivante repropose la même longueur'
+    page.locator('.lancement button', has_text='250 points').click()
+    bouton(page, 'Commencer la partie').click(); page.wait_for_selector('.jeu-haggis'); insets(page)
+    moyenne = lambda qui: {n: ((0, 14, 36) if n == qui else (0, None, 0)) for n in TROIS[:2]}
+    for m, (qui, manche) in enumerate([('Camille', grosse('Camille')), ('Hugo', grosse('Hugo')), ('Camille', moyenne('Camille')), ('Hugo', moyenne('Hugo'))], start=1):
+        haggis_saisir(page, qui, manche); valider(page, 'manche'); attendre_titre(page, f'Manche {m + 1}')
+    assert totaux(page) == [242, 242], totaux(page)
+    # Camille sort, deux cartes restent à Hugo : 13 + 10 contre 23, tous deux passent les 250 points ensemble.
+    haggis_saisir(page, 'Camille', {'Camille': (0, 2, 13), 'Hugo': (0, None, 23)}); valider(page, 'manche'); attendre_titre(page, 'Manche 6')
+    assert totaux(page) == [265, 265] and page.locator('.fenetre').count() == 0, 'égalité en tête : pas de fin proposée'
+    haggis_saisir(page, 'Camille', {'Camille': (0, 1, 30), 'Hugo': (0, None, 6)}); valider(page, 'manche')
+    terminer_au_seuil(page, 'Camille : 300 points. La partie se joue en 250 points.', 'creature')
+    nav.close()
+
+# --- When I Dream ---
+
+def reve_points(role, jaunes, bleues, recit=False):
+    if role == 'Rêveur': return jaunes + (2 if recit else 0)
+    if role == 'Fée': return jaunes
+    if role == 'Croque-mitaine': return bleues
+    ecart = abs(jaunes - bleues)
+    return jaunes + 2 if ecart == 0 else max(jaunes, bleues) if ecart == 1 else min(jaunes, bleues)
+
+def pas_de(page, texte): return page.locator('.bm-pas:not([hidden])', has_text=texte)
+def compte_de(page, texte): return int(pas_de(page, texte).locator('.ld-nombre').inner_text())
+def regler(page, texte, n):
+    """Amène un pas à pas à la valeur voulue."""
+    while compte_de(page, texte) < n: pas_de(page, texte).locator('.ld-pas').nth(1).click()
+    while compte_de(page, texte) > n: pas_de(page, texte).locator('.ld-pas').nth(0).click()
+
+def reve_saisir(page, jaunes, bleues, roles, recit=False):
+    regler(page, 'Côté jaune', jaunes); regler(page, 'Côté bleu', bleues)
+    coche = page.locator('.bm-coche', has_text='Le rêveur cite')
+    if (coche.get_attribute('aria-pressed') == 'true') != recit: coche.click()
+    for nom, role in roles.items():
+        choisir(page, nom); jeton(page, 'Son rôle', role).click()
+
+def reve(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, QUATRE)
+    ouvrir_jeu(page, 'when i dream'); bouton(page, 'Nouvelle partie').click(); page.wait_for_selector('.lancement')
+    table(page, TROIS); bouton(page, 'Commencer la partie').click(); message(page, 'de 4 à 10 joueurs')
+    table(page, QUATRE); bouton(page, 'Commencer la partie').click(); page.wait_for_selector('.jeu-when-i-dream')
+    insets(page)
+    assert titre(page) == 'Manche 1 sur 4', titre(page)
+    assert groupe(page, 'Son rôle').locator('.le-jeton').all_inner_texts() == ['Rêveur', 'Fée', 'Croque-mitaine', 'Marchand de sable']
+    assert compte_de(page, 'Côté jaune') == 0 and compte_de(page, 'Côté bleu') == 0
+    cap(page, 'bm-reve-01-vide')
+    valider(page, 'manche'); message(page, 'Indique le rôle de Camille')
+    # Manche 1 : 3 jaunes, 2 bleues, Camille rêve et cite tous les mots.
+    jeton(page, 'Son rôle', 'Rêveur').click(); assert choisi(page) == 'Hugo', 'le rôle touché, on passe au joueur suivant'
+    choisir(page, 'Camille'); assert resultat(page) == 'Camille : 0 point' and lignes(page) == ['Rêveur : 0 carte jaune'], (resultat(page), lignes(page))
+    roles = {'Camille': 'Rêveur', 'Hugo': 'Fée', 'Inès': 'Fée', 'Yanis': 'Marchand de sable'}
+    reve_saisir(page, 0, 0, roles)
+    valider(page, 'manche'); message(page, 'une seule fée à 4 joueurs')
+    choisir(page, 'Inès'); jeton(page, 'Son rôle', 'Croque-mitaine').click()
+    valider(page, 'manche'); message(page, 'Compte les cartes des deux côtés')
+    roles['Inès'] = 'Croque-mitaine'
+    reve_saisir(page, 3, 2, {}, recit=True)
+    pts = [reve_points(r, 3, 2, True) for r in roles.values()]
+    assert manche_ecrite(page) == [signe(v) for v in pts] == ['+5', '+3', '+2', '+3'], manche_ecrite(page)
+    choisir(page, 'Yanis'); assert lignes(page) == ['Marchand de sable : une carte d’écart, le plus grand côté, 3'], lignes(page)
+    choisir(page, 'Camille'); assert lignes(page) == ['Rêveur : 3 cartes jaunes', 'Tous les mots cités : 2'], lignes(page)
+    # Hugo a donné un indice interdit : une carte de pénalité.
+    choisir(page, 'Hugo'); regler(page, 'Cartes de pénalité', 1)
+    assert lignes(page) == ['Fée : 3 cartes jaunes', '1 carte de pénalité, à ôter à la fin'], lignes(page)
+    controle(page, 'When I Dream, manche 1', 390, 844, 'bm-reve-02-manche')
+    valider(page, 'manche'); attendre_titre(page, 'Manche 2 sur 4'); assert totaux(page) == pts
+    assert compte_de(page, 'Côté jaune') == 0 and page.locator('.bm-coche', has_text='Le rêveur cite').get_attribute('aria-pressed') == 'false', 'une manche neuve repart de zéro'
+    recharger(page, 'when i dream', '.jeu-when-i-dream'); insets(page); assert totaux(page) == pts
+    # Manche 2 : Camille ne peut pas rêver deux fois ; personne ne rêve ; puis Hugo rêve, égalité des deux côtés.
+    reve_saisir(page, 4, 4, {'Camille': 'Rêveur', 'Hugo': 'Fée', 'Inès': 'Croque-mitaine', 'Yanis': 'Marchand de sable'})
+    valider(page, 'manche'); message(page, 'Camille a déjà rêvé à la manche 1')
+    choisir(page, 'Camille'); jeton(page, 'Son rôle', 'Marchand de sable').click()
+    valider(page, 'manche'); message(page, 'Personne ne rêve')
+    tours = [(4, 4, False, {'Camille': 'Marchand de sable', 'Hugo': 'Rêveur', 'Inès': 'Croque-mitaine', 'Yanis': 'Marchand de sable'}),
+             (6, 2, True, {'Camille': 'Fée', 'Hugo': 'Croque-mitaine', 'Inès': 'Rêveur', 'Yanis': 'Marchand de sable'}),
+             (1, 5, False, {'Camille': 'Croque-mitaine', 'Hugo': 'Marchand de sable', 'Inès': 'Fée', 'Yanis': 'Rêveur'})]
+    attendu = pts
+    for m, (jaunes, bleues, recit, roles) in enumerate(tours, start=2):
+        reve_saisir(page, jaunes, bleues, roles, recit)
+        pts = [reve_points(r, jaunes, bleues, recit) for r in roles.values()]
+        assert manche_ecrite(page) == [signe(v) for v in pts], (m, manche_ecrite(page), pts)
+        if m == 2:
+            choisir(page, 'Yanis'); assert lignes(page) == ['Marchand de sable : égalité des deux côtés, 4 + 2'], lignes(page)
+        if m == 3:
+            choisir(page, 'Yanis'); assert lignes(page) == ['Marchand de sable : 4 cartes d’écart, le plus petit côté, 2'], lignes(page)
+        attendu = [a + b for a, b in zip(attendu, pts)]
+        if m < 4: valider(page, 'manche'); attendre_titre(page, f'Manche {m + 1} sur 4'); assert totaux(page) == attendu, (m, totaux(page), attendu)
+    assert attendu == [22, 10, 15, 12], attendu
+    assert principal_dit(page) == 'Terminer la partie'
+    bouton(page, 'Terminer la partie').click(); fete_puis_fin(page, 'lanternes')
+    fin = scores_fin(page)
+    assert list(fin['scores'].values()) == [22, 9, 15, 12], fin['scores']   # la pénalité de Hugo est ôtée à la fin
+    assert fin['vainqueurs'] == [fin['participants'][0]]
+    bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-donnes')
+    d = details(page)
+    assert d == ['Camille rêve : 3 jaunes, 2 bleues', 'Hugo rêve : 4 jaunes, 4 bleues', 'Inès rêve : 6 jaunes, 2 bleues', 'Yanis rêve : 1 jaune, 5 bleues', 'Cartes de pénalité'], d
+    cap(page, 'bm-reve-03-detail')
+    nav.close()
+
+# --- Blueprints ---
+
+def plans_points(scores, prix, rangs=None):
+    """scores et prix par joueur, dans l'ordre de la table ; rangs : l'ordre des ex æquo."""
+    n = len(scores)
+    medailles = {2: [2], 3: [3, 2], 4: [3, 2, 1]}[n]
+    ordre = sorted(range(n), key=lambda i: (-scores[i], (rangs or [0] * n)[i]))
+    pts = [2 * len(prix[i]) for i in range(n)]
+    for place, i in enumerate(ordre):
+        if place < len(medailles): pts[i] += medailles[place]
+    return pts
+
+def plans_saisir(page, noms, scores, prix, rangs=None):
+    for i, nom in enumerate(noms):
+        choisir(page, nom); taper(page, scores[i])
+        for x in prix[i]:
+            if carte(page, x).get_attribute('aria-pressed') != 'true': carte(page, x).click()
+    for i, nom in enumerate(noms):
+        if rangs and rangs[i]: choisir(page, nom); jeton(page, 'Égalité', '1er' if rangs[i] == 1 else f'{rangs[i]}e').click()
+
+def plans(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, QUATRE)
+    nouvelle_partie(page, 'blueprints', QUATRE, '.jeu-blueprints'); insets(page)
+    assert titre(page) == 'Manche 1 sur 3', titre(page)
+    assert visibles(page, '.bm-carte').all_inner_texts() == ['Gratte-ciel', 'Intégrité', 'Géomètre', 'Matériaux']
+    assert len({round(b.bounding_box()['y']) for b in visibles(page, '.bm-carte').all()}) == 1, 'les quatre prix sur une seule rangée'
+    assert page.locator('.bm-champ:not([hidden])', has_text='Égalité').count() == 0
+    cap(page, 'bm-plans-01-vide')
+    valider(page, 'manche'); message(page, 'Tape le score du bâtiment de Camille')
+    # Manche 1 : 23, 19, 30 et 12 points ; Camille a le gratte-ciel, Yanis l'intégrité et les matériaux.
+    scores, prix = [23, 19, 30, 12], [['gratte-ciel'], [], [], ['integrite', 'materiaux']]
+    plans_saisir(page, QUATRE, scores, prix)
+    pts = plans_points(scores, prix)
+    assert manche_ecrite(page) == [signe(v) for v in pts] == ['+4', '+1', '+3', '+4'], manche_ecrite(page)
+    assert lignes(page) == ['Bâtiment à 12 points : pas de médaille', 'Deux prix (intégrité, matériaux) : 4'], lignes(page)
+    choisir(page, 'Camille'); assert lignes(page) == ['Bâtiment à 23 points, le deuxième : médaille d’argent, 2', 'Prix du gratte-ciel : 2'], lignes(page)
+    controle(page, 'Blueprints, manche 1', 390, 844, 'bm-plans-02-manche')
+    # Un prix ne va qu'à un bâtiment.
+    choisir(page, 'Hugo'); carte(page, 'gratte-ciel').click()
+    valider(page, 'manche'); message(page, 'Le prix du gratte-ciel ne va qu’à un seul bâtiment')
+    carte(page, 'gratte-ciel').click()
+    # Hugo monte à 23 : égalité avec Camille, l'app demande qui passe devant.
+    taper(page, 23)
+    assert page.locator('.bm-champ:not([hidden])', has_text='Égalité').count() == 1 and 'Camille est à égalité' in manque(page), manque(page)
+    assert manche_ecrite(page) in (['', '', '', ''], [' ', ' ', ' ', ' ']), 'tant que l’égalité n’est pas tranchée, pas de médailles'
+    jeton(page, 'Égalité', '1er').click()
+    choisir(page, 'Camille'); jeton(page, 'Égalité', '1er').click()
+    valider(page, 'manche'); message(page, 'Camille et Hugo ont 23 points')
+    jeton(page, 'Égalité', '2e').click()
+    scores = [23, 23, 30, 12]
+    pts = plans_points(scores, prix, [2, 1, 0, 0])
+    assert manche_ecrite(page) == [signe(v) for v in pts] == ['+3', '+2', '+3', '+4'], manche_ecrite(page)
+    assert lignes(page) == ['Bâtiment à 23 points, le troisième : médaille de bronze, 1', 'Prix du gratte-ciel : 2'], lignes(page)
+    controle(page, 'Blueprints, égalité', 390, 844, 'bm-plans-03-egalite')
+    valider(page, 'manche'); attendre_titre(page, 'Manche 2 sur 3'); assert totaux(page) == pts
+    recharger(page, 'blueprints', '.jeu-blueprints'); insets(page); assert totaux(page) == pts
+    attendu = pts
+    suite = [([10, 28, 17, 31], [[], ['geometre'], [], []]), ([35, 20, 26, 8], [[], [], ['gratte-ciel', 'materiaux'], []])]
+    for m, (scores, prix) in enumerate(suite, start=2):
+        plans_saisir(page, QUATRE, scores, prix)
+        pts = plans_points(scores, prix)
+        assert manche_ecrite(page) == [signe(v) for v in pts], (m, manche_ecrite(page), pts)
+        attendu = [a + b for a, b in zip(attendu, pts)]
+        if m < 3: valider(page, 'manche'); attendre_titre(page, 'Manche 3 sur 3'); assert totaux(page) == attendu
+    assert attendu == [6, 7, 10, 7], attendu
+    bouton(page, 'Terminer la partie').click(); fete_puis_fin(page, 'confettis')
+    fin = scores_fin(page)
+    assert list(fin['scores'].values()) == [6, 7, 10, 7] and fin['vainqueurs'] == [fin['participants'][2]], fin
+    # Hugo et Yanis à 7 : Yanis a deux prix, Hugo un seul.
+    assert [fin['rangs'][x] for x in fin['participants']] == [4, 3, 1, 2], fin['rangs']
+    bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-donnes')
+    assert details(page) == ['Or : Inès', 'Or : Yanis', 'Or : Camille'], details(page)
+    cap(page, 'bm-plans-04-detail')
+    # À deux : l'argent seul.
+    accueil(page); nouvelle_partie(page, 'blueprints', TROIS[:2], '.jeu-blueprints'); insets(page)
+    plans_saisir(page, TROIS[:2], [14, 21], [[], []])
+    assert manche_ecrite(page) == ['+0', '+2'] and lignes(page) == ['Bâtiment à 21 points, le meilleur : médaille d’argent, 2'], (manche_ecrite(page), lignes(page))
+    nav.close()
+
 # --- Tablées extrêmes sur petit écran ---
 
 def petits(p):
@@ -426,8 +771,50 @@ def petits(p):
     controle(page, 'Stick ’Em à quatre, iPhone SE', 375, 667, 'bm-se-stick', mini=40)
     ctx.close(); nav.close()
 
+def petits2(p):
+    """Les jeux de la séance 71 : tablées extrêmes à 320 × 568, puis l'iPhone SE."""
+    nav, ctx, page = lancer(p, 320, 568)
+    joueurs(page, DIX)
+    nouvelle_partie(page, 'when i dream', DIX, '.jeu-when-i-dream')
+    assert titre(page) == 'Manche 1 sur 10'
+    reve_saisir(page, 12, 11, {'Camille': 'Rêveur', 'Hugo': 'Marchand de sable', 'Inès': 'Croque-mitaine'}, recit=True)
+    choisir(page, 'Hugo'); regler(page, 'Cartes de pénalité', 2)
+    controle(page, 'When I Dream à dix, petit écran', 320, 568, 'bm-petit-reve', mini=40)
+    page.locator('.le-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'bm-petit-reve-bas')
+    f.abandonner(page)
+    nouvelle_partie(page, 'nokosu', QUATRE, '.jeu-nokosu-dice')
+    nokosu_saisir(page, QUATRE, [5, 4, 1, 0], [5, 4, 3, 2]); choisir(page, 'Camille')
+    controle(page, 'Nokosu Dice à quatre, petit écran', 320, 568, 'bm-petit-nokosu', mini=36)
+    page.locator('.le-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'bm-petit-nokosu-bas')
+    f.abandonner(page)
+    nouvelle_partie(page, 'haggis', TROIS, '.jeu-haggis')
+    haggis_saisir(page, 'Camille', {'Camille': (30, 17, 22), 'Hugo': (15, None, 10), 'Inès': (0, 3, 18)}, 'Inès'); choisir(page, 'Camille')
+    assert en_vue(page), 'revenu sur Camille, le 17 choisi est en vue dans la rangée'
+    choisir(page, 'Inès'); assert en_vue(page), 'et le 3 d’Inès aussi'
+    choisir(page, 'Camille')
+    controle(page, 'Haggis à trois, petit écran', 320, 568, 'bm-petit-haggis', mini=40)
+    page.locator('.le-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'bm-petit-haggis-bas')
+    f.abandonner(page)
+    nouvelle_partie(page, 'blueprints', QUATRE, '.jeu-blueprints')
+    plans_saisir(page, QUATRE, [23, 23, 23, 12], [['gratte-ciel', 'integrite', 'geometre', 'materiaux'], [], [], []], [3, 1, 2, 0]); choisir(page, 'Camille')
+    assert manche_ecrite(page) == ['+9', '+3', '+2', '+0'], manche_ecrite(page)
+    controle(page, 'Blueprints à quatre, petit écran', 320, 568, 'bm-petit-plans', mini=40)
+    page.locator('.le-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, 'bm-petit-plans-bas')
+    ctx.close(); nav.close()
+    # iPhone SE : 375 × 667, avec l'encoche simulée.
+    nav, ctx, page = lancer(p, 375, 667)
+    joueurs(page, HUIT)
+    nouvelle_partie(page, 'haggis', TROIS, '.jeu-haggis'); insets(page, 20, 0)
+    haggis_saisir(page, 'Camille', {'Camille': (30, 6, 22), 'Hugo': (15, None, 10), 'Inès': (0, 3, 18)}, 'Inès'); choisir(page, 'Camille')
+    controle(page, 'Haggis à trois, iPhone SE', 375, 667, 'bm-se-haggis', mini=40)
+    f.abandonner(page)
+    nouvelle_partie(page, 'when i dream', HUIT, '.jeu-when-i-dream'); insets(page, 20, 0)
+    reve_saisir(page, 5, 3, {'Camille': 'Rêveur', 'Hugo': 'Fée'})
+    controle(page, 'When I Dream à huit, iPhone SE', 375, 667, 'bm-se-reve', mini=40)
+    ctx.close(); nav.close()
+
 def principal():
-    parcours = {'lama': lama, 'gang': gang, 'stick': stick, 'tumblin': tumblin, 'crescendo': crescendo, 'petits': petits}
+    parcours = {'lama': lama, 'gang': gang, 'stick': stick, 'tumblin': tumblin, 'crescendo': crescendo, 'nokosu': nokosu, 'haggis': haggis, 'reve': reve, 'plans': plans, 'petits': petits, 'petits2': petits2}
     voulus = sys.argv[1:] or list(parcours)
     with sync_playwright() as p:
         for nom in voulus:

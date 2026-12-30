@@ -281,7 +281,7 @@ dict(n=547, id='islebound', nom='Islebound', categorie='Initié', mode='fin', se
              'Égalité : le plus de poissons et de bois.'],
      source=RP + 'islebound/rulebook',
      scene='eau:#FFE0B0,#3A9AB8,#1E6A8A | soleil:#F28A4A@50,13,0.75 | ile:sable,#3E9A4A,bois@53,45,0.8 | galion:bois,ivoire,#C8503A@21,50,1.02 | poisson:orange,ivoire,marine@46,55,0.6'),
-dict(n=548, id='when-i-dream', nom='When I Dream', categorie='Ambiance', mode='manches', sens='haut', annee=2016, ecran='sur mesure', joueurs=[4, 10],
+dict(n=548, id='when-i-dream', nom='When I Dream', categorie='Ambiance', mode='manches', sens='haut', annee=2016, ecran='fait main', joueurs=[4, 10],
      decompte='Manche par manche : cartes trouvées ou ratées, selon le rôle', picto='nuage', couleur='#5A4AA0', gabarit='manches', nbManches={**{str(k): k for k in range(4, 11)}, 'defaut': 4},
      theme=th('#241E50', '#F2C8F0', 'grandstander', 'etoiles', 'lanternes'),
      rappel=['Autant de manches que de joueurs : chacun est une fois le rêveur. On compte les cartes du côté jaune (mots trouvés) et du côté bleu (mots ratés ou passés).',
@@ -619,7 +619,7 @@ dict(n=591, id='hansa', nom='Hansa', categorie='Initié', mode='fin', sens='haut
      source=RP + 'hansa/rulebook',
      scene='eau:#CFE4EC,#3A7A9A,#1E4A66 | galion:#8A5A34,ivoire,#C8322E@30,46,1.15 | tonneau:#B8783A,#4A2A18@53,57,0.85'),
 
-dict(n=593, id='blueprints', nom='Blueprints', categorie='Familial', mode='manches', sens='haut', annee=2013, ecran='sur mesure', joueurs=[2, 4],
+dict(n=593, id='blueprints', nom='Blueprints', categorie='Familial', mode='manches', sens='haut', annee=2013, ecran='fait main', joueurs=[2, 4],
      decompte='Trois manches : les bâtiments classent, les cartes comptent', picto='de', couleur='#3A6AB0', gabarit='manches', nbManches=3,
      theme=th('#16305A', '#F8B45A', 'bricolage', 'des', 'confettis'),
      rappel=['À chaque manche, on note son bâtiment pour attribuer les médailles : 6 points si le plan est suivi à la lettre ; bois, 2 par dé orange voisin de chaque dé orange ; recyclé, 2, 5, 10, 15, 20 ou 30 de un à six dés verts ; pierre, 2, 3, 5 ou 8 par dé noir selon l’étage ; verre, la face visible de chaque dé transparent.',

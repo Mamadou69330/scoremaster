@@ -1,8 +1,9 @@
 // Manches à barème (étape 12, famille 6) : un seul écran de comptage pour les jeux décrits dans js/jeux/baremes.js,
 // et le détail d'une partie. Dans la lignée du lot F (Rummikub, Mille Bornes) : une tête de joueurs à toucher, la
-// manche entre deux flèches, puis, pour le joueur choisi, les champs que décrit son jeu : des jetons, des puces
-// numérotées, des cartes ou des dés à toucher, un nombre au pavé, une coche, un pas à pas. L'app applique le barème
-// et l'écrit en toutes lettres. Les règles sont dans js/jeux/bareme.js (socle) et js/jeux/baremes.js (jeux).
+// manche entre deux flèches, ce qui se dit une fois pour la tablée (jetons, puces, coche, pas à pas), puis, pour le
+// joueur choisi, les champs que décrit son jeu : des jetons, des puces numérotées, des cartes ou des dés à toucher,
+// un nombre au pavé, une coche, un pas à pas. L'app applique le barème et l'écrit en toutes lettres. Les règles sont
+// dans js/jeux/bareme.js (socle) et js/jeux/baremes.js (jeux).
 import { h, dire } from '../ui.js';
 import { de, signe, nombre } from '../jeux/donnes.js';
 import { themeDuJeu } from '../jeux/themes.js';
@@ -24,6 +25,9 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
   let qui = ids[0];
   const saisie = saisieAuPave();
   const main = (id = qui) => atelier.donne().mains?.[id] ?? {};
+  // Un champ s'adresse au joueur choisi, ou à la tablée (« id » nul : ce qui se dit une fois pour tous).
+  const AU_JOUEUR = { id: () => qui, lire: () => main(), nom: () => nom(qui) };
+  const A_LA_TABLEE = { id: () => null, lire: () => atelier.donne().table ?? {}, nom: () => '' };
 
   function choisir(id) { qui = id; saisie.commencer(); atelier.repeindre(); }
   // Écrit un champ (de la tablée si « id » est nul) ; un champ décisif fait passer au joueur suivant qui reste à saisir.
@@ -36,31 +40,43 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
   }
 
   // --- Les champs : chacun est bâti une fois, puis repeint (un bouton tenu ne doit pas être remplacé). ---
-  function jetons(champ, id) {
+  function jetons(champ, cible = AU_JOUEUR) {
     const groupe = groupeDeJetons({
-      titre: texte(champ.titre), note: champ.aide ?? '', classe: 'bm-champ',
+      titre: texte(champ.titre), note: champ.aide ?? '', classe: 'bm-champ', colonnes: champ.colonnes ?? champ.choix.length,
       choix: champ.choix.map((c) => ({ ...c, nom: c.nom ?? nom(c.valeur) })),
-      lire: () => { const v = (id() === null ? atelier.donne().table : main(id()))?.[champ.cle]; return v === undefined ? champ.defaut : v; },
-      surChoix: (valeur) => ecrire(id(), champ, valeur),
+      lire: () => { const v = cible.lire()[champ.cle]; return v === undefined ? champ.defaut : v; },
+      surChoix: (valeur) => ecrire(cible.id(), champ, valeur),
     });
     return { bloc: groupe.bloc, peindre: () => groupe.peindre() };
   }
 
-  function puces(champ) {
+  function puces(champ, cible = AU_JOUEUR) {
     const boutons = [];
     for (let n = champ.min ?? 0; n <= champ.max; n += 1) {
       const note = champ.note ? champ.note(n) : '';
-      boutons.push({ n, bouton: h('button', { class: 'bm-puce', type: 'button', 'aria-pressed': 'false', 'aria-label': `${n}${note ? ` : ${note}` : ''}`, onclick: () => ecrire(qui, champ, n) },
+      boutons.push({ n, bouton: h('button', { class: 'bm-puce', type: 'button', 'aria-pressed': 'false', 'aria-label': `${n}${note ? ` : ${note}` : ''}`, onclick: () => ecrire(cible.id(), champ, n) },
         h('span', { class: 'num' }, String(n)), note ? h('small', {}, note) : null) });
     }
     const titre = h('span', {});
-    const groupe = h('div', { class: 'bm-puces', role: 'group', style: { '--colonnes': String(champ.colonnes ?? Math.min(boutons.length, 9)) } }, boutons.map((b) => b.bouton));
+    // « ruban » : une seule rangée qui défile sous le doigt, pour un grand choix de nombres dont les petits servent le plus.
+    const groupe = h('div', { class: `bm-puces${champ.ruban ? ' bm-ruban' : ''}`, role: 'group', style: { '--colonnes': String(champ.colonnes ?? Math.min(boutons.length, 9)) } }, boutons.map((b) => b.bouton));
+    const bloc = h('section', { class: 'bm-champ' }, legende(titre, champ.aide), groupe);
+    let vu = null;
     return {
-      bloc: h('section', { class: 'bm-champ' }, legende(titre, champ.aide), groupe),
+      bloc,
       peindre() {
-        titre.textContent = texte(champ.titre, nom(qui));
+        const valeur = cible.lire()[champ.cle];
+        titre.textContent = texte(champ.titre, cible.nom());
         groupe.setAttribute('aria-label', titre.textContent);
-        for (const b of boutons) b.bouton.setAttribute('aria-pressed', String(main()[champ.cle] === b.n));
+        for (const b of boutons) b.bouton.setAttribute('aria-pressed', String(valeur === b.n));
+        if (!champ.ruban) return;
+        // Le nombre choisi revient en vue quand on change de joueur ou de valeur ; sans choix, la rangée repart du début.
+        const cle = bloc.hidden ? null : `${cible.id()}:${valeur}`;
+        if (cle !== null && cle !== vu) {
+          const choisi = boutons.find((b) => b.n === valeur)?.bouton;
+          groupe.scrollLeft = choisi ? choisi.offsetLeft - (groupe.clientWidth - choisi.offsetWidth) / 2 : 0;
+        }
+        vu = cle;
       },
     };
   }
@@ -107,21 +123,21 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
     };
   }
 
-  function coche(champ) {
-    const bouton = h('button', { class: 'le-jeton bm-coche', type: 'button', 'aria-pressed': 'false', onclick: () => ecrire(qui, champ, !main()[champ.cle]) },
+  function coche(champ, cible = AU_JOUEUR) {
+    const bouton = h('button', { class: 'le-jeton bm-coche', type: 'button', 'aria-pressed': 'false', onclick: () => ecrire(cible.id(), champ, !cible.lire()[champ.cle]) },
       h('span', { class: 'ell le-nom' }, texte(champ.titre)), champ.precision ? h('small', {}, champ.precision) : null);
-    return { bloc: h('section', { class: 'bm-champ' }, bouton), peindre: () => bouton.setAttribute('aria-pressed', String(Boolean(main()[champ.cle]))) };
+    return { bloc: h('section', { class: 'bm-champ' }, bouton), peindre: () => bouton.setAttribute('aria-pressed', String(Boolean(cible.lire()[champ.cle]))) };
   }
 
-  function pas(champ) {
-    const lire = () => main()[champ.cle] ?? champ.min ?? 0;
+  function pas(champ, cible = AU_JOUEUR) {
+    const lire = () => cible.lire()[champ.cle] ?? champ.min ?? 0;
     const pasApas = pasAPas({ nom: texte(champ.titre), lire, changer: (delta) => {
       const n = lire() + delta;
       if (n < (champ.min ?? 0) || n > champ.max) return;
-      ecrire(qui, champ, n);
+      ecrire(cible.id(), champ, n);
     } });
     return {
-      bloc: h('section', { class: 'bm-champ bm-pas' }, h('span', { class: 'bm-pas-texte' }, h('span', { class: 'bm-pas-titre' }, texte(champ.titre)), champ.precision ? h('small', {}, champ.precision) : null), pasApas),
+      bloc: h('section', { class: `bm-champ bm-pas${champ.forme ? ` bm-${champ.forme}` : ''}` }, h('span', { class: 'bm-pas-texte' }, h('span', { class: 'bm-pas-titre' }, texte(champ.titre)), champ.precision ? h('small', {}, champ.precision) : null), pasApas),
       peindre: () => pasApas.actualiser(),
     };
   }
@@ -149,7 +165,8 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
     };
   }
 
-  const FABRIQUES = { puces, cartes, coche, pas, pave: auPave, jetons: (champ) => jetons(champ, () => qui) };
+  // Les cartes et le nombre au pavé ne s'adressent qu'à un joueur ; les autres champs servent aussi à la tablée.
+  const FABRIQUES = { puces, cartes, coche, pas, pave: auPave, jetons };
 
   let clavier = null;
   return {
@@ -162,7 +179,7 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
       });
       const sousTitre = sousTitreDe(atelier);
       const titre = titreDeDonne(atelier, () => module.sousTitre?.(partie(), atelier.vue.m) ?? (module.texteDuSeuil && nombre(atelier.seuil) ? module.texteDuSeuil : sousTitre()));
-      const tablee = module.tableDe(partie()).map((champ) => ({ champ, ...jetons(champ, () => null) }));
+      const tablee = module.tableDe(partie()).map((champ) => ({ champ, ...FABRIQUES[champ.type](champ, A_LA_TABLEE) }));
       const champs = module.tousLesChamps(partie()).map((champ) => ({ champ, ...FABRIQUES[champ.type](champ) }));
       const tape = champs.find((c) => c.champ.type === 'pave');
       const pave = tape ? paveDeDonnes(tape.taper) : null;

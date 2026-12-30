@@ -4,7 +4,8 @@
 // tests/bareme.test.js. Le socle des donnes (js/jeux/donnes.js) apporte les totaux, la fin et le classement.
 //
 // Détail enregistré : { …réglages, donnes: [{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }, …] }.
-// « table » : ce qui se dit une fois pour la tablée ; « mains » : ce que chaque joueur saisit.
+// « table » : ce qui se dit une fois pour la tablée (jetons, puces, coche ou pas à pas) ; « mains » : ce que chaque
+// joueur saisit.
 //
 // « regle » : ce que demande jeuDeDonnes (id, nom, joueurs, mot, sens, seuil, nbManches, reglage, departage, rappel), et
 //   table(partie) → champs de la tablée, champs(partie) → champs de chaque joueur (une liste, ou une fonction),
@@ -17,19 +18,22 @@
 //
 // Un champ : { cle, type, titre, aide (quelques mots à droite du titre), precision (sous le libellé d'une coche, d'un
 //   pas à pas ou d'un nombre au pavé), manque (texte, ou fonction du nom du joueur), si(main, donne, id, partie) }.
-//   « jetons » : un choix parmi « choix: [{ valeur, nom, precision }] » (« defaut » : la valeur prise sans toucher) ;
-//   « puces »  : un nombre de « min » à « max », une puce par nombre (« note(n) » écrit sous la puce) ;
+//   « jetons » : un choix parmi « choix: [{ valeur, nom, precision }] » (« defaut » : la valeur prise sans toucher,
+//                « colonnes » : en combien de colonnes les ranger) ;
+//   « puces »  : un nombre de « min » à « max », une puce par nombre (« note(n) » écrit sous la puce ; « ruban » : une
+//                seule rangée qui défile) ;
 //   « pave »   : un nombre de 0 à « max », tapé au pavé ;
 //   « cartes » : des cartes à toucher, « rangs: [{ titre, cartes: [{ valeur, face, nom }] }] » ; « fois » : combien de
 //                fois la même (1 : le toucher la pose, puis la reprend), « total » : combien en tout, « rien » : le
-//                libellé du jeton qui dit « aucune » (sans lui, il faut au moins une carte) ;
+//                libellé du jeton qui dit « aucune » (sans lui, il faut au moins une carte), « facultatif » : jamais
+//                exigées (des prix que l'on a, ou pas) ;
 //   « coche »  : oui ou non, jamais exigé ; « pas » : un petit nombre au pas à pas, 0 par défaut, jamais exigé.
 import { jeuDeDonnes, idsDe, moins, signe } from './donnes.js';
 
 const liste = (x, ...args) => (typeof x === 'function' ? x(...args) : x) ?? [];
 const points = (n) => `${moins(n)} point${Math.abs(n) > 1 ? 's' : ''}`;
 export const cartesDe = (champ) => champ.rangs.flatMap((rang) => rang.cartes);
-const exige = (champ) => ['puces', 'pave', 'cartes'].includes(champ.type) || (champ.type === 'jetons' && champ.defaut === undefined);
+const exige = (champ) => !champ.facultatif && (['puces', 'pave', 'cartes'].includes(champ.type) || (champ.type === 'jetons' && champ.defaut === undefined));
 
 // Une valeur est-elle saisie, et permise par le champ ?
 function saisie(champ, v) {
@@ -109,7 +113,13 @@ export function jeuABareme(regle) {
     },
 
     // Ce que marque un joueur dont la main est complète, même si la manche ne l'est pas encore ; sinon null.
+    // Quand les joueurs dépendent les uns des autres (« compter »), il faut la manche entière, et qu'elle tienne debout.
     apercu(donne, partie, id, nom = (x) => x) {
+      if (regle.compter) {
+        if (this.manque(donne, partie, nom)) return null;
+        const compte = regle.compter(donne, partie, contexte(donne, partie, nom));
+        return { points: compte.points[id], lignes: compte.lignes?.[id] ?? [] };
+      }
       if (!regle.main || !complete(donne, partie, id)) return null;
       return calcul(donne, partie, id, nom);
     },

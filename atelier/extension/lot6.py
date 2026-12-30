@@ -575,7 +575,7 @@ dict(n=492, id='age-of-industry', nom='Age of Industry', categorie='Expert', mod
      source=RP + 'age-of-industry/rulebook',
      scene='sol:#D8C4A8,#8A7058,#5A4636 | usine:#A8502E,#3A2E2A,blanc@19,48,1.25 | engrenage:#E89A4A,#2E2622@50,20,1.15 | rails:#2E2622,#8A5A30@40,58,0.9 | wagon:#C8432E,#2E2622,#F0D8A8@44,57,0.95'),
 
-dict(n=493, id='haggis', nom='Haggis', categorie='Initié', mode='manches', sens='haut', annee=2010, ecran='sur mesure', joueurs=[2, 4],
+dict(n=493, id='haggis', nom='Haggis', categorie='Initié', mode='manches', sens='haut', annee=2010, ecran='fait main', joueurs=[2, 4],
      decompte='Donne par donne : cartes prises, cartes restantes, paris', picto='cartes', couleur='#3A7A5A', gabarit='manches', seuil=250,
      theme=th('#173E30', '#F2C04A', 'bricolage', 'cartes', 'creature'),
      rappel=['On joue jusqu’à 250 points, ou 350 pour une partie longue. Saisir le total de chaque donne.',

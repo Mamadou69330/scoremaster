@@ -134,6 +134,54 @@ test('Barème : un champ peut dépendre de la partie (le nombre de joueurs) et d
   assert.match(large.manque(d, partieDe(large, 2, [d]), nom), /Nombre de Camille/, 'une valeur hors des bornes ne compte pas');
 });
 
+// Un autre jeu-jouet, où les joueurs dépendent les uns des autres : la plus haute mise prend 5 points de plus, et
+// chacun peut montrer des atouts (1 point chacun), sans y être tenu.
+const duel = jeuABareme({
+  id: 'duel', nom: 'Duel', joueurs: [2, 3], nbManches: 1,
+  champs: () => [
+    { cle: 'mise', type: 'puces', min: 0, max: 9, manque: (qui) => `Indique la mise de ${qui}.` },
+    { cle: 'atouts', type: 'cartes', facultatif: true, rangs: [{ cartes: ['a', 'b'].map((valeur) => ({ valeur })) }] },
+  ],
+  compter(donne, partie) {
+    const ids = partie.participants.map((x) => x.id);
+    const max = Math.max(...ids.map((id) => donne.mains[id].mise));
+    return {
+      points: Object.fromEntries(ids.map((id) => [id, donne.mains[id].mise + (donne.mains[id].mise === max ? 5 : 0) + (donne.mains[id].atouts ?? []).length])),
+      lignes: Object.fromEntries(ids.map((id) => [id, [donne.mains[id].mise === max ? 'Plus haute mise : 5' : 'Mise battue']])),
+    };
+  },
+  controle: (donne) => (new Set(Object.values(donne.mains).map((m) => m.mise)).size === 1 ? 'Deux mises égales : l’un des deux cède.' : null),
+});
+
+test('Barème : quand les joueurs dépendent les uns des autres, l’aperçu attend une manche complète et qui tient debout', () => {
+  const d = { table: {}, mains: { p1: { mise: 4 } } };
+  const p = partieDe(duel, 2, [d]);
+  assert.equal(duel.apercu(d, p, 'p1', nom), null, 'il manque la mise de Hugo');
+  duel.poser(p, d, 'p2', 'mise', 4);
+  assert.match(duel.manque(d, p, nom), /Deux mises égales/);
+  assert.equal(duel.apercu(d, p, 'p1', nom), null, 'la manche ne tient pas debout');
+  duel.poser(p, d, 'p2', 'mise', 7);
+  assert.deepEqual(duel.apercu(d, p, 'p1', nom), { points: 4, lignes: ['Mise battue'] });
+  assert.deepEqual(duel.apercu(d, p, 'p2', nom), { points: 12, lignes: ['Plus haute mise : 5'] });
+  assert.deepEqual(duel.marque(d, p, nom).points, { p1: 4, p2: 12 });
+});
+
+test('Barème : des cartes facultatives ne sont jamais exigées, et se touchent comme les autres', () => {
+  const d = { table: {}, mains: { p1: { mise: 1 }, p2: { mise: 2 } } };
+  const p = partieDe(duel, 2, [d]);
+  const atouts = duel.champsDe(p, d, 'p1')[1];
+  assert.equal(duel.manque(d, p, nom), null, 'aucun atout touché : rien ne manque');
+  assert.equal(duel.complete(d, p, 'p1'), true);
+  assert.equal(duel.toucher(p, d, 'p1', atouts, 'a'), null);
+  assert.equal(duel.toucher(p, d, 'p1', atouts, 'b'), null);
+  assert.deepEqual(d.mains.p1.atouts, ['a', 'b']);
+  assert.deepEqual(duel.marque(d, p, nom).points, { p1: 3, p2: 7 });
+  duel.toucher(p, d, 'p1', atouts, 'a');
+  duel.toucher(p, d, 'p1', atouts, 'b');
+  assert.equal('atouts' in d.mains.p1, false, 'le dernier atout repris, le champ s’efface');
+  assert.equal(duel.manque(d, p, nom), null);
+});
+
 // --- Ce que le socle des donnes a appris ---
 
 const simple = (plus) => jeuDeDonnes({
