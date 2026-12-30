@@ -58,6 +58,7 @@ import { ECRANS_GABARITS, pageCategories, detailCategories } from './gabarits.js
 import { welcomeToTheMoon } from '../jeux/welcome-to-the-moon.js';
 import { pageComptagePortefeuille, detailPortefeuille } from './portefeuille.js';
 import { PORTEFEUILLES } from '../jeux/portefeuilles.js';
+import { VALEURS_COMMUNES } from '../jeux/valeurs-communes.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
@@ -119,8 +120,8 @@ const SUR_MESURE = {
   'twilight-inscription': { comptage: pageComptageTwilightInscription, detail: detailTwilightInscription },
   'vraiment-tres-fute': { comptage: pageComptageVraimentTresFute, detail: detailVraimentTresFute },
   'clever-cubed': { comptage: pageComptageCleverCubed, detail: detailCleverCubed },
-  // Les dix jeux à portefeuille : un seul écran, réglé par la description de chaque jeu.
-  ...Object.fromEntries(PORTEFEUILLES.map((j) => [j.id, { comptage: pageComptagePortefeuille(j), detail: detailPortefeuille(j) }])),
+  // Les dix jeux à portefeuille et les jeux à valeur commune : un seul écran, réglé par la description de chaque jeu.
+  ...Object.fromEntries([...PORTEFEUILLES, ...VALEURS_COMMUNES].map((j) => [j.id, { comptage: pageComptagePortefeuille(j), detail: detailPortefeuille(j) }])),
 };
 
 const partieAbsente = (id) => ({

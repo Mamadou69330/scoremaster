@@ -23,17 +23,17 @@ export function pasAPas({ nom, lire, changer, ecrire = String, classe = '' }) {
 }
 
 // Saisie d'un nombre au pavé, chiffre après chiffre. « commencer() » à chaque champ choisi : la première touche
-// remplace alors la valeur du champ. « taper(touche, { max, signe }) » rend le nouveau nombre, null si le champ
-// est vidé, ou undefined si la touche est refusée (nombre trop grand, signe interdit).
+// remplace alors la valeur du champ. « taper(touche, { max, min, signe }) » rend le nouveau nombre, null si le champ
+// est vidé, ou undefined si la touche est refusée (nombre trop grand ou trop petit, signe interdit).
 export function saisieAuPave() {
   let saisie = '';
   return {
     commencer() { saisie = ''; },
-    taper(touche, { max = 99, signe = false } = {}) {
+    taper(touche, { max = 99, min = -Infinity, signe = false } = {}) {
       if (touche === '-' && !signe) return undefined;
       const suite = appuyer(saisie, touche);
       const n = valeur(suite);
-      if (n !== null && Math.abs(n) > max) return undefined;
+      if (n !== null && (Math.abs(n) > max || n < min)) return undefined;
       saisie = suite;
       return n;
     },

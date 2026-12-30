@@ -225,6 +225,8 @@ test('First Class et Golem : deux nombres multipliés ; exemple de la règle de 
 
 // Les dix jeux à portefeuille (1830, 1846, Shikoku 1889, 1862, 18Chesapeake, Imperial, Skymines, Stockpile, Chicago 1875, Panamax)
 // ont leur écran fait à la main depuis la séance 68 : leurs exemples chiffrés sont dans tests/portefeuilles.test.js.
+// De même pour les jeux à valeur commune (Reef Encounter, Arkadia, Dogs of War, Merchants Cove, Les Basses Terres), depuis la
+// séance 69 : leurs exemples chiffrés sont dans tests/valeurs-communes.test.js.
 
 // Three Sisters a son écran fait à la main depuis la séance 62 : ses barèmes (cire, miel, framboises) sont dans tests/three-sisters.test.js.
 test('AquaSphere, Mountain King, Colosseum : barèmes et valeurs', () => {
@@ -451,11 +453,6 @@ test('Coal Baron : douze classements de 2 à 13, égalité en tête sans second,
   assert.equal(somme('coal-baron', { piste: { a: 40 }, marks: { a: 14 }, charbon: { a: 7 }, commandes: { a: 1 }, galeries: { a: 2 } }, 'a'), 40 + 2 + 2 - 1 - 4);
 });
 
-test('Dogs of War : exemple complet de la règle (28 points), une maison à valeur négative comprise', () => {
-  assert.equal(somme('dogs-of-war', { jetons: { a: 11 }, pieces: { a: 5 }, cartes: { a: 5 }, v1: { a: -1 }, m1: { a: 2 }, v2: { a: 0 }, m2: { a: 2 },
-    v3: { a: 1 }, m3: { a: 7 }, v4: { a: 5 }, m4: { a: 1 } }, 'a'), 28);
-});
-
 test('Santiago : marqueurs × taille de chaque zone (exemple de la règle : 70 escudos)', () => {
   const v = { argent: { a: 15 } };
   [[3, 3], [4, 3], [4, 5], [1, 2], [4, 3]].forEach(([t, m], k) => { v[`t${k + 1}`] = { a: t }; v[`z${k + 1}`] = { a: m }; });
@@ -648,10 +645,6 @@ test('Caverna : Caverne contre Caverne et Challengers! s’additionnent', () => 
 });
 
 // Séance 40 : lot 5, lignes 374 à 393.
-test('Merchants Cove : icônes de faction × aventuriers de la halle, corruption × repaire en moins', () => {
-  assert.equal(somme('merchants-cove', { piste: { a: 64 }, h1: { a: 5 }, i1: { a: 2 }, h2: { a: 3 }, i2: { a: 1 }, repaire: { a: 4 }, corruption: { a: 3 } }, 'a'), 64 + 10 + 3 - 12);
-});
-
 test('Wallenstein : majorités à 3, 2 et 1, un point de moins à égalité', () => {
   assert.equal(somme('wallenstein', { an1: { a: 14 }, comtes: { a: 9 }, batiments: { a: 7 }, p1: { a: 2 }, p2: { a: 1 }, e1: { a: 1 }, e2: { a: 2 }, c1: { a: 1 } }, 'a'), 14 + 9 + 7 + 6 + 2 + 2 + 2 + 1);
 });
@@ -772,12 +765,6 @@ test('Palm Island et Thunderstone s’additionnent', () => {
 
 test('Scoville : exemple de la règle (45 points)', () => {
   assert.equal(somme('scoville', { marche: { a: 8 }, recettes: { a: 21 }, plaques: { a: 7 }, bonus: { a: 1 }, argent: { a: 17 } }, 'a'), 45);
-});
-
-test('Reef Encounter : exemple de la règle (18, 23, 20 et 20 points)', () => {
-  const cours = { gris: 2, rose: 3, orange: 2, blanc: 3, jaune: 5 };
-  const lire = (mange) => somme('reef-encounter', Object.fromEntries(Object.entries(cours).flatMap(([k, v]) => [[`v-${k}`, { a: v }], [k, { a: mange[k] ?? 0 }]])), 'a');
-  assert.deepEqual([{ gris: 2, blanc: 3, jaune: 1 }, { rose: 1, jaune: 4 }, { orange: 4, blanc: 4 }, { gris: 3, rose: 3, jaune: 1 }].map(lire), [18, 23, 20, 20]);
 });
 
 test('Merchants of the Dark Road : le plus bas des pièces et du prestige, puis points et dés', () => {
@@ -909,10 +896,6 @@ test('Santa Monica : les trois tuiles Objectif', () => {
   assert.equal(somme('santa-monica', { cartes: { a: 30 }, pas: { a: 6 }, b1: { a: 4 }, b2: { a: 5 } }, 'a'), 30 + 6 + 8 + 10);
   assert.equal(somme('santa-monica', { v1: { a: 3 }, v2: { a: 2 }, v3: { a: 2 } }, 'a'), 9 + 6 - 2);
   assert.equal(somme('santa-monica', { o1: { a: 9 }, o2: { a: 4 }, o3: { a: 3 }, o4: { a: 5 } }, 'a'), 9 + 4 + 3 - 2);
-});
-
-test('Les Basses Terres : digues et moutons multipliés par leur valeur, cartes par deux', () => {
-  assert.equal(somme('les-basses-terres', { 'v-digue': { a: 3 }, digues: { a: 11 }, 'v-mouton': { a: 4 }, moutons: { a: 9 }, batiments: { a: 14 }, pieces: { a: 5 }, ressources: { a: 5 }, dette: { a: 2 } }, 'a'), 33 + 36 + 14 + 5 + 2 - 2);
 });
 
 test('Era : Medieval Age, bâtiments par valeur, plus grande enceinte à 10 pour chaque ex æquo', () => {
@@ -1633,11 +1616,6 @@ test('Liberty or Death : exemple de la règle, marges de +1, +4, -1 et -4', () =
   assert.equal(marge(27, 24, 6, 8, 3), 4); // Patriotes
   assert.equal(marge(27, 24, 12, 16, 0), -1); // Français
   assert.equal(marge(24, 27, 8, 6, -3), -4); // Indiens
-});
-
-test('Arkadia : exemple de la règle, 7 sceaux à 3 et 5 sceaux à 4 = 41', () => {
-  assert.equal(somme('arkadia', { c1: { a: 3 }, s1: { a: 7 }, c2: { a: 4 }, s2: { a: 5 }, or: { a: 0 } }, 'a'), 41);
-  assert.equal(somme('arkadia', { or: { a: 38 }, c4: { a: 0 }, s4: { a: 3 } }, 'a'), 38);
 });
 
 test('Nanty Narking : agents à 5, bâtiments à leur prix, livres à 1, dette impayée à -15', () => {

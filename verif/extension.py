@@ -119,15 +119,6 @@ with sync_playwright() as p:
     terminer(page, 'Ana gagne')
     fermer(page)
 
-    # Dogs of War, à trois : une maison de valeur négative (-1) × ses jetons retire des points.
-    partie(page, 'dogs of war', ['Ana', 'Bilal', 'Chloé'])
-    saisir(page, [11, 10, 9, 5, 1, 0, 5, 0, 0, -1, -1, -1, 2, 1, 0])
-    if points_sous(page, 3): erreurs.append(f'Dogs of War : des points sous la valeur {points_sous(page, 3)}')
-    if totaux(page) != [16, 9, 9]: erreurs.append(f'Dogs of War : totaux {totaux(page)} au lieu de [16, 9, 9] ; sous la maison {points_sous(page, 4)}')
-    controle(page, 'ext-dogs-of-war'); cap(page, 'ext-dogs-of-war')
-    terminer(page, 'Ana gagne')
-    fermer(page)
-
     # Vegas Showdown, à trois : piste, casino, hôtel, entrées, population (ex æquo en tête : 4 et 4), revenu, dollars, losanges.
     partie(page, 'vegas showdown', ['Ana', 'Bilal', 'Chloé'])
     saisir(page, [30, 28, 25, 1, 0, 0, 0, 1, 0, 1, 0, 0, 9, 9, 5, 8, 6, 4, 29, 10, 9, 2, 0, 1, 3, 1, 0])

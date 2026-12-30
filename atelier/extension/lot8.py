@@ -255,7 +255,7 @@ dict(n=633, id='liberty-or-death', nom='Liberty or Death', en='Liberty or Death:
      source=RP + 'liberty-or-death/rulebook',
      scene='collines:#DCE6F0,#8AA07A,#5A7A4A | drapeau:#B8322E,#5A4630@15,49,1.15 | drapeau:#2E4A8A,#5A4630@36,49,1.15 | tonneau:#8A5A34,#3A2416@51,56,1.0 | tonneau:#8A5A34,#3A2416@8,57,0.75'),
 
-dict(n=634, id='arkadia', nom='Arkadia', categorie='Initié', mode='fin', sens='haut', annee=2006, ecran='sur mesure',
+dict(n=634, id='arkadia', nom='Arkadia', categorie='Initié', mode='fin', sens='haut', annee=2006, ecran='fait main',
      decompte='Or ; sceaux × cases visibles du château', picto='tour', couleur='#3A7AA8', joueurs=[2, 4],
      theme=th('#16364E', '#F2CE72', 'almendra', 'tours', 'pieces'),
      lignes=[fois('or', 'Or', 1), *(x for k in (1, 2, 3, 4) for x in (fac(f'c{k}', f'Famille {k} : cases'), prod(f's{k}', f'Famille {k} : sceaux', f'c{k}')))],

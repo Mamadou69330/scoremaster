@@ -172,7 +172,7 @@ dict(n=447, id='santa-monica', nom='Santa Monica', categorie='Familial', mode='f
      source=RP + 'santa-monica/rulebook',
      scene='eau:#FFE0B0,#3AC0C8,#F2D08A | soleil:#FF9A5A@32,19,1.1 | palmier:#2E8A5A,#8A5A30@11,57,1.25 | palmier:#2E8A5A,#8A5A30@55,56,1.05 | disque:#FF6A5A,5@33,52 | disque:ivoire,2@33,52'),
 
-dict(n=448, id='les-basses-terres', nom='Les Basses Terres', en='Lowlands', categorie='Expert', mode='fin', sens='haut', annee=2018, ecran='sur mesure',
+dict(n=448, id='les-basses-terres', nom='Les Basses Terres', en='Lowlands', categorie='Expert', mode='fin', sens='haut', annee=2018, ecran='fait main',
      decompte='Digue et moutons × leur valeur, bâtiments, pièces', picto='feuille', couleur='#5A8A6A', joueurs=[2, 4],
      theme=th('#1E3E44', '#F2D88A', 'bricolage', 'vagues', 'navire'),
      lignes=[fac('v-digue', 'Digue : valeur'), prod('digues', 'Digue : points', 'v-digue'), fac('v-mouton', 'Mouton : valeur'), prod('moutons', 'Moutons', 'v-mouton'),

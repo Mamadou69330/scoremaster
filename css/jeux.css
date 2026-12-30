@@ -3073,7 +3073,7 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
 .pf-regle { max-width: 100%; min-height: 13px; font-size: 10.5px; line-height: 13px; color: var(--second); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-nombre { margin-top: auto; font-family: var(--titre); font-size: 22px; font-weight: 700; line-height: 1; }
 .pf-tuile.vide .pf-nombre { opacity: 0.5; }
-.pf-tuile.sans-cours .pf-regle { font-style: italic; }
+.pf-tuile.sans-cours .pf-regle { font-style: italic; padding-right: 3px; box-sizing: border-box; }
 .pf-points { position: absolute; right: 5px; bottom: 6px; min-width: 22px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--fond); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; line-height: 1; }
 /* Six colonnes (Stockpile) : la tuile est étroite, la pastille passe sous le nombre. */
 .pf-tuiles.pf-etroit .pf-tuile { height: 82px; padding-left: 6px; padding-right: 4px; }
@@ -3098,8 +3098,12 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
 .pf-lignes-detail > div { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; }
 .pf-lignes-detail .num { font-weight: 700; }
 .pf-puce { width: 14px; height: 14px; border-radius: 4px; background: var(--c, var(--filet)); }
+/* Des tuiles sans ligne de règle (les maisons de Dogs of War) : moins hautes, pour tenir à deux rangs sur un petit écran. */
+.pf-tuiles.pf-sans-regle .pf-tuile { height: 58px; }
+.pf-tuiles.pf-sans-regle .pf-regle { display: none; }
 @media (max-height: 700px) {
   .pf-tuile { height: 62px; padding: 10px 6px 5px; }
+  .pf-tuiles.pf-sans-regle .pf-tuile { height: 50px; }
   .pf-tuiles.pf-etroit .pf-tuile { height: 76px; }
   .pf-nombre { font-size: 20px; }
   .pf-jetons { grid-auto-rows: 40px; min-height: 178px; }

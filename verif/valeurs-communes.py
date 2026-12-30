@@ -1,0 +1,271 @@
+# Les jeux à valeur commune (étape 12, famille 5), joués par Claude dans un navigateur à la taille d'un iPhone, sur
+# l'écran des portefeuilles. Dogs of War à trois (valeur négative au pavé, carte Soutien, valeur manquante, fin,
+# détail, correction) ; Reef Encounter à quatre (valeurs de 1 à 5, somme de 15, exemple de la règle) ; Arkadia à deux ;
+# Merchants Cove seul puis à deux (repaire compté en moins, question du départage) ; Les Basses Terres à trois
+# (cartes par deux, jetons de brèche, départage à la digue) ; enfin les petits écrans (320 × 568, 375 × 667).
+# Totaux recalculés ici, à la main.
+# Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
+# Arguments : dogs, reef, arkadia, cove, terres, petits (tous par défaut).
+import os, sys
+from playwright.sync_api import sync_playwright
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+exec(compile(open(os.path.join(ICI, 'portefeuille.py'), encoding='utf-8').read().rsplit('\ndef j1830(p):', 1)[0], 'portefeuille.py', 'exec'), globals())
+
+def regle(page, c): return page.locator(f'.pf-tuile[data-cle="{c}"] .pf-regle').inner_text().replace('−', '-')
+def signe(page): return page.locator('.pave button', has_text='+/−')
+def intertitres(page): return [t.upper() for t in page.locator('.pf-intertitre').all_text_contents()]
+
+def dogs(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS)
+    a, b, c = TOUS[:3]
+    nouvelle_partie(page, 'dogs of war', [a, b, c], JEU)
+    # On arrive sur la piste des maisons : six maisons, aucune valeur, et un pavé qui porte la touche du signe.
+    assert choisi(page) == 'Maisons' and noms_tuiles(page) == ['Harlow', 'Tornborn', 'Bastiani', 'Hackett', 'Talbot', 'Mallory']
+    assert page.locator('.pf-compte').inner_text() == '0/6' and active(page) == 'cours:harlow' and signe(page).count() == 1
+    rappel(page, 'carte Soutien')
+    taper(page, [1]); assert nombre_de(page, 'cours:harlow') == '1'
+    # Une maison ne dépasse pas 9 et ne descend pas sous -1.
+    ecrire(page, 'cours:hackett', 5); taper(page, [5]); message(page, 'De −1 à 9'); assert nombre_de(page, 'cours:hackett') == '5'
+    calme(page); signe(page).click(); assert nombre_de(page, 'cours:hackett') == '5', 'moins cinq est refusé'
+    ecrire(page, 'cours:bastiani', 0)
+    # La touche +/− du pavé, puis 1 : Talbot est restée à -1.
+    cle(page, 'cours:talbot').click(); signe(page).click(); page.locator('.pave button', has_text=exact('1')).click()
+    assert nombre_de(page, 'cours:talbot') == '-1' and page.locator('.pf-compte').inner_text() == '4/6'
+    controle(page, 'Dogs of War, maisons', 390, 844, 'vc-dogs-maisons')
+    # Camille : l'exemple de la règle. 11 points en jetons, 5 pièces (2 points), 3 cartes Tactique et 2 Soldat (5).
+    suivant(page); assert choisi(page) == a and active(page) == 'ligne:points' and signe(page).count() == 0
+    assert noms_tuiles(page) == ['Points', 'Pièces', 'Cartes', 'Soutien', 'Harlow', 'Tornborn', 'Bastiani', 'Hackett', 'Talbot', 'Mallory']
+    assert intertitres(page) == ['JETONS D’INFLUENCE']
+    taper(page, [11]); page.keyboard.press('Enter'); taper(page, [5]); assert points(page, 'ligne:pieces') == '+2'
+    page.keyboard.press('Enter'); taper(page, [5]); page.keyboard.press('Enter')
+    # La carte Soutien : les six maisons en jetons, avec leur valeur ; une seule à la fois.
+    assert active(page) == 'ligne:soutien' and page.locator('.pf-jeton').count() == 6 and page.locator('.pave').count() == 0, (active(page), page.locator('.pf-jeton').count(), page.locator('.pave').count())
+    assert page.locator('.pf-jeton .pf-jeton-nom').all_inner_texts() == ['Harlow', 'Tornborn', 'Bastiani', 'Hackett', 'Talbot', 'Mallory']
+    assert 'à −1' in jeton(page, 'Talbot').inner_text() and 'Sans valeur' in jeton(page, 'Mallory').inner_text()
+    jeton(page, 'Hackett').click(); assert points(page, 'ligne:soutien') == '+10' and regle(page, 'ligne:soutien') == 'Hackett'
+    jeton(page, 'Harlow').click()
+    assert jeton(page, 'Hackett').get_attribute('aria-pressed') == 'false' and jeton(page, 'Harlow').get_attribute('aria-pressed') == 'true'
+    assert points(page, 'ligne:soutien') == '+2' and nombre_de(page, 'ligne:soutien') == '2' and regle(page, 'ligne:soutien') == 'Harlow'
+    controle(page, 'Dogs of War, carte Soutien', 390, 844, 'vc-dogs-soutien')
+    # Ses jetons d'influence : 2 Talbot à -1, 2 Bastiani à 0, 5 Harlow à 1, 1 Hackett à 5.
+    ecrire(page, 'parts:parts:talbot', 2); assert points(page, 'parts:parts:talbot') == '-2' and regle(page, 'parts:parts:talbot') == 'à -1'
+    ecrire(page, 'parts:parts:bastiani', 2); assert points(page, 'parts:parts:bastiani') == '0'
+    ecrire(page, 'parts:parts:harlow', 5); ecrire(page, 'parts:parts:hackett', 1); assert points(page, 'parts:parts:hackett') == '+5'
+    assert lus(page) == [28, None, None], lus(page)
+    # Pas plus de douze jetons d'une maison.
+    ecrire(page, 'parts:parts:mallory', 13); message(page, 'Pas plus de 12'); assert nombre_de(page, 'parts:parts:mallory') == '1'
+    page.keyboard.press('Backspace'); assert nombre_de(page, 'parts:parts:mallory') == '·'
+    controle(page, 'Dogs of War, Camille', 390, 844, 'vc-dogs-camille')
+    # Hugo : 20 points, et la maison Mallory en soutien, sans valeur encore.
+    suivant(page); assert choisi(page) == b
+    taper(page, [20]); cle(page, 'ligne:soutien').click(); jeton(page, 'Mallory').click(); assert points(page, 'ligne:soutien') == '?'
+    # Inès n'a rien saisi : la partie ne se termine pas.
+    terminer(page); message(page, 'Il manque le portefeuille d’Inès'); assert choisi(page) == c
+    taper(page, [3])
+    # Mallory est soutenue sans avoir de valeur : l'app ramène à la piste, sur la bonne tuile.
+    calme(page); terminer(page); message(page, 'Il manque la valeur d’une maison : Mallory'); assert choisi(page) == 'Maisons' and active(page) == 'cours:mallory'
+    taper(page, [-1]); assert nombre_de(page, 'cours:mallory') == '-1'
+    attendus = [28, 18, 3]
+    assert lus(page) == attendus, lus(page)
+    reprendre(page, 'dogs of war', JEU)
+    assert lus(page) == attendus and choisi(page) == 'Maisons' and page.locator('.pf-compte').inner_text() == '5/6'
+    insets(page); page.wait_for_timeout(200)
+    onglet(page, a); controle(page, 'Dogs of War, iPhone', 390, 844, 'vc-dogs-iphone')
+    sans_defilement(page, '.pf-defile')
+    calme(page); terminer(page); fete_puis_fin(page, 'liesse')
+    fin = scores_fin(page)
+    assert fin['module'] == 'dogs-of-war' and fin['scores'] == {'p1': 28, 'p2': 18, 'p3': 3} and fin['vainqueurs'] == ['p1'], fin
+    assert fin['detail']['cours'] == {'harlow': 1, 'hackett': 5, 'bastiani': 0, 'talbot': -1, 'mallory': -1} and fin['detail']['mains']['p1']['jetons'] == {'soutien': ['harlow']}, fin['detail']
+    print('Dogs of War :', fin['scores'], 'vainqueur', fin['vainqueurs'])
+    fin_puis_detail(page, '.detail-pf')
+    assert page.locator('.detail-pf .pf-cote').all_inner_texts() == ['Harlow 1', 'Bastiani 0', 'Hackett 5', 'Talbot −1', 'Mallory −1']
+    fiche = page.locator('.detail-pf .lc-fiche').first.inner_text()
+    assert 'Soutien : Harlow × 2' in fiche and 'Pièces × 5' in fiche and 'Talbot × 2 à −1' in fiche, fiche
+    cap(page, 'vc-dogs-detail')
+    page.get_by_role('button', name='Retour').click(); page.wait_for_selector('.ecran-fin')
+    # Correction : la maison Mallory avait fini à 6 ; le soutien d'Hugo vaut 12, il passe devant.
+    page.get_by_role('button', name='Corriger').click(); page.wait_for_selector(JEU)
+    table(page); ecrire(page, 'cours:mallory', 6)
+    page.get_by_role('button', name='Enregistrer la correction').click(); message(page, 'Correction enregistrée')
+    page.wait_for_selector('.ecran-fin')
+    fin = scores_fin(page)
+    assert fin['scores']['p2'] == 32 and fin['vainqueurs'] == ['p2'], fin
+    ctx.close(); nav.close()
+
+def reef(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:4])
+    a, b, c, d = TOUS[:4]
+    nouvelle_partie(page, 'reef encounter', [a, b, c, d], JEU)
+    assert choisi(page) == 'Récif' and noms_tuiles(page) == ['Gris', 'Orange', 'Rose', 'Blanc', 'Jaune'] and signe(page).count() == 0
+    rappel(page, '15 pour les cinq couleurs')
+    # Une couleur vaut de 1 à 5.
+    taper(page, [0]); message(page, 'De 1 à 5'); assert nombre_de(page, 'cours:gris') == '·'
+    calme(page); taper(page, [6]); message(page, 'De 1 à 5'); calme(page)
+    # L'exemple de la règle : gris 2, rose 3, orange 2, blanc 3, jaune 5. On se trompe d'abord sur le blanc.
+    for t, n in (('gris', 2), ('orange', 2), ('rose', 3), ('jaune', 5)): ecrire(page, f'cours:{t}', n)
+    controle(page, 'Reef Encounter, récif', 390, 844, 'vc-reef-recif')
+    suivant(page); assert choisi(page) == a and noms_tuiles(page) == ['Gris', 'Orange', 'Rose', 'Blanc', 'Jaune'] and intertitres(page) == ['POLYPES MANGÉS']
+    for t, n in (('gris', 2), ('blanc', 3), ('jaune', 1)): ecrire(page, f'parts:parts:{t}', n)
+    assert points(page, 'parts:parts:blanc') == '?' and regle(page, 'parts:parts:jaune') == '5 points'
+    onglet(page, b); ecrire(page, 'parts:parts:rose', 1); ecrire(page, 'parts:parts:jaune', 4); assert points(page, 'parts:parts:jaune') == '+20'
+    onglet(page, c); ecrire(page, 'parts:parts:orange', 4); ecrire(page, 'parts:parts:blanc', 4)
+    onglet(page, d); ecrire(page, 'parts:parts:gris', 3); ecrire(page, 'parts:parts:rose', 3); ecrire(page, 'parts:parts:jaune', 1)
+    # Il manque la valeur du blanc, puis la somme des valeurs n'est pas 15.
+    terminer(page); message(page, 'Il manque la valeur d’une couleur : Corail blanc'); assert choisi(page) == 'Récif' and active(page) == 'cours:blanc'
+    taper(page, [4]); calme(page); terminer(page); message(page, 'Les valeurs font 16 en tout : il en faut 15'); assert choisi(page) == 'Récif'
+    ecrire(page, 'cours:blanc', 3)
+    assert lus(page) == [18, 23, 20, 20], lus(page)
+    onglet(page, b); controle(page, 'Reef Encounter, Hugo', 390, 844, 'vc-reef-hugo')
+    calme(page); terminer(page); fete_puis_fin(page, 'navire')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 18, 'p2': 23, 'p3': 20, 'p4': 20} and fin['vainqueurs'] == ['p2'] and fin['rangs'] == {'p2': 1, 'p3': 2, 'p4': 2, 'p1': 4}, fin
+    print('Reef Encounter :', fin['scores'], 'vainqueur', fin['vainqueurs'])
+    ctx.close(); nav.close()
+
+def j_arkadia(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:2])
+    a, b = TOUS[:2]
+    nouvelle_partie(page, 'arkadia', [a, b], JEU)
+    assert choisi(page) == 'Château' and noms_tuiles(page) == ['Rouge', 'Olive', 'Noir', 'Argent']
+    assert page.locator('.pf-tuile .pf-regle').all_inner_texts() == ['Drapiers', 'Épiciers', 'Charpentiers', 'Orfèvres']
+    rappel(page, '7 sceaux rouges')
+    # Pas plus de dix cases visibles d'une couleur.
+    taper(page, [11]); message(page, 'Pas plus de 10'); assert nombre_de(page, 'cours:rouge') == '1'
+    ecrire(page, 'cours:rouge', 3); ecrire(page, 'cours:argent', 4); ecrire(page, 'cours:noir', 0)
+    controle(page, 'Arkadia, château', 390, 844, 'vc-arkadia-chateau')
+    # L'exemple de la règle : 7 sceaux rouges à 3 et 5 sceaux d'argent à 4 font 41.
+    suivant(page); assert noms_tuiles(page) == ['Or', 'Rouge', 'Olive', 'Noir', 'Argent'] and intertitres(page) == ['SCEAUX RESTANTS']
+    taper(page, [0]); ecrire(page, 'parts:parts:rouge', 7); ecrire(page, 'parts:parts:argent', 5)
+    assert points(page, 'parts:parts:rouge') == '+21' and regle(page, 'parts:parts:rouge') == '3 cases' and lus(page) == [41, None]
+    suivant(page); taper(page, [38]); ecrire(page, 'parts:parts:noir', 3); assert points(page, 'parts:parts:noir') == '0' and regle(page, 'parts:parts:noir') == '0 case'
+    assert lus(page) == [41, 38]
+    controle(page, 'Arkadia, Hugo', 390, 844, 'vc-arkadia-hugo')
+    terminer(page); fete_puis_fin(page, 'pieces')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 41, 'p2': 38} and fin['vainqueurs'] == ['p1'], fin
+    print('Arkadia :', fin['scores'], 'vainqueur', fin['vainqueurs'])
+    ctx.close(); nav.close()
+
+def cove(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:2])
+    a, b = TOUS[:2]
+    # Seul : 64 or, deux icônes de guerrier (5 aventuriers), une de barde (3), trois de corruption (4 au repaire).
+    nouvelle_partie(page, 'merchants cove', [a], JEU)
+    assert choisi(page) == 'Halles' and noms_tuiles(page) == ['Guerriers', 'Bardes', 'Mages', 'Nobles', 'Repaire']
+    rappel(page, 'icône de corruption')
+    for t, n in (('guerriers', 5), ('bardes', 3), ('repaire', 4)): ecrire(page, f'cours:{t}', n)
+    controle(page, 'Merchants Cove, halles', 390, 844, 'vc-cove-halles')
+    suivant(page); assert noms_tuiles(page) == ['Or', 'Guerriers', 'Bardes', 'Mages', 'Nobles', 'Repaire'] and intertitres(page) == ['ICÔNES']
+    taper(page, [64]); ecrire(page, 'parts:parts:guerriers', 2); ecrire(page, 'parts:parts:bardes', 1); ecrire(page, 'parts:parts:repaire', 3)
+    assert points(page, 'parts:parts:guerriers') == '+10' and points(page, 'parts:parts:repaire') == '-12' and regle(page, 'parts:parts:repaire') == '-4 par icône'
+    assert lus(page) == [65], lus(page)
+    controle(page, 'Merchants Cove, seul', 390, 844, 'vc-cove-seul')
+    terminer(page); fete_puis_fin(page, 'navire')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 65} and fin['vainqueurs'] == ['p1'], fin
+    fin_puis_detail(page, '.detail-pf')
+    fiche = page.locator('.detail-pf .lc-fiche').first.inner_text()
+    assert 'Repaire × 3 −4 par icône' in fiche and '−12' in fiche, fiche
+    page.get_by_role('button', name='Retour').click(); page.wait_for_selector('.ecran-fin'); page.get_by_role('button', name='Fermer').click()
+    # À deux, 70 or chacun : l'app demande qui l'emporte au départage.
+    nouvelle_partie(page, 'merchants cove', [a, b], JEU)
+    suivant(page); taper(page, [70]); suivant(page); taper(page, [70])
+    terminer(page); page.wait_for_selector('.feuille .action')
+    assert 'marchandises invendues' in page.locator('.feuille').inner_text()
+    cap(page, 'vc-cove-question')
+    page.locator('.feuille .action', has_text=b).click()
+    fete_puis_fin(page, 'navire')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 70, 'p2': 70} and fin['vainqueurs'] == ['p2'] and fin['detail']['departage'] == 'p2', fin
+    print('Merchants Cove :', fin['scores'], 'vainqueur', fin['vainqueurs'])
+    ctx.close(); nav.close()
+
+def terres(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:3])
+    a, b, c = TOUS[:3]
+    nouvelle_partie(page, 'basses terres', [a, b, c], JEU)
+    assert choisi(page) == 'Valeurs' and noms_tuiles(page) == ['Digue', 'Moutons']
+    rappel(page, 'jeton de brèche')
+    taper(page, [3]); ecrire(page, 'cours:mouton', 4)
+    controle(page, 'Les Basses Terres, valeurs', 390, 844, 'vc-terres-valeurs')
+    # Camille : 11 points de digue à 3, 9 moutons à 4, 14 points de blasons, 5 pièces, 5 cartes Ressource (2 points).
+    suivant(page)
+    assert noms_tuiles(page) == ['Tuiles « ! »', 'Blasons', 'Pièces', 'Ressources', 'Bonus', 'Digue', 'Moutons', 'Brèches']
+    assert intertitres(page) == ['DIGUE ET MOUTONS', 'JETONS DE BRÈCHE · SI LA DIGUE A CÉDÉ'], intertitres(page)
+    ecrire(page, 'ligne:blasons', 14); ecrire(page, 'ligne:pieces', 5); ecrire(page, 'ligne:ressources', 5); assert points(page, 'ligne:ressources') == '+2'
+    ecrire(page, 'parts:parts:digue', 11); ecrire(page, 'parts:parts:mouton', 9)
+    assert points(page, 'parts:parts:digue') == '+33' and regle(page, 'parts:parts:digue') == '3 par point' and regle(page, 'parts:parts:mouton') == '4 par mouton'
+    assert lus(page) == [90, None, None], lus(page)
+    # La digue a cédé : deux jetons de brèche lui coûtent deux moutons.
+    ecrire(page, 'parts:breches:mouton', 2); assert points(page, 'parts:breches:mouton') == '-8' and regle(page, 'parts:breches:mouton') == '-4 chacun'
+    assert lus(page)[0] == 82
+    controle(page, 'Les Basses Terres, Camille', 390, 844, 'vc-terres-camille')
+    # Hugo : sans mouton, un jeton de brèche et 2 pièces : 2 points de moins. Inès : même total que Camille, moins loin sur la digue.
+    suivant(page); ecrire(page, 'ligne:pieces', 2); ecrire(page, 'parts:breches:mouton', 1); assert lus(page)[1] == -2
+    suivant(page); ecrire(page, 'ligne:blasons', 70); ecrire(page, 'parts:parts:digue', 4)
+    assert lus(page) == [82, -2, 82], lus(page)
+    onglet(page, b); controle(page, 'Les Basses Terres, total négatif', 390, 844, 'vc-terres-hugo')
+    terminer(page); fete_puis_fin(page, 'navire')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 82, 'p2': -2, 'p3': 82} and fin['vainqueurs'] == ['p1'] and fin['rangs'] == {'p1': 1, 'p3': 2, 'p2': 3}, fin
+    print('Les Basses Terres :', fin['scores'], 'vainqueur', fin['vainqueurs'])
+    fin_puis_detail(page, '.detail-pf')
+    fiche = page.locator('.detail-pf .lc-fiche').first.inner_text()
+    assert 'Brèches × 2 −4 chacun' in fiche and 'Ressources × 5' in fiche and 'Digue × 11 3 par point' in fiche, fiche
+    cap(page, 'vc-terres-detail')
+    ctx.close(); nav.close()
+
+def petits(p):
+    # Petits écrans : Dogs of War à cinq et Les Basses Terres à 320 × 568, Merchants Cove à 375 × 667.
+    nav, ctx, page = lancer(p, 320, 568)
+    joueurs(page, TOUS[:5])
+    nouvelle_partie(page, 'dogs of war', TOUS[:5], JEU)
+    assert page.locator('.lc-onglet').count() == 6
+    ecrire(page, 'cours:harlow', 7); ecrire(page, 'cours:tornborn', -1)
+    controle(page, 'Dogs of War, petit écran, maisons', 320, 568, 'vc-petit-dogs-maisons', mini=40)
+    sans_defilement(page, '.pf-defile')
+    onglet(page, 'Lou'); taper(page, [104]); ecrire(page, 'ligne:pieces', 11); ecrire(page, 'parts:parts:harlow', 12); ecrire(page, 'parts:parts:tornborn', 12)
+    cle(page, 'ligne:soutien').click(); jeton(page, 'Tornborn').click()
+    assert lus(page)[4] == 104 + 5 + 84 - 12 - 2
+    controle(page, 'Dogs of War, petit écran, soutien', 320, 568, 'vc-petit-dogs-soutien', mini=40)
+    cle(page, 'parts:parts:tornborn').click()
+    controle(page, 'Dogs of War, petit écran, jetons', 320, 568, 'vc-petit-dogs-jetons', mini=40)
+    abandonner(page)
+    nouvelle_partie(page, 'basses terres', TOUS[:4], JEU)
+    ecrire(page, 'cours:digue', 2); ecrire(page, 'cours:mouton', 5)
+    suivant(page); taper(page, [12]); ecrire(page, 'ligne:blasons', 104); ecrire(page, 'ligne:ressources', 9); ecrire(page, 'parts:parts:digue', 31); ecrire(page, 'parts:parts:mouton', 24); ecrire(page, 'parts:breches:mouton', 3)
+    assert lus(page)[0] == 12 + 104 + 4 + 62 + 120 - 15
+    controle(page, 'Les Basses Terres, petit écran', 320, 568, 'vc-petit-terres', mini=40)
+    abandonner(page)
+    nouvelle_partie(page, 'reef encounter', TOUS[:4], JEU)
+    for t, n in (('gris', 2), ('orange', 2), ('rose', 3), ('blanc', 3), ('jaune', 5)): ecrire(page, f'cours:{t}', n)
+    suivant(page); ecrire(page, 'parts:parts:jaune', 14); ecrire(page, 'parts:parts:blanc', 11)
+    assert lus(page)[0] == 70 + 33
+    controle(page, 'Reef Encounter, petit écran', 320, 568, 'vc-petit-reef', mini=40)
+    ctx.close(); nav.close()
+    nav, ctx, page = lancer(p, 375, 667)
+    joueurs(page, TOUS[:4])
+    nouvelle_partie(page, 'merchants cove', TOUS[:4], JEU)
+    for t, n in (('guerriers', 12), ('bardes', 7), ('mages', 9), ('nobles', 10), ('repaire', 8)): ecrire(page, f'cours:{t}', n)
+    suivant(page); taper(page, [164]); ecrire(page, 'parts:parts:guerriers', 4); ecrire(page, 'parts:parts:nobles', 3); ecrire(page, 'parts:parts:repaire', 5)
+    assert lus(page)[0] == 164 + 48 + 30 - 40
+    controle(page, 'Merchants Cove, iPhone SE', 375, 667, 'vc-petit-cove', mini=40)
+    ctx.close(); nav.close()
+
+def principal():
+    parcours = {'dogs': dogs, 'reef': reef, 'arkadia': j_arkadia, 'cove': cove, 'terres': terres, 'petits': petits}
+    voulus = sys.argv[1:] or list(parcours)
+    with sync_playwright() as p:
+        for nom in voulus:
+            parcours[nom](p)
+            print(f'{nom} : parcours joué')
+    assert not erreurs, erreurs
+    print('Valeurs communes : tout est passé, console sans erreur.')
+
+principal()

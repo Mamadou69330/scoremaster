@@ -222,7 +222,7 @@ dict(n=373, id='ohanami', nom='Ohanami', categorie='Familial', mode='fin', sens=
      source=RP + 'ohanami/rulebook',
      scene='collines:#FBE6EC,#A8D0A0,#6AA87A | arbre:#F28BB0,brun@18,54,1.65 | arbre:#F8B8CC,brun@46,55,1.35 | lanterne:vif,or@54,14,0.65 | feuilles:rose,blanc,6'),
 # --- Séance 40 : 374 à 393 (387, Morels, attend une source) ---
-dict(n=374, id='merchants-cove', nom='Merchants Cove', categorie='Initié', ecran='sur mesure', mode='cours+fin', sens='haut', annee=2021,
+dict(n=374, id='merchants-cove', nom='Merchants Cove', categorie='Initié', ecran='fait main', mode='cours+fin', sens='haut', annee=2021,
      decompte='Or ; icônes de faction et corruption', picto='bateau', couleur='#2A7A8A', joueurs=[1, 4],
      theme=th('#14414E', '#F5C04A', 'almendra', 'vagues', 'navire'),
      lignes=[L('piste', 'Or gagné')] + [x for k in range(1, 5) for x in (fac(f'h{k}', f'Halle {k} : visiteurs'), prod(f'i{k}', f'Halle {k} : icônes', f'h{k}'))]
@@ -587,7 +587,7 @@ dict(n=408, id='scoville', nom='Scoville', categorie='Initié', mode='fin', sens
      source=RP + 'scoville/rulebook',
      scene='sol:#FFE6B0,#C88A4A,#8A5A30 | soleil:jaune@52,12,0.6 | carotte:vif,#4E9A4A@17,30,1.7,20 | carotte:#F2B82E,#4E9A4A@34,34,1.55,-8 | carotte:#6AB04A,#3E7A2E@51,38,1.35,-26'),
 
-dict(n=409, id='reef-encounter', nom='Reef Encounter', categorie='Expert', ecran='sur mesure', mode='fin', sens='haut', annee=2004,
+dict(n=409, id='reef-encounter', nom='Reef Encounter', categorie='Expert', ecran='fait main', mode='fin', sens='haut', annee=2004,
      decompte='Polypes mangés × valeur de leur couleur', picto='vagues', couleur='#1E8AA8', joueurs=[2, 4],
      theme=th('#0B3A50', '#FF9AB0', 'grandstander', 'vagues', 'navire'),
      lignes=[x for i, n in (('gris', 'Gris'), ('rose', 'Rose'), ('orange', 'Orange'), ('blanc', 'Blanc'), ('jaune', 'Jaune'))

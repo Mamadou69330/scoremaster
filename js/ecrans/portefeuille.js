@@ -1,6 +1,8 @@
 // Portefeuilles : l'écran commun aux dix jeux de la famille 4 de l'étape 12 (1830, 1846, Shikoku 1889, 1862,
-// 18Chesapeake, Imperial, Skymines, Stockpile, Chicago 1875, Panamax) et le détail d'une partie.
-// La logique de score est dans js/jeux/portefeuille.js, la description de chaque jeu dans js/jeux/portefeuilles.js.
+// 18Chesapeake, Imperial, Skymines, Stockpile, Chicago 1875, Panamax), aux jeux à valeur commune de la famille 5
+// (Reef Encounter, Arkadia, Dogs of War, Merchants Cove, Les Basses Terres), et le détail d'une partie.
+// La logique de score est dans js/jeux/portefeuille.js, la description de chaque jeu dans js/jeux/portefeuilles.js
+// et js/jeux/valeurs-communes.js.
 //
 // Dans la lignée de Dominion (lot D) : des tuiles qu'on touche, puis un nombre au pavé. Le premier onglet est celui
 // de la table (la Bourse, les Puissances, les Stations, le Marché) : la valeur commune de chaque titre s'y saisit une
@@ -12,7 +14,7 @@ import { app, jeuDe } from '../contexte.js';
 import { h, dire, ouvrirFeuille, action } from '../ui.js';
 import { themeDuJeu } from '../jeux/themes.js';
 import { de } from '../jeux/donnes.js';
-import { clavierDeSaisie } from './commun-jeu.js';
+import { clavierDeSaisie, paveNumerique } from './commun-jeu.js';
 import { copie, enteteComptage, ongletsJoueurs, conclure, teteDeJoueur, duPremierAuDernier } from './lot-c-commun.js';
 import { saisieAuPave } from './lot-d-commun.js';
 import { pavePlis, signe, moins } from './plis-a-paris.js';
@@ -43,10 +45,11 @@ export function pageComptagePortefeuille(module) {
     // Les tuiles d'un onglet, dans l'ordre de l'écran. « groupe » : la grille où la tuile se range.
     function tuilesDe(onglet) {
       if (onglet === TABLE) return titres.map((titre) => ({ cle: `cours:${titre.id}`, type: 'cours', titre, groupe: 'titres' }));
-      const lignes = module.lignes.map((ligne) => ({ cle: `ligne:${ligne.id}`, type: ligne.jetons ? 'jetons' : 'ligne', ligne, jetons: ligne.id, groupe: 'lignes' }));
+      const lignes = module.lignes.map((ligne) => ({ cle: `ligne:${ligne.id}`, type: ligne.jetons || ligne.appui ? 'jetons' : 'ligne', ligne, jetons: ligne.id, groupe: 'lignes' }));
       const montres = module.regles.filtre ? module.enJeu(partie()) : titres;
       if (module.obligations) return [...lignes, ...montres.map((titre) => ({ cle: `titre:${titre.id}`, type: 'jetons', titre, jetons: titre.id, groupe: 'parts' }))];
-      return [...lignes, ...module.sortes.flatMap((sorte) => montres.map((titre) => ({ cle: `parts:${sorte.id}:${titre.id}`, type: 'parts', sorte, titre, groupe: sorte.id })))];
+      return [...lignes, ...module.sortes.flatMap((sorte) => montres.filter((titre) => module.sortesDe(titre.id).includes(sorte))
+        .map((titre) => ({ cle: `parts:${sorte.id}:${titre.id}`, type: 'parts', sorte, titre, groupe: sorte.id })))];
     }
     function vide(onglet, t) {
       if (t.type === 'cours') return module.cours(detail, t.titre.id) === null;
@@ -78,8 +81,9 @@ export function pageComptagePortefeuille(module) {
       const t = active();
       if (!t || t.type === 'jetons') return;
       const max = t.type === 'cours' ? module.coursRegle.max : t.type === 'parts' ? module.partsRegle.max : t.ligne.max ?? 99999;
-      const n = pave.taper(touche, { max });
-      if (n === undefined) { if (/^[0-9]$/.test(touche)) dire(`Pas plus de ${max}.`); return; }
+      const min = t.type === 'cours' ? module.coursRegle.min : 0;
+      const n = pave.taper(touche, { max, min, signe: min < 0 });
+      if (n === undefined) { if (/^[0-9]$/.test(touche)) dire(min ? `De ${moins(min)} à ${max}.` : `Pas plus de ${max}.`); return; }
       if (t.type === 'cours') detail = module.fixerCours(detail, t.titre.id, n);
       else if (t.type === 'parts') detail = module.fixerParts(detail, vue.onglet, t.sorte.id, t.titre.id, n);
       else detail = module.fixerLigne(detail, vue.onglet, t.ligne.id, n);
@@ -98,7 +102,7 @@ export function pageComptagePortefeuille(module) {
 
     // Égalité en tête, quand la règle la départage par une question (l'ordre du tour final à Panamax).
     function demanderDepartage(egaux) {
-      const q = module.regles.departage;
+      const q = module.question;
       return new Promise((resoudre) => {
         let reponse = null;
         const feuille = ouvrirFeuille({
@@ -123,6 +127,7 @@ export function pageComptagePortefeuille(module) {
         const [sansCours] = module.sansCours(p);
         if (sans.length) { dire(sans.length === 1 ? `Il manque le portefeuille ${de(nom(sans[0]))}.` : manque); choisir(sans[0]); }
         else if (sansCours) { dire(manque); choisir(TABLE, `cours:${sansCours.id}`); }
+        else if (typeof module.coursRegle.somme === 'number' && module.sommeCours(detail) !== module.coursRegle.somme) { dire(manque); choisir(TABLE, vue.onglet === TABLE ? vue.cle : `cours:${titres[0].id}`); }
         else dire(manque);
         return;
       }
@@ -147,7 +152,14 @@ export function pageComptagePortefeuille(module) {
       }
       if (t.type === 'ligne') {
         const n = module.nombre(detail, onglet, t.ligne.id);
-        return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: n, pastille: n && (t.ligne.fois ?? 1) !== 1 ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
+        return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: n, pastille: n && ((t.ligne.fois ?? 1) !== 1 || t.ligne.par) ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
+      }
+      if (t.type === 'jetons' && t.ligne?.appui) {
+        // Une carte d'appui : le titre soutenu, ce qu'elle compte de parts, et ce qu'elle rapporte.
+        const [soutenu] = module.jetons(detail, onglet, t.jetons);
+        const titre = soutenu ? module.titre(detail, soutenu) : null;
+        return { nom: t.ligne.nom, regle: titre ? titre.court : t.ligne.regle ?? '', nombre: titre ? t.ligne.appui : null,
+          pastille: titre ? (module.cours(detail, soutenu) === null ? '?' : points(module.appui(detail, onglet, t.ligne.id))) : null, couleur: titre?.couleur };
       }
       if (t.type === 'jetons' && t.ligne) {
         const n = module.jetons(detail, onglet, t.jetons).length;
@@ -155,10 +167,10 @@ export function pageComptagePortefeuille(module) {
       }
       // Un titre dans le portefeuille d'un joueur : ses parts (ou l'intérêt de ses obligations) et leur valeur.
       const v = module.cours(detail, t.titre.id);
-      const prix = v === null ? textes.sansPrix : textes.prix(v, module.facteur(detail, t.titre.id));
+      const prix = v === null ? textes.sansPrix : textes.prix(v, module.facteur(detail, t.titre.id), t.titre, t.sorte);
       const unites = t.type === 'parts' ? module.parts(detail, onglet, t.sorte.id, t.titre.id) : module.unites(detail, onglet, t.titre.id) || null;
-      const valeur = (unites ?? 0) * (t.sorte?.poids ?? 1) * module.facteur(detail, t.titre.id);
-      return { nom: t.titre.court, regle: prix, nombre: unites, pastille: unites ? (v === null ? '?' : points(valeur)) : null, couleur: t.titre.couleur, sansCours: v === null };
+      const valeur = (unites ?? 0) * (t.sorte?.poids ?? 1) * module.facteur(detail, t.titre.id) * module.signe(t.titre.id, detail);
+      return { nom: t.sorte?.tuile ?? t.titre.court, regle: prix, nombre: unites, pastille: unites ? (v === null ? '?' : points(valeur)) : null, couleur: t.titre.couleur, sansCours: v === null };
     }
 
     return {
@@ -172,6 +184,7 @@ export function pageComptagePortefeuille(module) {
         const defile = h('div', { class: 'pf-defile' });
         const saisie = h('div', { class: 'pf-saisie' });
         const clavierPave = pavePlis(taper);
+        const clavierSigne = module.coursRegle.min < 0 ? paveNumerique(taper) : null; // une valeur commune négative : la touche +/−
         const principal = h('button', { class: 'bouton-plein grand', type: 'button', onclick: terminer });
 
         // Garde à l'écran l'onglet choisi et la tuile choisie quand leur rangée défile.
@@ -204,10 +217,13 @@ export function pageComptagePortefeuille(module) {
 
         function jetonsDe(t) {
           const autres = ids.filter((id) => id !== vue.onglet);
-          return h('div', { class: 'pf-jetons' }, module.jetonsDe(t.jetons).map((j) => {
+          const appui = Boolean(t.ligne?.appui);
+          // Le prix d'un titre, sous son jeton, quand la carte d'appui le désigne.
+          const prixDe = (idTitre) => { const v = module.cours(detail, idTitre); return v === null ? textes.sansPrix : textes.prix(v, module.facteur(detail, idTitre), module.titre(detail, idTitre)); };
+          return h('div', { class: `pf-jetons${appui ? ' pf-appui' : ''}` }, module.jetonsDe(t.jetons, detail).map((j) => {
             const mien = module.jetons(detail, vue.onglet, t.jetons).includes(j.id);
-            const chez = mien ? null : module.porteur(detail, autres, t.jetons, j.id);
-            const sous = chez ? `chez ${nom(chez)}` : textes.sousJeton ? textes.sousJeton(j) : String(j.valeur);
+            const chez = mien || appui || !(t.ligne?.unique || module.obligations) ? null : module.porteur(detail, autres, t.jetons, j.id);
+            const sous = chez ? `chez ${nom(chez)}` : appui ? prixDe(j.id) : textes.sousJeton ? textes.sousJeton(j) : String(j.valeur);
             return h('button', { class: `pf-jeton${chez ? ' pris' : ''}`, type: 'button', 'aria-pressed': String(mien), 'aria-label': `${j.long ?? j.nom} : ${sous}`, onclick: () => prendre(j.id) },
               h('span', { class: 'pf-jeton-nom num' }, textes.jeton ? textes.jeton(j) : j.nom),
               h('span', { class: 'pf-jeton-sous' }, sous));
@@ -237,7 +253,13 @@ export function pageComptagePortefeuille(module) {
           aide.textContent = surTable ? textes.aideTable : t?.type === 'jetons' ? t.ligne?.titre ?? textes.titreJetons?.(t.titre) ?? textes.aideMain : textes.aideMain;
 
           // Six colonnes : des tuiles étroites, la pastille passe en haut (css/jeux.css).
-          const grille = (groupe, colonnes) => h('div', { class: `pf-tuiles${colonnes >= 6 ? ' pf-etroit' : ''}`, style: { '--colonnes': String(colonnes) } }, tuiles.filter((x) => x.groupe === groupe).map(tuile));
+          // Une grille dont aucune tuile n'a de ligne de règle (« pf-sans-regle ») est moins haute.
+          const grille = (groupe, colonnes) => {
+            const g = tuiles.filter((x) => x.groupe === groupe);
+            if (!g.length) return null;
+            const nue = g.every((x) => !contenu(vue.onglet, x).regle);
+            return h('div', { class: `pf-tuiles${colonnes >= 6 ? ' pf-etroit' : ''}${nue ? ' pf-sans-regle' : ''}`, style: { '--colonnes': String(colonnes) } }, g.map(tuile));
+          };
           const colonnes = module.regles.colonnes ?? 4;
           if (surTable) defile.replaceChildren(grille('titres', module.regles.colonnesTable ?? colonnes));
           else {
@@ -248,13 +270,13 @@ export function pageComptagePortefeuille(module) {
             // Jamais de null dans replaceChildren : il s'écrirait en toutes lettres.
             defile.replaceChildren(...[
               grille('lignes', module.regles.colonnesLignes ?? Math.min(nbLignes, 4)),
-              ...(aDesTitres ? groupes.flatMap((g) => [h('p', { class: 'pf-intertitre' }, g.nom), grille(g.id, colonnes)])
+              ...(aDesTitres ? groupes.filter((g) => tuiles.some((x) => x.groupe === g.id)).flatMap((g) => [h('p', { class: 'pf-intertitre' }, g.nom), grille(g.id, colonnes)])
                 : [h('p', { class: 'pf-vide' }, `Rien à détenir pour l’instant : commence par l’onglet ${textes.table}.`)]),
               majorites.length ? h('p', { class: 'pf-bilan' }, 'Majorités : ',
                 majorites.map(([idTitre, m], i) => [i ? ', ' : null, h('b', { class: 'num' }, `${titres.find((x) => x.id === idTitre).court} +${m.prime}`)])) : null,
             ].filter(Boolean));
           }
-          saisie.replaceChildren(t?.type === 'jetons' ? jetonsDe(t) : clavierPave);
+          saisie.replaceChildren(t?.type === 'jetons' ? jetonsDe(t) : t?.type === 'cours' && clavierSigne ? clavierSigne : clavierPave);
 
           principal.textContent = correction ? 'Enregistrer la correction' : 'Terminer la partie';
           principal.classList.toggle('en-attente', module.blocage({ ...p, detail: { ...detail, departage: 'egal' } }) !== null);
@@ -289,31 +311,36 @@ export function detailPortefeuille(module) {
     const majorites = module.majorites(p);
     const departage = module.aDepartager(p).includes(detail.departage) ? detail.departage : null;
     const rang = (puce, libelle, valeur) => h('div', {}, h('span', { class: 'pf-puce', style: couleur(puce) }), h('span', { class: 'ell' }, libelle), h('span', { class: 'num' }, valeur));
-    const cote = (t) => { const v = module.cours(detail, t.id); return `${t.court} ${v}${textes.facteur ? ` ${textes.facteur(v, module.facteur(detail, t.id))}` : ''}`; };
+    const cote = (t) => { const v = module.cours(detail, t.id); return `${t.court} ${moins(v)}${textes.facteur ? ` ${textes.facteur(v, module.facteur(detail, t.id))}` : ''}`; };
 
     return h('div', { class: 'jeu-portefeuille detail-lc detail-pf' },
       h('div', { class: 'pf-cotes' }, titres.filter((t) => module.cours(detail, t.id) !== null).map((t) => h('span', { class: 'pf-cote num', style: couleur(t.couleur) }, cote(t)))),
       duPremierAuDernier(partie).map((joueur) => {
         const id = joueur.id;
         const lignes = module.lignes.flatMap((l) => {
+          if (l.appui) {
+            const soutenus = module.jetons(detail, id, l.id).map((t) => module.titre(detail, t)).filter(Boolean);
+            return soutenus.length ? [rang(soutenus[0].couleur, `${l.nom} : ${soutenus.map((t) => t.court).join(', ')} × ${l.appui}`, moins(module.appui(detail, id, l.id)))] : [];
+          }
           if (l.jetons) {
             const pris = l.jetons.filter((j) => module.jetons(detail, id, l.id).includes(j.id));
             return pris.length ? [rang(null, `${l.titre ?? l.nom} : ${pris.map((j) => j.nom).join(', ')}`, moins(module.pointsLigne(detail, id, l.id)))] : [];
           }
           const n = module.nombre(detail, id, l.id);
           if (!n) return [];
-          return [rang(null, (l.fois ?? 1) !== 1 ? `${l.nom} × ${n}` : l.nom, moins(module.pointsLigne(detail, id, l.id)))];
+          return [rang(null, (l.fois ?? 1) !== 1 || l.par ? `${l.nom} × ${n}` : l.nom, moins(module.pointsLigne(detail, id, l.id)))];
         });
         const parts = titres.flatMap((t) => {
           const v = module.cours(detail, t.id);
-          const prix = v === null ? textes.sansPrix.toLowerCase() : textes.prix(v, module.facteur(detail, t.id)).toLowerCase();
+          const prixDe = (sorte) => (v === null ? textes.sansPrix.toLowerCase() : textes.prix(v, module.facteur(detail, t.id), t, sorte).toLowerCase());
+          const prix = prixDe(null);
           if (module.obligations) {
             const prises = module.obligations.filter((o) => module.jetons(detail, id, t.id).includes(o.id));
             return prises.length ? [rang(t.couleur, `${t.nom} : ${prises.map((o) => (textes.jeton ? textes.jeton(o) : o.nom)).join(', ')} (${prix})`, moins(module.valeur(detail, id, t.id)))] : [];
           }
-          return module.sortes.flatMap((s) => {
+          return module.sortesDe(t.id).flatMap((s) => {
             const n = module.parts(detail, id, s.id, t.id);
-            return n ? [rang(t.couleur, `${t.court} × ${n}${s.court ? ` ${s.court}` : ''} ${prix}`, moins(n * (s.poids ?? 1) * module.facteur(detail, t.id)))] : [];
+            return n ? [rang(t.couleur, `${s.tuile ?? t.court} × ${n}${s.court && !s.tuile ? ` ${s.court}` : ''} ${prixDe(s)}`, moins(n * (s.poids ?? 1) * module.facteur(detail, t.id) * module.signe(t.id, detail)))] : [];
           });
         });
         const primes = Object.entries(majorites).filter(([, m]) => m.ids.includes(id))

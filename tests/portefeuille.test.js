@@ -268,3 +268,92 @@ test('portefeuille : le détail des points d’un joueur, ligne par ligne', () =
   ({ detail: d } = jeu.basculer(d, IDS, 'p1', 'privees', 'y'));
   assert.deepEqual(jeu.points(partie(2, d), 'p1'), { lignes: { argent: 300, privees: 40 }, titres: { a: 400, b: 0 }, prime: 10, total: 750 });
 });
+
+// --- Famille 5 de l'étape 12 (séance 69) : les valeurs communes. Réglages de plus, testés avant les sept jeux
+// (tests/valeurs-communes.test.js). ---
+
+test('portefeuille : une valeur commune peut être négative, entre un plancher et un plafond', () => {
+  const jeu = essai({ cours: { nom: 'Valeur', min: -1, max: 9, manque: 'une valeur' } });
+  assert.deepEqual([jeu.coursRegle.min, jeu.coursRegle.max], [-1, 9]);
+  assert.equal(essai().coursRegle.min, 0);
+  const d = remplir(jeu, { cours: { a: -1, b: 5 }, p1: { a: 2, b: 1 }, p2: { argent: 0 } });
+  assert.equal(jeu.valeur(d, 'p1', 'a'), -2);
+  assert.equal(jeu.total(partie(2, d), 'p1'), 3);
+});
+
+test('portefeuille : un titre compté en moins retranche ses parts fois sa valeur', () => {
+  const jeu = essai({ titres: [{ id: 'a', court: 'A', nom: 'Alpha' }, { id: 'b', court: 'B', nom: 'Bêta', signe: -1 }] });
+  const d = remplir(jeu, { cours: { a: 5, b: 4 }, p1: { a: 2, b: 3 }, p2: { argent: 1 } });
+  assert.deepEqual(jeu.points(partie(2, d), 'p1').titres, { a: 10, b: -12 });
+  assert.equal(jeu.total(partie(2, d), 'p1'), -2);
+  assert.equal(jeu.signe('b'), -1);
+  assert.equal(jeu.signe('a'), 1);
+});
+
+test('portefeuille : une ligne divisée (1 point par 2 pièces), au plancher ou arrondie au-dessus', () => {
+  const jeu = essai({ lignes: [{ id: 'pieces', nom: 'Pièces', par: 2 }, { id: 'reserve', nom: 'Réserve', par: 2, arrondi: 'haut' }] });
+  const pts = (ligne, n) => jeu.pointsLigne(jeu.fixerLigne(jeu.depart(), 'p1', ligne, n), 'p1', ligne);
+  assert.deepEqual([0, 1, 4, 5].map((n) => pts('pieces', n)), [0, 0, 2, 2]);
+  assert.deepEqual([0, 1, 4, 5].map((n) => pts('reserve', n)), [0, 1, 2, 3]);
+});
+
+test('portefeuille : une sorte de parts réservée à certains titres, comptée en moins (jetons de brèche)', () => {
+  const jeu = essai({ sortes: [{ id: 'parts', nom: 'Parts', poids: 1 }, { id: 'breches', nom: 'Brèches', poids: -1, titres: ['b'] }], parts: { nom: 'part', max: 99 } });
+  assert.deepEqual(jeu.sortesDe('a').map((s) => s.id), ['parts']);
+  assert.deepEqual(jeu.sortesDe('b').map((s) => s.id), ['parts', 'breches']);
+  const d = remplir(jeu, { cours: { a: 3, b: 4 }, p1: { a: 2, b: 2, 'b/breches': 3 }, p2: { argent: 1 } });
+  assert.equal(jeu.unites(d, 'p1', 'b'), -1);
+  assert.equal(jeu.total(partie(2, d), 'p1'), 6 - 4);
+  // Une part saisie hors de ses titres ne compte pas.
+  assert.equal(jeu.unites(jeu.fixerParts(d, 'p1', 'breches', 'a', 5), 'p1', 'a'), 2);
+  // Un titre que l'on ne détient qu'en moins demande quand même sa valeur.
+  const e = remplir(jeu, { p1: { argent: 5, 'b/breches': 1 }, p2: { argent: 1 } });
+  assert.equal(jeu.blocage(partie(2, e)), 'Il manque un cours : Bêta.');
+});
+
+test('portefeuille : une carte d’appui compte pour deux parts de son titre, une seule par joueur', () => {
+  const jeu = essai({ lignes: [{ id: 'argent', nom: 'Argent' }, { id: 'soutien', nom: 'Soutien', appui: 2 }] });
+  assert.deepEqual(jeu.jetonsDe('soutien', jeu.depart()).map((j) => [j.id, j.nom]), [['a', 'A'], ['b', 'B']]);
+  let d = remplir(jeu, { cours: { a: 5, b: 1 }, p1: { b: 3 } });
+  ({ detail: d } = jeu.basculer(d, IDS, 'p1', 'soutien', 'a'));
+  assert.deepEqual(jeu.jetons(d, 'p1', 'soutien'), ['a']);
+  assert.equal(jeu.unites(d, 'p1', 'a'), 2);
+  assert.equal(jeu.pointsLigne(d, 'p1', 'soutien'), 0, 'les points de l’appui sont comptés avec le titre');
+  assert.equal(jeu.appui(d, 'p1', 'soutien'), 10);
+  assert.equal(jeu.total(partie(2, d), 'p1'), 10 + 3);
+  // Un second toucher sur une autre maison la remplace ; deux joueurs peuvent soutenir la même.
+  ({ detail: d } = jeu.basculer(d, IDS, 'p1', 'soutien', 'b'));
+  assert.deepEqual(jeu.jetons(d, 'p1', 'soutien'), ['b']);
+  const { detail: e, repris } = jeu.basculer(d, IDS, 'p2', 'soutien', 'b');
+  assert.equal(repris, null);
+  assert.deepEqual([jeu.jetons(e, 'p1', 'soutien'), jeu.jetons(e, 'p2', 'soutien')], [['b'], ['b']]);
+  assert.equal(jeu.total(partie(2, e), 'p1'), 5);
+  assert.equal(jeu.saisi(e, 'p2'), true);
+  assert.equal(jeu.detenu(partie(2, e), 'b'), true);
+});
+
+test('portefeuille : la somme des valeurs communes peut être imposée (les cinq couleurs font 15)', () => {
+  const jeu = essai({ cours: { nom: 'Valeur', min: 1, max: 5, somme: 6, manque: 'la valeur d’une couleur' } });
+  const p = (cours) => partie(2, remplir(jeu, { cours, p1: { a: 1 }, p2: { argent: 1 } }));
+  assert.equal(jeu.blocage(p({ a: 3 })), 'Il manque la valeur d’une couleur : Bêta.');
+  assert.equal(jeu.blocage(p({ a: 3, b: 2 })), 'Les valeurs font 5 en tout : il en faut 6.');
+  assert.equal(jeu.blocage(p({ a: 4, b: 2 })), null);
+});
+
+test('portefeuille : départage par les parts d’un titre, puis par une question s’il le faut', () => {
+  const puis = { titre: 'Égalité', question: 'Quel marqueur est au-dessus ?', gagne: 'Au-dessus : gagne', manque: 'Égalité : indique le marqueur du dessus.' };
+  const jeu = essai({ parts: { nom: 'part', max: 99 }, departage: { par: 'unites', titre: 'a', puis } });
+  assert.equal(jeu.question, puis);
+  assert.equal(essai().question, null);
+  const d = remplir(jeu, { cours: { a: 10, b: 10 }, p1: { a: 3, b: 1 }, p2: { a: 1, b: 3 }, p3: { a: 3, b: 1 } });
+  // p1 et p3 : même total, mêmes parts du titre a ; p2 a le même total mais moins de parts.
+  const p = partie(3, d);
+  assert.deepEqual(jeu.aDepartager(p), ['p1', 'p3']);
+  assert.equal(jeu.blocage(p), 'Égalité : indique le marqueur du dessus.');
+  assert.deepEqual(jeu.resultat(partie(3, { ...d, departage: 'p3' })).rangs, { p3: 1, p1: 2, p2: 3 });
+  assert.deepEqual(jeu.resultat(partie(3, { ...d, departage: 'egal' })).rangs, { p1: 1, p3: 1, p2: 3 });
+  // Sans égalité sur le titre, aucune question.
+  const q = partie(3, jeu.fixerParts(jeu.fixerLigne(d, 'p3', 'argent', 20), 'p3', 'parts', 'a', 1));
+  assert.deepEqual(jeu.aDepartager(q), []);
+  assert.deepEqual(jeu.resultat(q).rangs, { p1: 1, p2: 2, p3: 2 });
+});

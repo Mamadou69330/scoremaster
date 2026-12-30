@@ -516,7 +516,7 @@ dict(n=326, id='new-frontiers', nom='New Frontiers', categorie='Initié', mode='
      scene='uni:#14264A | etoiles:ivoire,8 | planete:#F28C3A,ivoire,#B55A1E@17,20,1.1 | globe:#3A8AC8,#6AB45A@46,44,1.35 | vaisseau:gris+,vif,turquoise@21,49,0.75'),
 
 dict(n=328, id='dogs-of-war', nom='Dogs of War', categorie='Initié', mode='cours+fin', sens='haut', annee=2014,
-     decompte='Jetons ; influence × valeur de chaque maison, pièces, cartes', picto='epees', couleur='#8A2A2A', joueurs=[3, 5], ecran='sur mesure',
+     decompte='Jetons ; influence × valeur de chaque maison, pièces, cartes', picto='epees', couleur='#8A2A2A', joueurs=[3, 5], ecran='fait main',
      theme=th('#3E1418', '#E0B04A', 'grenze', 'epees', 'liesse'),
      lignes=[L('jetons', 'Jetons de points'), par('pieces', 'Pièces', 2), fois('cartes', 'Cartes en réserve', 1)]
             + [x for k in range(1, 7) for x in (fac(f'v{k}', f'Maison {k} : valeur'), prod(f'm{k}', f'Maison {k} : jetons', f'v{k}'))],

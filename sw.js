@@ -128,6 +128,7 @@ const FICHIERS = [
   'js/jeux/clever-cubed.js',
   'js/jeux/portefeuille.js',
   'js/jeux/portefeuilles.js',
+  'js/jeux/valeurs-communes.js',
   'js/jeux/phase-10.js',
   'js/jeux/les-cites-perdues.js',
   'js/jeux/king-of-tokyo.js',

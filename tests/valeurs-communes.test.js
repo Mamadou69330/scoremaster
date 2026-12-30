@@ -1,0 +1,149 @@
+// Étape 12, famille 5 : les valeurs communes à la table (js/jeux/valeurs-communes.js), sur le socle des
+// portefeuilles (js/jeux/portefeuille.js). Les règles viennent des pages lues sur rulespal.com (étape 11, relues
+// en séance 69) ; les exemples chiffrés des règles et des fiches provisoires sont repris ici.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { VALEURS_COMMUNES, reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres } from '../js/jeux/valeurs-communes.js';
+import { moduleDuJeu, optionsDuJeu, rappelDuJeu, refusTablee } from '../js/jeux/index.js';
+
+const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
+const fiche = (id) => catalogue.find((j) => j.id === id) ?? assert.fail(`fiche absente : ${id}`);
+const table = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, joueurs: [`j${i + 1}`] }));
+const partie = (n, detail) => ({ participants: table(n), detail });
+const IDS = ['p1', 'p2', 'p3', 'p4', 'p5'];
+
+// Remplit un détail à partir d'une écriture courte : { cours: { harlow: 1 }, p1: { points: 11, harlow: 5, soutien: ['harlow'] } }.
+function remplir(jeu, { cours = {}, ...mains }, depart = jeu.depart()) {
+  let d = depart;
+  for (const [t, n] of Object.entries(cours)) d = jeu.fixerCours(d, t, n);
+  for (const [id, main] of Object.entries(mains)) {
+    for (const [cle, n] of Object.entries(main)) {
+      if (Array.isArray(n)) for (const j of n) ({ detail: d } = jeu.basculer(d, IDS, id, cle, j));
+      else if (jeu.lignes.some((l) => l.id === cle)) d = jeu.fixerLigne(d, id, cle, n);
+      else if (cle.includes('/')) d = jeu.fixerParts(d, id, cle.split('/')[1], cle.split('/')[0], n);
+      else d = jeu.fixerParts(d, id, jeu.sortes[0].id, cle, n);
+    }
+  }
+  return d;
+}
+
+test('valeurs communes : chaque jeu de la famille a sa fiche au catalogue et son module', () => {
+  const ids = VALEURS_COMMUNES.map((j) => j.id);
+  for (const id of ['reef-encounter', 'arkadia', 'dogs-of-war', 'merchants-cove', 'les-basses-terres']) assert.ok(ids.includes(id), id);
+  assert.deepEqual([reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres].map((j) => j.joueurs), [[2, 4], [2, 4], [3, 5], [1, 4], [2, 4]]);
+  for (const j of VALEURS_COMMUNES) {
+    const jeu = fiche(j.id);
+    assert.equal(moduleDuJeu(jeu), j, j.id);
+    assert.equal(jeu.gabarit, undefined, `${j.id} : la fiche ne garde pas de gabarit`);
+    assert.equal(jeu.lignes, undefined, `${j.id} : la fiche ne garde pas de lignes`);
+    assert.equal(jeu.source, undefined, `${j.id} : le rappel est porté par le module`);
+    assert.ok(jeu.theme?.fond, `${j.id} : la fiche garde son thème`);
+    assert.equal(rappelDuJeu(jeu).verifie, true);
+    assert.ok(rappelDuJeu(jeu).lignes.length >= 3, j.id);
+    for (const l of rappelDuJeu(jeu).lignes) assert.doesNotMatch(l, /[\u2013\u2014]/, `${j.id} : pas de tiret long`);
+    assert.deepEqual(optionsDuJeu(jeu), j.options, j.id);
+    const titres = j.titres(j.depart());
+    assert.equal(new Set(titres.map((t) => t.id)).size, titres.length, `${j.id} : identifiants uniques`);
+    assert.equal(new Set(titres.map((t) => t.court)).size, titres.length, `${j.id} : noms courts uniques`);
+    for (const t of titres) assert.ok(t.court.length <= 11 && t.nom.length >= t.court.length, `${j.id} : ${t.court}`);
+    assert.ok(j.regles.textes?.table && j.regles.textes?.aideTable && j.regles.textes?.aideMain, `${j.id} : textes de l’écran`);
+  }
+  assert.equal(refusTablee(fiche('dogs-of-war'), table(2)), 'Dogs of War se joue de 3 à 5 joueurs.');
+  assert.equal(refusTablee(fiche('merchants-cove'), table(1)), null);
+});
+
+test('Reef Encounter : exemple de la règle (18, 23, 20 et 20 points), seuls les polypes mangés comptent', () => {
+  assert.deepEqual(reefEncounter.titres(reefEncounter.depart()).map((t) => t.court), ['Gris', 'Orange', 'Rose', 'Blanc', 'Jaune']);
+  assert.deepEqual([reefEncounter.coursRegle.min, reefEncounter.coursRegle.max, reefEncounter.coursRegle.somme], [1, 5, 15]);
+  assert.deepEqual(reefEncounter.lignes, []);
+  const cours = { gris: 2, rose: 3, orange: 2, blanc: 3, jaune: 5 };
+  const d = remplir(reefEncounter, { cours, p1: { gris: 2, blanc: 3, jaune: 1 }, p2: { rose: 1, jaune: 4 }, p3: { orange: 4, blanc: 4 }, p4: { gris: 3, rose: 3, jaune: 1 } });
+  const p = partie(4, d);
+  assert.equal(reefEncounter.valeur(d, 'p2', 'jaune'), 20, 'quatre polypes jaunes à 5');
+  assert.deepEqual(reefEncounter.totaux(p), { p1: 18, p2: 23, p3: 20, p4: 20 });
+  assert.deepEqual(reefEncounter.resultat(p).rangs, { p2: 1, p3: 2, p4: 2, p1: 4 });
+});
+
+test('Reef Encounter : les cinq valeurs vont de 1 à 5 et font 15 ; l’égalité en tête se tranche par une question', () => {
+  const mains = { p1: { jaune: 4 }, p2: { jaune: 4 } };
+  const sans = partie(2, remplir(reefEncounter, { cours: { jaune: 5, gris: 2, rose: 3, orange: 2 }, ...mains }));
+  assert.equal(reefEncounter.blocage(sans), 'Il manque la valeur d’une couleur : Corail blanc.');
+  const faux = partie(2, remplir(reefEncounter, { cours: { jaune: 5, gris: 2, rose: 3, orange: 2, blanc: 4 }, ...mains }));
+  assert.equal(reefEncounter.blocage(faux), 'Les valeurs font 16 en tout : il en faut 15.');
+  const d = remplir(reefEncounter, { cours: { jaune: 5, gris: 2, rose: 3, orange: 2, blanc: 3 }, ...mains });
+  assert.deepEqual(reefEncounter.aDepartager(partie(2, d)), ['p1', 'p2']);
+  assert.match(reefEncounter.question.question, /devant son écran/);
+  assert.deepEqual(reefEncounter.resultat(partie(2, { ...d, departage: 'p2' })).vainqueurs, ['p2']);
+});
+
+test('Arkadia : exemple de la règle, 7 sceaux à 3 et 5 sceaux à 4 font 41 pièces d’or', () => {
+  assert.deepEqual(arkadia.titres(arkadia.depart()).map((t) => t.court), ['Rouge', 'Olive', 'Noir', 'Argent']);
+  assert.equal(arkadia.coursRegle.max, 10);
+  const d = remplir(arkadia, { cours: { rouge: 3, argent: 4, noir: 0 }, p1: { or: 0, rouge: 7, argent: 5 }, p2: { or: 38, noir: 3 } });
+  const p = partie(2, d);
+  assert.deepEqual(arkadia.totaux(p), { p1: 41, p2: 38 });
+  assert.deepEqual(arkadia.resultat(p).vainqueurs, ['p1']);
+  // Égalité : victoire partagée, sans question.
+  assert.equal(arkadia.question, null);
+  assert.deepEqual(arkadia.resultat(partie(2, arkadia.fixerLigne(d, 'p2', 'or', 41))).vainqueurs, ['p1', 'p2']);
+});
+
+test('Dogs of War : exemple complet de la règle (28 points), une maison à valeur négative et la carte Soutien comprises', () => {
+  assert.deepEqual(dogsOfWar.titres(dogsOfWar.depart()).map((t) => t.court), ['Harlow', 'Tornborn', 'Bastiani', 'Hackett', 'Talbot', 'Mallory']);
+  assert.deepEqual([dogsOfWar.coursRegle.min, dogsOfWar.coursRegle.max], [-1, 9]);
+  const cours = { talbot: -1, bastiani: 0, harlow: 1, hackett: 5 };
+  const d = remplir(dogsOfWar, { cours, p1: { points: 11, pieces: 5, cartes: 5, talbot: 2, bastiani: 2, harlow: 5, hackett: 1, soutien: ['harlow'] }, p2: { points: 20 }, p3: { points: 3 } });
+  const p = partie(3, d);
+  const points = dogsOfWar.points(p, 'p1');
+  assert.deepEqual(points.lignes, { points: 11, pieces: 2, cartes: 5, soutien: 0 });
+  assert.deepEqual(points.titres, { harlow: 7, tornborn: 0, bastiani: 0, hackett: 5, talbot: -2, mallory: 0 });
+  assert.equal(points.total, 28);
+  assert.equal(dogsOfWar.appui(d, 'p1', 'soutien'), 2);
+  // Une maison que l'on soutient sans en avoir de jeton demande aussi sa valeur.
+  const e = remplir(dogsOfWar, { p1: { points: 4, soutien: ['mallory'] }, p2: { points: 1 }, p3: { points: 1 } });
+  assert.equal(dogsOfWar.blocage(partie(3, e)), 'Il manque la valeur d’une maison : Mallory.');
+  assert.equal(dogsOfWar.total(partie(3, dogsOfWar.fixerCours(e, 'mallory', -1)), 'p1'), 2);
+});
+
+test('Merchants Cove : icônes de faction × aventuriers de la halle, corruption × voleurs du repaire en moins', () => {
+  assert.deepEqual(merchantsCove.titres(merchantsCove.depart()).map((t) => t.court), ['Guerriers', 'Bardes', 'Mages', 'Nobles', 'Repaire']);
+  assert.equal(merchantsCove.signe('repaire'), -1);
+  const d = remplir(merchantsCove, { cours: { guerriers: 5, bardes: 3, repaire: 4 }, p1: { or: 64, guerriers: 2, bardes: 1, repaire: 3 } });
+  assert.equal(merchantsCove.total(partie(1, d), 'p1'), 64 + 10 + 3 - 12);
+  assert.deepEqual(merchantsCove.resultat(partie(1, d)).vainqueurs, ['p1']);
+  // Égalité : marchandises invendues, puis le moins de cartes Corruption : l'app le demande.
+  const e = remplir(merchantsCove, { p1: { or: 70 }, p2: { or: 70 } });
+  assert.deepEqual(merchantsCove.aDepartager(partie(2, e)), ['p1', 'p2']);
+  assert.match(merchantsCove.question.question, /invendues/);
+});
+
+test('Les Basses Terres : digue et moutons multipliés par leur valeur, une carte Ressource sur deux', () => {
+  assert.deepEqual(bassesTerres.titres(bassesTerres.depart()).map((t) => t.court), ['Digue', 'Moutons']);
+  const d = remplir(bassesTerres, { cours: { digue: 3, mouton: 4 }, p1: { digue: 11, mouton: 9, blasons: 14, pieces: 5, ressources: 5 }, p2: { pieces: 1 } });
+  const points = bassesTerres.points(partie(2, d), 'p1');
+  assert.deepEqual(points.titres, { digue: 33, mouton: 36 });
+  assert.deepEqual(points.lignes, { exclamation: 0, blasons: 14, pieces: 5, ressources: 2, bonus: 0 });
+  assert.equal(points.total, 33 + 36 + 14 + 5 + 2);
+});
+
+test('Les Basses Terres : si la digue cède, un jeton de brèche coûte un mouton, ou sa valeur en pièces, ou autant de points', () => {
+  assert.deepEqual(bassesTerres.sortesDe('digue').map((s) => s.id), ['parts']);
+  assert.deepEqual(bassesTerres.sortesDe('mouton').map((s) => s.id), ['parts', 'breches']);
+  const total = (main) => bassesTerres.total(partie(2, remplir(bassesTerres, { cours: { digue: 2, mouton: 4 }, p1: main, p2: { pieces: 1 } })), 'p1');
+  assert.equal(total({ mouton: 9, 'mouton/breches': 2, pieces: 5 }), 7 * 4 + 5, 'deux moutons perdus');
+  assert.equal(total({ mouton: 1, 'mouton/breches': 2, pieces: 5 }), 0 + 1, 'un mouton perdu, puis 4 pièces payées');
+  assert.equal(total({ 'mouton/breches': 1, pieces: 2 }), -2, 'sans mouton et avec 2 pièces : 2 points de moins');
+});
+
+test('Les Basses Terres : égalité au plus loin sur la piste de la digue, puis au marqueur du dessus', () => {
+  const d = remplir(bassesTerres, { cours: { digue: 2, mouton: 3 }, p1: { digue: 6, mouton: 2 }, p2: { digue: 3, mouton: 4 }, p3: { digue: 6, mouton: 2 } });
+  const p = partie(3, d);
+  assert.deepEqual(bassesTerres.totaux(p), { p1: 18, p2: 18, p3: 18 });
+  assert.deepEqual(bassesTerres.aDepartager(p), ['p1', 'p3']);
+  assert.match(bassesTerres.question.question, /dessus/);
+  assert.deepEqual(bassesTerres.resultat(partie(3, { ...d, departage: 'p3' })).rangs, { p3: 1, p1: 2, p2: 3 });
+  const q = partie(2, remplir(bassesTerres, { cours: { digue: 2, mouton: 3 }, p1: { digue: 6, mouton: 2 }, p2: { digue: 3, mouton: 4 } }));
+  assert.deepEqual(bassesTerres.aDepartager(q), []);
+  assert.deepEqual(bassesTerres.resultat(q).vainqueurs, ['p1']);
+});
