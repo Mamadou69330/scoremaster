@@ -2,10 +2,12 @@
 # l'écran des portefeuilles. Dogs of War à trois (valeur négative au pavé, carte Soutien, valeur manquante, fin,
 # détail, correction) ; Reef Encounter à quatre (valeurs de 1 à 5, somme de 15, exemple de la règle) ; Arkadia à deux ;
 # Merchants Cove seul puis à deux (repaire compté en moins, question du départage) ; Les Basses Terres à trois
-# (cartes par deux, jetons de brèche, départage à la digue) ; enfin les petits écrans (320 × 568, 375 × 667).
+# (cartes par deux, jetons de brèche, départage à la digue) ; Botswana à quatre, manche par manche (exemple de la
+# règle, retour à une manche jouée, fin avant le nombre prévu, égalité et manche de plus, détail, correction) ;
+# enfin les petits écrans (320 × 568, 375 × 667).
 # Totaux recalculés ici, à la main.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
-# Arguments : dogs, reef, arkadia, cove, terres, petits (tous par défaut).
+# Arguments : dogs, reef, arkadia, cove, terres, botswana, petits (tous par défaut).
 import os, sys
 from playwright.sync_api import sync_playwright
 
@@ -62,7 +64,7 @@ def dogs(p):
     suivant(page); assert choisi(page) == b
     taper(page, [20]); cle(page, 'ligne:soutien').click(); jeton(page, 'Mallory').click(); assert points(page, 'ligne:soutien') == '?'
     # Inès n'a rien saisi : la partie ne se termine pas.
-    terminer(page); message(page, 'Il manque le portefeuille d’Inès'); assert choisi(page) == c
+    terminer(page); message(page, 'Il manque le compte d’Inès'); assert choisi(page) == c
     taper(page, [3])
     # Mallory est soutenue sans avoir de valeur : l'app ramène à la piste, sur la bonne tuile.
     calme(page); terminer(page); message(page, 'Il manque la valeur d’une maison : Mallory'); assert choisi(page) == 'Maisons' and active(page) == 'cours:mallory'
@@ -221,6 +223,100 @@ def terres(p):
     cap(page, 'vc-terres-detail')
     ctx.close(); nav.close()
 
+def manche(page): return page.locator('.pf-manche-titre').inner_text()
+def bouton(page, nom): return page.get_by_role('button', name=nom, exact=True)
+
+def j_botswana(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:4])
+    a, b, c, d = TOUS[:4]
+    nouvelle_partie(page, 'botswana', [a, b, c, d], JEU)
+    assert choisi(page) == 'Cartes' and noms_tuiles(page) == ['Girafe', 'Hippopotame', 'Éléphant', 'Suricate', 'Lion']
+    assert manche(page) == 'Manche 1 sur 4' and bouton(page, 'Manche suivante').count() == 1 and bouton(page, 'Terminer la partie').count() == 0
+    assert bouton(page, 'Manche précédente').is_disabled() and bouton(page, 'Manche d’après').is_disabled() and bouton(page, 'Finir ici').count() == 1
+    rappel(page, 'sixième carte')
+    # Une carte va de 0 à 5.
+    taper(page, [6]); message(page, 'Pas plus de 5'); calme(page)
+    # Manche 1 : l'exemple de la règle. Girafe 1, hippopotame 1, éléphant 3, suricate 5, lion 0.
+    for t, n in (('girafe', 1), ('hippopotame', 1), ('elephant', 3), ('suricate', 5)): ecrire(page, f'cours:{t}', n)
+    controle(page, 'Botswana, cartes', 390, 844, 'vc-botswana-cartes')
+    suivant(page); assert choisi(page) == a and intertitres(page) == ['FIGURINES']
+    for t, n in (('girafe', 2), ('elephant', 2), ('suricate', 2)): ecrire(page, f'parts:parts:{t}', n)
+    assert points(page, 'parts:parts:suricate') == '+10' and page.locator('.ld-consigne').inner_text().replace('\n', ' ') == 'Figurines de Camille Cette manche : 18'
+    onglet(page, b); ecrire(page, 'parts:parts:hippopotame', 2); ecrire(page, 'parts:parts:elephant', 2); ecrire(page, 'parts:parts:suricate', 1)
+    onglet(page, c); ecrire(page, 'parts:parts:hippopotame', 2); ecrire(page, 'parts:parts:suricate', 1); ecrire(page, 'parts:parts:lion', 2)
+    assert points(page, 'parts:parts:lion') == '?'
+    # La manche ne se clôt pas : Yanis n'a rien, puis le lion n'a pas sa dernière carte, puis six girafes.
+    bouton(page, 'Manche suivante').click(); message(page, 'Il manque les figurines de Yanis'); assert choisi(page) == d and manche(page) == 'Manche 1 sur 4'
+    ecrire(page, 'parts:parts:girafe', 4); ecrire(page, 'parts:parts:lion', 2)
+    calme(page); bouton(page, 'Manche suivante').click(); message(page, 'Il manque la dernière carte d’une espèce : Lions'); assert choisi(page) == 'Cartes' and active(page) == 'cours:lion'
+    taper(page, [0])
+    calme(page); bouton(page, 'Manche suivante').click(); message(page, 'Girafe : 6 figurines saisies, il n’en existe que 5')
+    onglet(page, d); ecrire(page, 'parts:parts:girafe', 3)
+    assert lus(page) == [18, 13, 7, 3], lus(page)
+    controle(page, 'Botswana, manche 1', 390, 844, 'vc-botswana-manche-1')
+    # Manche 2 : une feuille vide, les totaux de la partie restent sur les onglets.
+    calme(page); bouton(page, 'Manche suivante').click(); page.wait_for_function("document.querySelector('.pf-manche-titre').textContent === 'Manche 2 sur 4'")
+    assert choisi(page) == 'Cartes' and page.locator('.pf-compte').inner_text() == '0/5' and lus(page) == [18, 13, 7, 3]
+    ecrire(page, 'cours:lion', 5); ecrire(page, 'cours:girafe', 0)
+    onglet(page, a); ecrire(page, 'parts:parts:girafe', 1); onglet(page, b); ecrire(page, 'parts:parts:lion', 1)
+    onglet(page, c); ecrire(page, 'parts:parts:lion', 3); onglet(page, d); ecrire(page, 'parts:parts:girafe', 4)
+    assert lus(page) == [18, 18, 22, 3], lus(page)
+    # Retour à la manche 1 : ses nombres sont là ; une correction change le total ; puis on revient.
+    bouton(page, 'Manche précédente').click(); assert manche(page) == 'Manche 1 sur 4' and nombre_de(page, 'parts:parts:girafe') == '3'
+    assert bouton(page, 'Finir ici').count() == 0, 'on ne finit que depuis la dernière manche ouverte'
+    ecrire(page, 'parts:parts:lion', 1); assert lus(page) == [18, 18, 22, 3]
+    onglet(page, a); ecrire(page, 'parts:parts:suricate', 3); assert lus(page)[0] == 23
+    bouton(page, 'Manche suivante').click(); assert manche(page) == 'Manche 2 sur 4' and nombre_de(page, 'parts:parts:girafe') == '1'
+    reprendre(page, 'botswana', JEU)
+    assert manche(page) == 'Manche 2 sur 4' and lus(page) == [23, 18, 22, 3] and page.locator('.pf-compte').inner_text() == '2/5'
+    insets(page); page.wait_for_timeout(200)
+    onglet(page, c); controle(page, 'Botswana, iPhone', 390, 844, 'vc-botswana-iphone')
+    sans_defilement(page, '.pf-defile')
+    # On convient d'arrêter après deux manches : une fenêtre le confirme.
+    calme(page); bouton(page, 'Finir ici').click()
+    assert 'Après 2 manches sur 4' in page.locator('.fenetre').inner_text()
+    cap(page, 'vc-botswana-finir')
+    page.locator('.fenetre').get_by_role('button', name='Terminer').click(); fete_puis_fin(page, 'creature')
+    fin = scores_fin(page)
+    assert fin['module'] == 'botswana' and fin['scores'] == {'p1': 23, 'p2': 18, 'p3': 22, 'p4': 3} and fin['vainqueurs'] == ['p1'], fin
+    assert len(fin['detail']['manches']) == 2 and fin['detail']['manches'][0]['cours'] == {'girafe': 1, 'hippopotame': 1, 'elephant': 3, 'suricate': 5, 'lion': 0}, fin['detail']
+    print('Botswana :', fin['scores'], 'vainqueur', fin['vainqueurs'])
+    fin_puis_detail(page, '.detail-pf')
+    assert page.locator('.detail-pf .pf-manches-detail p').all_inner_texts() == ['Manche 1 · Girafe 1 · Hippopotame 1 · Éléphant 3 · Suricate 5 · Lion 0', 'Manche 2 · Girafe 0 · Lion 5']
+    fiche = page.locator('.detail-pf .lc-fiche').first.inner_text()
+    assert 'Girafe × 2, Éléphant × 2, Suricate × 3' in fiche and 'Girafe × 1' in fiche, fiche
+    cap(page, 'vc-botswana-detail')
+    page.get_by_role('button', name='Retour').click(); page.wait_for_selector('.ecran-fin')
+    # Correction : à la manche 2, Inès avait quatre lions ; elle passe devant.
+    page.get_by_role('button', name='Corriger').click(); page.wait_for_selector(JEU)
+    assert manche(page) == 'Manche 2 sur 4' and bouton(page, 'Finir ici').count() == 0
+    onglet(page, c); ecrire(page, 'parts:parts:lion', 4)
+    page.get_by_role('button', name='Enregistrer la correction').click(); message(page, 'Correction enregistrée')
+    page.wait_for_selector('.ecran-fin')
+    fin = scores_fin(page)
+    assert fin['scores']['p3'] == 27 and fin['vainqueurs'] == ['p3'], fin
+    page.get_by_role('button', name='Fermer').click()
+    # À deux : deux manches prévues ; égalité à la fin, l'app propose une manche de plus, puis on s'arrête sur une égalité.
+    nouvelle_partie(page, 'botswana', [a, b], JEU)
+    assert manche(page) == 'Manche 1 sur 2'
+    ecrire(page, 'cours:lion', 3); onglet(page, a); ecrire(page, 'parts:parts:lion', 2); onglet(page, b); ecrire(page, 'parts:parts:lion', 2)
+    bouton(page, 'Manche suivante').click(); page.wait_for_function("document.querySelector('.pf-manche-titre').textContent === 'Manche 2 sur 2'")
+    assert bouton(page, 'Terminer la partie').count() == 1 and bouton(page, 'Une de plus').count() == 1
+    ecrire(page, 'cours:girafe', 2); onglet(page, a); ecrire(page, 'parts:parts:girafe', 1); onglet(page, b); ecrire(page, 'parts:parts:girafe', 1)
+    terminer(page); page.wait_for_selector('.feuille .action')
+    assert 'manche de plus' in page.locator('.feuille').inner_text()
+    cap(page, 'vc-botswana-egalite')
+    page.locator('.feuille .action', has_text='Jouer une manche de plus').click()
+    page.wait_for_function("document.querySelector('.pf-manche-titre').textContent === 'Manche 3'")
+    assert page.locator('.ecran-fin').count() == 0 and lus(page) == [8, 8]
+    # La manche 3 reste vide : on termine quand même, la victoire se partage.
+    terminer(page); page.wait_for_selector('.feuille .action'); page.locator('.feuille .action', has_text='S’arrêter là').click()
+    fete_puis_fin(page, 'creature')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 8, 'p2': 8} and fin['vainqueurs'] == ['p1', 'p2'], fin
+    ctx.close(); nav.close()
+
 def petits(p):
     # Petits écrans : Dogs of War à cinq et Les Basses Terres à 320 × 568, Merchants Cove à 375 × 667.
     nav, ctx, page = lancer(p, 320, 568)
@@ -248,6 +344,13 @@ def petits(p):
     suivant(page); ecrire(page, 'parts:parts:jaune', 14); ecrire(page, 'parts:parts:blanc', 11)
     assert lus(page)[0] == 70 + 33
     controle(page, 'Reef Encounter, petit écran', 320, 568, 'vc-petit-reef', mini=40)
+    abandonner(page)
+    nouvelle_partie(page, 'botswana', TOUS[:5], JEU)
+    for t, n in (('girafe', 5), ('hippopotame', 4), ('elephant', 3), ('suricate', 2), ('lion', 1)): ecrire(page, f'cours:{t}', n)
+    controle(page, 'Botswana, petit écran, cartes', 320, 568, 'vc-petit-botswana-cartes', mini=40)
+    onglet(page, 'Lou'); ecrire(page, 'parts:parts:girafe', 5); ecrire(page, 'parts:parts:hippopotame', 5)
+    assert lus(page)[4] == 45
+    controle(page, 'Botswana, petit écran, figurines', 320, 568, 'vc-petit-botswana', mini=40)
     ctx.close(); nav.close()
     nav, ctx, page = lancer(p, 375, 667)
     joueurs(page, TOUS[:4])
@@ -259,7 +362,7 @@ def petits(p):
     ctx.close(); nav.close()
 
 def principal():
-    parcours = {'dogs': dogs, 'reef': reef, 'arkadia': j_arkadia, 'cove': cove, 'terres': terres, 'petits': petits}
+    parcours = {'dogs': dogs, 'reef': reef, 'arkadia': j_arkadia, 'cove': cove, 'terres': terres, 'botswana': j_botswana, 'petits': petits}
     voulus = sys.argv[1:] or list(parcours)
     with sync_playwright() as p:
         for nom in voulus:

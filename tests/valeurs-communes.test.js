@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VALEURS_COMMUNES, reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres } from '../js/jeux/valeurs-communes.js';
+import { VALEURS_COMMUNES, reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana } from '../js/jeux/valeurs-communes.js';
 import { moduleDuJeu, optionsDuJeu, rappelDuJeu, refusTablee } from '../js/jeux/index.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
@@ -30,8 +30,8 @@ function remplir(jeu, { cours = {}, ...mains }, depart = jeu.depart()) {
 
 test('valeurs communes : chaque jeu de la famille a sa fiche au catalogue et son module', () => {
   const ids = VALEURS_COMMUNES.map((j) => j.id);
-  for (const id of ['reef-encounter', 'arkadia', 'dogs-of-war', 'merchants-cove', 'les-basses-terres']) assert.ok(ids.includes(id), id);
-  assert.deepEqual([reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres].map((j) => j.joueurs), [[2, 4], [2, 4], [3, 5], [1, 4], [2, 4]]);
+  for (const id of ['reef-encounter', 'arkadia', 'dogs-of-war', 'merchants-cove', 'les-basses-terres', 'botswana']) assert.ok(ids.includes(id), id);
+  assert.deepEqual([reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana].map((j) => j.joueurs), [[2, 4], [2, 4], [3, 5], [1, 4], [2, 4], [2, 5]]);
   for (const j of VALEURS_COMMUNES) {
     const jeu = fiche(j.id);
     assert.equal(moduleDuJeu(jeu), j, j.id);
@@ -43,7 +43,8 @@ test('valeurs communes : chaque jeu de la famille a sa fiche au catalogue et son
     assert.ok(rappelDuJeu(jeu).lignes.length >= 3, j.id);
     for (const l of rappelDuJeu(jeu).lignes) assert.doesNotMatch(l, /[\u2013\u2014]/, `${j.id} : pas de tiret long`);
     assert.deepEqual(optionsDuJeu(jeu), j.options, j.id);
-    const titres = j.titres(j.depart());
+    const feuille = j.feuille ?? j; // un jeu par manches confie chaque manche à son portefeuille
+    const titres = feuille.titres(feuille.depart());
     assert.equal(new Set(titres.map((t) => t.id)).size, titres.length, `${j.id} : identifiants uniques`);
     assert.equal(new Set(titres.map((t) => t.court)).size, titres.length, `${j.id} : noms courts uniques`);
     for (const t of titres) assert.ok(t.court.length <= 11 && t.nom.length >= t.court.length, `${j.id} : ${t.court}`);
@@ -146,4 +147,26 @@ test('Les Basses Terres : égalité au plus loin sur la piste de la digue, puis 
   const q = partie(2, remplir(bassesTerres, { cours: { digue: 2, mouton: 3 }, p1: { digue: 6, mouton: 2 }, p2: { digue: 3, mouton: 4 } }));
   assert.deepEqual(bassesTerres.aDepartager(q), []);
   assert.deepEqual(bassesTerres.resultat(q).vainqueurs, ['p1']);
+});
+
+test('Botswana : exemple de la règle (18, 13, 7 et 3 points), manche après manche, cinq figurines par espèce', () => {
+  assert.equal(botswana.manches, true);
+  const f = botswana.feuille;
+  assert.deepEqual(f.titres(f.depart()).map((t) => t.court), ['Girafe', 'Hippopotame', 'Éléphant', 'Suricate', 'Lion']);
+  assert.deepEqual([f.coursRegle.max, f.partsRegle.max, f.partsRegle.total], [5, 5, 5]);
+  const manche = remplir(f, { cours: { girafe: 1, hippopotame: 1, elephant: 3, suricate: 5, lion: 0 },
+    p1: { girafe: 2, elephant: 2, suricate: 2 }, p2: { hippopotame: 2, elephant: 2, suricate: 1 }, p3: { hippopotame: 2, suricate: 1, lion: 2 }, p4: { girafe: 3, lion: 2 } });
+  const d = botswana.ecrire(botswana.depart(), 0, manche);
+  assert.deepEqual(botswana.totaux(partie(4, d)), { p1: 18, p2: 13, p3: 7, p4: 3 });
+  assert.equal(botswana.nbManches(partie(4, d)), 4, 'autant de manches que de joueurs');
+  // Une seconde manche s'ajoute à la première.
+  const e = botswana.ecrire(d, 1, remplir(f, { cours: { lion: 5, girafe: 0 }, p1: { girafe: 1 }, p2: { lion: 1 }, p3: { lion: 3 }, p4: { girafe: 4 } }));
+  const r = botswana.resultat(partie(4, e));
+  assert.deepEqual([r.scores, r.vainqueurs], [{ p1: 18, p2: 18, p3: 22, p4: 3 }, ['p3']]);
+  // Six girafes dans une manche : il n'en existe que cinq.
+  const trop = botswana.ecrire(d, 1, remplir(f, { cours: { girafe: 2 }, p1: { girafe: 3 }, p2: { girafe: 3 }, p3: { girafe: 0 }, p4: { girafe: 0 } }));
+  assert.equal(botswana.blocage(partie(4, trop)), 'Manche 2 : Girafe : 6 figurines saisies, il n’en existe que 5.');
+  // Une espèce détenue sans sa dernière carte.
+  const sans = botswana.ecrire(d, 1, remplir(f, { p1: { lion: 1 }, p2: { lion: 1 }, p3: { lion: 1 }, p4: { lion: 1 } }));
+  assert.equal(botswana.blocage(partie(4, sans)), 'Manche 2 : Il manque la dernière carte d’une espèce : Lions.');
 });

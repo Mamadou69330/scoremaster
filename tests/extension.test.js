@@ -935,7 +935,7 @@ test('Comic Hunters : pistes à 15, 12, 8, 3, égalités partagées à l’arron
 });
 
 test('Botswana et Linko : manche par manche, nombre de manches libre', () => {
-  for (const id of ['botswana', 'linko']) assert.deepEqual([fiche(id).gabarit, fiche(id).nbManches, fiche(id).joueurs], ['manches', undefined, [2, 5]]);
+  for (const id of ['linko']) assert.deepEqual([fiche(id).gabarit, fiche(id).nbManches, fiche(id).joueurs], ['manches', undefined, [2, 5]]); // Botswana : écran fait à la main (séance 69)
 });
 
 test('Habitats et Signorie : de simples sommes', () => {

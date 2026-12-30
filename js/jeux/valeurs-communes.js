@@ -13,7 +13,8 @@
 //   corruption fois les aventuriers du repaire.
 // - Les Basses Terres : points de digue et moutons fois leur valeur, blasons, pièces, cartes par deux ; un jeton de
 //   brèche coûte un mouton, ou sa valeur en pièces, ou autant de points : dans tous les cas la valeur d'un mouton.
-import { portefeuille } from './portefeuille.js';
+// - Botswana : manche par manche, chaque figurine vaut la dernière carte posée sur son espèce (de 0 à 5).
+import { portefeuille, portefeuilleParManches } from './portefeuille.js';
 
 const ecrit = (n) => String(n).replace('-', '−');
 const pluriel = (n, mot) => `${ecrit(n)} ${mot}${Math.abs(n) > 1 ? 's' : ''}`;
@@ -25,6 +26,7 @@ export const reefEncounter = portefeuille({
   id: 'reef-encounter', nom: 'Reef Encounter', joueurs: [2, 4],
   cours: { nom: 'Valeur', min: 1, max: 5, somme: 15, manque: 'la valeur d’une couleur' },
   parts: { nom: 'polype', max: 99 },
+  main: { titre: 'Polypes', manque: 'les polypes' },
   colonnes: 3,
   titres: [
     { id: 'gris', court: 'Gris', nom: 'Corail gris', couleur: '#9AA3AB' },
@@ -51,6 +53,7 @@ export const arkadia = portefeuille({
   id: 'arkadia', nom: 'Arkadia', joueurs: [2, 4],
   cours: { nom: 'Cases', max: 10, manque: 'le nombre de cases visibles' },
   parts: { nom: 'sceau', max: 88 },
+  main: { titre: 'Compte', manque: 'le compte' },
   titres: [
     { id: 'rouge', court: 'Rouge', nom: 'Drapiers', couleur: '#C8323E' },
     { id: 'olive', court: 'Olive', nom: 'Épiciers', couleur: '#8A8F3A' },
@@ -74,6 +77,7 @@ export const dogsOfWar = portefeuille({
   id: 'dogs-of-war', nom: 'Dogs of War', joueurs: [3, 5],
   cours: { nom: 'Valeur', min: -1, max: 9, manque: 'la valeur d’une maison' },
   parts: { nom: 'jeton', max: 12 },
+  main: { titre: 'Compte', manque: 'le compte' },
   colonnes: 3,
   titres: ['Harlow', 'Tornborn', 'Bastiani', 'Hackett', 'Talbot', 'Mallory'].map((nom) => ({ id: nom.toLowerCase(), court: nom, nom })),
   lignes: [
@@ -98,6 +102,7 @@ export const merchantsCove = portefeuille({
   id: 'merchants-cove', nom: 'Merchants Cove', joueurs: [1, 4],
   cours: { nom: 'Aventuriers', max: 40, manque: 'un nombre d’aventuriers' },
   parts: { nom: 'icône', max: 40 },
+  main: { titre: 'Compte', manque: 'le compte' },
   colonnes: 3,
   titres: [
     { id: 'guerriers', court: 'Guerriers', nom: 'Halle des guerriers', couleur: '#C8322E' },
@@ -124,6 +129,7 @@ export const bassesTerres = portefeuille({
   id: 'les-basses-terres', nom: 'Les Basses Terres', joueurs: [2, 4],
   cours: { nom: 'Valeur', max: 9, manque: 'une valeur' },
   parts: { nom: 'point', max: 99 },
+  main: { titre: 'Ferme', manque: 'la ferme' },
   colonnes: 2,
   colonnesLignes: 3,
   sortes: [
@@ -154,4 +160,31 @@ export const bassesTerres = portefeuille({
   ],
 });
 
-export const VALEURS_COMMUNES = [reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres];
+// --- Botswana : le même portefeuille, manche par manche ---
+
+export const botswana = portefeuilleParManches({
+  id: 'botswana', nom: 'Botswana', joueurs: [2, 5],
+  cours: { nom: 'Valeur', max: 5, manque: 'la dernière carte d’une espèce' },
+  parts: { nom: 'figurine', max: 5, total: 5 },
+  main: { titre: 'Figurines', manque: 'les figurines' },
+  colonnes: 3,
+  titres: [
+    { id: 'girafe', court: 'Girafe', nom: 'Girafes', couleur: '#E8B040' },
+    { id: 'hippopotame', court: 'Hippopotame', nom: 'Hippopotames', couleur: '#8E7FA6' },
+    { id: 'elephant', court: 'Éléphant', nom: 'Éléphants', couleur: '#8A93A0' },
+    { id: 'suricate', court: 'Suricate', nom: 'Suricates', couleur: '#C88A5A' },
+    { id: 'lion', court: 'Lion', nom: 'Lions', couleur: '#D8782E' },
+  ],
+  lignes: [],
+  textes: { table: 'Cartes', titreTable: 'Dernière carte posée', aideTable: 'De 0 à 5, par espèce', aideMain: 'Ses figurines de la manche', parts: 'Figurines',
+    sansPrix: 'Sans carte', prix: (v) => pluriel(v, 'point') },
+  rappel: [
+    'Autant de manches que de joueurs, ou le nombre que l’on choisit ensemble. Le plus de points au total l’emporte.',
+    'À son tour on pose une carte sur son espèce, puis on prend une figurine de son choix. La manche s’arrête dès qu’une sixième carte est posée sur une même espèce ; ce joueur prend encore sa figurine.',
+    'La dernière carte posée sur chaque espèce, de 0 à 5, donne la valeur de chacune de ses figurines. Dans l’onglet Cartes, tape cette valeur une fois par espèce ; puis, pour chaque joueur, ses figurines : l’app multiplie, et additionne les manches.',
+    'Exemple : deux girafes à 1, deux éléphants à 3 et deux suricates à 5 font 18.',
+    'Égalité : une manche de plus, jouée par tous, puis victoire partagée ; l’app la propose dans ce cas.',
+  ],
+});
+
+export const VALEURS_COMMUNES = [reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana];

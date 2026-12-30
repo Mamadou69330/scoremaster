@@ -3,6 +3,8 @@
 // (Reef Encounter, Arkadia, Dogs of War, Merchants Cove, Les Basses Terres), et le détail d'une partie.
 // La logique de score est dans js/jeux/portefeuille.js, la description de chaque jeu dans js/jeux/portefeuilles.js
 // et js/jeux/valeurs-communes.js.
+// Un jeu par manches (Botswana, « portefeuilleParManches ») garde le même écran : chaque manche a sa feuille, un
+// bandeau dit où l'on en est et laisse revenir en arrière, les onglets portent le total de la partie.
 //
 // Dans la lignée de Dominion (lot D) : des tuiles qu'on touche, puis un nombre au pavé. Le premier onglet est celui
 // de la table (la Bourse, les Puissances, les Stations, le Marché) : la valeur commune de chaque titre s'y saisit une
@@ -11,7 +13,7 @@
 // jeton unique quitte son porteur quand un autre joueur le prend.
 // Préfixe des classes : « pf- ».
 import { app, jeuDe } from '../contexte.js';
-import { h, dire, ouvrirFeuille, action } from '../ui.js';
+import { h, icone, dire, ouvrirFeuille, action, confirmer } from '../ui.js';
 import { themeDuJeu } from '../jeux/themes.js';
 import { de } from '../jeux/donnes.js';
 import { clavierDeSaisie, paveNumerique } from './commun-jeu.js';
@@ -24,7 +26,9 @@ const TABLE = 'table';
 const couleur = (c) => (c ? { '--c': c } : null);
 const points = (n) => (n ? signe(n) : '0');
 
-export function pageComptagePortefeuille(module) {
+export function pageComptagePortefeuille(entier) {
+  // Un jeu par manches confie chaque manche à son portefeuille : « module » est toujours celui d'une feuille.
+  const module = entier.manches ? entier.feuille : entier;
   const textes = module.regles.textes;
   const nomSorte = (s) => (module.sortes.length > 1 ? `${s.nom}${s.precision ? ` · ${s.precision}` : ''}` : textes.parts ?? (module.obligations ? 'Obligations' : 'Actions'));
 
@@ -33,13 +37,21 @@ export function pageComptagePortefeuille(module) {
     const depart = depot.partie(idPartie);
     const jeu = jeuDe(depart.jeu);
     const ids = depart.participants.map((p) => p.id);
-    let detail = { ...module.depart(), ...copie(depart.detail) };
+    // Par manches : « tout » est le détail de la partie, « detail » la feuille de la manche « m » (la dernière à la reprise).
+    let tout = entier.manches ? { ...entier.depart(), ...copie(depart.detail) } : null;
+    let m = tout ? entier.feuilles(tout).length - 1 : 0;
+    const feuilleDe = (k) => ({ cours: {}, mains: {}, ...copie(entier.feuilles(tout)[k]) });
+    let detail = tout ? feuilleDe(m) : { ...module.depart(), ...copie(depart.detail) };
     detail.cours ??= {};
     detail.mains ??= {};
     const titres = module.titres(detail);
     const partie = () => ({ ...depot.partie(idPartie), detail });
+    const entiere = () => ({ ...depot.partie(idPartie), detail: entier.ecrire(tout, m, detail) });
     const nom = (id) => depot.nomParticipant(depart.participants.find((p) => p.id === id));
-    const enregistrer = () => (correction ? null : depot.enregistrerSaisie(idPartie, detail));
+    const enregistrer = () => {
+      if (tout) tout = entier.ecrire(tout, m, detail);
+      return correction ? null : depot.enregistrerSaisie(idPartie, tout ?? detail);
+    };
     const cotes = () => titres.filter((t) => module.cours(detail, t.id) !== null).length;
 
     // Les tuiles d'un onglet, dans l'ordre de l'écran. « groupe » : la grille où la tuile se range.
@@ -117,20 +129,77 @@ export function pageComptagePortefeuille(module) {
       });
     }
 
+    // La feuille en cours est-elle complète (égalité mise à part) ? Sinon le dit, et mène à ce qui manque.
+    function verifier() {
+      const p = partie();
+      const manque = module.blocage({ ...p, detail: { ...detail, departage: 'egal' } });
+      if (!manque) return true;
+      const sans = module.sansSaisie(p);
+      const [sansCours] = module.sansCours(p);
+      if (sans.length) { dire(sans.length === 1 ? `Il manque ${module.mainRegle.manque} ${de(nom(sans[0]))}.` : manque); choisir(sans[0]); }
+      else if (sansCours) { dire(manque); choisir(TABLE, `cours:${sansCours.id}`); }
+      else if (typeof module.coursRegle.somme === 'number' && module.sommeCours(detail) !== module.coursRegle.somme) { dire(manque); choisir(TABLE, vue.onglet === TABLE ? vue.cle : `cours:${titres[0].id}`); }
+      else dire(manque);
+      return false;
+    }
+
+    // --- Par manches ---
+    function allerA(k) {
+      tout = entier.ecrire(tout, m, detail);
+      m = k;
+      detail = feuilleDe(m);
+      choisir(vue.onglet);
+    }
+    async function nouvelleManche() {
+      if (!verifier()) return;
+      tout = entier.ouvrir(entier.ecrire(tout, m, detail));
+      m = entier.feuilles(tout).length - 1;
+      detail = feuilleDe(m);
+      choisir(TABLE);
+      await enregistrer();
+    }
+    // Égalité en tête à la fin : la règle fait jouer une manche de plus à tous.
+    function proposerManche() {
+      return new Promise((resoudre) => {
+        let reponse = null;
+        const feuille = ouvrirFeuille({
+          titre: 'Égalité en tête',
+          contenu: [
+            h('p', { class: 'aide' }, 'La règle fait jouer une manche de plus, à tous les joueurs.'),
+            action('plus', 'Jouer une manche de plus', { precision: 'Puis on recompte', onclick: () => { reponse = 'jouer'; feuille.fermer(); } }),
+            action('couronne', 'S’arrêter là', { precision: 'La victoire est partagée', onclick: () => { reponse = 'partager'; feuille.fermer(); } }),
+          ],
+          surFermeture: () => resoudre(reponse),
+        });
+      });
+    }
+    async function terminerParManches() {
+      preparerFete(jeu);
+      // Une manche tout juste ouverte, encore vide, ne compte pas ; sinon elle doit être complète.
+      if (!entier.vide(detail) && !verifier()) return;
+      tout = entier.ecrire(tout, m, detail);
+      const p = { ...depot.partie(idPartie), detail: tout };
+      const manque = entier.blocage(p);
+      if (manque) { dire(manque); return; }
+      if (!correction && entier.enTete(p).length > 1) {
+        const choix = await proposerManche();
+        if (choix === 'jouer') { await nouvelleManche(); return; }
+        if (!choix) return;
+      }
+      await conclure({ idPartie, detail: tout, resultat: entier.resultat(p), correction });
+    }
+    async function finirAvant() {
+      const jouees = entier.jouees(entier.ecrire(tout, m, detail)).length;
+      const oui = await confirmer({ titre: 'Finir la partie ici ?', texte: `Après ${jouees} manche${jouees > 1 ? 's' : ''} sur ${entier.nbManches(depart)}.`, action: 'Terminer', danger: false });
+      if (oui) await terminerParManches();
+    }
+
     async function terminer() {
+      if (tout) { await terminerParManches(); return; }
       preparerFete(jeu); // ce toucher autorise le son de la fête et charge celui de ce jeu
       let p = partie();
       // D'abord ce qui manque, égalité mise à part ; la question du départage ne vient qu'ensuite.
-      const manque = module.blocage({ ...p, detail: { ...detail, departage: 'egal' } });
-      if (manque) {
-        const sans = module.sansSaisie(p);
-        const [sansCours] = module.sansCours(p);
-        if (sans.length) { dire(sans.length === 1 ? `Il manque le portefeuille ${de(nom(sans[0]))}.` : manque); choisir(sans[0]); }
-        else if (sansCours) { dire(manque); choisir(TABLE, `cours:${sansCours.id}`); }
-        else if (typeof module.coursRegle.somme === 'number' && module.sommeCours(detail) !== module.coursRegle.somme) { dire(manque); choisir(TABLE, vue.onglet === TABLE ? vue.cle : `cours:${titres[0].id}`); }
-        else dire(manque);
-        return;
-      }
+      if (!verifier()) return;
       const egaux = module.aDepartager(p);
       if (egaux.length && !module.departageValable(p)) {
         const reponse = await demanderDepartage(egaux);
@@ -179,13 +248,15 @@ export function pageComptagePortefeuille(module) {
       rendre() {
         clavier.brancher();
         const onglets = h('div', { class: 'pf-onglets' });
+        const bandeau = tout ? h('div', { class: 'pf-manche' }) : null;
         const titre = h('span', { class: 'ld-titre' });
         const aide = h('span', {});
         const defile = h('div', { class: 'pf-defile' });
         const saisie = h('div', { class: 'pf-saisie' });
         const clavierPave = pavePlis(taper);
         const clavierSigne = module.coursRegle.min < 0 ? paveNumerique(taper) : null; // une valeur commune négative : la touche +/−
-        const principal = h('button', { class: 'bouton-plein grand', type: 'button', onclick: terminer });
+        let surPrincipal = terminer; // par manches, le bouton mène d'abord à la manche d'après
+        const principal = h('button', { class: 'bouton-plein grand', type: 'button', onclick: () => surPrincipal() });
 
         // Garde à l'écran l'onglet choisi et la tuile choisie quand leur rangée défile.
         function montrer() {
@@ -232,11 +303,13 @@ export function pageComptagePortefeuille(module) {
 
         peindre = () => {
           const p = partie();
-          const totaux = module.totaux(p);
-          const saisis = ids.filter((id) => module.saisi(detail, id));
+          // Par manches, l'onglet d'un joueur porte son total de la partie.
+          const feuilles = tout ? entier.feuilles(entier.ecrire(tout, m, detail)) : [detail];
+          const totaux = tout ? entier.totaux(entiere()) : module.totaux(p);
+          const saisis = ids.filter((id) => feuilles.some((f) => module.saisi(f, id)));
           const maxi = saisis.length ? Math.max(...saisis.map((id) => totaux[id])) : null;
           const surTable = vue.onglet === TABLE;
-          const texteTotal = (id) => (module.saisi(detail, id) ? moins(totaux[id]) : '·');
+          const texteTotal = (id) => (saisis.includes(id) ? moins(totaux[id]) : '·');
 
           onglets.replaceChildren(
             h('button', { class: 'lc-onglet pf-table', type: 'button', 'aria-pressed': String(surTable), 'aria-label': `${textes.table} : ${cotes()} sur ${titres.length}`, onclick: () => choisir(TABLE) },
@@ -249,8 +322,24 @@ export function pageComptagePortefeuille(module) {
 
           const tuiles = tuilesDe(vue.onglet);
           const t = active();
-          titre.textContent = surTable ? textes.titreTable : `Portefeuille ${de(nom(vue.onglet))}`;
-          aide.textContent = surTable ? textes.aideTable : t?.type === 'jetons' ? t.ligne?.titre ?? textes.titreJetons?.(t.titre) ?? textes.aideMain : textes.aideMain;
+          titre.textContent = surTable ? textes.titreTable : `${module.mainRegle.titre} ${de(nom(vue.onglet))}`;
+          aide.textContent = surTable ? textes.aideTable : t?.type === 'jetons' ? t.ligne?.titre ?? textes.titreJetons?.(t.titre) ?? textes.aideMain
+            : tout && module.saisi(detail, vue.onglet) ? `Cette manche : ${moins(module.total(p, vue.onglet))}` : textes.aideMain;
+
+          if (tout) {
+            const prevues = entier.nbManches(depart);
+            const derniere = feuilles.length - 1;
+            const fleche = (sens, libelle, k, ok) => h('button', { class: 'pf-fleche', type: 'button', 'aria-label': libelle, disabled: !ok, onclick: () => allerA(k) }, icone(sens, 20, 2.4));
+            bandeau.replaceChildren(...[
+              fleche('retour', 'Manche précédente', m - 1, m > 0),
+              h('span', { class: 'pf-manche-titre' }, m < prevues ? `Manche ${m + 1} sur ${prevues}` : `Manche ${m + 1}`),
+              fleche('suite', 'Manche d’après', m + 1, m < derniere),
+              // Sur la dernière manche ouverte : finir avant le nombre prévu, ou en jouer une de plus.
+              correction || m < derniere ? null
+                : m + 1 < prevues ? h('button', { class: 'pf-autre', type: 'button', onclick: finirAvant }, 'Finir ici')
+                  : h('button', { class: 'pf-autre', type: 'button', onclick: nouvelleManche }, 'Une de plus'),
+            ].filter(Boolean));
+          }
 
           // Six colonnes : des tuiles étroites, la pastille passe en haut (css/jeux.css).
           // Une grille dont aucune tuile n'a de ligne de règle (« pf-sans-regle ») est moins haute.
@@ -278,7 +367,10 @@ export function pageComptagePortefeuille(module) {
           }
           saisie.replaceChildren(t?.type === 'jetons' ? jetonsDe(t) : t?.type === 'cours' && clavierSigne ? clavierSigne : clavierPave);
 
-          principal.textContent = correction ? 'Enregistrer la correction' : 'Terminer la partie';
+          // Par manches : le bouton mène à la manche d'après tant que le nombre prévu n'est pas atteint.
+          const suite = tout && !correction && (m < feuilles.length - 1 || m + 1 < entier.nbManches(depart));
+          principal.textContent = correction ? 'Enregistrer la correction' : suite ? 'Manche suivante' : 'Terminer la partie';
+          surPrincipal = suite ? () => (m < feuilles.length - 1 ? allerA(m + 1) : nouvelleManche()) : terminer;
           principal.classList.toggle('en-attente', module.blocage({ ...p, detail: { ...detail, departage: 'egal' } }) !== null);
           montrer();
         };
@@ -288,6 +380,7 @@ export function pageComptagePortefeuille(module) {
         return h('div', { class: 'ecran-fixe jeu-portefeuille', 'data-pf': module.id },
           enteteComptage(jeu, idPartie, correction),
           onglets,
+          bandeau,
           h('main', { class: 'ld-corps pf-corps' },
             h('div', { class: 'ld-consigne' }, titre, aide),
             defile),
@@ -301,7 +394,9 @@ export function pageComptagePortefeuille(module) {
 }
 
 // Détail d'une partie passée : les cours de la table, puis le portefeuille de chacun, du premier au dernier.
-export function detailPortefeuille(module) {
+export function detailPortefeuille(entier) {
+  if (entier.manches) return detailParManches(entier);
+  const module = entier;
   const textes = module.regles.textes;
   return function detailDePartie(partie) {
     const detail = { ...module.depart(), ...(partie.detail ?? {}) };
@@ -351,5 +446,25 @@ export function detailPortefeuille(module) {
           departage === id ? h('p', { class: 'pied' }, 'Gagne l’égalité.') : null);
       }),
       h('p', { class: 'aide petit' }, module.rappel.at(-1)));
+  };
+}
+
+// Détail d'une partie par manches : la valeur des titres manche par manche, puis ce que chacun a pris et marqué.
+function detailParManches(entier) {
+  const module = entier.feuille;
+  return function detailDePartie(partie) {
+    const titres = module.titres(module.depart());
+    const gagnants = partie.resultat?.vainqueurs ?? [];
+    const jouees = entier.jouees(partie.detail);
+    const feuille = (m) => entier.feuilles(partie.detail)[m];
+    const pris = (m, id) => titres.flatMap((t) => { const n = module.unites(feuille(m), id, t.id); return n ? [`${t.court} × ${n}`] : []; }).join(', ');
+    return h('div', { class: 'jeu-portefeuille detail-lc detail-pf' },
+      h('div', { class: 'pf-manches-detail' }, jouees.map((m) => h('p', {}, h('b', {}, `Manche ${m + 1}`),
+        titres.filter((t) => module.cours(feuille(m), t.id) !== null).map((t) => ` · ${t.court} ${moins(module.cours(feuille(m), t.id))}`)))),
+      duPremierAuDernier(partie).map((joueur) => h('div', { class: `lc-fiche${gagnants.includes(joueur.id) ? ' gagne' : ''}` },
+        teteDeJoueur(partie, joueur, entier.total(partie, joueur.id)),
+        h('div', { class: 'pf-lignes-detail' }, jouees.map((m) => h('div', {}, h('span', { class: 'pf-puce num' }, String(m + 1)),
+          h('span', { class: 'ell' }, pris(m, joueur.id) || 'Rien'), h('span', { class: 'num' }, moins(entier.totalManche(partie, m, joueur.id)))))))),
+      h('p', { class: 'aide petit' }, entier.rappel.at(-1)));
   };
 }

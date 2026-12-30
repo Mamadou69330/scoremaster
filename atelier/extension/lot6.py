@@ -229,7 +229,7 @@ dict(n=452, id='comic-hunters', nom='Comic Hunters', categorie='Familial', mode=
      source=RP + 'comic-hunters/rulebook',
      scene='rayons:#D83A2E,#F2B82E | livre:#2E6BB0,#FFD23F,ivoire@20,37,1.2,-12 | livre:#23264A,#D83A2E,ivoire@44,38,1.2,10 | bulle:blanc@33,17,0.85 | etoile:#D83A2E@33,16,0.5'),
 
-dict(n=453, id='botswana', nom='Botswana', alias='Wildlife Safari · Quandary · Flinke Pinke', categorie='Familial', mode='manches', sens='haut', annee=1994, ecran='sur mesure', joueurs=[2, 5],
+dict(n=453, id='botswana', nom='Botswana', alias='Wildlife Safari · Quandary · Flinke Pinke', categorie='Familial', mode='manches', sens='haut', annee=1994, ecran='fait main', joueurs=[2, 5],
      decompte='Manche par manche : animaux × la dernière carte de leur espèce', picto='pattes', couleur='#D89A3A', gabarit='manches',
      theme=th('#5A3214', '#FFC24A', 'bricolage', 'pattes', 'creature'),
      rappel=['Autant de manches que de joueurs, ou le nombre que l’on choisit ensemble. Le plus de points au total l’emporte.',

@@ -2,12 +2,16 @@
 // table (le cours d'une compagnie, le facteur de puissance d'une nation, les pièces visibles d'une station), plus des
 // lignes propres à chacun (argent, compagnies privées, primes). Fonctions pures, testées dans tests/portefeuille.test.js ;
 // les dix jeux de la famille sont décrits dans js/jeux/portefeuilles.js, l'écran commun est js/ecrans/portefeuille.js.
+// Les jeux à valeur commune (famille 5) sont dans js/jeux/valeurs-communes.js ; « portefeuilleParManches », en bas de
+// ce fichier, tient le même portefeuille manche par manche (Botswana).
 //
 // Ce que l'écran sur mesure apporte : la valeur commune se saisit une seule fois, dans l'onglet de la table ;
 // chaque joueur ne saisit plus que ses parts.
 //
 // « regles » :
 //   id, nom, joueurs [min, max], rappel ;
+//   main : { titre (« Portefeuille »), manque (« le portefeuille ») } comment l'écran et les messages nomment ce qu'un
+//     joueur saisit (« Figurines de Camille », « Il manque les figurines de Camille ») ;
 //   cours : { nom, min (0 ; négatif : le pavé reçoit une touche de signe), max, manque (« un cours »),
 //     somme (ce que les valeurs de tous les titres doivent faire en tout : toutes sont alors demandées),
 //     facteur(v) facultatif : ce que vaut une unité pour la valeur saisie } ;
@@ -51,6 +55,7 @@ export function portefeuille(regles) {
   const departage = regles.departage ?? null;
   // La question qui tranche une égalité en tête : la règle de départage elle-même, ou sa suite (« puis »).
   const question = departage?.par === 'question' ? departage : departage?.puis ?? null;
+  const mainRegle = { titre: 'Portefeuille', manque: 'le portefeuille', ...(regles.main ?? {}) };
   const appuis = lignes.filter((l) => l.appui);
   const arrondir = (ligne, x) => (ligne.arrondi === 'haut' ? Math.ceil(x) : Math.floor(x));
   const choixDe = (detail) => variantes?.choix.find((c) => c.valeur === detail?.[variantes.id]) ?? variantes?.choix.find((c) => c.valeur === variantes.defaut);
@@ -66,6 +71,7 @@ export function portefeuille(regles) {
     obligations,
     coursRegle,
     partsRegle,
+    mainRegle,
     question,
 
     options: variantes ? [{ id: variantes.id, nom: variantes.nom, defaut: variantes.defaut,
@@ -231,7 +237,7 @@ export function portefeuille(regles) {
 
     blocage(partie) {
       const manque = this.sansSaisie(partie).length;
-      if (manque) return manque > 1 ? `Il manque le portefeuille de ${manque} joueurs.` : 'Il manque le portefeuille d’un joueur.';
+      if (manque) return manque > 1 ? `Il manque ${mainRegle.manque} de ${manque} joueurs.` : `Il manque ${mainRegle.manque} d’un joueur.`;
       const [sansValeur] = this.sansCours(partie);
       if (sansValeur) return `Il manque ${coursRegle.manque} : ${sansValeur.nom}.`;
       if (saisi(coursRegle.somme) && this.sommeCours(partie.detail) !== coursRegle.somme) return `Les valeurs font ${this.sommeCours(partie.detail)} en tout : il en faut ${coursRegle.somme}.`;
@@ -246,6 +252,68 @@ export function portefeuille(regles) {
       if (manque) throw new ErreurSocle('scores-manquants', manque);
       const scores = this.totaux(partie);
       const { rangs, vainqueurs } = classer(partie.participants, scores, 'haut', this.seconds(partie));
+      return { scores, rangs, vainqueurs };
+    },
+  };
+  return jeu;
+}
+
+// Le même portefeuille, manche par manche (Botswana) : une feuille par manche, les totaux s'additionnent.
+// Détail enregistré : { manches: [{ cours, mains }, ...] }. « feuille » est le portefeuille d'une manche : l'écran
+// lui confie la feuille en cours ; ce module-ci tient le compte de la partie. Une feuille vide ne compte pas.
+export function portefeuilleParManches(regles) {
+  const feuille = portefeuille(regles);
+  const jeu = {
+    id: regles.id,
+    nom: regles.nom,
+    joueurs: regles.joueurs,
+    rappel: regles.rappel,
+    regles,
+    options: feuille.options,
+    optionsDe: (detail) => feuille.optionsDe(detail?.manches?.[0]),
+    manches: true,
+    feuille,
+
+    depart: (options = {}) => ({ manches: [feuille.depart(options)] }),
+    feuilles: (detail) => (detail?.manches?.length ? detail.manches : [feuille.depart()]),
+    // Autant de manches que de joueurs (on peut convenir d'un autre nombre : l'écran laisse finir avant ou continuer).
+    nbManches: (partie) => partie.participants.length,
+    vide: (f) => !Object.values(f?.cours ?? {}).some(saisi) && !Object.keys(f?.mains ?? {}).some((id) => feuille.saisi(f, id)),
+    jouees(detail) { return this.feuilles(detail).map((f, m) => m).filter((m) => !this.vide(this.feuilles(detail)[m])); },
+    // La partie vue d'une manche, pour le portefeuille de cette manche.
+    manche(partie, m) { return { ...partie, detail: this.feuilles(partie.detail)[m] ?? feuille.depart() }; },
+
+    ecrire(detail, m, f) { const manches = [...this.feuilles(detail)]; manches[m] = f; return { ...detail, manches }; },
+    ouvrir(detail) {
+      const manches = this.feuilles(detail);
+      return this.vide(manches.at(-1)) ? detail : { ...detail, manches: [...manches, feuille.depart(feuille.optionsDe(manches[0]))] };
+    },
+
+    totalManche(partie, m, id) { return m < this.feuilles(partie.detail).length ? feuille.total(this.manche(partie, m), id) : 0; },
+    total(partie, id) { return somme(this.feuilles(partie.detail).map((f, m) => this.totalManche(partie, m, id))); },
+    totaux(partie) { return Object.fromEntries(idsDe(partie).map((id) => [id, this.total(partie, id)])); },
+    enTete(partie) {
+      const scores = this.totaux(partie);
+      const max = Math.max(...Object.values(scores));
+      return idsDe(partie).filter((id) => scores[id] === max);
+    },
+
+    blocageManche(partie, m) { return feuille.blocage(this.manche(partie, m)); },
+    blocage(partie) {
+      const jouees = this.jouees(partie.detail);
+      if (!jouees.length) return 'Aucune manche n’est saisie.';
+      for (const m of jouees) {
+        const manque = this.blocageManche(partie, m);
+        if (manque) return `Manche ${m + 1} : ${manque}`;
+      }
+      return null;
+    },
+
+    resultat(partie) {
+      const manque = this.blocage(partie);
+      if (manque) throw new ErreurSocle('scores-manquants', manque);
+      const scores = this.totaux(partie);
+      const { rangs, vainqueurs } = classer(partie.participants, scores, 'haut');
       return { scores, rangs, vainqueurs };
     },
   };

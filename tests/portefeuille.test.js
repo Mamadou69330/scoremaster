@@ -4,7 +4,7 @@
 // tests/portefeuilles.test.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { portefeuille } from '../js/jeux/portefeuille.js';
+import { portefeuille, portefeuilleParManches } from '../js/jeux/portefeuille.js';
 
 const table = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, joueurs: [`j${i + 1}`] }));
 const partie = (n, detail) => ({ participants: table(n), detail });
@@ -356,4 +356,70 @@ test('portefeuille : départage par les parts d’un titre, puis par une questio
   const q = partie(3, jeu.fixerParts(jeu.fixerLigne(d, 'p3', 'argent', 20), 'p3', 'parts', 'a', 1));
   assert.deepEqual(jeu.aDepartager(q), []);
   assert.deepEqual(jeu.resultat(q).rangs, { p1: 1, p2: 2, p3: 2 });
+});
+
+// --- Le même portefeuille, manche par manche (Botswana) : une feuille par manche, les totaux s'additionnent. ---
+
+const parManches = () => portefeuilleParManches({
+  id: 'essai-manches', nom: 'Essai par manches', joueurs: [2, 5],
+  cours: { nom: 'Valeur', max: 5, manque: 'une valeur' },
+  titres: [{ id: 'a', court: 'A', nom: 'Alpha' }, { id: 'b', court: 'B', nom: 'Bêta' }],
+  parts: { nom: 'figurine', max: 5, total: 5 },
+  rappel: ['Rappel.'],
+});
+// Une feuille de manche, écrite court comme plus haut.
+const feuilleDe = (jeu, ecriture) => remplir(jeu.feuille, ecriture);
+
+test('portefeuille par manches : une partie neuve a une seule feuille, vide', () => {
+  const jeu = parManches();
+  assert.equal(jeu.manches, true);
+  assert.deepEqual(jeu.depart(), { manches: [{ cours: {}, mains: {} }] });
+  assert.deepEqual([jeu.id, jeu.joueurs, jeu.rappel], ['essai-manches', [2, 5], ['Rappel.']]);
+  assert.equal(jeu.feuilles(jeu.depart()).length, 1);
+  assert.equal(jeu.feuilles({}).length, 1, 'un détail sans manche se lit comme une feuille vide');
+  assert.equal(jeu.nbManches(partie(3, jeu.depart())), 3, 'autant de manches que de joueurs');
+  assert.equal(jeu.blocage(partie(2, jeu.depart())), 'Aucune manche n’est saisie.');
+});
+
+test('portefeuille par manches : les totaux des manches s’additionnent', () => {
+  const jeu = parManches();
+  let d = jeu.ecrire(jeu.depart(), 0, feuilleDe(jeu, { cours: { a: 3, b: 5 }, p1: { a: 2 }, p2: { b: 1 } }));
+  assert.deepEqual(jeu.totaux(partie(2, d)), { p1: 6, p2: 5 });
+  d = jeu.ecrire(d, 1, feuilleDe(jeu, { cours: { a: 1 }, p1: { a: 1 }, p2: { a: 3 } }));
+  assert.equal(jeu.feuilles(d).length, 2);
+  assert.deepEqual([jeu.totalManche(partie(2, d), 0, 'p1'), jeu.totalManche(partie(2, d), 1, 'p1'), jeu.totalManche(partie(2, d), 5, 'p1')], [6, 1, 0]);
+  assert.deepEqual(jeu.totaux(partie(2, d)), { p1: 7, p2: 8 });
+  assert.equal(jeu.total(partie(2, d), 'p2'), 8);
+  const r = jeu.resultat(partie(2, d));
+  assert.deepEqual([r.scores, r.rangs, r.vainqueurs], [{ p1: 7, p2: 8 }, { p2: 1, p1: 2 }, ['p2']]);
+  assert.deepEqual(jeu.enTete(partie(2, d)), ['p2']);
+});
+
+test('portefeuille par manches : ouvrir une manche ajoute une feuille vide, une seule', () => {
+  const jeu = parManches();
+  const d = jeu.ecrire(jeu.depart(), 0, feuilleDe(jeu, { cours: { a: 3 }, p1: { a: 2 }, p2: { a: 1 } }));
+  const e = jeu.ouvrir(d);
+  assert.equal(jeu.feuilles(e).length, 2);
+  assert.equal(jeu.ouvrir(e), e, 'la dernière feuille est déjà vide');
+  assert.equal(jeu.vide(jeu.feuilles(e)[1]), true);
+  assert.equal(jeu.vide(jeu.feuilles(e)[0]), false);
+  // Une feuille vide ne compte pas et ne bloque rien.
+  assert.equal(jeu.blocage(partie(2, e)), null);
+  assert.deepEqual(jeu.jouees(e), [0]);
+  assert.deepEqual(jeu.resultat(partie(2, e)).scores, { p1: 6, p2: 3 });
+});
+
+test('portefeuille par manches : ce qui manque est dit avec sa manche ; l’égalité finale partage la victoire', () => {
+  const jeu = parManches();
+  let d = jeu.ecrire(jeu.depart(), 0, feuilleDe(jeu, { cours: { a: 3 }, p1: { a: 2 }, p2: { a: 2 } }));
+  d = jeu.ecrire(d, 1, feuilleDe(jeu, { p1: { a: 1 }, p2: { b: 0 } }));
+  assert.equal(jeu.blocage(partie(2, d)), 'Manche 2 : Il manque une valeur : Alpha.');
+  assert.equal(jeu.blocageManche(partie(2, d), 0), null);
+  const e = jeu.ecrire(d, 1, feuilleDe(jeu, { cours: { a: 0 }, p1: { a: 1 } }));
+  assert.equal(jeu.blocage(partie(2, e)), 'Manche 2 : Il manque le portefeuille d’un joueur.');
+  const f = jeu.ecrire(d, 1, feuilleDe(jeu, { cours: { a: 2 }, p1: { a: 3 }, p2: { a: 3 } }));
+  assert.equal(jeu.blocage(partie(2, f)), 'Manche 2 : A : 6 figurines saisies, il n’en existe que 5.');
+  const g = jeu.ecrire(d, 1, feuilleDe(jeu, { cours: { a: 2 }, p1: { a: 2 }, p2: { a: 2 } }));
+  assert.deepEqual(jeu.enTete(partie(2, g)), ['p1', 'p2']);
+  assert.deepEqual(jeu.resultat(partie(2, g)).vainqueurs, ['p1', 'p2']);
 });

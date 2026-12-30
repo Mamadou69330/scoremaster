@@ -34,7 +34,7 @@ def textes_tiennent(page, nom):
       const s = [];
       if (document.documentElement.scrollWidth > innerWidth) s.push('débordement horizontal');
       const dans = (e, c) => { const a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1; };
-      for (const e of document.querySelectorAll('.lc-onglet, .pf-tuile, .pf-jeton, .pf-saisie, .ld-consigne, .pf-bilan, .barre-action button')) {
+      for (const e of document.querySelectorAll('.lc-onglet, .pf-tuile, .pf-jeton, .pf-saisie, .ld-consigne, .pf-bilan, .pf-manche, .barre-action button')) {
         if (!e.offsetParent) continue;
         if (e.scrollHeight > e.clientHeight + 1) s.push('déborde en hauteur : ' + e.className + ' ' + e.textContent.slice(0, 40));
         for (const f of e.children) if (f.offsetParent && !dans(f, e)) s.push('sort de son cadre : ' + e.className + ' ' + e.textContent.slice(0, 30) + ' / ' + f.textContent.slice(0, 20));
@@ -54,7 +54,7 @@ def textes_tiennent(page, nom):
 
 def controle(page, nom, w, h, capture, mini=44):
     tient(page, w, h, ['.pf-onglets', '.pf-saisie', '.barre-action'])
-    touches_assez_grandes(page, f'{JEU} .pf-tuile, {JEU} .pf-jeton, {JEU} .pave button, {JEU} .barre-action button', mini)
+    touches_assez_grandes(page, f'{JEU} .pf-tuile, {JEU} .pf-jeton, {JEU} .pave button, {JEU} .pf-autre, {JEU} .barre-action button', mini)
     textes_tiennent(page, nom)
     calme(page); cap(page, capture)
 

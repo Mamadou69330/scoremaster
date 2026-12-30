@@ -370,13 +370,19 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
   - Famille 5, les valeurs communes (tests : `tests/valeurs-communes.test.js`, et la fin de `tests/portefeuille.test.js` pour les
     réglages du socle) : `jeux/valeurs-communes.js` décrit sur le même socle et le même écran les jeux où ce que chacun possède
     est multiplié par une valeur commune à la table (`VALEURS_COMMUNES` : Reef Encounter, Arkadia, Dogs of War, Merchants Cove,
-    Les Basses Terres). Réglages ajoutés au socle pour eux : `cours.min` (négatif : le pavé de la table reçoit la touche +/−),
+    Les Basses Terres, Botswana). Réglages ajoutés au socle pour eux : `cours.min` (négatif : le pavé de la table reçoit la touche +/−),
     `cours.somme` (les cinq couleurs de Reef Encounter font 15), un titre de `signe: -1` (le repaire de Merchants Cove), une
     ligne `par: 2` (1 point par 2 pièces ; `arrondi: 'haut'`), une sorte de parts réservée à des `titres` et de poids négatif
     (les jetons de brèche des Basses Terres), une ligne `appui: 2` (la carte Soutien de Dogs of War : ses jetons sont les
     titres, un seul par joueur), le départage `par: 'unites'` et sa suite `puis` (une question). Une grille de tuiles sans
-    ligne de règle porte `pf-sans-regle` (tuiles moins hautes). Parcours : `verif/valeurs-communes.py` (arguments `dogs`,
-    `reef`, `arkadia`, `cove`, `terres`, `petits` ; il reprend les aides de `verif/portefeuille.py`).
+    ligne de règle porte `pf-sans-regle` (tuiles moins hautes). `regles.main` nomme ce qu'un joueur saisit (« Figurines de
+    Camille », « Il manque les figurines de Camille »). Botswana se joue manche par manche : `portefeuilleParManches(regles)`
+    (en bas de `jeux/portefeuille.js`) garde une feuille par manche (`{ manches: [{ cours, mains }] }`, `feuille` : le
+    portefeuille d'une manche, `ecrire`, `ouvrir`, `jouees`, `totalManche`, `enTete`) ; l'écran lui ajoute le bandeau
+    `pf-manche` (flèches vers les manches jouées, « Finir ici » avant le nombre prévu, « Une de plus » après), le bouton
+    « Manche suivante », et propose une manche de plus en cas d'égalité en tête. Parcours : `verif/valeurs-communes.py`
+    (arguments `dogs`, `reef`, `arkadia`, `cove`, `terres`, `botswana`, `petits` ; il reprend les aides de
+    `verif/portefeuille.py`).
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).

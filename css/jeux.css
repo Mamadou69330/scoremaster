@@ -3063,6 +3063,16 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
 .pf-onglets.serre .lc-onglet:not(.pf-table) .lc-qui .ell { display: none; }
 .pf-compte { font-family: var(--titre); font-weight: 700; font-size: 17px; line-height: 1; color: var(--second); }
 .pf-corps { padding-bottom: 4px; }
+/* Par manches (Botswana) : où l'on en est, les flèches pour revenir à une manche jouée, et un bouton pour finir avant ou continuer. */
+.pf-manche { flex: none; display: flex; align-items: center; height: 44px; padding: 0 16px 0 8px; margin-top: 2px; }
+.pf-fleche { flex: none; width: 40px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--texte); }
+.pf-fleche:disabled { opacity: 0.3; }
+.pf-manche-titre { flex: none; padding: 0 2px; font-family: var(--titre); font-size: 17px; font-weight: 700; white-space: nowrap; }
+.pf-autre { flex: none; margin-left: auto; height: 44px; padding: 0 14px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.pf-manches-detail { display: flex; flex-direction: column; gap: 4px; }
+.pf-manches-detail p { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--second); }
+.pf-manches-detail b { color: var(--texte); }
+.detail-pf .pf-puce.num { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; font-size: 10.5px; font-weight: 700; color: var(--texte); background: var(--surface); }
 .pf-defile { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; scrollbar-width: none; }
 .pf-defile::-webkit-scrollbar { display: none; }
 .pf-tuiles { flex: none; display: grid; grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); gap: 6px; }
