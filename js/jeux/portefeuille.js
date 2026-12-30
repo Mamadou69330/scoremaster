@@ -24,8 +24,14 @@
 //   lignes : [{ id, nom, fois, par, arrondi, max }] un nombre au pavé (« par: 2 » : 1 point par 2, au plancher, ou
 //     au-dessus avec arrondi « haut »), ou [{ id, nom, jetons: [{ id, nom, valeur }], unique }], ou une carte d'appui
 //     [{ id, nom, appui: 2 }] : ses jetons sont les titres, un seul par joueur, qui compte pour deux parts du titre ;
+//     ou la place sur une piste [{ id, nom, ordre: true, manque }] : des jetons « 1er », « 2e »..., un seul par joueur
+//     et un seul joueur par place ;
+//   rangs : { ligne } au lieu de multiplier, chaque titre classe ses porteurs (le plus de parts, puis le mieux placé
+//     sur la piste « ligne ») : le premier prend toute la valeur commune, chacun des suivants la moitié du précédent,
+//     au plancher (les quartiers de Rialto) ; tous doivent alors avoir leur place sur la piste ;
+//   virtuel : { id, nom, court, si(n) } un joueur virtuel qui prend sa place dans les classements sans rien marquer ;
 //   majorite : { seul, partage } prime au plus gros porteur de chaque titre ;
-//   departage : { par: 'ligne', ligne } | { par: 'unites', titre } | { par: 'credits' }
+//   departage : { par: 'ligne', ligne } | { par: 'unites', titre } | { par: 'ordre', ligne } | { par: 'credits' }
 //     | { par: 'question', titre, question, gagne, manque } ; « puis » : la même question, posée quand le premier
 //     critère laisse encore une égalité en tête.
 //
@@ -57,6 +63,9 @@ export function portefeuille(regles) {
   const question = departage?.par === 'question' ? departage : departage?.puis ?? null;
   const mainRegle = { titre: 'Portefeuille', manque: 'le portefeuille', ...(regles.main ?? {}) };
   const appuis = lignes.filter((l) => l.appui);
+  const rangs = regles.rangs ?? null;
+  const virtuel = regles.virtuel ?? null;
+  const PLACES = Array.from({ length: 8 }, (_, i) => ({ id: `r${i + 1}`, nom: i ? `${i + 1}e` : '1er', valeur: 0 }));
   const arrondir = (ligne, x) => (ligne.arrondi === 'haut' ? Math.ceil(x) : Math.floor(x));
   const choixDe = (detail) => variantes?.choix.find((c) => c.valeur === detail?.[variantes.id]) ?? variantes?.choix.find((c) => c.valeur === variantes.defaut);
 
@@ -99,8 +108,9 @@ export function portefeuille(regles) {
     parts(detail, id, idSorte, idTitre) { const n = this.main(detail, id).parts?.[idSorte]?.[idTitre]; return saisi(n) ? n : null; },
     jetons(detail, id, cle) { return this.main(detail, id).jetons?.[cle] ?? []; },
     // Les jetons d'une clé : ceux d'une ligne (les titres eux-mêmes pour une carte d'appui), ou les obligations d'un titre.
-    jetonsDe(cle, detail) {
+    jetonsDe(cle, detail, n = PLACES.length) {
       const ligne = lignes.find((l) => l.id === cle);
+      if (ligne?.ordre) return PLACES.slice(0, n);
       if (ligne?.appui) return this.titres(detail).map((t) => ({ id: t.id, nom: t.court, long: t.nom, valeur: ligne.appui }));
       return ligne?.jetons ?? obligations ?? [];
     },
@@ -122,11 +132,39 @@ export function portefeuille(regles) {
     pointsLigne(detail, id, idLigne) {
       const ligne = lignes.find((l) => l.id === idLigne);
       if (!ligne) return 0;
-      if (ligne.appui) return 0; // comptée avec son titre
+      if (ligne.appui || ligne.ordre) return 0; // comptée avec son titre, ou simple place sur une piste
       if (ligne.jetons) return somme(ligne.jetons.filter((j) => this.jetons(detail, id, idLigne).includes(j.id)).map((j) => j.valeur));
       const n = nb(this.nombre(detail, id, idLigne)) * (ligne.fois ?? 1);
       return ligne.par ? arrondir(ligne, n / ligne.par) : n;
     },
+
+    // --- Classement par titre (« rangs ») ---
+    // Ceux qui prennent place dans les classements : les joueurs, et le joueur virtuel quand la tablée l'appelle.
+    rivaux(partie) { const ids = idsDe(partie); return virtuel?.si(ids.length) ? [...ids, virtuel.id] : ids; },
+    // La place d'un joueur sur la piste qui départage (1 : le mieux placé), ou null.
+    rang(detail, id) {
+      if (!rangs) return null;
+      const i = PLACES.findIndex((r) => r.id === this.jetons(detail, id, rangs.ligne)[0]);
+      return i < 0 ? null : i + 1;
+    },
+    sansRang(partie) { return rangs ? this.rivaux(partie).filter((id) => this.rang(partie.detail, id) === null) : []; },
+    // Place et points de chaque porteur d'un titre : { p1: { place: 1, points: 11 } }. Deux porteurs que la piste ne
+    // départage pas encore partagent leur place.
+    places(partie, idTitre) {
+      const d = partie.detail;
+      const piste = (id) => this.rang(d, id) ?? 99;
+      const compare = (a, b) => this.unites(d, b, idTitre) - this.unites(d, a, idTitre) || piste(a) - piste(b);
+      const tries = this.rivaux(partie).filter((id) => this.unites(d, id, idTitre) > 0).sort(compare);
+      const valeur = this.facteur(d, idTitre);
+      const table = {};
+      tries.forEach((id, i) => {
+        const place = i > 0 && compare(tries[i - 1], id) === 0 ? table[tries[i - 1]].place : i + 1;
+        table[id] = { place, points: Math.floor(valeur / 2 ** (place - 1)) };
+      });
+      return table;
+    },
+    // Ce qu'un titre rapporte à un joueur : sa part du classement, ou ses parts fois la valeur commune.
+    gain(partie, id, idTitre) { return rangs ? this.places(partie, idTitre)[id]?.points ?? 0 : this.valeur(partie.detail, id, idTitre); },
 
     // Prime au plus gros porteur de chaque titre : { a: { ids: ['p1'], prime: 10 } }. Rien pour un titre sans porteur.
     majorites(partie) {
@@ -146,7 +184,7 @@ export function portefeuille(regles) {
     points(partie, id) {
       const d = partie.detail;
       const parLigne = Object.fromEntries(lignes.map((l) => [l.id, this.pointsLigne(d, id, l.id)]));
-      const parTitre = Object.fromEntries(this.titres(d).map((t) => [t.id, this.valeur(d, id, t.id)]));
+      const parTitre = Object.fromEntries(this.titres(d).map((t) => [t.id, this.gain(partie, id, t.id)]));
       const prime = this.prime(partie, id);
       return { lignes: parLigne, titres: parTitre, prime, total: somme(Object.values(parLigne)) + somme(Object.values(parTitre)) + prime };
     },
@@ -184,6 +222,12 @@ export function portefeuille(regles) {
       const unique = obligations && !ligne ? true : Boolean(ligne?.unique);
       const miens = this.jetons(detail, id, cle);
       if (miens.includes(idJeton)) return { detail: poser(detail, ['mains', id, 'jetons', cle], miens.filter((j) => j !== idJeton)), repris: null };
+      // Une place sur une piste : elle quitte celui qui l'avait, et remplace celle que l'on avait.
+      if (ligne?.ordre) {
+        const ancien = this.porteur(detail, ids.filter((autre) => autre !== id), cle, idJeton);
+        const suite = ancien ? poser(detail, ['mains', ancien, 'jetons', cle], []) : detail;
+        return { detail: poser(suite, ['mains', id, 'jetons', cle], [idJeton]), repris: ancien };
+      }
       // Une carte d'appui : un seul titre par joueur, le nouveau remplace l'ancien.
       if (ligne?.appui || ligne?.seul) return { detail: poser(detail, ['mains', id, 'jetons', cle], [idJeton]), repris: null };
       const ancien = unique ? this.porteur(detail, ids.filter((autre) => autre !== id), cle, idJeton) : null;
@@ -198,6 +242,7 @@ export function portefeuille(regles) {
     critere(partie, id) {
       if (departage?.par === 'ligne') return nb(this.nombre(partie.detail, id, departage.ligne));
       if (departage?.par === 'unites') return this.unites(partie.detail, id, departage.titre);
+      if (departage?.par === 'ordre') return 100 - (this.rang(partie.detail, id) ?? 100);
       return 0;
     },
     // Joueurs encore à égalité pour la première place, quand la règle demande de les départager par une question.
@@ -216,7 +261,7 @@ export function portefeuille(regles) {
     seconds(partie) {
       const d = partie.detail;
       const ids = idsDe(partie);
-      if (departage?.par === 'ligne' || departage?.par === 'unites') {
+      if (departage?.par === 'ligne' || departage?.par === 'unites' || departage?.par === 'ordre') {
         // Avec une question à la suite, la réponse passe devant ceux qui restaient à égalité.
         const choisi = question && this.aDepartager(partie).includes(d.departage) ? d.departage : null;
         return Object.fromEntries(ids.map((id) => [id, this.critere(partie, id) * 2 + (id === choisi ? 1 : 0)]));
@@ -241,6 +286,7 @@ export function portefeuille(regles) {
       const [sansValeur] = this.sansCours(partie);
       if (sansValeur) return `Il manque ${coursRegle.manque} : ${sansValeur.nom}.`;
       if (saisi(coursRegle.somme) && this.sommeCours(partie.detail) !== coursRegle.somme) return `Les valeurs font ${this.sommeCours(partie.detail)} en tout : il en faut ${coursRegle.somme}.`;
+      if (this.sansRang(partie).length) return `Il manque ${lignes.find((l) => l.id === rangs.ligne)?.manque ?? 'une place sur la piste'}.`;
       const [trop] = this.enTrop(partie);
       if (trop) return `${trop.titre.court} : ${trop.somme} ${partsRegle.nom}s saisies, il n’en existe que ${partsRegle.total}.`;
       if (this.aDepartager(partie).length && !this.departageValable(partie)) return question.manque;

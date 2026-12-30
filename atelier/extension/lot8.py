@@ -611,7 +611,7 @@ dict(n=671, id='new-angeles', nom='New Angeles', categorie='Expert', mode='fin',
      source=RP + 'new-angeles/rulebook',
      scene='halo:#16183A,#3A2E6E | etoiles:ivoire,6 | ville:#3A5AB8,#7A5AC8,#F8D05A@32,57,1.25 | puce:#16183A,#5AE0D8,#F8D05A@52,13,0.75'),
 
-dict(n=673, id='rialto', nom='Rialto', categorie='Initié', mode='cours+fin', sens='haut', annee=2013, ecran='sur mesure',
+dict(n=673, id='rialto', nom='Rialto', categorie='Initié', mode='cours+fin', sens='haut', annee=2013, ecran='fait main',
      decompte='Piste ; pièces et conseillers, bâtiments, six quartiers', picto='vagues', couleur='#B8483A', joueurs=[2, 5],
      theme=th('#4A1A22', '#F2C46A', 'playfair', 'vagues', 'navire'),
      lignes=[PISTE, par('reserve', 'Réserve', 2, arrondi='haut'), fois('batiments', 'Bâtiments', 1),

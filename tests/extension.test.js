@@ -225,8 +225,8 @@ test('First Class et Golem : deux nombres multipliés ; exemple de la règle de 
 
 // Les dix jeux à portefeuille (1830, 1846, Shikoku 1889, 1862, 18Chesapeake, Imperial, Skymines, Stockpile, Chicago 1875, Panamax)
 // ont leur écran fait à la main depuis la séance 68 : leurs exemples chiffrés sont dans tests/portefeuilles.test.js.
-// De même pour les jeux à valeur commune (Reef Encounter, Arkadia, Dogs of War, Merchants Cove, Les Basses Terres), depuis la
-// séance 69 : leurs exemples chiffrés sont dans tests/valeurs-communes.test.js.
+// De même pour les jeux à valeur commune (Reef Encounter, Arkadia, Dogs of War, Merchants Cove, Les Basses Terres, Botswana,
+// Rialto), depuis la séance 69 : leurs exemples chiffrés sont dans tests/valeurs-communes.test.js.
 
 // Three Sisters a son écran fait à la main depuis la séance 62 : ses barèmes (cire, miel, framboises) sont dans tests/three-sisters.test.js.
 test('AquaSphere, Mountain King, Colosseum : barèmes et valeurs', () => {
@@ -1795,13 +1795,6 @@ test('Super-Skill Pinball : 4-Cade n’est pas au catalogue', () => {
 test('New Angeles : le capital, comparé à celui de son rival', () => {
   assert.equal(somme('new-angeles', { capital: { a: 14, b: 12 } }, 'a'), 14);
   assert.deepEqual(fiche('new-angeles').joueurs, [4, 6]);
-});
-
-test('Rialto : exemple de la règle, 5 + 4 + 1 + 1 font 11, 5, 2 et 1 ; moitié des pièces et conseillers, au-dessus', () => {
-  const v = { p1: { a: 1, b: 2, c: 3, d: 4 }, v1: { a: 11, b: 11, c: 11, d: 11 } };
-  assert.deepEqual(['a', 'b', 'c', 'd'].map((q) => somme('rialto', v, q)), [11, 5, 2, 1]);
-  assert.deepEqual([0, 1, 4, 5].map((n) => pts('rialto', 'reserve', { a: n })), [0, 1, 2, 3]);
-  assert.equal(somme('rialto', { piste: { a: 20 }, batiments: { a: 9 }, reserve: { a: 7 }, p6: { a: 2 }, v6: { a: 9 } }, 'a'), 37);
 });
 
 test('Turn the Tide : autant de manches que de joueurs, au plus haut score', () => {

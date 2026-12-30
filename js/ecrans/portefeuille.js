@@ -5,6 +5,8 @@
 // et js/jeux/valeurs-communes.js.
 // Un jeu par manches (Botswana, « portefeuilleParManches ») garde le même écran : chaque manche a sa feuille, un
 // bandeau dit où l'on en est et laisse revenir en arrière, les onglets portent le total de la partie.
+// Rialto classe les joueurs dans chaque quartier (« rangs ») : la tuile d'un quartier dit la place et les points,
+// la tuile « Doge » ouvre les places de la piste, et à deux le joueur virtuel a son onglet, après les joueurs.
 //
 // Dans la lignée de Dominion (lot D) : des tuiles qu'on touche, puis un nombre au pavé. Le premier onglet est celui
 // de la table (la Bourse, les Puissances, les Stations, le Marché) : la valeur commune de chaque titre s'y saisit une
@@ -15,6 +17,7 @@
 import { app, jeuDe } from '../contexte.js';
 import { h, icone, dire, ouvrirFeuille, action, confirmer } from '../ui.js';
 import { themeDuJeu } from '../jeux/themes.js';
+import { rangEcrit } from '../socle/classement.js';
 import { de } from '../jeux/donnes.js';
 import { clavierDeSaisie, paveNumerique } from './commun-jeu.js';
 import { copie, enteteComptage, ongletsJoueurs, conclure, teteDeJoueur, duPremierAuDernier } from './lot-c-commun.js';
@@ -47,7 +50,11 @@ export function pageComptagePortefeuille(entier) {
     const titres = module.titres(detail);
     const partie = () => ({ ...depot.partie(idPartie), detail });
     const entiere = () => ({ ...depot.partie(idPartie), detail: entier.ecrire(tout, m, detail) });
-    const nom = (id) => depot.nomParticipant(depart.participants.find((p) => p.id === id));
+    // Le joueur virtuel, quand la tablée l'appelle : il a son onglet, sa place sur la piste, et ne marque rien.
+    const fantome = module.rivaux(depart).find((id) => !ids.includes(id)) ?? null;
+    const rivaux = fantome ? [...ids, fantome] : ids;
+    const nom = (id) => (id === fantome ? module.regles.virtuel.nom : depot.nomParticipant(depart.participants.find((p) => p.id === id)));
+    const nomCourt = (id) => (id === fantome ? module.regles.virtuel.court : nom(id));
     const enregistrer = () => {
       if (tout) tout = entier.ecrire(tout, m, detail);
       return correction ? null : depot.enregistrerSaisie(idPartie, tout ?? detail);
@@ -57,7 +64,8 @@ export function pageComptagePortefeuille(entier) {
     // Les tuiles d'un onglet, dans l'ordre de l'écran. « groupe » : la grille où la tuile se range.
     function tuilesDe(onglet) {
       if (onglet === TABLE) return titres.map((titre) => ({ cle: `cours:${titre.id}`, type: 'cours', titre, groupe: 'titres' }));
-      const lignes = module.lignes.map((ligne) => ({ cle: `ligne:${ligne.id}`, type: ligne.jetons || ligne.appui ? 'jetons' : 'ligne', ligne, jetons: ligne.id, groupe: 'lignes' }));
+      const lignes = module.lignes.filter((ligne) => onglet !== fantome || ligne.ordre)
+        .map((ligne) => ({ cle: `ligne:${ligne.id}`, type: ligne.jetons || ligne.appui || ligne.ordre ? 'jetons' : 'ligne', ligne, jetons: ligne.id, groupe: 'lignes' }));
       const montres = module.regles.filtre ? module.enJeu(partie()) : titres;
       if (module.obligations) return [...lignes, ...montres.map((titre) => ({ cle: `titre:${titre.id}`, type: 'jetons', titre, jetons: titre.id, groupe: 'parts' }))];
       return [...lignes, ...module.sortes.flatMap((sorte) => montres.filter((titre) => module.sortesDe(titre.id).includes(sorte))
@@ -79,7 +87,7 @@ export function pageComptagePortefeuille(entier) {
 
     const active = () => tuilesDe(vue.onglet).find((t) => t.cle === vue.cle) ?? null;
     function choisir(onglet, cle = premiere(onglet)) { Object.assign(vue, { onglet, cle }); pave.commencer(); peindre(); }
-    const ordre = [TABLE, ...ids];
+    const ordre = [TABLE, ...rivaux];
     const ongletSuivant = () => choisir(ordre[(ordre.indexOf(vue.onglet) + 1) % ordre.length]);
     // « Suivant » (touche Entrée) : la tuile d'après, puis l'onglet d'après.
     function suivant() {
@@ -105,9 +113,9 @@ export function pageComptagePortefeuille(entier) {
     async function prendre(idJeton) {
       const t = active();
       if (!t || t.type !== 'jetons') return;
-      const { detail: suite, repris } = module.basculer(detail, ids, vue.onglet, t.jetons, idJeton);
+      const { detail: suite, repris } = module.basculer(detail, rivaux, vue.onglet, t.jetons, idJeton);
       detail = suite;
-      if (repris) dire(`Repris à ${nom(repris)}.`);
+      if (repris) dire(repris === fantome ? 'Repris au joueur virtuel.' : `Repris à ${nom(repris)}.`);
       peindre();
       await enregistrer();
     }
@@ -139,6 +147,7 @@ export function pageComptagePortefeuille(entier) {
       if (sans.length) { dire(sans.length === 1 ? `Il manque ${module.mainRegle.manque} ${de(nom(sans[0]))}.` : manque); choisir(sans[0]); }
       else if (sansCours) { dire(manque); choisir(TABLE, `cours:${sansCours.id}`); }
       else if (typeof module.coursRegle.somme === 'number' && module.sommeCours(detail) !== module.coursRegle.somme) { dire(manque); choisir(TABLE, vue.onglet === TABLE ? vue.cle : `cours:${titres[0].id}`); }
+      else if (module.sansRang(p).length) { dire(manque); choisir(module.sansRang(p)[0], `ligne:${module.regles.rangs.ligne}`); }
       else dire(manque);
       return false;
     }
@@ -223,6 +232,10 @@ export function pageComptagePortefeuille(entier) {
         const n = module.nombre(detail, onglet, t.ligne.id);
         return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: n, pastille: n && ((t.ligne.fois ?? 1) !== 1 || t.ligne.par) ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
       }
+      if (t.type === 'jetons' && t.ligne?.ordre) {
+        const r = module.rang(detail, onglet);
+        return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: r === null ? null : rangEcrit(r), pastille: null };
+      }
       if (t.type === 'jetons' && t.ligne?.appui) {
         // Une carte d'appui : le titre soutenu, ce qu'elle compte de parts, et ce qu'elle rapporte.
         const [soutenu] = module.jetons(detail, onglet, t.jetons);
@@ -239,7 +252,10 @@ export function pageComptagePortefeuille(entier) {
       const prix = v === null ? textes.sansPrix : textes.prix(v, module.facteur(detail, t.titre.id), t.titre, t.sorte);
       const unites = t.type === 'parts' ? module.parts(detail, onglet, t.sorte.id, t.titre.id) : module.unites(detail, onglet, t.titre.id) || null;
       const valeur = (unites ?? 0) * (t.sorte?.poids ?? 1) * module.facteur(detail, t.titre.id) * module.signe(t.titre.id, detail);
-      return { nom: t.sorte?.tuile ?? t.titre.court, regle: prix, nombre: unites, pastille: unites ? (v === null ? '?' : points(valeur)) : null, couleur: t.titre.couleur, sansCours: v === null };
+      // Un classement par titre : la place du joueur et ce qu'elle lui rapporte (rien pour le joueur virtuel).
+      const place = module.regles.rangs && unites ? module.places(partie(), t.titre.id)[onglet] : null;
+      const pastille = !unites ? null : v === null ? '?' : place ? (onglet === fantome ? rangEcrit(place.place) : `${rangEcrit(place.place)} · ${place.points}`) : points(valeur);
+      return { nom: t.sorte?.tuile ?? t.titre.court, regle: prix, nombre: unites, pastille, couleur: t.titre.couleur, sansCours: v === null };
     }
 
     return {
@@ -287,14 +303,15 @@ export function pageComptagePortefeuille(entier) {
         }
 
         function jetonsDe(t) {
-          const autres = ids.filter((id) => id !== vue.onglet);
+          const autres = rivaux.filter((id) => id !== vue.onglet);
           const appui = Boolean(t.ligne?.appui);
+          const piste = Boolean(t.ligne?.ordre);
           // Le prix d'un titre, sous son jeton, quand la carte d'appui le désigne.
           const prixDe = (idTitre) => { const v = module.cours(detail, idTitre); return v === null ? textes.sansPrix : textes.prix(v, module.facteur(detail, idTitre), module.titre(detail, idTitre)); };
-          return h('div', { class: `pf-jetons${appui ? ' pf-appui' : ''}` }, module.jetonsDe(t.jetons, detail).map((j) => {
+          return h('div', { class: `pf-jetons${appui ? ' pf-appui' : ''}` }, module.jetonsDe(t.jetons, detail, piste ? rivaux.length : undefined).map((j) => {
             const mien = module.jetons(detail, vue.onglet, t.jetons).includes(j.id);
-            const chez = mien || appui || !(t.ligne?.unique || module.obligations) ? null : module.porteur(detail, autres, t.jetons, j.id);
-            const sous = chez ? `chez ${nom(chez)}` : appui ? prixDe(j.id) : textes.sousJeton ? textes.sousJeton(j) : String(j.valeur);
+            const chez = mien || appui || !(t.ligne?.unique || piste || module.obligations) ? null : module.porteur(detail, autres, t.jetons, j.id);
+            const sous = chez ? `chez ${nomCourt(chez)}` : piste ? (j.id === 'r1' ? 'le plus haut' : '') : appui ? prixDe(j.id) : textes.sousJeton ? textes.sousJeton(j) : String(j.valeur);
             return h('button', { class: `pf-jeton${chez ? ' pris' : ''}`, type: 'button', 'aria-pressed': String(mien), 'aria-label': `${j.long ?? j.nom} : ${sous}`, onclick: () => prendre(j.id) },
               h('span', { class: 'pf-jeton-nom num' }, textes.jeton ? textes.jeton(j) : j.nom),
               h('span', { class: 'pf-jeton-sous' }, sous));
@@ -315,15 +332,19 @@ export function pageComptagePortefeuille(entier) {
             h('button', { class: 'lc-onglet pf-table', type: 'button', 'aria-pressed': String(surTable), 'aria-label': `${textes.table} : ${cotes()} sur ${titres.length}`, onclick: () => choisir(TABLE) },
               h('span', { class: 'lc-qui' }, h('span', { class: 'ell' }, textes.table)),
               h('span', { class: 'pf-compte num' }, `${cotes()}/${titres.length}`)),
-            ...ongletsJoueurs({ participants: depart.participants, choisi: vue.onglet, texte: texteTotal, enTete: (id) => saisis.length > 1 && saisis.includes(id) && totaux[id] === maxi, surChoix: (id) => choisir(id) }));
+            ...ongletsJoueurs({ participants: depart.participants, choisi: vue.onglet, texte: texteTotal, enTete: (id) => saisis.length > 1 && saisis.includes(id) && totaux[id] === maxi, surChoix: (id) => choisir(id) }),
+            ...(fantome ? [h('button', { class: 'lc-onglet pf-virtuel', type: 'button', 'aria-pressed': String(vue.onglet === fantome), 'aria-label': nom(fantome), onclick: () => choisir(fantome) },
+              h('span', { class: 'lc-qui' }, h('span', { class: 'ell' }, nomCourt(fantome))),
+              h('span', { class: 'pf-compte num' }, module.rang(detail, fantome) === null ? '·' : rangEcrit(module.rang(detail, fantome))))] : []));
           for (const o of onglets.querySelectorAll('.lc-total')) o.classList.toggle('pf-long', o.textContent.length > 4);
           onglets.classList.toggle('serre', ids.length >= 5); // au-delà de cinq onglets, la pastille seule
           onglets.classList.toggle('pf-quatre', ids.length === 4); // à quatre joueurs, la pastille seule sur un écran étroit
 
           const tuiles = tuilesDe(vue.onglet);
           const t = active();
-          titre.textContent = surTable ? textes.titreTable : `${module.mainRegle.titre} ${de(nom(vue.onglet))}`;
+          titre.textContent = surTable ? textes.titreTable : vue.onglet === fantome ? nom(fantome) : `${module.mainRegle.titre} ${de(nom(vue.onglet))}`;
           aide.textContent = surTable ? textes.aideTable : t?.type === 'jetons' ? t.ligne?.titre ?? textes.titreJetons?.(t.titre) ?? textes.aideMain
+            : vue.onglet === fantome ? module.regles.virtuel.aide
             : tout && module.saisi(detail, vue.onglet) ? `Cette manche : ${moins(module.total(p, vue.onglet))}` : textes.aideMain;
 
           if (tout) {
@@ -413,6 +434,7 @@ export function detailPortefeuille(entier) {
       duPremierAuDernier(partie).map((joueur) => {
         const id = joueur.id;
         const lignes = module.lignes.flatMap((l) => {
+          if (l.ordre) { const r = module.rang(detail, id); return r === null ? [] : [rang(null, `${l.nom} : ${rangEcrit(r)} sur la piste`, '')]; }
           if (l.appui) {
             const soutenus = module.jetons(detail, id, l.id).map((t) => module.titre(detail, t)).filter(Boolean);
             return soutenus.length ? [rang(soutenus[0].couleur, `${l.nom} : ${soutenus.map((t) => t.court).join(', ')} × ${l.appui}`, moins(module.appui(detail, id, l.id)))] : [];
@@ -429,6 +451,10 @@ export function detailPortefeuille(entier) {
           const v = module.cours(detail, t.id);
           const prixDe = (sorte) => (v === null ? textes.sansPrix.toLowerCase() : textes.prix(v, module.facteur(detail, t.id), t, sorte).toLowerCase());
           const prix = prixDe(null);
+          if (module.regles.rangs) {
+            const place = module.places(p, t.id)[id];
+            return place ? [rang(t.couleur, `${t.court} × ${module.unites(detail, id, t.id)} · ${rangEcrit(place.place)} ${prix}`, moins(place.points))] : [];
+          }
           if (module.obligations) {
             const prises = module.obligations.filter((o) => module.jetons(detail, id, t.id).includes(o.id));
             return prises.length ? [rang(t.couleur, `${t.nom} : ${prises.map((o) => (textes.jeton ? textes.jeton(o) : o.nom)).join(', ')} (${prix})`, moins(module.valeur(detail, id, t.id)))] : [];
@@ -445,6 +471,7 @@ export function detailPortefeuille(entier) {
           h('div', { class: 'pf-lignes-detail' }, lignes, parts, primes),
           departage === id ? h('p', { class: 'pied' }, 'Gagne l’égalité.') : null);
       }),
+      virtuelDe(module, p, titres),
       h('p', { class: 'aide petit' }, module.rappel.at(-1)));
   };
 }
@@ -467,4 +494,13 @@ function detailParManches(entier) {
           h('span', { class: 'ell' }, pris(m, joueur.id) || 'Rien'), h('span', { class: 'num' }, moins(entier.totalManche(partie, m, joueur.id)))))))),
       h('p', { class: 'aide petit' }, entier.rappel.at(-1)));
   };
+}
+
+// Le joueur virtuel d'une partie, en une ligne : sa place sur la piste et ce qu'il tenait.
+function virtuelDe(module, partie, titres) {
+  const id = module.rivaux(partie).find((r) => !partie.participants.some((p) => p.id === r));
+  if (!id) return null;
+  const r = module.rang(partie.detail, id);
+  const tenus = titres.flatMap((t) => { const n = module.unites(partie.detail, id, t.id); return n ? [`${t.court} × ${n}`] : []; });
+  return h('p', { class: 'aide petit' }, `${module.regles.virtuel.nom} : ${[r === null ? null : `${rangEcrit(r)} sur la piste`, ...tenus].filter(Boolean).join(', ') || 'rien'}.`);
 }

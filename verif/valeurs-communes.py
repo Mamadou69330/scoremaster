@@ -4,10 +4,11 @@
 # Merchants Cove seul puis à deux (repaire compté en moins, question du départage) ; Les Basses Terres à trois
 # (cartes par deux, jetons de brèche, départage à la digue) ; Botswana à quatre, manche par manche (exemple de la
 # règle, retour à une manche jouée, fin avant le nombre prévu, égalité et manche de plus, détail, correction) ;
-# enfin les petits écrans (320 × 568, 375 × 667).
+# Rialto à cinq (classement par quartier, égalité tranchée par la piste du Doge, place reprise, égalité finale)
+# puis à deux avec le joueur virtuel ; enfin les petits écrans (320 × 568, 375 × 667).
 # Totaux recalculés ici, à la main.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
-# Arguments : dogs, reef, arkadia, cove, terres, botswana, petits (tous par défaut).
+# Arguments : dogs, reef, arkadia, cove, terres, botswana, rialto, petits (tous par défaut).
 import os, sys
 from playwright.sync_api import sync_playwright
 
@@ -116,7 +117,7 @@ def reef(p):
     onglet(page, c); ecrire(page, 'parts:parts:orange', 4); ecrire(page, 'parts:parts:blanc', 4)
     onglet(page, d); ecrire(page, 'parts:parts:gris', 3); ecrire(page, 'parts:parts:rose', 3); ecrire(page, 'parts:parts:jaune', 1)
     # Il manque la valeur du blanc, puis la somme des valeurs n'est pas 15.
-    terminer(page); message(page, 'Il manque la valeur d’une couleur : Corail blanc'); assert choisi(page) == 'Récif' and active(page) == 'cours:blanc'
+    terminer(page); message(page, 'Il manque la valeur d’une couleur : Blanc'); assert choisi(page) == 'Récif' and active(page) == 'cours:blanc'
     taper(page, [4]); calme(page); terminer(page); message(page, 'Les valeurs font 16 en tout : il en faut 15'); assert choisi(page) == 'Récif'
     ecrire(page, 'cours:blanc', 3)
     assert lus(page) == [18, 23, 20, 20], lus(page)
@@ -249,7 +250,7 @@ def j_botswana(p):
     # La manche ne se clôt pas : Yanis n'a rien, puis le lion n'a pas sa dernière carte, puis six girafes.
     bouton(page, 'Manche suivante').click(); message(page, 'Il manque les figurines de Yanis'); assert choisi(page) == d and manche(page) == 'Manche 1 sur 4'
     ecrire(page, 'parts:parts:girafe', 4); ecrire(page, 'parts:parts:lion', 2)
-    calme(page); bouton(page, 'Manche suivante').click(); message(page, 'Il manque la dernière carte d’une espèce : Lions'); assert choisi(page) == 'Cartes' and active(page) == 'cours:lion'
+    calme(page); bouton(page, 'Manche suivante').click(); message(page, 'Il manque la dernière carte d’une espèce : Lion'); assert choisi(page) == 'Cartes' and active(page) == 'cours:lion'
     taper(page, [0])
     calme(page); bouton(page, 'Manche suivante').click(); message(page, 'Girafe : 6 figurines saisies, il n’en existe que 5')
     onglet(page, d); ecrire(page, 'parts:parts:girafe', 3)
@@ -317,6 +318,92 @@ def j_botswana(p):
     assert fin['scores'] == {'p1': 8, 'p2': 8} and fin['vainqueurs'] == ['p1', 'p2'], fin
     ctx.close(); nav.close()
 
+QUARTIERS = ['San Polo', 'Santa Croce', 'Dorsoduro', 'Cannaregio', 'San Marco', 'Castello']
+def doge(page, place): cle(page, 'ligne:doge').click(); jeton(page, place).click()
+
+def j_rialto(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, TOUS[:5])
+    a, b, c, d, e = TOUS[:5]
+    nouvelle_partie(page, 'rialto', [a, b, c, d, e], JEU)
+    assert choisi(page) == 'Venise' and noms_tuiles(page) == QUARTIERS and page.locator('.pf-virtuel').count() == 0
+    rappel(page, 'joueur virtuel')
+    # San Marco : des ponts à 5 et 4 et deux gondoles, 11 (l'exemple de la règle). Castello : 9.
+    ecrire(page, 'cours:san-marco', 11); ecrire(page, 'cours:castello', 9)
+    controle(page, 'Rialto, Venise', 390, 844, 'vc-rialto-venise')
+    # Camille : 20 points sur la piste, 7 pièces et conseillers en réserve (4), 9 de bâtiments, troisième sur la piste du Doge.
+    suivant(page); assert choisi(page) == a and noms_tuiles(page) == ['Piste', 'Réserve', 'Bâtiments', 'Doge'] + QUARTIERS and intertitres(page) == ['CONSEILLERS']
+    taper(page, [20]); ecrire(page, 'ligne:reserve', 7); assert points(page, 'ligne:reserve') == '+4'
+    ecrire(page, 'ligne:batiments', 9)
+    cle(page, 'ligne:doge').click(); assert page.locator('.pf-jeton .pf-jeton-nom').all_inner_texts() == ['1er', '2e', '3e', '4e', '5e'] and page.locator('.pave').count() == 0
+    jeton(page, '3e').click(); assert nombre_de(page, 'ligne:doge') == '3e'
+    controle(page, 'Rialto, piste du Doge', 390, 844, 'vc-rialto-doge')
+    # Seule à San Marco pour l'instant : première, toute la somme.
+    ecrire(page, 'parts:parts:san-marco', 4); assert points(page, 'parts:parts:san-marco') == '1er · 11' and regle(page, 'parts:parts:san-marco') == 'sur 11'
+    ecrire(page, 'parts:parts:castello', 2); assert lus(page)[0] == 20 + 4 + 9 + 11 + 9
+    # Un quartier sans somme : la place est connue, pas les points.
+    ecrire(page, 'parts:parts:dorsoduro', 1); assert points(page, 'parts:parts:dorsoduro') == '?'
+    page.keyboard.press('Backspace'); assert nombre_de(page, 'parts:parts:dorsoduro') == '·'
+    # Hugo : 30 points, 3 conseillers à San Marco, 2 à Castello comme Camille ; pas encore de place sur la piste du Doge.
+    onglet(page, b); taper(page, [30]); ecrire(page, 'parts:parts:san-marco', 3); ecrire(page, 'parts:parts:castello', 2)
+    assert points(page, 'parts:parts:san-marco') == '2e · 5' and points(page, 'parts:parts:castello') == '2e · 4', 'Camille a déjà sa place sur la piste : elle passe devant'
+    # Premier sur la piste du Doge, il passe devant Camille à Castello.
+    cle(page, 'ligne:doge').click(); assert 'chez Camille' in jeton(page, '3e').inner_text()
+    jeton(page, '1er').click(); assert points(page, 'parts:parts:castello') == '1er · 9'
+    onglet(page, c); taper(page, [25]); ecrire(page, 'parts:parts:san-marco', 2); ecrire(page, 'parts:parts:castello', 5); doge(page, '2e')
+    onglet(page, d); taper(page, [40]); ecrire(page, 'parts:parts:san-marco', 1); doge(page, '4e')
+    assert points(page, 'parts:parts:san-marco') == '4e · 1'
+    onglet(page, e); taper(page, [46])
+    assert lus(page) == [46, 39, 36, 41, 46], lus(page)
+    onglet(page, a); assert points(page, 'parts:parts:castello') == '3e · 2' and points(page, 'parts:parts:san-marco') == '1er · 11'
+    controle(page, 'Rialto, Camille', 390, 844, 'vc-rialto-camille')
+    # Lou n'a pas sa place sur la piste du Doge : l'app y mène.
+    terminer(page); message(page, 'Il manque la place d’un joueur sur la piste du Doge'); assert choisi(page) == e and active(page) == 'ligne:doge'
+    # Elle prend la place d'Hugo, puis la lui rend.
+    calme(page); jeton(page, '1er').click(); message(page, 'Repris à Hugo'); calme(page)
+    onglet(page, b); assert nombre_de(page, 'ligne:doge') == '·'; cle(page, 'ligne:doge').click(); jeton(page, '1er').click(); message(page, 'Repris à Lou')
+    onglet(page, e); doge(page, '5e')
+    assert lus(page) == [46, 39, 36, 41, 46], lus(page)
+    reprendre(page, 'rialto', JEU)
+    assert lus(page) == [46, 39, 36, 41, 46] and page.locator('.pf-table .pf-compte').inner_text() == '2/6'
+    insets(page); page.wait_for_timeout(200)
+    onglet(page, b); controle(page, 'Rialto, iPhone', 390, 844, 'vc-rialto-iphone')
+    sans_defilement(page, '.pf-defile')
+    # Camille et Lou à 46 : Camille est plus haut sur la piste du Doge.
+    calme(page); terminer(page); fete_puis_fin(page, 'navire')
+    fin = scores_fin(page)
+    assert fin['module'] == 'rialto' and fin['scores'] == {'p1': 46, 'p2': 39, 'p3': 36, 'p4': 41, 'p5': 46}, fin
+    assert fin['vainqueurs'] == ['p1'] and fin['rangs'] == {'p1': 1, 'p5': 2, 'p4': 3, 'p2': 4, 'p3': 5}, fin
+    print('Rialto :', fin['scores'], 'vainqueur', fin['vainqueurs'])
+    fin_puis_detail(page, '.detail-pf')
+    fiche = page.locator('.detail-pf .lc-fiche').first.inner_text()
+    assert 'San Marco × 4 · 1er sur 11' in fiche and 'Castello × 2 · 3e sur 9' in fiche and 'Doge : 3e sur la piste' in fiche and 'Réserve × 7' in fiche, fiche
+    cap(page, 'vc-rialto-detail')
+    page.get_by_role('button', name='Retour').click(); page.wait_for_selector('.ecran-fin'); page.get_by_role('button', name='Fermer').click()
+    # À deux : le joueur virtuel a son onglet. Il est premier à Dorsoduro et sur la piste du Doge, et ne marque rien.
+    nouvelle_partie(page, 'rialto', [a, b], JEU)
+    assert page.locator('.lc-onglet').count() == 4 and page.locator('.pf-virtuel .ell').inner_text() == 'Virtuel'
+    ecrire(page, 'cours:dorsoduro', 12)
+    onglet(page, a); taper(page, [10]); ecrire(page, 'parts:parts:dorsoduro', 2)
+    cle(page, 'ligne:doge').click(); assert page.locator('.pf-jeton .pf-jeton-nom').all_inner_texts() == ['1er', '2e', '3e']; jeton(page, '3e').click()
+    onglet(page, b); taper(page, [13]); ecrire(page, 'parts:parts:dorsoduro', 1); doge(page, '2e')
+    assert lus(page) == [22, 19]
+    suivant(page); assert choisi(page) == 'Virtuel' and noms_tuiles(page) == ['Doge'] + QUARTIERS
+    assert page.locator('.ld-consigne').inner_text().replace('\n', ' ') == 'Joueur virtuel Piste du Doge : sa place'
+    jeton(page, '1er').click(); ecrire(page, 'parts:parts:dorsoduro', 3)
+    assert points(page, 'parts:parts:dorsoduro') == '1er' and page.locator('.pf-virtuel .pf-compte').inner_text() == '1er' and lus(page) == [16, 16]
+    assert page.locator('.ld-consigne').inner_text().replace('\n', ' ') == 'Joueur virtuel Il ne marque rien'
+    controle(page, 'Rialto, joueur virtuel', 390, 844, 'vc-rialto-virtuel')
+    onglet(page, a); assert points(page, 'parts:parts:dorsoduro') == '2e · 6'
+    # 16 partout : Hugo est plus haut que Camille sur la piste du Doge.
+    terminer(page); fete_puis_fin(page, 'navire')
+    fin = scores_fin(page)
+    assert fin['scores'] == {'p1': 16, 'p2': 16} and fin['vainqueurs'] == ['p2'], fin
+    fin_puis_detail(page, '.detail-pf')
+    assert 'Joueur virtuel : 1er sur la piste, Dorsoduro × 3.' in page.locator('.detail-pf').inner_text()
+    cap(page, 'vc-rialto-detail-virtuel')
+    ctx.close(); nav.close()
+
 def petits(p):
     # Petits écrans : Dogs of War à cinq et Les Basses Terres à 320 × 568, Merchants Cove à 375 × 667.
     nav, ctx, page = lancer(p, 320, 568)
@@ -348,9 +435,19 @@ def petits(p):
     nouvelle_partie(page, 'botswana', TOUS[:5], JEU)
     for t, n in (('girafe', 5), ('hippopotame', 4), ('elephant', 3), ('suricate', 2), ('lion', 1)): ecrire(page, f'cours:{t}', n)
     controle(page, 'Botswana, petit écran, cartes', 320, 568, 'vc-petit-botswana-cartes', mini=40)
+    sans_defilement(page, '.pf-defile')
     onglet(page, 'Lou'); ecrire(page, 'parts:parts:girafe', 5); ecrire(page, 'parts:parts:hippopotame', 5)
     assert lus(page)[4] == 45
     controle(page, 'Botswana, petit écran, figurines', 320, 568, 'vc-petit-botswana', mini=40)
+    abandonner(page)
+    nouvelle_partie(page, 'rialto', TOUS[:5], JEU)
+    for i, q in enumerate(('san-polo', 'santa-croce', 'dorsoduro', 'cannaregio', 'san-marco', 'castello')): ecrire(page, f'cours:{q}', 14 + i)
+    controle(page, 'Rialto, petit écran, Venise', 320, 568, 'vc-petit-rialto-venise', mini=40)
+    onglet(page, 'Lou'); taper(page, [102]); ecrire(page, 'ligne:reserve', 13); ecrire(page, 'ligne:batiments', 24); doge(page, '5e')
+    controle(page, 'Rialto, petit écran, Doge', 320, 568, 'vc-petit-rialto-doge', mini=40)
+    ecrire(page, 'parts:parts:santa-croce', 11); ecrire(page, 'parts:parts:castello', 12)
+    assert lus(page)[4] == 102 + 7 + 24 + 15 + 19
+    controle(page, 'Rialto, petit écran, quartiers', 320, 568, 'vc-petit-rialto', mini=40)
     ctx.close(); nav.close()
     nav, ctx, page = lancer(p, 375, 667)
     joueurs(page, TOUS[:4])
@@ -362,7 +459,7 @@ def petits(p):
     ctx.close(); nav.close()
 
 def principal():
-    parcours = {'dogs': dogs, 'reef': reef, 'arkadia': j_arkadia, 'cove': cove, 'terres': terres, 'botswana': j_botswana, 'petits': petits}
+    parcours = {'dogs': dogs, 'reef': reef, 'arkadia': j_arkadia, 'cove': cove, 'terres': terres, 'botswana': j_botswana, 'rialto': j_rialto, 'petits': petits}
     voulus = sys.argv[1:] or list(parcours)
     with sync_playwright() as p:
         for nom in voulus:

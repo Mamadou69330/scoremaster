@@ -14,6 +14,8 @@
 // - Les Basses Terres : points de digue et moutons fois leur valeur, blasons, pièces, cartes par deux ; un jeton de
 //   brèche coûte un mouton, ou sa valeur en pièces, ou autant de points : dans tous les cas la valeur d'un mouton.
 // - Botswana : manche par manche, chaque figurine vaut la dernière carte posée sur son espèce (de 0 à 5).
+// - Rialto : piste, moitié de la réserve, bâtiments ; puis chaque quartier classe ses joueurs au nombre de conseillers
+//   (à égalité, la piste du Doge) : le premier prend la somme des ponts et des gondoles, chaque suivant la moitié.
 import { portefeuille, portefeuilleParManches } from './portefeuille.js';
 
 const ecrit = (n) => String(n).replace('-', '−');
@@ -29,11 +31,11 @@ export const reefEncounter = portefeuille({
   main: { titre: 'Polypes', manque: 'les polypes' },
   colonnes: 3,
   titres: [
-    { id: 'gris', court: 'Gris', nom: 'Corail gris', couleur: '#9AA3AB' },
-    { id: 'orange', court: 'Orange', nom: 'Corail orange', couleur: '#F28A2E' },
-    { id: 'rose', court: 'Rose', nom: 'Corail rose', couleur: '#F27A9E' },
-    { id: 'blanc', court: 'Blanc', nom: 'Corail blanc', couleur: '#F4EFE2' },
-    { id: 'jaune', court: 'Jaune', nom: 'Corail jaune', couleur: '#F2CE3A' },
+    { id: 'gris', court: 'Gris', nom: 'Gris', couleur: '#9AA3AB' },
+    { id: 'orange', court: 'Orange', nom: 'Orange', couleur: '#F28A2E' },
+    { id: 'rose', court: 'Rose', nom: 'Rose', couleur: '#F27A9E' },
+    { id: 'blanc', court: 'Blanc', nom: 'Blanc', couleur: '#F4EFE2' },
+    { id: 'jaune', court: 'Jaune', nom: 'Jaune', couleur: '#F2CE3A' },
   ],
   lignes: [],
   departage: { ...QUESTION, question: 'Qui a le plus de polypes mangés devant son écran ? Sinon le plus de cubes Larve, puis de polypes non joués, puis de polypes d’un corail gardé par sa crevette.' },
@@ -169,11 +171,11 @@ export const botswana = portefeuilleParManches({
   main: { titre: 'Figurines', manque: 'les figurines' },
   colonnes: 3,
   titres: [
-    { id: 'girafe', court: 'Girafe', nom: 'Girafes', couleur: '#E8B040' },
-    { id: 'hippopotame', court: 'Hippopotame', nom: 'Hippopotames', couleur: '#8E7FA6' },
-    { id: 'elephant', court: 'Éléphant', nom: 'Éléphants', couleur: '#8A93A0' },
-    { id: 'suricate', court: 'Suricate', nom: 'Suricates', couleur: '#C88A5A' },
-    { id: 'lion', court: 'Lion', nom: 'Lions', couleur: '#D8782E' },
+    { id: 'girafe', court: 'Girafe', nom: 'Girafe', couleur: '#E8B040' },
+    { id: 'hippopotame', court: 'Hippopotame', nom: 'Hippopotame', couleur: '#8E7FA6' },
+    { id: 'elephant', court: 'Éléphant', nom: 'Éléphant', couleur: '#8A93A0' },
+    { id: 'suricate', court: 'Suricate', nom: 'Suricate', couleur: '#C88A5A' },
+    { id: 'lion', court: 'Lion', nom: 'Lion', couleur: '#D8782E' },
   ],
   lignes: [],
   textes: { table: 'Cartes', titreTable: 'Dernière carte posée', aideTable: 'De 0 à 5, par espèce', aideMain: 'Ses figurines de la manche', parts: 'Figurines',
@@ -187,4 +189,33 @@ export const botswana = portefeuilleParManches({
   ],
 });
 
-export const VALEURS_COMMUNES = [reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana];
+// --- Rialto : un rang par quartier ---
+
+export const rialto = portefeuille({
+  id: 'rialto', nom: 'Rialto', joueurs: [2, 5],
+  cours: { nom: 'Somme', max: 40, manque: 'la somme des ponts et des gondoles' },
+  parts: { nom: 'conseiller', max: 30 },
+  main: { titre: 'Compte', manque: 'le compte' },
+  colonnes: 3,
+  rangs: { ligne: 'doge' },
+  virtuel: { id: 'virtuel', nom: 'Joueur virtuel', court: 'Virtuel', aide: 'Il ne marque rien', si: (n) => n === 2 },
+  titres: ['San Polo', 'Santa Croce', 'Dorsoduro', 'Cannaregio', 'San Marco', 'Castello'].map((nom) => ({ id: nom.toLowerCase().replace(' ', '-'), court: nom, nom })),
+  lignes: [
+    { id: 'piste', nom: 'Piste', regle: 'Points en jeu', max: 199 },
+    { id: 'reserve', nom: 'Réserve', regle: 'Or, conseillers', par: 2, arrondi: 'haut', max: 99 },
+    { id: 'batiments', nom: 'Bâtiments', regle: 'Leurs valeurs', max: 99 },
+    { id: 'doge', nom: 'Doge', regle: 'Sa place', ordre: true, titre: 'Piste du Doge : sa place', manque: 'la place d’un joueur sur la piste du Doge' },
+  ],
+  departage: { par: 'ordre', ligne: 'doge' },
+  textes: { table: 'Venise', titreTable: 'Ponts et gondoles', aideTable: 'Leur somme, par quartier', aideMain: 'Conseillers par quartier', parts: 'Conseillers',
+    sansPrix: 'Sans somme', prix: (v) => `sur ${v}` },
+  rappel: [
+    'On compte après la sixième manche. Piste : les points marqués en cours de partie. Réserve : additionne tes pièces d’or et les conseillers restés devant toi ; l’app en prend la moitié, arrondie au-dessus. Bâtiments : la somme des valeurs imprimées.',
+    'Quartiers : dans l’onglet Venise, tape une fois pour chaque quartier la somme des ponts et des gondoles qui le touchent (pour un pont, la valeur tournée vers le quartier ; une gondole vaut 1). Puis, pour chaque joueur, ses conseillers dans chaque quartier et sa place sur la piste du Doge.',
+    'L’app classe chaque quartier : le plus de conseillers d’abord et, à égalité, le plus haut sur la piste du Doge. Le premier prend toute la somme, chacun des suivants la moitié du précédent, arrondie au plancher. Exemple : des ponts à 5 et 4 et deux gondoles font 11, puis 5, 2 et 1.',
+    'À deux, le joueur virtuel a son onglet : ses conseillers et sa place sur la piste du Doge comptent dans les classements, mais il ne marque rien.',
+    'Égalité finale : le plus haut sur la piste du Doge ; l’app le sait déjà.',
+  ],
+});
+
+export const VALEURS_COMMUNES = [reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana, rialto];

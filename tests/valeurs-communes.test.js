@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VALEURS_COMMUNES, reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana } from '../js/jeux/valeurs-communes.js';
+import { VALEURS_COMMUNES, reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana, rialto } from '../js/jeux/valeurs-communes.js';
 import { moduleDuJeu, optionsDuJeu, rappelDuJeu, refusTablee } from '../js/jeux/index.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../donnees/catalogue.json', import.meta.url), 'utf8'));
@@ -30,8 +30,8 @@ function remplir(jeu, { cours = {}, ...mains }, depart = jeu.depart()) {
 
 test('valeurs communes : chaque jeu de la famille a sa fiche au catalogue et son module', () => {
   const ids = VALEURS_COMMUNES.map((j) => j.id);
-  for (const id of ['reef-encounter', 'arkadia', 'dogs-of-war', 'merchants-cove', 'les-basses-terres', 'botswana']) assert.ok(ids.includes(id), id);
-  assert.deepEqual([reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana].map((j) => j.joueurs), [[2, 4], [2, 4], [3, 5], [1, 4], [2, 4], [2, 5]]);
+  assert.deepEqual(ids, ['reef-encounter', 'arkadia', 'dogs-of-war', 'merchants-cove', 'les-basses-terres', 'botswana', 'rialto']);
+  assert.deepEqual([reefEncounter, arkadia, dogsOfWar, merchantsCove, bassesTerres, botswana, rialto].map((j) => j.joueurs), [[2, 4], [2, 4], [3, 5], [1, 4], [2, 4], [2, 5], [2, 5]]);
   for (const j of VALEURS_COMMUNES) {
     const jeu = fiche(j.id);
     assert.equal(moduleDuJeu(jeu), j, j.id);
@@ -69,7 +69,7 @@ test('Reef Encounter : exemple de la règle (18, 23, 20 et 20 points), seuls les
 test('Reef Encounter : les cinq valeurs vont de 1 à 5 et font 15 ; l’égalité en tête se tranche par une question', () => {
   const mains = { p1: { jaune: 4 }, p2: { jaune: 4 } };
   const sans = partie(2, remplir(reefEncounter, { cours: { jaune: 5, gris: 2, rose: 3, orange: 2 }, ...mains }));
-  assert.equal(reefEncounter.blocage(sans), 'Il manque la valeur d’une couleur : Corail blanc.');
+  assert.equal(reefEncounter.blocage(sans), 'Il manque la valeur d’une couleur : Blanc.');
   const faux = partie(2, remplir(reefEncounter, { cours: { jaune: 5, gris: 2, rose: 3, orange: 2, blanc: 4 }, ...mains }));
   assert.equal(reefEncounter.blocage(faux), 'Les valeurs font 16 en tout : il en faut 15.');
   const d = remplir(reefEncounter, { cours: { jaune: 5, gris: 2, rose: 3, orange: 2, blanc: 3 }, ...mains });
@@ -168,5 +168,66 @@ test('Botswana : exemple de la règle (18, 13, 7 et 3 points), manche après man
   assert.equal(botswana.blocage(partie(4, trop)), 'Manche 2 : Girafe : 6 figurines saisies, il n’en existe que 5.');
   // Une espèce détenue sans sa dernière carte.
   const sans = botswana.ecrire(d, 1, remplir(f, { p1: { lion: 1 }, p2: { lion: 1 }, p3: { lion: 1 }, p4: { lion: 1 } }));
-  assert.equal(botswana.blocage(partie(4, sans)), 'Manche 2 : Il manque la dernière carte d’une espèce : Lions.');
+  assert.equal(botswana.blocage(partie(4, sans)), 'Manche 2 : Il manque la dernière carte d’une espèce : Lion.');
+});
+
+// --- Rialto : un rang par quartier, la somme des ponts et des gondoles divisée de moitié en moitié ---
+
+// Rangs sur la piste du Doge, dans l'ordre donné : doge(d, 'p2', 'p1') met p2 devant p1.
+function doge(d, ...ordre) {
+  let suite = d;
+  ordre.forEach((id, i) => { ({ detail: suite } = rialto.basculer(suite, ordre, id, 'doge', `r${i + 1}`)); });
+  return suite;
+}
+
+test('Rialto : exemple de la règle, des ponts à 5 et 4 et deux gondoles font 11, puis 5, 2 et 1', () => {
+  assert.deepEqual(rialto.titres(rialto.depart()).map((t) => t.court), ['San Polo', 'Santa Croce', 'Dorsoduro', 'Cannaregio', 'San Marco', 'Castello']);
+  let d = remplir(rialto, { cours: { 'san-marco': 11 }, p1: { 'san-marco': 4 }, p2: { 'san-marco': 3 }, p3: { 'san-marco': 2 }, p4: { 'san-marco': 1 }, p5: { piste: 0 } });
+  d = doge(d, 'p5', 'p4', 'p3', 'p2', 'p1');
+  const p = partie(5, d);
+  assert.deepEqual(rialto.places(p, 'san-marco'), { p1: { place: 1, points: 11 }, p2: { place: 2, points: 5 }, p3: { place: 3, points: 2 }, p4: { place: 4, points: 1 } });
+  assert.deepEqual(rialto.totaux(p), { p1: 11, p2: 5, p3: 2, p4: 1, p5: 0 });
+  assert.equal(rialto.gain(p, 'p5', 'san-marco'), 0, 'qui n’a personne dans le quartier n’y marque rien');
+});
+
+test('Rialto : à égalité de conseillers, le plus haut sur la piste du Doge passe devant', () => {
+  let d = remplir(rialto, { cours: { castello: 9 }, p1: { castello: 2 }, p2: { castello: 2 }, p3: { castello: 5 } });
+  // Sans la piste du Doge, les deux ex æquo partagent la place, et la partie ne se termine pas.
+  assert.deepEqual(rialto.places(partie(3, d), 'castello'), { p3: { place: 1, points: 9 }, p1: { place: 2, points: 4 }, p2: { place: 2, points: 4 } });
+  assert.equal(rialto.blocage(partie(3, d)), 'Il manque la place d’un joueur sur la piste du Doge.');
+  assert.deepEqual(rialto.sansRang(partie(3, d)), ['p1', 'p2', 'p3']);
+  d = doge(d, 'p2', 'p3', 'p1');
+  assert.deepEqual([rialto.rang(d, 'p2'), rialto.rang(d, 'p3'), rialto.rang(d, 'p1')], [1, 2, 3]);
+  assert.deepEqual(rialto.places(partie(3, d), 'castello'), { p3: { place: 1, points: 9 }, p2: { place: 2, points: 4 }, p1: { place: 3, points: 2 } });
+  assert.equal(rialto.blocage(partie(3, d)), null);
+  // Une place sur la piste n'a qu'un joueur : la prendre la retire à celui qui l'avait, et remplace la sienne.
+  const { detail: e, repris } = rialto.basculer(d, ['p1', 'p2', 'p3'], 'p1', 'doge', 'r1');
+  assert.equal(repris, 'p2');
+  assert.deepEqual([rialto.rang(e, 'p1'), rialto.rang(e, 'p2'), rialto.rang(e, 'p3')], [1, null, 2]);
+});
+
+test('Rialto : piste, moitié de la réserve arrondie au-dessus, bâtiments ; l’égalité finale va au Doge', () => {
+  const reserve = (n) => rialto.pointsLigne(rialto.fixerLigne(rialto.depart(), 'p1', 'reserve', n), 'p1', 'reserve');
+  assert.deepEqual([0, 1, 4, 5].map(reserve), [0, 1, 2, 3]);
+  let d = remplir(rialto, { cours: { 'san-polo': 9 }, p1: { piste: 20, batiments: 9, reserve: 7, 'san-polo': 2 }, p2: { piste: 33, 'san-polo': 3 }, p3: { piste: 37 } });
+  d = doge(d, 'p1', 'p3', 'p2');
+  const p = partie(3, d);
+  assert.deepEqual(rialto.points(p, 'p1').lignes, { piste: 20, reserve: 4, batiments: 9, doge: 0 });
+  assert.deepEqual(rialto.totaux(p), { p1: 20 + 4 + 9 + 4, p2: 33 + 9, p3: 37 });
+  // p1 et p3 à 37 : p1 est plus haut sur la piste du Doge.
+  assert.deepEqual(rialto.resultat(p).rangs, { p2: 1, p1: 2, p3: 3 });
+  assert.equal(rialto.question, null);
+});
+
+test('Rialto : à deux, le joueur virtuel prend sa place dans les quartiers et sur la piste du Doge, sans rien marquer', () => {
+  assert.deepEqual(rialto.rivaux(partie(2, rialto.depart())), ['p1', 'p2', 'virtuel']);
+  assert.deepEqual(rialto.rivaux(partie(3, rialto.depart())), ['p1', 'p2', 'p3']);
+  assert.equal(rialto.jetonsDe('doge', rialto.depart(), 3).map((j) => j.nom).join(' '), '1er 2e 3e');
+  let d = remplir(rialto, { cours: { dorsoduro: 12 }, p1: { dorsoduro: 2 }, p2: { dorsoduro: 1 } });
+  d = rialto.fixerParts(d, 'virtuel', 'parts', 'dorsoduro', 3);
+  assert.equal(rialto.blocage(partie(2, d)), 'Il manque la place d’un joueur sur la piste du Doge.');
+  d = doge(d, 'virtuel', 'p2', 'p1');
+  const p = partie(2, d);
+  assert.deepEqual(rialto.places(p, 'dorsoduro'), { virtuel: { place: 1, points: 12 }, p1: { place: 2, points: 6 }, p2: { place: 3, points: 3 } });
+  assert.deepEqual(rialto.resultat(p).scores, { p1: 6, p2: 3 });
 });
