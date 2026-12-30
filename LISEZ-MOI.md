@@ -336,6 +336,24 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     Son écran `ecrans/twilight-inscription.js` (préfixe `in-`, classes `sis-` reposées sous `.jeu-twilight-inscription`, fond sombre) :
     quatre volets, un par feuille, avec leur sous-total ; le bouton de guerre demande une à une les forces qui manquent. Couleurs
     fixes : `COULEURS_INSCRIPTION` de `jeux/themes.js`.
+    `jeux/fute-commun.js` : le cadre des deux suites de Très Futé ! (fabrique `feuilleFutee(regles)`) : manches et leur prime,
+    pistes d'actions (un rond par action gagnée, le dernier donne une prime), primes en chaîne, « ? » à placer (`primes` de la
+    feuille : la marque suivante dans la zone l'honore, sinon un « ? » noir), renards (zone la plus faible, jamais moins que 0),
+    égalité à la meilleure zone. Chaque jeu apporte `zonesDe`, `primes`, `marquer`, `retirer`, `points`. Très Futé ! garde son module.
+    `jeux/vraiment-tres-fute.js` (Vraiment Très Futé !, tests : `tests/vraiment-tres-fute.test.js`) : argent (quatre rangs, primes
+    de colonne), jaune (`GRILLE_JAUNE` : dix nombres, 0 rien, 1 entouré, 2 barré ; primes aux cercles, points aux croix), bleu
+    (sommes qui ne remontent pas), vert (`FOIS_VERT`, `etoilesVertes` : la première case de la paire moins la seconde), rose
+    (`SEUILS_ROSES`). Pistes de six ronds : relances, retours, dés en plus.
+    `jeux/clever-cubed.js` (Clever Cubed, tests : `tests/clever-cubed.test.js`) : jaune (trois rangs, `GRISES_JAUNES`, primes entre
+    deux rangs), turquoise (`TEINTES_TURQUOISE` : les cases teintées commandent les primes), bleu (`{ gauche, droite }` autour du 7,
+    `suiteBleue`, `bleuPermis`), brun (`CASES_BRUNES`, toujours à droite de la dernière croix, primes entre deux cases), rose
+    (`{ de, mode }` : « prime », la moitié et la prime ; « points », le dé fois l'étoile ; `ecritRose`). Pistes de sept ronds :
+    relances, jokers (`JOKERS`), dés en plus.
+    Leurs écrans `ecrans/vraiment-tres-fute.js` (préfixe `vf-`) et `ecrans/clever-cubed.js` (préfixe `cc-`) passent par
+    `ecrans/fute-commun.js` (`pageFeuilleFutee`, `detailFeuilleFutee` ; préfixe `fu-`), sur les classes `tf-` de Très Futé ! :
+    l'écran porte `jeu-tf jeu-fu` et sa propre classe (`jeu-vf`, `jeu-cc`). Un jeu donne `corps(o)` (ses zones) et `bandeau(o)` (ce
+    que le bandeau du bas propose pour la rangée choisie ; `haut: true` : deux étages). Couleurs des zones : `COULEURS_FUTE` de
+    `jeux/themes.js`. Parcours des deux : `verif/fute.py` (arguments `vraiment`, `cubed`), avec un simulateur écrit à part.
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).

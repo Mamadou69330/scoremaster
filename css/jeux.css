@@ -1513,6 +1513,15 @@ button.rb-ligne[aria-pressed="true"] { background: var(--surface); }
 .tf-manche.en-jeu { background: var(--plein); color: var(--sur-plein); box-shadow: none; }
 .tf-chiffre { font-family: var(--titre-jeu); font-weight: 800; font-size: 17px; line-height: 1; }
 .tf-renards { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+/* À six manches (un ou deux joueurs), la bande se resserre pour que le compteur de renards reste à l'écran (30 décembre 2026). */
+.tf-bande:has(> .tf-manche:nth-child(7)) { gap: 4px; }
+.tf-bande:has(> .tf-manche:nth-child(7)) .tf-manche { padding: 0 5px 0 6px; gap: 3px; }
+.tf-bande:has(> .tf-manche:nth-child(7)) .tf-manche .tf-prime { width: 16px; height: 16px; font-size: 10px; }
+.tf-bande:has(> .tf-manche:nth-child(7)) .tf-libelle { margin-right: 1px; }
+@media (max-width: 380px) {
+  .tf-bande:has(> .tf-manche:nth-child(7)) .tf-libelle { display: none; }
+  .tf-piste:not(.fu-piste) .tf-ronds { gap: 3px; }   /* les sept ronds d'une piste tiennent sur un iPhone SE */
+}
 .tf-pistes { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 7px; }
 .tf-piste { height: 44px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: space-between; padding: 0 9px 0 8px; }
 .tf-piste .tf-prime { width: 24px; height: 24px; border-radius: 6px; font-size: 13px; }
@@ -2904,4 +2913,133 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
 @media (max-height: 620px) {
   .jeu-twilight-inscription .lc-onglet { height: 46px; }
   .jeu-twilight-inscription .lc-total { font-size: 18px; }
+}
+
+/* Étape 12, famille 3 : Vraiment Très Futé ! et Clever Cubed, sur la « Feuille noire » de Très Futé ! (classes « tf- »).
+   « fu- » : ce que les deux écrans partagent (js/ecrans/fute-commun.js) ; « vf- » : Vraiment Très Futé ! ; « cc- » : Clever
+   Cubed. Les couleurs des zones sont vérifiées dans tests/vraiment-tres-fute.test.js et tests/clever-cubed.test.js (mêmes
+   valeurs dans js/jeux/themes.js). */
+:root[data-jeu="vraiment-tres-fute"], :root[data-jeu="clever-cubed"] { --rayon-cadre: 12px; --rayon-touche: 8px; --rayon-bouton: 10px; }
+:root[data-jeu="vraiment-tres-fute"] .entete-jeu .titre, :root[data-jeu="vraiment-tres-fute"] .entete-jeu .titre.long { font-size: 21px; letter-spacing: 0; }
+:root[data-jeu="clever-cubed"] .entete-jeu .titre { font-size: 29px; letter-spacing: 0.01em; }
+:root[data-jeu="vraiment-tres-fute"] .bouton-contour, :root[data-jeu="vraiment-tres-fute"] .bouton-danger, :root[data-jeu="clever-cubed"] .bouton-contour, :root[data-jeu="clever-cubed"] .bouton-danger { box-shadow: inset 0 0 0 1.5px var(--filet); }
+.jeu-vf [data-zone="argent"] { --z: #C3C7D1; --z-fond: #2A2C33; --z-clair: #E3E5EA; }
+.jeu-vf [data-zone="jaune"] { --z: #F2C81E; --z-fond: #3B3207; --z-clair: #F7E7A6; }
+.jeu-vf [data-zone="bleu"] { --z: #3D94EA; --z-fond: #0E2A4A; --z-clair: #D6E7FA; }
+.jeu-vf [data-zone="vert"] { --z: #7CC242; --z-fond: #1B3310; --z-clair: #CDEBB0; }
+.jeu-vf [data-zone="rose"] { --z: #F27DB4; --z-fond: #421229; --z-clair: #FBD0E4; }
+.jeu-cc [data-zone="jaune"] { --z: #F2C81E; --z-fond: #3B3207; --z-clair: #F7E7A6; }
+.jeu-cc [data-zone="turquoise"] { --z: #2FB8B4; --z-fond: #07302F; --z-clair: #B5E9E6; }
+.jeu-cc [data-zone="bleu"] { --z: #8E7CF0; --z-fond: #1D1446; --z-clair: #D9D2FB; }
+.jeu-cc [data-zone="brun"] { --z: #C98F52; --z-fond: #3A2410; --z-clair: #EDD3B4; }
+.jeu-cc [data-zone="rose"] { --z: #F27DB4; --z-fond: #421229; --z-clair: #FBD0E4; }
+/* Ce que les deux écrans partagent */
+.jeu-fu .tf-prime[data-genre="retour"], .jeu-fu .tf-prime[data-genre="joker"], .jeu-fu .tf-prime[data-genre="?noir"] { color: #FFFFFF; }
+.jeu-fu .tf-prime[data-genre="?"], .jeu-fu .tf-prime[data-genre="?noir"] { font-size: 12px; }
+.jeu-fu .tf-prime[data-genre="retour"] svg, .jeu-fu .tf-prime[data-genre="joker"] svg { width: 82%; height: 82%; }
+.jeu-fu .tf-prime.perdue { opacity: 0.2; }
+.fu-de { fill: #FFFFFF; }
+.fu-fleche { fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fu-point { fill: none; stroke: #17171C; stroke-width: 2.4; stroke-linecap: round; }
+.fu-rond { fill: #17171C; }
+.jeu-fu .tf-bande { gap: 4px; }
+.jeu-fu .tf-manche { padding: 0 5px 0 7px; gap: 4px; }
+.jeu-fu .tf-manche .tf-prime { width: 16px; height: 16px; font-size: 10px; }
+.jeu-fu .tf-renards { padding-left: 4px; }
+.fu-pistes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fu-piste { padding: 0 7px; gap: 6px; }
+.fu-piste > .tf-prime { width: 22px; height: 22px; }
+.fu-ronds { display: grid; grid-template-columns: repeat(4, 14px); gap: 3px; }
+.fu-ronds .tf-rond { width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; line-height: 1; color: var(--second); }
+.fu-ronds .tf-rond.gagne, .fu-ronds .tf-rond.utilise { color: var(--tf-encre); }
+.fu-ronds .tf-prime { width: 14px; height: 14px; border-radius: 3.5px; font-size: 9px; }
+.fu-ronds .tf-prime[data-genre="renard"] { width: 15px; height: 15px; }
+.fu-zones { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 0; }
+.jeu-cc .fu-zones { padding-bottom: 8px; }
+.fu-zones .tf-duo, .fu-zones .tf-rangees { padding: 0; }
+.jeu-fu .tf-cases, .jeu-fu .tf-dessus, .jeu-fu .tf-dessous { grid-template-columns: repeat(var(--cases, 12), minmax(0, 1fr)); }
+.jeu-fu .tf-petite { font-size: 15px; }
+.jeu-fu .tf-fois { font-size: 11px; color: #6A6A78; }
+.jeu-fu .tf-monte { color: var(--tf-encre); font-size: 10px; }
+/* Bandeau à deux étages : le libellé sur une ligne, les touches sur toute la largeur. */
+.jeu-fu .tf-saisie.fu-haut { flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 8px 8px; }
+.jeu-fu .fu-haut .tf-quoi { flex-direction: row; align-items: baseline; gap: 8px; padding: 0 2px; }
+.fu-sommes { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.fu-somme { height: 42px; border-radius: 8px; background: var(--tf-case); color: var(--tf-encre); display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 18px; line-height: 1; }
+.fu-somme.refusee { opacity: 0.3; }
+.fu-sommes .tf-effacer { width: auto; height: 42px; }
+/* Vraiment Très Futé ! */
+.vf-duo { flex: none; min-height: 0; max-height: none; height: 222px; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); }
+.vf-primes { flex: none; height: 18px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; justify-items: center; align-items: center; }
+.vf-argent { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 3px; }
+.vf-case { font-size: 18px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--rang); }
+.vf-case[data-rang="jaune"] { --rang: #E0A800; color: #9A6B00; }
+.vf-case[data-rang="bleu"] { --rang: #2F78D0; color: #1B55A6; }
+.vf-case[data-rang="vert"] { --rang: #5BA52A; color: #3A7A12; }
+.vf-case[data-rang="rose"] { --rang: #E0559A; color: #B02A6E; }
+.jeu-vf .tf-bareme > span:first-child { margin-right: 2px; }
+.vf-jaune { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 18px; grid-template-rows: repeat(5, minmax(0, 1fr)) 18px; gap: 3px; }
+.vf-nombre { position: relative; min-height: 0; border-radius: 8px; background: var(--tf-case); color: #9A6B00; display: flex; align-items: center; justify-content: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 17px; line-height: 1; }
+.vf-nombre.vf-entoure { box-shadow: inset 0 0 0 3px var(--tf-encre); border-radius: 50%; }
+.vf-nombre.vf-barre > span { opacity: 0.35; }
+.vf-nombre .lb-croix { stroke: var(--tf-encre); }
+.jeu-vf .vf-premiere { margin-left: 1.5px; border-radius: 6px 2px 2px 6px; }
+.jeu-vf .vf-seconde { margin-right: 1.5px; border-radius: 2px 6px 6px 2px; }
+/* Clever Cubed */
+.cc-jaune { display: grid; grid-template-columns: 18px repeat(6, minmax(0, 1fr)) 30px; grid-template-rows: 30px 18px 30px 18px 30px; gap: 3px; align-items: stretch; }
+.cc-romain { align-self: center; justify-self: center; font-family: var(--titre-jeu); font-weight: 800; font-size: 13px; color: var(--z); }
+.cc-case { font-size: 18px; border-radius: 7px; }
+/* Une case large : la croix garde ses proportions au lieu de s'étirer. */
+.cc-case .lb-croix { left: 50%; right: auto; width: 34px; margin-left: -17px; }
+.jeu-cc [data-zone="jaune"] .cc-case { color: #9A6B00; }
+.jeu-cc [data-zone="jaune"] .cc-case.grise { background: #B9BBC4; color: #FFFFFF; }
+.cc-jaune .tf-colonne, .cc-turquoise .tf-colonne { min-width: 0; width: 28px; }
+.cc-turquoise { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 18px 30px; grid-template-rows: repeat(5, 28px) 18px; gap: 3px; align-items: stretch; }
+.jeu-cc [data-zone="turquoise"] .cc-case { color: #0E7C79; }
+.jeu-cc [data-zone="turquoise"] .cc-case.teintee { background: #8FCFCB; color: #FFFFFF; }
+.jeu-cc .tf-zone { flex: none; }
+.jeu-cc .tf-aide { white-space: normal; height: auto; line-height: 13px; }
+.jeu-cc .tf-aide.tf-bareme { white-space: nowrap; }
+.cc-sept { background: var(--z); color: var(--tf-encre); }
+.cc-bleue.cc-plus4 { box-shadow: inset 0 -3px 0 var(--z); }
+.cc-aide-bleue { margin-top: -2px; padding: 0 6px; font-size: 10px; line-height: 13px; color: var(--z-clair); }
+.cc-brun { gap: 3px; }
+.cc-brunes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+.cc-brune { height: 34px; color: #8A5A22; }
+.cc-brune.sautee { opacity: 0.4; }
+.cc-entre-brunes { height: 15px; margin: -5px 0 0; padding: 0 calc(100% / 12); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; }
+.cc-entre-brunes > span { display: flex; justify-content: center; align-items: flex-start; }
+.cc-entre-brunes .tf-prime { width: 16px; height: 16px; font-size: 10px; }
+.cc-cotes { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.cc-cote { display: grid; grid-template-columns: 66px repeat(2, minmax(0, 1fr)) 48px; gap: 4px; align-items: center; }
+.cc-cote-nom { font-size: 12.5px; font-weight: 700; }
+.cc-cote .tf-effacer { width: auto; height: 42px; }
+.cc-rose-saisie { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.cc-modes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.cc-mode { height: 38px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.cc-mode[aria-pressed="true"] { background: var(--z); color: var(--tf-encre); box-shadow: none; }
+.cc-des { display: flex; align-items: center; justify-content: space-between; }
+.cc-des .tf-faces { gap: 6px; }
+@media (max-width: 350px) {
+  .jeu-fu .tf-libelle { display: none; }
+  .jeu-fu .tf-manche { padding: 0 4px 0 5px; gap: 3px; }
+  .fu-ronds { grid-template-columns: repeat(4, 12px); gap: 2px; }
+  .fu-ronds .tf-rond, .fu-ronds .tf-prime { width: 12px; height: 12px; font-size: 8.5px; }
+  .fu-piste { padding: 0 4px; gap: 4px; }
+  .jeu-fu .tf-petite { font-size: 13px; letter-spacing: -0.05em; }
+  .vf-case, .vf-nombre { font-size: 15px; }
+  .jeu-fu .tf-face { width: 34px; }
+  :root[data-jeu="vraiment-tres-fute"] .entete-jeu .titre, :root[data-jeu="vraiment-tres-fute"] .entete-jeu .titre.long { font-size: 18px; }
+  :root[data-jeu="vraiment-tres-fute"] .entete-jeu::after, :root[data-jeu="clever-cubed"] .entete-jeu::after { display: none; }
+  :root[data-jeu="clever-cubed"] .entete-jeu .titre { font-size: 25px; }
+}
+/* Clever Cubed défile de toute façon : sur un petit écran, il garde ses barèmes et ses aides. */
+@media (max-height: 700px) {
+  .jeu-cc .tf-aide, .jeu-cc .tf-zone-tete > :first-child { display: block; }
+  .jeu-cc .tf-aide.tf-bareme { display: flex; }
+  .jeu-cc .tf-zone-tete { justify-content: space-between; }
+}
+@media (max-width: 350px) {
+  .cc-des .tf-faces { gap: 2px; }
+  .jeu-cc .tf-zone-tete { font-size: 11px; }
 }

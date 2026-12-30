@@ -428,8 +428,8 @@ test('Shakespeare, Cuba, Snowdonia, Orloj, Startups : barèmes de fin de partie'
   assert.equal(somme('startups', { uns: { a: 4 }, trois: { a: 5 } }, 'a'), 19);
 });
 
-test('Clever Cubed et The Republic of Rome : lignes additionnées', () => {
-  assert.equal(somme('clever-cubed', { jaune: { a: 24 }, turquoise: { a: 20 }, bleu: { a: 30 }, brun: { a: 14 }, rose: { a: 25 }, renards: { a: 42 } }, 'a'), 155);
+// Clever Cubed a son écran fait à la main depuis la séance 67 : tests/clever-cubed.test.js.
+test('The Republic of Rome : lignes additionnées', () => {
   assert.equal(somme('the-republic-of-rome', { s1: { a: 12 }, s2: { a: 7 }, s6: { a: 3 } }, 'a'), 22);
 });
 

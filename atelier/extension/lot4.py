@@ -353,7 +353,7 @@ dict(n=309, id='arkwright', nom='Arkwright', categorie='Expert', mode='fin', sen
 
 dict(n=310, id='clever-cubed', nom='Clever Cubed', alias='Clever hoch Drei', categorie='Familial', mode='fin', sens='haut',
      annee=2020, decompte='Feuille individuelle (5 zones + renards)', picto='de', couleur='#1E7A8A', joueurs=[1, 4],
-     ecran='sur mesure', theme=th('#121A1E', '#5AD0D8', 'bricolage', 'des', 'confettis'),
+     ecran='fait main', theme=th('#121A1E', '#5AD0D8', 'grandstander', 'des', 'confettis'),
      lignes=[L('jaune', 'Jaune'), L('turquoise', 'Turquoise'), L('bleu', 'Bleu'), L('brun', 'Brun'), L('rose', 'Rose'), L('renards', 'Renards')],
      rappel=['Quatre manches à quatre joueurs, cinq à trois, six à un ou deux.',
              'Jaune (trois lignes) et turquoise (cinq lignes) : points du tableau selon les cases cochées de chaque ligne. Bleu : points des deux cases remplies les plus éloignées, plus 4 par nombre inscrit de 4 ou moins et par nombre de 10 ou plus. Brun : points selon le nombre de cases cochées. Rose : somme des nombres inscrits.',

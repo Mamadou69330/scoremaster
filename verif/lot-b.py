@@ -688,6 +688,7 @@ def fute(p):
     marquer_tf(page, s, 1, 'bleu', 12); marquer_tf(page, s, 1, 'orange', 5)
     accord_tf(page, s, 1, 'p1', 0)
     tient(page, 375, 667, ['.lc-onglets', '.tf-saisie', '.barre-action'])
+    page.locator('.tf-corps').evaluate('(e) => e.scrollTo(0, 0)'); tient(page, 375, 667, ['.tf-renards'])   # six manches : le compteur de renards reste à l'écran
     cap(page, 'b37-fute-solo-petit')
     # Arrêt avant la dernière manche, par le bouton du menu
     page.get_by_role('button', name='Menu du jeu').click(); page.get_by_role('button', name='Terminer la partie maintenant').click()

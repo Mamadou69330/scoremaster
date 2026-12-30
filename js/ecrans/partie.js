@@ -41,6 +41,8 @@ import { pageComptageFleetDes, detailFleetDes } from './fleet-the-dice-game.js';
 import { pageComptageFliptown, detailFliptown } from './fliptown.js';
 import { pageComptagePaperDungeons, detailPaperDungeons } from './paper-dungeons.js';
 import { pageComptageTwilightInscription, detailTwilightInscription } from './twilight-inscription.js';
+import { pageComptageVraimentTresFute, detailVraimentTresFute } from './vraiment-tres-fute.js';
+import { pageComptageCleverCubed, detailCleverCubed } from './clever-cubed.js';
 import { pageComptageBourgogneDes, detailBourgogneDes } from './chateaux-de-bourgogne-des.js';
 import { pageComptageTresFute, detailTresFute } from './tres-fute.js';
 import { pageComptageTichu, detailTichu } from './tichu.js';
@@ -113,6 +115,8 @@ const SUR_MESURE = {
   fliptown: { comptage: pageComptageFliptown, detail: detailFliptown },
   'paper-dungeons': { comptage: pageComptagePaperDungeons, detail: detailPaperDungeons },
   'twilight-inscription': { comptage: pageComptageTwilightInscription, detail: detailTwilightInscription },
+  'vraiment-tres-fute': { comptage: pageComptageVraimentTresFute, detail: detailVraimentTresFute },
+  'clever-cubed': { comptage: pageComptageCleverCubed, detail: detailCleverCubed },
 };
 
 const partieAbsente = (id) => ({

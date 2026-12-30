@@ -289,6 +289,27 @@ export const COULEURS_INSCRIPTION = {
   feuilles: { navigation: '#6DBBFF', expansion: '#6BD694', industrie: '#F5B84A', guerre: '#FF8573' },
   rangs: { conseil: '#E79AD0', rouge: '#FF8F7E', bleu: '#7FC4FF', jaune: '#EDC777' },
 };
+// Vraiment Très Futé ! et Clever Cubed (étape 12) : la feuille noire de Très Futé !, l'encre des cases et, pour chaque
+// zone, sa couleur vive (liseré, score), le fond de la zone et son texte clair. Lisibilité vérifiée dans
+// tests/vraiment-tres-fute.test.js et tests/clever-cubed.test.js. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_FUTE = {
+  'vraiment-tres-fute': {
+    encre: '#17171C',
+    zones: {
+      argent: { vif: '#C3C7D1', fond: '#2A2C33', clair: '#E3E5EA' }, jaune: { vif: '#F2C81E', fond: '#3B3207', clair: '#F7E7A6' },
+      bleu: { vif: '#3D94EA', fond: '#0E2A4A', clair: '#D6E7FA' }, vert: { vif: '#7CC242', fond: '#1B3310', clair: '#CDEBB0' },
+      rose: { vif: '#F27DB4', fond: '#421229', clair: '#FBD0E4' },
+    },
+  },
+  'clever-cubed': {
+    encre: '#17171C',
+    zones: {
+      jaune: { vif: '#F2C81E', fond: '#3B3207', clair: '#F7E7A6' }, turquoise: { vif: '#2FB8B4', fond: '#07302F', clair: '#B5E9E6' },
+      bleu: { vif: '#8E7CF0', fond: '#1D1446', clair: '#D9D2FB' }, brun: { vif: '#C98F52', fond: '#3A2410', clair: '#EDD3B4' },
+      rose: { vif: '#F27DB4', fond: '#421229', clair: '#FBD0E4' },
+    },
+  },
+};
 // Next Station : London (étape 12) : le papier du plan, l'encre des stations, le jaune de la zone de score et les quatre
 // crayons. Lisibilité vérifiée dans tests/next-station.test.js. Mêmes valeurs dans css/jeux.css.
 export const COULEURS_PLAN_LONDRES = { papier: '#FFFFFF', encre: '#27235C', score: '#FFE600', crayons: { vert: '#2E9E2B', rose: '#E6197E', bleu: '#0090D9', violet: '#662D91' } };
