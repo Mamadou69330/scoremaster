@@ -112,7 +112,7 @@ dict(n=618, id='caylus-magna-carta', nom='Caylus Magna Carta', categorie='Initi�
      scene='sol:#F6DEAC,#C89A54,#7E5626 | donjon:#EFE2C4,#8A2E2A,#4A3018@32,55,1.2 | carte:ivoire,#C8322E,3@10,44,0.9,-12 | carte:ivoire,#2E5A9A,3@54,44,0.9,12'),
 
 dict(n=619, id='paper-dungeons', nom='Paper Dungeons', en='Paper Dungeons: A Dungeon Scrawler Game', categorie='Initié', mode='fin', sens='haut', annee=2020,
-     decompte='Feuille : monstres, héros, artefacts, gemmes, dégâts', picto='de', couleur='#6A5AA0', joueurs=[1, 8], ecran='sur mesure',
+     decompte='Feuille : monstres, héros, artefacts, gemmes, dégâts', picto='de', couleur='#6A5AA0', joueurs=[1, 8], ecran='fait main',
      theme=th('#2A2444', '#F2C06A', 'grenze', 'des', 'dragon'),
      lignes=[L('monstres', 'Monstres'), L('heros', 'Héros le plus bas'), fois('six', 'Héros au niveau 6', 1), fois('artefacts', 'Cases d’artefact', 1), L('bonus', 'Bonus d’artefacts'), L('gemmes', 'Gemmes'), L('sbires', 'Sbires'), L('missions', 'Missions'), L('objectif', 'Objectif'), L('pouvoir', 'Pouvoir'), L('degats', 'Dégâts', moins=True), case('mort', 'Résurrection', 9, moins=True)],
      rappel=['Fin après le troisième monstre, à la manche 8. Monstres : la gloire notée à chaque combat, moins la pénalité d’une fuite.',

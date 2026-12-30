@@ -2646,3 +2646,159 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
   .jeu-fliptown .lc-onglet { height: 46px; }
   .jeu-fliptown .lc-total { font-size: 18px; }
 }
+/* Paper Dungeons (« pd- », étape 12) : la feuille entière en quatre volets sur son parchemin. Les pistes, les gestes, le
+   carnet et le bandeau sont ceux de Three Sisters (« sis- ») ; « pd- » ajoute le plan du donjon (une grille de boutons,
+   un calque pour les murs, les rivières et la route), les cœurs, les potions et les cartes. Couleurs fixes vérifiées
+   dans tests/paper-dungeons.test.js, mêmes valeurs dans js/jeux/themes.js (COULEURS_DONJON). */
+.jeu-paper-dungeons { --sis-papier: #F3E4C3; --sis-encre: #2E1F14; --sis-case: #FFFCF2; --sis-m: #2F5E1E; --sis-c: #5E4A35; --sis-p: #2F5E1E; --sis-gris: #5E4A35; --pd-degats: #A3231A; --pd-guerrier: #9A2E12; --pd-mage: #1F5673; --pd-clerc: #7A5200; --pd-voleur: #5A2A6E; }
+.jeu-paper-dungeons .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
+.jeu-paper-dungeons .lc-onglet { height: 54px; gap: 2px; }
+.jeu-paper-dungeons .lc-total { font-size: 21px; }
+.jeu-paper-dungeons .sis-volet { font-size: 13px; }
+.jeu-paper-dungeons .sis-titre { font-size: 19px; line-height: 1.4; }
+.jeu-paper-dungeons .sis-boite, .jeu-paper-dungeons .sis-geste { box-shadow: inset 0 0 0 1.5px rgba(46, 31, 20, 0.55); }
+.jeu-paper-dungeons .sis-geste.premier { box-shadow: none; }
+.pd-picto { flex: none; display: inline-block; stroke: none; fill: currentColor; }
+.pd-puce { display: inline-flex; align-items: center; gap: 5px; }
+.pd-note { margin: 2px 8px 6px; font-size: 14px; line-height: 1.35; color: var(--second); }
+/* Le plan : lettres au-dessus, chiffres à gauche, six colonnes de sept salles. */
+.pd-cadre { display: grid; grid-template-columns: 13px minmax(0, 1fr); grid-template-rows: 13px auto; gap: 2px 3px; font-size: 10px; font-weight: 700; line-height: 13px; color: var(--sis-gris); }
+.pd-cadre.attend { opacity: 0.55; }
+.pd-lettres { grid-column: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; }
+.pd-chiffres { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); align-items: center; text-align: center; }
+.pd-chiffres .arche { border-radius: 7px; background: var(--sis-encre); color: #FFFFFF; }
+.pd-plan { position: relative; grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 54px; box-shadow: inset 0 0 0 1.5px var(--sis-encre); background: #EAD7AC; }
+.pd-salle { position: relative; min-width: 0; height: 54px; box-sizing: border-box; padding: 4px 4px 5px; border-radius: 0; box-shadow: inset 0 0 0 0.5px rgba(46, 31, 20, 0.28); display: flex; flex-direction: column; justify-content: space-between; color: var(--sis-encre); }
+.pd-salle.vue { background: var(--sis-case); }
+.pd-salle.ouverte::after { content: ""; position: absolute; inset: 3px; border-radius: 6px; border: 1.5px dashed var(--sis-p); pointer-events: none; }
+.pd-salle.ici { background: #CFE3B4; }
+.pd-haut, .pd-bas { min-height: 17px; display: flex; align-items: center; gap: 2px; }
+.pd-haut { justify-content: space-between; }
+.pd-haut .pd-sbire { margin-left: auto; }
+.pd-bas { justify-content: space-between; }
+.pd-tresor { margin-left: auto; display: inline-flex; align-items: center; gap: 1px; font-size: 12px; line-height: 1; color: var(--sis-p); }
+.pd-tresor .potion { color: var(--pd-degats); }
+.pd-tresor .gemme { color: #1F7A78; }
+.pd-tresor .artefact { color: #8A5A00; }
+.pd-tresor.pris { opacity: 0.25; }
+.pd-sbire { height: 17px; padding: 0 5px 0 4px; border-radius: 9px; background: var(--h, var(--sis-encre)); color: #FFFFFF; display: inline-flex; align-items: center; gap: 2px; font-size: 12px; line-height: 1; }
+.pd-sbire.guerrier, .sis-boite.guerrier, .pd-picto.guerrier { --h: var(--pd-guerrier); }
+.pd-sbire.mage, .sis-boite.mage, .pd-picto.mage { --h: var(--pd-mage); }
+.pd-sbire.clerc, .sis-boite.clerc, .pd-picto.clerc { --h: var(--pd-clerc); }
+.pd-sbire.voleur, .sis-boite.voleur, .pd-picto.voleur { --h: var(--pd-voleur); }
+.pd-sbire.vaincu { opacity: 0.35; text-decoration: line-through; }
+.sis-papier .pd-picto.guerrier, .sis-papier .pd-picto.mage, .sis-papier .pd-picto.clerc, .sis-papier .pd-picto.voleur { color: var(--h); }
+.sis-papier .pd-sbire .pd-picto { color: #FFFFFF; }
+.pd-monstre { flex: none; width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; line-height: 1; color: #FFFFFF; background: #3C6E1E; }
+.pd-monstre.m2 { background: #14657A; }
+.pd-monstre.m3 { background: #9A5A00; }
+.pd-calque { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; }
+.pd-calque path { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.pd-calque .route { stroke: var(--sis-p); stroke-width: 3px; opacity: 0.35; }
+.pd-calque .eau, .pd-vignette .eau { stroke: #2A86C2; }
+.pd-calque .eau { stroke-width: 3px; stroke-dasharray: 5 4; }
+.pd-calque .mur { stroke: var(--sis-encre); stroke-width: 4px; }
+/* L'équipe */
+.pd-heros { display: grid; gap: 4px; }
+.pd-piste { grid-template-columns: 112px minmax(0, 1fr); min-height: 48px; }
+.pd-piste .sis-nom b { display: flex; align-items: center; gap: 4px; }
+.pd-don { font-size: 10px; line-height: 1.1; color: var(--sis-gris); }
+.pd-don.acquis { font-weight: 700; color: var(--sis-p); }
+.pd-piste .sis-dans { font-size: 12px; opacity: 0.55; }
+.pd-boite.pleine { background: var(--h, var(--sis-encre)); box-shadow: none !important; color: #FFFFFF; }
+.sis-papier .pd-boite.pleine .pd-picto { color: #FFFFFF; }
+.pd-piste .pleine .sis-dans { opacity: 1; }
+.pd-bareme { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px; padding: 0 6px; font-size: 11px; text-align: center; color: var(--sis-p); }
+.pd-bareme > span:first-child { text-align: left; color: var(--sis-gris); }
+.pd-bareme b { font-size: 13px; }
+.pd-artefacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.pd-artefact { min-height: 66px; }
+.pd-artefact .sis-effet { font-size: 11px; }
+.pd-artefact .sis-pied-outil { align-items: center; }
+.pd-moities { display: inline-flex; gap: 3px; }
+.pd-artefact .sis-boite { width: 26px; height: 16px; border-radius: 3px; }
+.pd-tous { font-size: 10px; color: var(--sis-gris); }
+/* La vie */
+.pd-coeurs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.pd-trio { min-width: 0; padding: 3px 0; border-radius: 8px; background: rgba(255, 255, 255, 0.5); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; line-height: 1.2; color: var(--sis-gris); }
+.pd-trio.atteint { background: #F6CFC4; color: var(--pd-degats); }
+.pd-coeur { position: relative; width: 24px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
+.pd-coeur .pd-picto { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--sis-case); stroke: var(--pd-degats); stroke-width: 1.6px; }
+.pd-coeur span { position: relative; font-size: 9.5px; font-weight: 700; color: var(--sis-encre); }
+.pd-coeur.sans { opacity: 0.35; }
+.pd-coeur.plein { opacity: 1; }
+.pd-coeur.plein .pd-picto { fill: var(--pd-degats); }
+.pd-coeur.plein span { color: #FFFFFF; }
+.jeu-paper-dungeons .sis-geste.pd-mort { background: var(--pd-degats); box-shadow: none; color: #FFFFFF; }
+.pd-potions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 34px; gap: 4px; }
+.pd-fiole { min-height: 30px; border-radius: 8px; background: rgba(255, 255, 255, 0.45); display: flex; align-items: center; justify-content: center; gap: 3px; color: rgba(46, 31, 20, 0.28); }
+.pd-fiole .coeur { fill: none; stroke: currentColor; stroke-width: 2.2px; }
+.pd-fiole.pleine { background: var(--sis-case); color: var(--pd-degats); box-shadow: inset 0 0 0 1.5px var(--pd-degats); }
+.pd-fiole.pleine .coeur.plein { fill: var(--pd-degats); }
+.pd-bonus { display: flex; align-items: center; justify-content: center; color: var(--sis-p); }
+.pd-bonus.pris { opacity: 0.3; }
+.pd-suite .sis-boite { height: 24px; }
+.pd-suite .sis-sous { height: 13px; font-size: 11px; line-height: 13px; color: var(--sis-p); }
+.pd-suite .sis-boite:not(.pleine) { color: var(--sis-gris); }
+/* Les cartes */
+.pd-table { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px; }
+.pd-monstres { display: grid; gap: 5px; }
+.pd-carte { min-width: 0; min-height: 46px; box-sizing: border-box; padding: 5px 8px; border-radius: 10px; background: var(--sis-case); box-shadow: inset 0 0 0 1.5px rgba(46, 31, 20, 0.4); display: flex; align-items: center; gap: 7px; text-align: left; font-size: 11.5px; line-height: 1.2; color: var(--sis-gris); }
+.pd-carte b { font-size: 13.5px; line-height: 1.15; color: var(--sis-encre); }
+.pd-carte-donjon { flex-direction: column; justify-content: center; gap: 3px; text-align: center; }
+.pd-carte-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pd-carte-texte .pd-picto { vertical-align: -2px; }
+.pd-force { flex: none; text-align: right; font-size: 13px; font-weight: 700; color: var(--sis-p); }
+.pd-force.perte { color: var(--pd-degats); }
+.pd-force small { display: block; font-size: 10px; font-weight: 600; color: var(--sis-gris); }
+.pd-missions { flex-direction: column; align-items: stretch; gap: 4px; }
+.pd-liste { display: grid; gap: 3px; font-size: 12.5px; }
+.pd-liste > span { display: flex; justify-content: space-between; gap: 8px; }
+.pd-liste .gagnee { font-weight: 700; color: var(--sis-p); }
+.pd-corriger { align-items: center; }
+.pd-corriger .sis-aide { flex: 3 1 0; }
+.pd-corriger .sis-geste { font-size: 20px; }
+.pd-vignette { display: block; width: 100%; height: auto; max-height: 116px; fill: none; }
+.pd-vignette .fond { fill: #F7EBCF; stroke: #2E1F14; stroke-width: 14px; }
+.pd-vignette .grille { stroke: rgba(46, 31, 20, 0.18); stroke-width: 5px; }
+.pd-vignette .eau { stroke-width: 13px; }
+.pd-vignette .imprime { stroke: #9A6A3A; stroke-width: 17px; }
+.pd-vignette .mur { stroke: #14100C; stroke-width: 15px; }
+.pd-vignette circle { fill: #3C6E1E; }
+.pd-vignette circle.m2 { fill: #14657A; }
+.pd-vignette circle.m3 { fill: #9A5A00; }
+.pd-vignette text { font-family: var(--texte-police); font-size: 68px; font-weight: 700; fill: #FFFFFF; }
+/* Les feuilles de choix */
+.pd-donjons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 8px 8px; }
+.pd-donjons button { min-width: 0; padding: 5px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); }
+.pd-donjons button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--or); }
+.pd-donjons .pd-vignette { max-height: none; }
+.pd-missions-choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 8px 8px; }
+.pd-missions-choix button { min-width: 0; min-height: 48px; padding: 4px 8px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); font-size: 13.5px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--texte); }
+.pd-missions-choix button[aria-pressed="true"] { background: var(--plein); box-shadow: none; color: var(--sur-plein); }
+.pd-missions-choix button:disabled { opacity: 0.4; }
+.pd-cranes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 8px 8px; }
+.pd-cranes button { height: 58px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 24px; color: var(--texte); }
+.pd-sbires-choix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0 8px 8px; }
+.pd-sbires-choix button { min-width: 0; height: 50px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; color: var(--texte); --pd-guerrier: #9A2E12; --pd-mage: #1F5673; --pd-clerc: #7A5200; --pd-voleur: #5A2A6E; }
+.pd-sbires-choix button:disabled { opacity: 0.3; }
+.pd-combat { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; margin: 0 8px; padding: 4px 0; border-top: 1px solid var(--filet); font-size: 14px; line-height: 1.25; }
+.pd-combat > b:last-child { font-size: 18px; }
+/* Écran étroit */
+@media (max-width: 350px) {
+  .pd-plan { grid-auto-rows: 46px; }
+  .pd-salle { height: 46px; padding: 2px; }
+  .pd-tresor { font-size: 11px; }
+  .pd-sbire { height: 16px; padding: 0 3px; gap: 1px; font-size: 11px; }
+  .pd-monstre { width: 17px; height: 17px; font-size: 11px; }
+  .pd-haut, .pd-bas { min-height: 16px; gap: 1px; }
+  .pd-piste, .pd-bareme { grid-template-columns: 92px minmax(0, 1fr); }
+  .pd-table { grid-template-columns: 84px minmax(0, 1fr); }
+  .jeu-paper-dungeons .sis-compteurs { gap: 9px; }
+  .jeu-paper-dungeons .sis-manche b { font-size: 12.5px; }
+  .pd-fiole { gap: 1px; }
+}
+@media (max-height: 620px) {
+  .jeu-paper-dungeons .lc-onglet { height: 46px; }
+  .jeu-paper-dungeons .lc-total { font-size: 18px; }
+}

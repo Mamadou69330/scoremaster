@@ -274,6 +274,13 @@ export const COULEURS_FLEET = {
 export const COULEURS_FLIPTOWN = {
   papier: '#F7E3C0', encre: '#3A1A0E', case: '#FFFDF6', dollars: '#7A4A00', points: '#A3231A', gris: '#5C4033', rouge: '#B3261E', noir: '#1E1A17',
 };
+// Paper Dungeons (étape 12) : le parchemin de la feuille, son encre brune, la case ivoire, le vert des boucliers de
+// points, le texte secondaire, le rouge des dégâts, et la couleur de chaque héros.
+// Lisibilité vérifiée dans tests/paper-dungeons.test.js. Mêmes valeurs dans css/jeux.css.
+export const COULEURS_DONJON = {
+  papier: '#F3E4C3', encre: '#2E1F14', case: '#FFFCF2', points: '#2F5E1E', gris: '#5E4A35', degats: '#A3231A',
+  heros: { guerrier: '#9A2E12', mage: '#1F5673', clerc: '#7A5200', voleur: '#5A2A6E' },
+};
 // Next Station : London (étape 12) : le papier du plan, l'encre des stations, le jaune de la zone de score et les quatre
 // crayons. Lisibilité vérifiée dans tests/next-station.test.js. Mêmes valeurs dans css/jeux.css.
 export const COULEURS_PLAN_LONDRES = { papier: '#FFFFFF', encre: '#27235C', score: '#FFE600', crayons: { vert: '#2E9E2B', rose: '#E6197E', bleu: '#0090D9', violet: '#662D91' } };

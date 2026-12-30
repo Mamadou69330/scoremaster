@@ -1582,11 +1582,6 @@ test('Caylus Magna Carta : jetons du château à 4, 3 et 2, or à 1, cubes et de
   assert.equal(somme('caylus-magna-carta', { batiments: { a: 22 }, j4: { a: 2 }, j3: { a: 1 }, j2: { a: 3 }, or: { a: 2 }, cubes: { a: 7 }, deniers: { a: 5 } }, 'a'), 22 + 8 + 3 + 6 + 2 + 2 + 1);
 });
 
-test('Paper Dungeons : dégâts et résurrection en moins, héros au niveau 6 à 1', () => {
-  assert.equal(somme('paper-dungeons', { monstres: { a: 12 }, heros: { a: 6 }, six: { a: 1 }, artefacts: { a: 9 }, degats: { a: 5 }, mort: { a: 1 } }, 'a'), 12 + 6 + 1 + 9 - 5 - 9);
-  assert.deepEqual(fiche('paper-dungeons').joueurs, [1, 8]);
-});
-
 test('18Chesapeake : argent, actions au cours, compagnies privées', () => {
   assert.equal(somme('18chesapeake', { argent: { a: 812 }, actions: { a: 4100 }, privees: { a: 0 } }, 'a'), 4912);
 });

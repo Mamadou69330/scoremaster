@@ -312,6 +312,19 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     mine, ville, tombes, réserves) ; le bouton de la manche pose la carte de poker du tour, finit la manche, appelle le shérif.
     Les formes des couleurs de cartes viennent de `ecrans/bridge.js` (`FORMES`). Couleurs fixes : `COULEURS_FLIPTOWN` de
     `jeux/themes.js`. Ni personnages, ni cartes Prime, ni cowbots.
+    `jeux/paper-dungeons.js` (Paper Dungeons, tests : `tests/paper-dungeons.test.js`, parcours : `verif/paper-dungeons.py`) : la
+    feuille entière et toutes les cartes, relues sur les photos de whatsericplaying.com. `SALLES` (42 salles : `sbire` et `niveau`,
+    ou `piege` ; `gemme`, `potions`, `bonus`), `MURS` et `EAUX` (« b:C4 » : sous C4 ; « d:D2 » : à droite de D2), `DONJONS` (salles
+    des monstres 1, 2, 3 et sept pans de mur), `MONSTRES`, `POUVOIRS`, `OBJECTIFS` (`paliers`, `mesure`), `MISSIONS` (`faite`),
+    `PISTE_GEMMES`, `PISTE_SBIRES`, `PENALITES`. `passage(donjon, a, b)` dit s'il y a un mur ou une rivière entre deux salles (les
+    arches relient A2 à F2 et A4 à F4). `faits` rassemble ce que mesurent objectifs et missions. Gestes : `entrer` (`motifPas`),
+    `monter`, `fabriquer`, `brasser`, `tuer`, `blesser`, `soigner`, `rayer`, `ajuster` ; cartes : `choisirDonjon`, `choisirMonstre`,
+    `choisirMission`, `choisirPouvoir`, `choisirObjectif`. Manches : `cranes(detail, ids, n)`, puis `avancer(detail, ids)` mène le
+    combat des manches 3, 6 et 8 (phase 1) ou passe à la suivante. Toute écriture passe par `avec`, qui date de la manche les
+    missions remplies ; `pointsMission` compare ces dates (4 aux premiers ; en solo, selon la manche).
+    Son écran `ecrans/paper-dungeons.js` (préfixe `pd-`, classes `sis-` reposées sous `.jeu-paper-dungeons`) : quatre volets (donjon,
+    équipe, vie, cartes) ; le plan est une grille de boutons sous un calque SVG (murs, rivières, route) ; une puce du carnet ouvre
+    la feuille qui joue ou raye l'action. Couleurs fixes : `COULEURS_DONJON` de `jeux/themes.js`. Pas de mode campagne.
 - Lot C : `jeux/non-merci.js` (suites, jetons selon la tablée, 24 cartes en jeu), `jeux/coloretto.js` (deux barèmes, `decompte` essaie tous les
   placements des jokers), `jeux/scout.js` (une manche par joueur, main du joueur qui a clos), `jeux/phase-10.js` (dix phases, cartes restées
   en main, classement par phases puis par points), `jeux/les-cites-perdues.js` (score d'une expédition, 5 ou 6 expéditions, trois manches).
