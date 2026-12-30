@@ -229,6 +229,7 @@ export function pageComptagePortefeuille(module) {
             ...ongletsJoueurs({ participants: depart.participants, choisi: vue.onglet, texte: texteTotal, enTete: (id) => saisis.length > 1 && saisis.includes(id) && totaux[id] === maxi, surChoix: (id) => choisir(id) }));
           for (const o of onglets.querySelectorAll('.lc-total')) o.classList.toggle('pf-long', o.textContent.length > 4);
           onglets.classList.toggle('serre', ids.length >= 5); // au-delà de cinq onglets, la pastille seule
+          onglets.classList.toggle('pf-quatre', ids.length === 4); // à quatre joueurs, la pastille seule sur un écran étroit
 
           const tuiles = tuilesDe(vue.onglet);
           const t = active();

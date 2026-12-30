@@ -2,10 +2,10 @@
 # 1830 à quatre (cours, actions, compagnies privées, plafond de dix actions, cours manquant, reprise, fin, détail,
 # correction) ; Imperial à trois puis Imperial 2030 (points de puissance, obligations uniques, départage aux crédits) ;
 # Stockpile à cinq (actions fractionnées, majorités) ; Panamax (primes, renflouements, question de l'ordre du tour) ;
-# 1862 à huit sur petit écran (vingt compagnies, seules celles en jeu dans les portefeuilles) ; puis une ouverture
-# chiffrée de chacun des autres jeux. Totaux recalculés ici, à la main.
+# 1862 à huit sur petit écran (vingt compagnies, seules celles en jeu dans les portefeuilles) ; une ouverture chiffrée
+# de chacun des autres jeux ; enfin les petits écrans (320 × 568, 375 × 667). Totaux recalculés ici, à la main.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
-# Arguments : 1830, imperial, stockpile, panamax, 1862, autres (tous par défaut).
+# Arguments : 1830, imperial, stockpile, panamax, 1862, autres, petits (tous par défaut).
 import os, re, sys
 from playwright.sync_api import sync_playwright
 
@@ -316,8 +316,39 @@ def autres(p):
     print('Chicago 1875 :', fin['scores'], 'vainqueur', fin['vainqueurs'])
     ctx.close(); nav.close()
 
+def petits(p):
+    # Petits écrans : Imperial à six (sept onglets) et Stockpile à 320 × 568, Panamax à 375 × 667.
+    nav, ctx, page = lancer(p, 320, 568)
+    joueurs(page, TOUS[:6])
+    nouvelle_partie(page, ('imperial', 'imperial'), TOUS[:6], JEU)
+    assert page.locator('.lc-onglet').count() == 7
+    ecrire(page, 'cours:bretagne', 25); ecrire(page, 'cours:autriche', 14)
+    controle(page, 'Imperial, petit écran, nations', 320, 568, 'pf-petit-imperial-nations', mini=40)
+    onglet(page, 'Max'); assert choisi(page) == 'Max'
+    taper(page, [118]); cle(page, 'titre:bretagne').click(); jeton(page, '30 M').click(); jeton(page, '25 M').click(); jeton(page, '20 M').click()
+    assert points(page, 'titre:bretagne') == '+120' and lus(page)[5] == 238
+    controle(page, 'Imperial, petit écran, obligations', 320, 568, 'pf-petit-imperial-obligations', mini=40)
+    # La même obligation chez un autre joueur : son nom tient sur le jeton.
+    onglet(page, 'Camille'); cle(page, 'titre:bretagne').click(); assert 'Max' in jeton(page, '30 M').inner_text()
+    controle(page, 'Imperial, petit écran, jeton pris', 320, 568, 'pf-petit-imperial-pris', mini=40)
+    abandonner(page)
+    nouvelle_partie(page, 'stockpile', TOUS[:5], JEU)
+    for t, n in (('aa', 7), ('ss', 10)): ecrire(page, f'cours:{t}', n)
+    suivant(page); taper(page, [105]); ecrire(page, 'parts:simples:aa', 12); ecrire(page, 'parts:doubles:ss', 11)
+    assert lus(page)[0] == 105 + 84 + 220 + 20
+    controle(page, 'Stockpile, petit écran', 320, 568, 'pf-petit-stockpile', mini=40)
+    ctx.close(); nav.close()
+    nav, ctx, page = lancer(p, 375, 667)
+    joueurs(page, TOUS[:4])
+    nouvelle_partie(page, 'panamax', TOUS[:4], JEU)
+    ecrire(page, 'cours:rouge', 12); suivant(page); taper(page, [140]); ecrire(page, 'ligne:conseillers', 25); ecrire(page, 'ligne:renflouements', 2); ecrire(page, 'parts:parts:rouge', 5)
+    cle(page, 'ligne:primes').click(); jeton(page, 'Manche 2').click()
+    assert lus(page)[0] == 140 + 25 + 5 - 30 + 60
+    controle(page, 'Panamax, iPhone SE', 375, 667, 'pf-petit-panamax', mini=40)
+    ctx.close(); nav.close()
+
 def principal():
-    parcours = {'1830': j1830, 'imperial': imperial, 'stockpile': stockpile, 'panamax': panamax, '1862': j1862, 'autres': autres}
+    parcours = {'1830': j1830, 'imperial': imperial, 'stockpile': stockpile, 'panamax': panamax, '1862': j1862, 'autres': autres, 'petits': petits}
     voulus = sys.argv[1:] or list(parcours)
     with sync_playwright() as p:
         for nom in voulus:

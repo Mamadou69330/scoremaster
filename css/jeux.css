@@ -3059,6 +3059,7 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
 .pf-onglets .lc-total.pf-long { font-size: 15px; }
 .pf-onglets .lc-qui { font-size: 12.5px; gap: 4px; }
 .pf-onglets.serre .lc-onglet { flex-basis: 52px; }
+.pf-onglets .lc-onglet.pf-table { flex-basis: 66px; }
 .pf-onglets.serre .lc-onglet:not(.pf-table) .lc-qui .ell { display: none; }
 .pf-compte { font-family: var(--titre); font-weight: 700; font-size: 17px; line-height: 1; color: var(--second); }
 .pf-corps { padding-bottom: 4px; }
@@ -3103,9 +3104,14 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
   .pf-nombre { font-size: 20px; }
   .pf-jetons { grid-auto-rows: 40px; min-height: 178px; }
 }
+@media (max-width: 380px) {
+  .pf-onglets.pf-quatre .lc-onglet:not(.pf-table) .lc-qui .ell { display: none; }
+}
 @media (max-width: 360px) {
   .pf-tuiles.pf-etroit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pf-nom { font-size: 11.5px; }
   .pf-tuile { padding-left: 5px; padding-right: 5px; }
   .pf-onglets .lc-onglet { flex-basis: 58px; }
+  .pf-onglets.serre .lc-onglet { flex-basis: 50px; }
+  .pf-onglets .lc-onglet.pf-table { flex-basis: 64px; }
 }
