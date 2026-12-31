@@ -1,8 +1,8 @@
 # Vérification des manches à barème de l'étape 12 (famille 6 : L.A.M.A., Gang of Four, Stick 'Em, Tumblin' Dice,
-# Crescendo, Nokosu Dice, Haggis, When I Dream, Blueprints), jouée par Claude dans un navigateur à la taille d'un iPhone. Une partie complète par jeu, points
+# Crescendo, Nokosu Dice, Haggis, When I Dream, Blueprints, Tussie Mussie), jouée par Claude dans un navigateur à la taille d'un iPhone. Une partie complète par jeu, points
 # recalculés à part dans ce fichier, contrôles refusés, reprise après rechargement, retour sur une manche passée,
 # fin de partie, fête, détail, correction, tablées extrêmes sur petit écran.
-# Avec un nom de jeu en argument, un seul : lama, gang, stick, tumblin, crescendo, nokosu, haggis, reve, plans, petits, petits2.
+# Avec un nom de jeu en argument, un seul : lama, gang, stick, tumblin, crescendo, nokosu, haggis, reve, plans, fleurs, petits, petits2, petits3.
 # Avant de lancer : servir l'app sur http://localhost:8765/ ; les captures vont dans /home/claude/verif/captures/.
 import re, sys, pathlib, importlib.util
 sys.dont_write_bytecode = True
@@ -50,13 +50,13 @@ def controle(page, nom, w, h, fichier, mini=40):
       const s = [];
       if (document.documentElement.scrollWidth > innerWidth) s.push('débordement horizontal');
       const dans = (e, c) => { const a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1; };
-      for (const e of document.querySelectorAll('.lf-tuile, .bm-carte, .bm-puce, .le-jeton, .bm-pas, .le-champ, .le-resultat, .le-donne, .barre-action button, .le-legende')) {
+      for (const e of document.querySelectorAll('.lf-tuile, .bm-carte, .bm-puce, .le-jeton, .bm-pas, .le-champ, .le-resultat, .le-donne, .barre-action button, .le-legende, .bm-face, .bm-face-carte')) {
         if (!e.offsetParent) continue;
         if (e.scrollHeight > e.clientHeight + 1) s.push('déborde en hauteur : ' + e.className + ' ' + e.textContent.slice(0, 40));
         for (const x of e.children) if (x.offsetParent && !x.classList.contains('lf-compte') && !dans(x, e)) s.push('sort de son cadre : ' + e.className + ' ' + e.textContent.slice(0, 30) + ' / ' + x.textContent.slice(0, 20));
       }
-      for (const e of document.querySelectorAll('.le-legende > span, .bm-pas-titre, .bm-pas-texte small, .le-total, .lf-manche, .bm-carte .num, .bm-puce .num, .bm-puce small, .le-champ-valeur, .le-champ-libelle, .le-champ-precision, .ld-nombre, .bm-rang-titre, .le-titre, .le-jeton small, .barre-action button')) if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) s.push('coupé : ' + e.className + ' ' + e.textContent);
-      for (const e of document.querySelectorAll('.bm-carte, .bm-puce, .bm-champ .le-jeton, .ld-pas, .le-pave button, .le-fleche, .lf-tuile')) {
+      for (const e of document.querySelectorAll('.le-legende > span, .bm-pas-titre, .bm-pas-texte small, .le-total, .lf-manche, .bm-carte .num, .bm-face-nom, .bm-face-etat, .bm-puce .num, .bm-puce small, .le-champ-valeur, .le-champ-libelle, .le-champ-precision, .ld-nombre, .bm-rang-titre, .le-titre, .le-jeton small, .barre-action button')) if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) s.push('coupé : ' + e.className + ' ' + e.textContent);
+      for (const e of document.querySelectorAll('.bm-carte, .bm-face, .bm-puce, .bm-champ .le-jeton, .ld-pas, .le-pave button, .le-fleche, .lf-tuile')) {
         if (!e.offsetParent) continue;
         const r = e.getBoundingClientRect();
         if (r.width < mini - 0.5 || r.height < 40 - 0.5) s.push('cible petite : ' + e.className + ' ' + Math.round(r.width) + ' x ' + Math.round(r.height));
@@ -733,6 +733,161 @@ def plans(p):
     assert manche_ecrite(page) == ['+0', '+2'] and lignes(page) == ['Bâtiment à 21 points, le meilleur : médaille d’argent, 2'], (manche_ecrite(page), lignes(page))
     nav.close()
 
+# --- Tussie Mussie ---
+
+FLEURS = {'camelia': ('rouge', 1), 'rose-rouge': ('rouge', 0), 'tulipe-rouge': ('rouge', 0), 'amaryllis': ('rouge', 0),
+          'pivoine': ('rose', 1), 'phlox': ('rose', 2), 'rose-rose': ('rose', 0), 'pied-d-alouette': ('rose', 0),
+          'myosotis': ('violet', 1), 'hyacinthe': ('violet', 0), 'violette': ('violet', 0), 'gueule-de-loup': ('violet', 1),
+          'gardenia': ('blanc', 0), 'marguerite': ('blanc', 0), 'orchidee': ('blanc', 1),
+          'chevrefeuille': ('jaune', 1), 'oeillet': ('jaune', 0), 'souci': ('jaune', 2)}
+
+def fleurs_points(ordre, souvenirs=()):
+    """Le score d'une rangée, recalculé à part : les cœurs, l'effet de chaque fleur, l'orchidée à sa meilleure couleur."""
+    def total(orchidee):
+        couleurs = [orchidee if x == 'orchidee' else FLEURS[x][0] for x in ordre]
+        coeurs = [FLEURS[x][1] for x in ordre]
+        bouquet = [x not in souvenirs for x in ordre]
+        t = sum(coeurs)
+        for i, x in enumerate(ordre):
+            voisines = [j for j in (i - 1, i + 1) if 0 <= j < len(ordre)]
+            if x == 'rose-rouge': t += sum(coeurs)
+            elif x == 'tulipe-rouge': t += couleurs.count('rouge')
+            elif x == 'rose-rose': t += couleurs.count('rose')
+            elif x == 'violette': t += couleurs.count('violet')
+            elif x == 'amaryllis': t += sum(bouquet)
+            elif x == 'gardenia': t += len(ordre) - sum(bouquet)
+            elif x == 'pivoine': t += 2 if sum(bouquet) == 2 else 0
+            elif x == 'myosotis': t += sum(coeurs[j] for j in voisines)
+            elif x == 'chevrefeuille': t += sum(1 for j in voisines if bouquet[j])
+            elif x == 'hyacinthe': t += 3 if sum(coeurs) == 0 else 0
+            elif x == 'marguerite': t += sum(1 for j in range(len(ordre)) if j != i and coeurs[j] == 0)
+            elif x == 'oeillet': t += len(set(couleurs))
+        return t
+    return max(total(c) for c in ('blanc', 'rouge', 'rose', 'violet', 'jaune'))
+
+def face(page, i): return page.locator('.bm-champ:not([hidden]) .bm-face').nth(i)
+def sans_cesure(texte): return texte.replace(chr(0xAD), '')
+def rangee(page):
+    """Les places de la rangée : (nom, état) pour une fleur, None pour une place vide."""
+    places = []
+    for b in page.locator('.bm-champ:not([hidden]) .bm-face').all():
+        vide = 'vide' in b.get_attribute('class')
+        places.append(None if vide else (sans_cesure(b.locator('.bm-face-nom').text_content()), b.locator('.bm-face-etat').text_content()))
+    return places
+def numeros(page):
+    """Les pastilles des fleurs choisies, dans l'ordre des dix-huit cartes : { fleur: numéro }."""
+    return {c.get_attribute('data-valeur'): c.locator('.lf-compte').text_content() for c in page.locator('.bm-carte[aria-pressed="true"]').all()}
+
+def controle_fleurs(page, nom, w, h, fichier):
+    """Le contrôle commun, et sur chaque fleur choisie la pastille du numéro ne recouvre ni le nom ni les cœurs."""
+    recouvertes = page.evaluate("""() => [...document.querySelectorAll('.bm-carte[aria-pressed="true"]')].filter((c) => {
+      const p = c.querySelector('.lf-compte').getBoundingClientRect();
+      const lignes = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; };
+      return [c.querySelector('.num'), c.querySelector('small')].flatMap(lignes).some((t) => t.width > 0 && t.left < p.right - 0.5 && t.right > p.left + 0.5 && t.top < p.bottom - 0.5 && t.bottom > p.top + 0.5);
+    }).map((c) => c.dataset.valeur)""")
+    assert not recouvertes, f'{nom} : la pastille recouvre le texte de {recouvertes}'
+    controle(page, nom, w, h, fichier)
+
+def fleurs_saisir(page, manche):
+    """manche : { joueur: (fleurs de gauche à droite, souvenirs) }."""
+    for nom, (ordre, souvenirs) in manche.items():
+        choisir(page, nom)
+        for x in ordre: carte(page, x).click()
+        for x in souvenirs: face(page, ordre.index(x)).click()
+
+def fleurs(p):
+    nav, ctx, page = lancer(p)
+    joueurs(page, QUATRE + ['Lou'])
+    # À cinq : la partie ne se lance pas.
+    ouvrir_jeu(page, 'tussie'); bouton(page, 'Nouvelle partie').click(); page.wait_for_selector('.lancement')
+    table(page, QUATRE + ['Lou']); bouton(page, 'Commencer la partie').click(); message(page, 'de 2 à 4 joueurs')
+    table(page, TROIS); bouton(page, 'Commencer la partie').click(); page.wait_for_selector('.jeu-tussie-mussie')
+    insets(page)
+    assert titre(page) == 'Manche 1 sur 3', titre(page)
+    assert visibles(page, '.bm-carte').count() == 18 and visibles(page, '.bm-face').count() == 4
+    assert rangee(page) == [None] * 4 and [sans_cesure(t) for t in visibles(page, '.bm-face-nom').all_text_contents()] == ['1', '2', '3', '4']
+    assert len({round(b.bounding_box()['y']) for b in visibles(page, '.bm-carte').all()}) == 5, 'cinq rangs : un par couleur'
+    assert resultat(page) == 'Manche de Camille' and 'fleurs de Camille, de gauche à droite' in manque(page), manque(page)
+    cap(page, 'bm-fleurs-01-vide')
+    valider(page, 'manche'); message(page, 'Touche les fleurs de Camille')
+    face(page, 0).click(); message(page, 'Touche d’abord une fleur')
+    # Manche 1. Camille : tulipe rouge, camélia, orchidée, phlox ; le phlox en souvenir.
+    for x in ['tulipe-rouge', 'camelia', 'orchidee']: carte(page, x).click()
+    assert rangee(page) == [('Tulipe rouge', 'bouquet'), ('Camélia', 'bouquet'), ('Orchidée', 'bouquet'), None], rangee(page)
+    assert numeros(page) == {'tulipe-rouge': '1', 'camelia': '2', 'orchidee': '3'}, numeros(page)
+    assert resultat(page) == 'Manche de Camille' and 'Camille a 3 fleurs : il en faut 4' in manque(page), manque(page)
+    carte(page, 'phlox').click()
+    carte(page, 'violette').click(); message(page, 'Quatre fleurs au plus')
+    assert resultat(page) == 'Camille : 7 points', resultat(page)
+    face(page, 3).click()
+    assert rangee(page)[3] == ('Phlox', 'souvenir') and face(page, 3).get_attribute('aria-pressed') == 'true'
+    assert lignes(page) == ['Tulipe rouge : 3 (fleurs rouges)', 'Camélia : 1', 'Orchidée : 1 (comptée en rouge)', 'Phlox : 2'], lignes(page)
+    # Une fleur reprise libère sa place : les suivantes se resserrent, le phlox reste en souvenir ; reposée, elle va au bout, au bouquet.
+    carte(page, 'camelia').click()
+    assert rangee(page) == [('Tulipe rouge', 'bouquet'), ('Orchidée', 'bouquet'), ('Phlox', 'souvenir'), None], rangee(page)
+    assert numeros(page) == {'tulipe-rouge': '1', 'orchidee': '2', 'phlox': '3'}, numeros(page)
+    carte(page, 'camelia').click()
+    assert rangee(page)[3] == ('Camélia', 'bouquet')
+    face(page, 2).click(); assert rangee(page)[2] == ('Phlox', 'bouquet'), 'un second toucher remet la fleur au bouquet'
+    face(page, 2).click()
+    camille = (['tulipe-rouge', 'orchidee', 'phlox', 'camelia'], ['phlox'])
+    assert resultat(page) == f'Camille : {fleurs_points(*camille)} points' == 'Camille : 7 points'
+    # Hugo : myosotis, souci, chèvrefeuille. Avec le souci, une quatrième fleur est refusée à la validation.
+    choisir(page, 'Hugo'); assert rangee(page) == [None] * 4, 'chaque joueur a sa rangée'
+    for x in ['myosotis', 'souci', 'chevrefeuille', 'violette']: carte(page, x).click()
+    assert 'Avec le Souci, Hugo ne garde que trois fleurs' in manque(page), manque(page)
+    carte(page, 'violette').click(); face(page, 1).click()
+    hugo = (['myosotis', 'souci', 'chevrefeuille'], ['souci'])
+    assert lignes(page) == ['Myosotis : 3 (2 cœurs voisins)', 'Souci : 2', 'Chèvrefeuille : 1'], lignes(page)
+    ines = (['hyacinthe', 'marguerite', 'amaryllis', 'gardenia'], ['marguerite', 'gardenia'])
+    fleurs_saisir(page, {'Inès': ines})
+    assert lignes(page) == ['Hyacinthe : 3 (aucun cœur)', 'Marguerite : 3 (autres fleurs sans cœur)', 'Amaryllis : 2 (fleurs du bouquet)', 'Gardénia : 2 (souvenirs)'], lignes(page)
+    pts = [fleurs_points(*camille), fleurs_points(*hugo), fleurs_points(*ines)]
+    assert manche_ecrite(page) == [signe(v) for v in pts] == ['+7', '+6', '+10'], manche_ecrite(page)
+    assert page.locator('.le-corps').evaluate('(e) => e.scrollHeight <= e.clientHeight + 1'), 'à 390 × 844, la rangée, les dix-huit fleurs et les quatre lignes du score tiennent sans défiler'
+    controle_fleurs(page, 'Tussie Mussie, manche 1', 390, 844, 'bm-fleurs-02-manche')
+    choisir(page, 'Camille'); controle_fleurs(page, 'Tussie Mussie, rangée de Camille', 390, 844, 'bm-fleurs-03-camille')
+    # Une fleur n'a qu'un bouquet.
+    choisir(page, 'Inès'); carte(page, 'gardenia').click(); carte(page, 'camelia').click()
+    valider(page, 'manche'); message(page, 'Camélia est chez Camille et chez Inès')
+    carte(page, 'camelia').click(); carte(page, 'gardenia').click(); face(page, 3).click()
+    assert manche_ecrite(page) == ['+7', '+6', '+10'], manche_ecrite(page)
+    valider(page, 'manche'); attendre_titre(page, 'Manche 2 sur 3'); assert totaux(page) == pts
+    # Reprise après rechargement, puis retour sur la manche 1 : les rangées sont là, souvenirs compris.
+    recharger(page, 'tussie', '.jeu-tussie-mussie'); insets(page); assert totaux(page) == pts
+    bouton(page, 'Manche précédente').click(); assert titre(page) == 'Manche 1 sur 3'
+    choisir(page, 'Hugo')
+    assert rangee(page) == [('Myosotis', 'bouquet'), ('Souci', 'souvenir'), ('Chèvrefeuille', 'bouquet'), None], rangee(page)
+    bouton(page, 'Revenir à la manche 2').click(); attendre_titre(page, 'Manche 2 sur 3')
+    attendu = pts
+    suite = [
+        {'Camille': (['oeillet', 'gardenia', 'orchidee', 'camelia'], ['gardenia']), 'Hugo': (['pivoine', 'rose-rose', 'phlox', 'pied-d-alouette'], ['rose-rose', 'pied-d-alouette']), 'Inès': (['rose-rouge', 'gueule-de-loup', 'myosotis', 'chevrefeuille'], [])},
+        {'Camille': (['violette', 'hyacinthe', 'marguerite', 'tulipe-rouge'], ['violette']), 'Hugo': (['amaryllis', 'chevrefeuille', 'souci'], ['chevrefeuille']), 'Inès': (['pied-d-alouette', 'camelia', 'phlox'], ['camelia'])},
+    ]
+    for m, manche in enumerate(suite, start=2):
+        fleurs_saisir(page, manche)
+        pts = [fleurs_points(*manche[nom]) for nom in TROIS]
+        assert manche_ecrite(page) == [signe(v) for v in pts], (m, manche_ecrite(page), pts)
+        attendu = [a + b for a, b in zip(attendu, pts)]
+        if m == 2:
+            choisir(page, 'Camille'); assert 'Orchidée : 1 (comptée en rose)' in lignes(page), lignes(page)
+            controle_fleurs(page, 'Tussie Mussie, manche 2', 390, 844, 'bm-fleurs-04-manche-2')
+            choisir(page, 'Hugo'); controle_fleurs(page, 'Tussie Mussie, manche 2, Hugo', 390, 844, 'bm-fleurs-04-manche-2-hugo')
+            valider(page, 'manche'); attendre_titre(page, 'Manche 3 sur 3'); assert totaux(page) == attendu
+    assert attendu == [23, 22, 22], attendu
+    bouton(page, 'Terminer la partie').click(); fete_puis_fin(page, 'confettis')
+    fin = scores_fin(page)
+    assert list(fin['scores'].values()) == attendu and fin['vainqueurs'] == [fin['participants'][0]], fin
+    assert [fin['rangs'][x] for x in fin['participants']] == [1, 2, 2], fin['rangs']
+    bouton(page, 'Voir le détail').click(); page.wait_for_selector('.detail-donnes')
+    assert len(details(page)) == 3 and details(page)[0] == 'Meilleur bouquet : Inès', details(page)
+    cap(page, 'bm-fleurs-05-detail')
+    # À deux.
+    accueil(page); nouvelle_partie(page, 'tussie', TROIS[:2], '.jeu-tussie-mussie'); insets(page)
+    fleurs_saisir(page, {'Camille': (['phlox', 'myosotis', 'souci'], []), 'Hugo': (['camelia', 'pied-d-alouette', 'violette', 'gardenia'], ['gardenia'])})
+    assert manche_ecrite(page) == ['+9', '+3'], manche_ecrite(page)
+    nav.close()
+
 # --- Tablées extrêmes sur petit écran ---
 
 def petits(p):
@@ -813,8 +968,28 @@ def petits2(p):
     controle(page, 'When I Dream à huit, iPhone SE', 375, 667, 'bm-se-reve', mini=40)
     ctx.close(); nav.close()
 
+def petits3(p):
+    """Tussie Mussie à quatre : 320 × 568, puis l'iPhone SE avec l'encoche simulée."""
+    manche = {'Camille': (['tulipe-rouge', 'orchidee', 'phlox', 'camelia'], ['phlox']), 'Hugo': (['myosotis', 'souci', 'chevrefeuille'], ['souci']),
+              'Inès': (['hyacinthe', 'marguerite', 'amaryllis', 'gardenia'], ['marguerite', 'gardenia']), 'Yanis': (['pied-d-alouette', 'gueule-de-loup', 'rose-rose', 'oeillet'], ['pied-d-alouette'])}
+    for w, h, nom, haut in [(320, 568, 'petit', 0), (375, 667, 'se', 20)]:
+        nav, ctx, page = lancer(p, w, h)
+        joueurs(page, QUATRE)
+        nouvelle_partie(page, 'tussie', QUATRE, '.jeu-tussie-mussie')
+        if haut: insets(page, haut, 0)
+        fleurs_saisir(page, manche)
+        assert manche_ecrite(page) == [signe(fleurs_points(*manche[x])) for x in QUATRE] == ['+7', '+6', '+10', '+6'], manche_ecrite(page)
+        assert rangee(page) == [('Pied-d’alouette', 'souvenir'), ('Gueule de loup', 'bouquet'), ('Rose rose', 'bouquet'), ('Œillet', 'bouquet')], rangee(page)
+        assert not page.locator('.bm-carte[data-valeur="pied-d-alouette"] .num').first.evaluate('(e) => e.textContent.includes(String.fromCharCode(0xAD))'), 'le pied-d’alouette se coupe à son trait d’union, sans césure de plus'
+        controle_fleurs(page, f'Tussie Mussie à quatre, {w} × {h}', w, h, f'bm-{nom}-fleurs')
+        page.locator('.le-corps').evaluate('(e) => { e.scrollTop = e.scrollHeight; }'); cap(page, f'bm-{nom}-fleurs-bas')
+        choisir(page, 'Inès'); page.locator('.le-corps').evaluate('(e) => { e.scrollTop = 0; }')
+        controle_fleurs(page, f'Tussie Mussie, rangée d’Inès, {w} × {h}', w, h, f'bm-{nom}-fleurs-ines')
+        choisir(page, 'Hugo'); controle_fleurs(page, f'Tussie Mussie, rangée de Hugo, {w} × {h}', w, h, f'bm-{nom}-fleurs-hugo')
+        ctx.close(); nav.close()
+
 def principal():
-    parcours = {'lama': lama, 'gang': gang, 'stick': stick, 'tumblin': tumblin, 'crescendo': crescendo, 'nokosu': nokosu, 'haggis': haggis, 'reve': reve, 'plans': plans, 'petits': petits, 'petits2': petits2}
+    parcours = {'lama': lama, 'gang': gang, 'stick': stick, 'tumblin': tumblin, 'crescendo': crescendo, 'nokosu': nokosu, 'haggis': haggis, 'reve': reve, 'plans': plans, 'fleurs': fleurs, 'petits': petits, 'petits2': petits2, 'petits3': petits3}
     voulus = sys.argv[1:] or list(parcours)
     with sync_playwright() as p:
         for nom in voulus:

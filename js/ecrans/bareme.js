@@ -2,7 +2,7 @@
 // et le détail d'une partie. Dans la lignée du lot F (Rummikub, Mille Bornes) : une tête de joueurs à toucher, la
 // manche entre deux flèches, ce qui se dit une fois pour la tablée (jetons, puces, coche, pas à pas), puis, pour le
 // joueur choisi, les champs que décrit son jeu : des jetons, des puces numérotées, des cartes ou des dés à toucher,
-// un nombre au pavé, une coche, un pas à pas. L'app applique le barème et l'écrit en toutes lettres. Les règles sont
+// un nombre au pavé, une coche, un pas à pas, une rangée de cartes choisies que l'on retourne. L'app applique le barème et l'écrit en toutes lettres. Les règles sont
 // dans js/jeux/bareme.js (socle) et js/jeux/baremes.js (jeux).
 import { h, dire } from '../ui.js';
 import { de, signe, nombre } from '../jeux/donnes.js';
@@ -84,12 +84,13 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
   function cartes(champ) {
     const fois = champ.fois ?? 1;
     const toutes = [];
-    const rangs = champ.rangs.map((rang) => h('div', { class: 'bm-rang' },
+    const annotees = module.cartesDe(champ).some((carte) => carte.note !== undefined);
+    const rangs = champ.rangs.map((rang) => h('div', { class: `bm-rang${rang.forme ? ` bm-forme-${rang.forme}` : ''}` },
       rang.titre ? h('span', { class: 'bm-rang-titre num' }, rang.titre) : null,
       h('div', { class: 'bm-cartes', style: { '--colonnes': String(champ.colonnes ?? rang.cartes.length) } }, rang.cartes.map((carte) => {
         const compte = compteur();
-        const bouton = h('button', { class: `bm-carte${/^\d+$/.test(carte.face) ? '' : ' mot'}`, type: 'button', 'data-valeur': String(carte.valeur), onclick: () => toucher(carte) },
-          h('span', { class: 'num' }, carte.face), compte);
+        const bouton = h('button', { class: `bm-carte${/^\d+$/.test(carte.face) ? '' : ' mot'}${annotees ? ' annotee' : ''}`, type: 'button', 'data-valeur': String(carte.valeur), onclick: () => toucher(carte) },
+          h('span', { class: 'num' }, carte.face), annotees ? h('small', {}, carte.note ?? '') : null, compte);
         toutes.push({ carte, bouton, compte });
         return bouton;
       }))));
@@ -116,9 +117,51 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
         for (const t of toutes) {
           const n = posees.filter((v) => v === t.carte.valeur).length;
           if (fois === 1) t.bouton.setAttribute('aria-pressed', String(n > 0)); else ecrireCompteur(t.compte, n ? `×${n}` : '');
+          // « ordonnees » : l'ordre où on les a touchées compte, chaque carte choisie porte son numéro.
+          if (fois === 1 && champ.ordonnees) ecrireCompteur(t.compte, n ? String(posees.indexOf(t.carte.valeur) + 1) : '');
           t.bouton.setAttribute('aria-label', `${t.carte.nom ?? t.carte.face}${n ? (fois === 1 ? ', touché' : `, déjà ${n}`) : ''}`);
         }
         rien?.setAttribute('aria-pressed', String(Array.isArray(main()[champ.cle]) && !posees.length));
+      },
+    };
+  }
+
+  // Les cartes choisies dans un autre champ (« de »), rangées dans l'ordre où on les a touchées. Chacune est en haut,
+  // à l'endroit, ou en bas, retournée : un toucher la fait passer de l'un à l'autre. Les places vides portent leur numéro.
+  function faces(champ) {
+    const source = module.tousLesChamps(partie()).find((c) => c.cle === champ.de);
+    const parValeur = new Map(source.rangs.flatMap((rang) => rang.cartes.map((carte) => [carte.valeur, { ...carte, forme: rang.forme }])));
+    function retourner(i) {
+      const valeur = (main()[champ.de] ?? [])[i];
+      if (valeur === undefined) { dire(champ.vide ?? 'Choisis d’abord une carte.'); return; }
+      let refus = null;
+      atelier.changer((d) => { refus = module.retourner(partie(), d, qui, champ, valeur); });
+      if (refus) dire(refus);
+    }
+    const places = Array.from({ length: champ.places ?? source.total }, (_, i) => {
+      const face = h('span', { class: 'bm-face-nom' });
+      const note = h('small', {});
+      const etat = h('span', { class: 'bm-face-etat' });
+      return { face, note, etat, bouton: h('button', { class: 'bm-face', type: 'button', onclick: () => retourner(i) }, h('span', { class: 'bm-face-carte' }, face, note), etat) };
+    });
+    const titre = h('span', {});
+    return {
+      bloc: h('section', { class: 'bm-champ' }, legende(titre, champ.aide), h('div', { class: 'bm-faces', style: { '--colonnes': String(places.length) } }, places.map((place) => place.bouton))),
+      peindre() {
+        const posees = main()[champ.de] ?? [];
+        const retournees = main()[champ.cle] ?? [];
+        titre.textContent = texte(champ.titre, nom(qui));
+        places.forEach((place, i) => {
+          const carte = parValeur.get(posees[i]);
+          const bas = Boolean(carte) && retournees.includes(posees[i]);
+          const mot = bas ? champ.bas : champ.haut;
+          place.bouton.className = `bm-face${carte ? '' : ' vide'}${carte?.forme ? ` bm-forme-${carte.forme}` : ''}${bas ? ' retournee' : ''}`;
+          place.face.textContent = carte ? carte.face : String(i + 1);
+          place.note.textContent = carte?.note ?? '';
+          place.etat.textContent = carte ? mot ?? '' : '';
+          place.bouton.setAttribute('aria-label', carte ? `${carte.nom ?? carte.face}${mot ? `, ${mot}` : ''}` : `Place ${i + 1}, vide`);
+          if (carte) place.bouton.setAttribute('aria-pressed', String(bas)); else place.bouton.removeAttribute('aria-pressed');
+        });
       },
     };
   }
@@ -166,7 +209,7 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
   }
 
   // Les cartes et le nombre au pavé ne s'adressent qu'à un joueur ; les autres champs servent aussi à la tablée.
-  const FABRIQUES = { puces, cartes, coche, pas, pave: auPave, jetons };
+  const FABRIQUES = { puces, cartes, faces, coche, pas, pave: auPave, jetons };
 
   let clavier = null;
   return {

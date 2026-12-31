@@ -18,6 +18,7 @@
 //
 // Un champ : { cle, type, titre, aide (quelques mots à droite du titre), precision (sous le libellé d'une coche, d'un
 //   pas à pas ou d'un nombre au pavé), manque (texte, ou fonction du nom du joueur), si(main, donne, id, partie) }.
+//   « manque » reçoit aussi ce qui est déjà saisi dans le champ : (nom du joueur, valeur).
 //   « jetons » : un choix parmi « choix: [{ valeur, nom, precision }] » (« defaut » : la valeur prise sans toucher,
 //                « colonnes » : en combien de colonnes les ranger) ;
 //   « puces »  : un nombre de « min » à « max », une puce par nombre (« note(n) » écrit sous la puce ; « ruban » : une
@@ -26,8 +27,15 @@
 //   « cartes » : des cartes à toucher, « rangs: [{ titre, cartes: [{ valeur, face, nom }] }] » ; « fois » : combien de
 //                fois la même (1 : le toucher la pose, puis la reprend), « total » : combien en tout, « rien » : le
 //                libellé du jeton qui dit « aucune » (sans lui, il faut au moins une carte), « facultatif » : jamais
-//                exigées (des prix que l'on a, ou pas) ;
-//   « coche »  : oui ou non, jamais exigé ; « pas » : un petit nombre au pas à pas, 0 par défaut, jamais exigé.
+//                exigées (des prix que l'on a, ou pas), « assez(posées) » : vrai quand le compte y est (d'ici là la
+//                main reste à saisir) ; une carte peut porter une « note » (écrite dessous), un rang une « forme »
+//                (classe bm-forme-<forme>), et « ordonnees » numérote les cartes dans l'ordre où on les touche ;
+//   « coche »  : oui ou non, jamais exigé ; « pas » : un petit nombre au pas à pas, 0 par défaut, jamais exigé ;
+//   « faces »  : les cartes choisies dans le champ « de » (sa clé), rangées dans l'ordre où elles ont été touchées,
+//                chacune à l'endroit ou retournée ; le champ porte la liste des cartes retournées, jamais exigée
+//                (« places » : combien de places montrer, « haut » et « bas » : le mot de chaque état, « vide » :
+//                ce que dit une place vide qu'on touche, « absente » : le refus d'une carte non choisie).
+//                Une carte reprise perd ce qu'elle portait.
 import { jeuDeDonnes, idsDe, moins, signe } from './donnes.js';
 
 const liste = (x, ...args) => (typeof x === 'function' ? x(...args) : x) ?? [];
@@ -39,7 +47,7 @@ const exige = (champ) => !champ.facultatif && (['puces', 'pave', 'cartes'].inclu
 function saisie(champ, v) {
   if (champ.type === 'jetons') return champ.choix.some((c) => c.valeur === v);
   if (champ.type === 'puces' || champ.type === 'pave') return Number.isInteger(v) && v >= (champ.min ?? 0) && v <= champ.max;
-  if (champ.type === 'cartes') return Array.isArray(v) && (v.length > 0 || Boolean(champ.rien)) && v.every((x) => cartesDe(champ).some((c) => c.valeur === x));
+  if (champ.type === 'cartes') return Array.isArray(v) && (v.length > 0 || Boolean(champ.rien)) && v.every((x) => cartesDe(champ).some((c) => c.valeur === x)) && (!champ.assez || champ.assez(v));
   return true;
 }
 
@@ -63,6 +71,12 @@ export function jeuABareme(regle) {
     if (!main) return;
     const montres = new Set(champsDe(partie, donne, id).map((c) => c.cle));
     for (const cle of Object.keys(main)) if (!montres.has(cle)) delete main[cle];
+    // Un champ « faces » ne garde que les cartes encore choisies.
+    for (const champ of liste(regle.champs, partie)) {
+      if (champ.type !== 'faces' || !(champ.cle in main)) continue;
+      const reste = main[champ.cle].filter((v) => (main[champ.de] ?? []).includes(v));
+      if (reste.length) main[champ.cle] = reste; else delete main[champ.cle];
+    }
   };
 
   module = jeuDeDonnes({
@@ -103,11 +117,20 @@ export function jeuABareme(regle) {
       this.poser(partie, donne, id, champ.cle, posees.length ? posees : null);
     },
 
+    // Retourne une carte choisie (champ « faces »), ou la remet à l'endroit. Rend un message si elle n'est pas choisie, sinon null.
+    retourner(partie, donne, id, champ, valeur) {
+      if (!(mainDe(donne, id)[champ.de] ?? []).includes(valeur)) return champ.absente ?? 'Cette carte n’est pas choisie.';
+      const retournees = mainDe(donne, id)[champ.cle] ?? [];
+      const suite = retournees.includes(valeur) ? retournees.filter((v) => v !== valeur) : [...retournees, valeur];
+      this.poser(partie, donne, id, champ.cle, suite.length ? suite : null);
+      return null;
+    },
+
     manque(donne, partie, nom = (id) => id) {
-      const dire = (champ, qui) => (typeof champ.manque === 'function' ? champ.manque(qui) : champ.manque) ?? `Il manque : ${champ.titre}.`;
-      for (const champ of tableDe(partie)) if (exige(champ) && !saisie(champ, donne.table?.[champ.cle])) return dire(champ, null);
+      const dire = (champ, qui, valeur) => (typeof champ.manque === 'function' ? champ.manque(qui, valeur) : champ.manque) ?? `Il manque : ${champ.titre}.`;
+      for (const champ of tableDe(partie)) if (exige(champ) && !saisie(champ, donne.table?.[champ.cle])) return dire(champ, null, donne.table?.[champ.cle]);
       for (const id of idsDe(partie)) {
-        for (const champ of champsDe(partie, donne, id)) if (exige(champ) && !saisie(champ, mainDe(donne, id)[champ.cle])) return dire(champ, nom(id));
+        for (const champ of champsDe(partie, donne, id)) if (exige(champ) && !saisie(champ, mainDe(donne, id)[champ.cle])) return dire(champ, nom(id), mainDe(donne, id)[champ.cle]);
       }
       return regle.controle?.(donne, partie, contexte(donne, partie, nom)) ?? null;
     },

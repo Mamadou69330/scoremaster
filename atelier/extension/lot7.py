@@ -728,7 +728,7 @@ dict(n=599, id='colossal-arena', nom='Colossal Arena', alias='Titan: The Arena',
      source='https://ultraboardgames.com/colossal-arena/game-rules.php',
      scene='halo:#46200E,#7A3A1A | colonne:#E8C08A,#C8965A@6,54,1.25 | colonne:#E8C08A,#C8965A@58,54,1.25 | lion:#F2A83A,#A8481E,#2A1610@22,25,0.95 | monstre:#6AA85A,ivoire,#2A1610@43,42,0.9'),
 
-dict(n=600, id='tussie-mussie', nom='Tussie Mussie', categorie='Familial', mode='manches', sens='haut', annee=2019, gabarit='manches', nbManches=3, ecran='sur mesure',
+dict(n=600, id='tussie-mussie', nom='Tussie Mussie', categorie='Familial', mode='manches', sens='haut', annee=2019, gabarit='manches', nbManches=3, ecran='fait main',
      decompte='Trois manches ; cœurs et effets de quatre fleurs', picto='feuille', couleur='#C85A8A', joueurs=[2, 4],
      theme=th('#4E1E3A', '#FFB0C8', 'playfair', 'branche', 'confettis'),
      rappel=['Trois manches. À la fin de chacune, on révèle ses souvenirs, on joue les effets « avant le décompte », puis on compte ses quatre cartes de gauche à droite.',

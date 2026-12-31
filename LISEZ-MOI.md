@@ -393,16 +393,18 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :
     `jetons` (un choix ; `colonnes`), `puces` (un nombre, une puce par nombre, avec une note dessous ; `ruban` : une seule
     rangée qui défile), `cartes` (des cartes ou des dés à toucher, en rangs ; `fois`, `total`, `rien`, `facultatif`), `pave`
-    (un nombre tapé), `coche`, `pas` (pas à pas). La tablée prend des jetons, des puces, une coche ou un pas à pas (pas de
+    (un nombre tapé), `coche`, `pas` (pas à pas), `faces` (les cartes choisies dans un autre champ, rangées dans l'ordre où
+    on les a touchées, chacune à l'endroit ou retournée : Tussie Mussie). La tablée prend des jetons, des puces, une coche ou un pas à pas (pas de
     cartes ni de pavé). Un champ peut ne se
     montrer que sous condition (`si`) : ce qu'il portait s'efface quand il se cache. `main(main, contexte)` rend les points
     et le calcul en toutes lettres d'un joueur ; `compter(donne, partie, contexte)` le remplace quand les joueurs dépendent
     les uns des autres (l'aperçu attend alors une manche complète et qui tient debout) ; `controle` refuse une manche qui ne
     tient pas debout ; `court` la résume ; `final` et `libelleFinal` comptent à la fin seulement (pénalités de When I Dream).
-    Écritures pures : `poser`, `toucher`, `retirer` ; lectures : `champsDe`, `tousLesChamps`, `tableDe`, `complete`,
+    Des cartes disent quand le compte y est (`assez`), et `manque` reçoit ce qui est déjà posé.
+    Écritures pures : `poser`, `toucher`, `retirer`, `retourner` ; lectures : `champsDe`, `tousLesChamps`, `tableDe`, `complete`,
     `apercu` (les points d'un joueur dès que sa main est complète). `jeux/baremes.js` décrit les jeux (`BAREMES` :
     L.A.M.A., Gang of Four, Stick 'Em, Tumblin' Dice, Crescendo, puis Nokosu Dice, Haggis, When I Dream et Blueprints
-    depuis la séance 71). Haggis remplace `finie` après coup : à égalité en tête, le seuil ne suffit pas. Un seul écran,
+    depuis la séance 71, Tussie Mussie depuis la séance 72). Haggis remplace `finie` après coup : à égalité en tête, le seuil ne suffit pas. Un seul écran,
     `ecrans/bareme.js`
     (`pageComptageBareme(module)`, `detailBareme(module)` ; préfixe `bm-`, classes `jeu-bareme` et `jeu-<id>`), dans la
     lignée du lot F : tête de joueurs à toucher, manche entre deux flèches, champs du joueur choisi (bâtis une fois, puis

@@ -3180,6 +3180,37 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
 .bm-des .bm-rang-titre { color: var(--or); }
 .bm-des .bm-rang:last-child .bm-rang-titre { color: var(--alerte); }
 .bm-des .bm-rang:last-child .bm-carte { background: #E9DCC3; }
+/* Des cartes annotées : le nom, puis une petite ligne dessous (les cœurs d'une fleur), même vide pour garder l'alignement. */
+.bm-carte.annotee { flex-direction: column; gap: 3px; padding: 0 3px; }
+.bm-carte.annotee .num { max-width: 100%; line-height: 1.08; text-align: center; }
+.bm-carte.annotee small, .bm-face-carte small { flex: none; min-height: 10px; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 1.5px; }
+/* Un champ « faces » : les cartes choisies, de gauche à droite ; en haut à l'endroit, en bas retournées (hachurées). */
+.bm-faces { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); gap: 6px; }
+.bm-face { min-width: 0; height: 84px; padding: 4px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--filet); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; }
+.bm-face.retournee { flex-direction: column-reverse; }
+.bm-face-carte { flex: none; min-width: 0; height: 54px; padding: 0 2px; border-radius: 7px; background-color: var(--bm-carte); color: var(--bm-encre); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 700; line-height: 1.08; text-align: center; }
+.bm-face-nom { max-width: 100%; }
+.bm-face.retournee .bm-face-carte { background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.13) 0 3px, transparent 3px 8px); box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.14); }
+.bm-face-etat { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; line-height: 1; color: var(--second); }
+.bm-face.vide .bm-face-carte { background: none; box-shadow: none; border: 1.5px dashed var(--filet); color: var(--second); font-family: var(--titre); font-size: 18px; }
+.bm-face:active { background: var(--filet); }
+/* Tussie Mussie : un rang par couleur de fleur ; la carte prend la teinte de sa fleur, dans la rangée comme parmi les dix-huit. */
+.jeu-tussie-mussie { --bm-encre: #3A1228; }
+.jeu-tussie-mussie .bm-forme-rouge { --bm-carte: #F3A79C; }
+.jeu-tussie-mussie .bm-forme-rose { --bm-carte: #F8C6DA; }
+.jeu-tussie-mussie .bm-forme-violet { --bm-carte: #D2BEF0; }
+.jeu-tussie-mussie .bm-forme-blanc { --bm-carte: #FBF8F0; }
+.jeu-tussie-mussie .bm-forme-jaune { --bm-carte: #F6DE82; }
+.jeu-tussie-mussie .bm-carte.mot { height: 46px; font-size: 12.5px; }
+.jeu-tussie-mussie .bm-rang + .bm-rang { margin-top: 4px; }
+.jeu-tussie-mussie .le-legende { padding: 6px 4px 4px; }
+.jeu-tussie-mussie .le-resultat { margin-top: 6px; padding: 7px 12px; gap: 3px; }
+.jeu-tussie-mussie .le-resultat-lignes { gap: 1px; line-height: 1.25; }
+.jeu-tussie-mussie .bm-carte small, .jeu-tussie-mussie .bm-face-carte small { color: #B0203C; }
+.jeu-tussie-mussie .bm-carte[aria-pressed="true"] small { color: inherit; }
+/* Le numéro d'une fleur choisie se loge dans le coin bas de la carte, à côté des cœurs : au coin haut, il recouvrait un nom long sur petit écran. */
+.jeu-tussie-mussie .bm-carte .lf-compte { top: auto; right: 3px; bottom: 2px; min-width: 14px; height: 14px; padding: 0; border-radius: 7px; background: var(--bm-encre); color: #FFFFFF; font-size: 10px; }
 @media (max-width: 359px) {
   .jeu-lama .bm-cartes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .jeu-blueprints .bm-cartes { gap: 4px; }
@@ -3189,4 +3220,9 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
   .bm-des .bm-cartes { gap: 4px; }
   .bm-rang { gap: 4px; }
   .jeu-bareme .barre-action .grand { padding: 0 8px; font-size: 15px; white-space: nowrap; }
+  .bm-faces { gap: 4px; }
+  .bm-face { padding: 3px; }
+  .bm-face-carte { font-size: 11.5px; }
+  .jeu-tussie-mussie .bm-cartes { gap: 4px; }
+  .jeu-tussie-mussie .bm-carte.mot { font-size: 11.5px; }
 }

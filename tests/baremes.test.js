@@ -3,7 +3,7 @@
 // provisoires de l'étape 11.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BAREMES, lama, gangOfFour, stickEm, tumblinDice, crescendo, nokosuDice, haggis, whenIDream, blueprints, penaliteGang, cartesStickEm } from '../js/jeux/baremes.js';
+import { BAREMES, lama, gangOfFour, stickEm, tumblinDice, crescendo, nokosuDice, haggis, whenIDream, blueprints, tussieMussie, penaliteGang, cartesStickEm, FLEURS, compterFleurs } from '../js/jeux/baremes.js';
 import { moduleDuJeu, departDuJeu, refusTablee, rappelDuJeu, optionsDuJeu, optionsDe } from '../js/jeux/index.js';
 
 const table = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, joueurs: [`j${i + 1}`] }));
@@ -526,17 +526,145 @@ test('Blueprints : trois manches ; égalité finale aux prix, puis aux médaille
   assert.equal(or.p1 > or.p2, true, 'sans prix, une médaille d’or passe devant deux médailles d’argent');
 });
 
+// --- Tussie Mussie ---
+// Règle relue sur rulespal.com le 31 décembre 2026 : dix-huit fleurs, leurs cœurs et leurs effets, recoupés sur la
+// liste de gamewithfamily.com (camélia : un cœur, sans effet) et sur un exemple de whatsericplaying.com (phlox, souci
+// et rose rouge : 8 points). Les autres cas appliquent le texte de chaque carte.
+
+const fleurs = (ordre, souvenirs = []) => ({ fleurs: ordre, ...(souvenirs.length ? { souvenirs } : {}) });
+const pointsDesFleurs = (ordre, souvenirs = []) => compterFleurs(ordre, souvenirs).cartes.map((c) => c.points);
+
+test('Tussie Mussie : dix-huit fleurs, cinq couleurs, dix cœurs', () => {
+  assert.equal(FLEURS.length, 18);
+  assert.equal(new Set(FLEURS.map((f) => f.id)).size, 18);
+  assert.deepEqual(['rouge', 'rose', 'violet', 'blanc', 'jaune'].map((c) => FLEURS.filter((f) => f.couleur === c).length), [4, 4, 4, 3, 3]);
+  assert.equal(FLEURS.reduce((n, f) => n + f.coeurs, 0), 10);
+  assert.deepEqual(FLEURS.filter((f) => f.coeurs === 2).map((f) => f.id), ['phlox', 'souci']);
+  assert.deepEqual(FLEURS.filter((f) => f.coeurs === 1).map((f) => f.id).sort(), ['camelia', 'chevrefeuille', 'gueule-de-loup', 'myosotis', 'orchidee', 'pivoine']);
+});
+
+test('Tussie Mussie : 1 point par cœur, au bouquet comme en souvenir ; la rose rouge en ajoute 1 par cœur', () => {
+  assert.deepEqual(pointsDesFleurs(['camelia', 'phlox', 'pied-d-alouette', 'gueule-de-loup'], ['phlox', 'gueule-de-loup']), [1, 2, 0, 1]);
+  // L'exemple d'une critique : phlox, souci et rose rouge font 8 points (2 cœurs, 2 cœurs, 1 point par cœur).
+  assert.equal(compterFleurs(['phlox', 'souci', 'rose-rouge']).points, 8);
+  assert.deepEqual(pointsDesFleurs(['rose-rouge', 'phlox', 'camelia', 'orchidee']), [4, 2, 1, 1]);
+});
+
+test('Tussie Mussie : tulipe rouge, rose rose et violette comptent les fleurs de leur couleur, l’œillet les couleurs', () => {
+  assert.deepEqual(pointsDesFleurs(['tulipe-rouge', 'camelia', 'rose-rouge', 'violette']), [3, 1, 1, 1]);
+  assert.deepEqual(pointsDesFleurs(['rose-rose', 'phlox', 'pivoine', 'pied-d-alouette']), [4, 2, 1, 0]);
+  assert.deepEqual(pointsDesFleurs(['violette', 'hyacinthe', 'myosotis', 'camelia']), [3, 0, 2, 1]);
+  assert.deepEqual(pointsDesFleurs(['oeillet', 'camelia', 'phlox', 'violette']), [4, 1, 2, 1]);
+  assert.deepEqual(pointsDesFleurs(['oeillet', 'chevrefeuille', 'souci'], ['oeillet', 'souci']), [1, 1, 2], 'trois fleurs jaunes : une seule couleur');
+});
+
+test('Tussie Mussie : l’orchidée prend la couleur qui rapporte le plus, et reste blanche si cela ne change rien', () => {
+  const rouge = compterFleurs(['tulipe-rouge', 'camelia', 'orchidee', 'phlox']);
+  assert.equal(rouge.points, 7);
+  assert.equal(rouge.orchidee, 'rouge');
+  assert.deepEqual(rouge.cartes.map((c) => c.points), [3, 1, 1, 2]);
+  // Œillet, gardénia (blanc), orchidée, camélia : en rose, l'orchidée fait une quatrième couleur.
+  const rose = compterFleurs(['oeillet', 'gardenia', 'orchidee', 'camelia']);
+  assert.equal(rose.points, 6);
+  assert.equal(rose.orchidee, 'rose');
+  assert.equal(compterFleurs(['rose-rouge', 'phlox', 'camelia', 'orchidee']).orchidee, null, 'aucune couleur ne rapporte plus : elle reste blanche');
+  assert.equal(compterFleurs(['oeillet', 'orchidee', 'camelia', 'phlox']).orchidee, null, 'blanche, elle fait déjà une quatrième couleur');
+});
+
+test('Tussie Mussie : amaryllis, gardénia et pivoine regardent le bouquet et les souvenirs', () => {
+  assert.deepEqual(pointsDesFleurs(['amaryllis', 'gardenia', 'pivoine', 'phlox'], ['gardenia', 'phlox']), [2, 2, 3, 2]);
+  assert.deepEqual(pointsDesFleurs(['amaryllis', 'gardenia', 'pivoine', 'phlox']), [4, 0, 1, 2]);
+  assert.deepEqual(pointsDesFleurs(['amaryllis', 'gardenia', 'pivoine', 'phlox'], ['amaryllis']), [3, 1, 1, 2], 'en souvenir, l’amaryllis compte encore les fleurs du bouquet');
+  assert.deepEqual(pointsDesFleurs(['pivoine', 'souci', 'phlox'], ['phlox']), [3, 2, 2], 'avec le souci, deux fleurs au bouquet sur trois');
+});
+
+test('Tussie Mussie : myosotis et chèvrefeuille regardent leurs voisines, d’où l’ordre', () => {
+  assert.deepEqual(pointsDesFleurs(['phlox', 'myosotis', 'souci']), [2, 5, 2]);
+  assert.deepEqual(pointsDesFleurs(['myosotis', 'phlox', 'camelia', 'pied-d-alouette']), [3, 2, 1, 0]);
+  assert.deepEqual(pointsDesFleurs(['phlox', 'myosotis', 'camelia', 'pied-d-alouette'], ['phlox']), [2, 4, 1, 0], 'un cœur voisin compte aussi en souvenir');
+  assert.deepEqual(pointsDesFleurs(['amaryllis', 'chevrefeuille', 'gardenia', 'violette'], ['gardenia']), [3, 2, 1, 1], 'une seule voisine au bouquet');
+  assert.deepEqual(pointsDesFleurs(['amaryllis', 'chevrefeuille', 'violette', 'gardenia'], ['chevrefeuille']), [3, 3, 1, 1], 'en souvenir, il compte encore ses voisines du bouquet');
+  assert.deepEqual(pointsDesFleurs(['chevrefeuille', 'amaryllis', 'violette', 'gardenia']), [2, 4, 1, 0], 'au bout de la rangée : une seule voisine');
+});
+
+test('Tussie Mussie : la marguerite compte les autres fleurs sans cœur, l’hyacinthe vaut 3 sans aucun cœur', () => {
+  assert.deepEqual(pointsDesFleurs(['marguerite', 'rose-rose', 'violette', 'phlox']), [2, 2, 1, 2], 'le phlox est rose : deux fleurs roses pour la rose rose');
+  assert.deepEqual(pointsDesFleurs(['hyacinthe', 'marguerite', 'rose-rose', 'violette']), [3, 3, 1, 2]);
+  assert.deepEqual(pointsDesFleurs(['hyacinthe', 'camelia', 'rose-rose', 'violette']), [0, 1, 1, 2]);
+});
+
+test('Tussie Mussie : on touche les fleurs de gauche à droite, quatre, ou trois avec le souci', () => {
+  const p = partieDe(tussieMussie, 2, []);
+  const d = tussieMussie.nouvelleDonne();
+  assert.deepEqual(tussieMussie.champsDe(p, d, 'p1').map((c) => [c.cle, c.type]), [['souvenirs', 'faces'], ['fleurs', 'cartes']]);
+  const [faces, cartes] = tussieMussie.champsDe(p, d, 'p1');
+  assert.equal(tussieMussie.cartesDe(cartes).length, 18);
+  assert.match(tussieMussie.manque(d, p, nom), /fleurs de Camille, de gauche à droite/);
+  for (const f of ['phlox', 'myosotis', 'camelia']) assert.equal(tussieMussie.toucher(p, d, 'p1', cartes, f), null);
+  assert.equal(tussieMussie.apercu(d, p, 'p1', nom), null, 'trois fleurs sans le souci : pas encore de score');
+  assert.match(tussieMussie.manque(d, p, nom), /Camille a 3 fleurs : il en faut 4/);
+  assert.equal(tussieMussie.toucher(p, d, 'p1', cartes, 'pied-d-alouette'), null);
+  assert.match(tussieMussie.toucher(p, d, 'p1', cartes, 'violette'), /Quatre fleurs au plus/);
+  assert.equal(tussieMussie.retourner(p, d, 'p1', faces, 'phlox'), null);
+  assert.deepEqual(d.mains.p1, { fleurs: ['phlox', 'myosotis', 'camelia', 'pied-d-alouette'], souvenirs: ['phlox'] });
+  assert.equal(tussieMussie.apercu(d, p, 'p1', nom).points, 7);
+  for (const f of ['pivoine', 'souci', 'rose-rouge', 'violette']) tussieMussie.toucher(p, d, 'p2', cartes, f);
+  assert.match(tussieMussie.manque(d, p, nom), /Souci.*Hugo.*trois/);
+  tussieMussie.toucher(p, d, 'p2', cartes, 'violette');
+  assert.equal(tussieMussie.manque(d, p, nom), null);
+  assert.deepEqual(tussieMussie.marque(d, p, nom).points, { p1: 7, p2: 6 });
+});
+
+test('Tussie Mussie : trois fleurs sans le souci ne passent qu’avec le pied-d’alouette, et une fleur n’a qu’un bouquet', () => {
+  const p = partieDe(tussieMussie, 2, []);
+  const sansSouci = mains({ p1: fleurs(['pied-d-alouette', 'camelia', 'phlox']), p2: fleurs(['violette', 'myosotis', 'oeillet', 'gardenia']) });
+  assert.equal(tussieMussie.manque(sansSouci, p, nom), null, 'le souci a défaussé une fleur, puis le pied-d’alouette l’a remplacé');
+  const double = mains({ p1: fleurs(['phlox', 'camelia', 'rose-rose', 'orchidee']), p2: fleurs(['violette', 'phlox', 'oeillet', 'gardenia']) });
+  assert.match(tussieMussie.manque(double, p, nom), /Phlox.*Camille et chez Hugo/);
+});
+
+test('Tussie Mussie : le détail d’un bouquet s’écrit fleur par fleur', () => {
+  const manche = mains({
+    p1: fleurs(['tulipe-rouge', 'camelia', 'orchidee', 'phlox'], ['phlox']),
+    p2: fleurs(['myosotis', 'souci', 'chevrefeuille'], ['souci']),
+    p3: fleurs(['hyacinthe', 'marguerite', 'amaryllis', 'gardenia'], ['marguerite', 'gardenia']),
+  });
+  const p = partieDe(tussieMussie, 3, [manche]);
+  assert.equal(tussieMussie.manque(manche, p, nom), null);
+  const m = tussieMussie.marque(manche, p, nom);
+  assert.deepEqual(m.points, { p1: 7, p2: 6, p3: 10 });
+  assert.deepEqual(m.parJoueur.p1.lignes, ['Tulipe rouge : 3 (fleurs rouges)', 'Camélia : 1', 'Orchidée : 1 (comptée en rouge)', 'Phlox : 2']);
+  assert.deepEqual(m.parJoueur.p2.lignes, ['Myosotis : 3 (2 cœurs voisins)', 'Souci : 2', 'Chèvrefeuille : 1']);
+  assert.deepEqual(m.parJoueur.p3.lignes, ['Hyacinthe : 3 (aucun cœur)', 'Marguerite : 3 (autres fleurs sans cœur)', 'Amaryllis : 2 (fleurs du bouquet)', 'Gardénia : 2 (souvenirs)']);
+  assert.equal(m.court, 'Meilleur bouquet : Inès');
+});
+
+test('Tussie Mussie : trois manches, de 2 à 4 joueurs, le plus haut total gagne et l’égalité se partage', () => {
+  const m1 = mains({ p1: fleurs(['phlox', 'myosotis', 'souci']), p2: fleurs(['camelia', 'pied-d-alouette', 'violette', 'gardenia']) });
+  const m2 = mains({ p1: fleurs(['camelia', 'pied-d-alouette', 'violette', 'gardenia']), p2: fleurs(['phlox', 'myosotis', 'souci']) });
+  assert.equal(tussieMussie.finie(partieDe(tussieMussie, 2, [m1, m2])), false);
+  const p = partieDe(tussieMussie, 2, [m1, m2, m1]);
+  assert.equal(tussieMussie.finie(p), true);
+  assert.deepEqual(tussieMussie.resultat(p).scores, { p1: 20, p2: 13 });
+  assert.deepEqual(tussieMussie.resultat(p).vainqueurs, ['p1']);
+  const egal = partieDe(tussieMussie, 2, [m1, m2, mains({ p1: fleurs(['camelia', 'phlox', 'pied-d-alouette', 'rose-rose']), p2: fleurs(['oeillet', 'violette', 'gardenia', 'myosotis']) })]);
+  assert.deepEqual(tussieMussie.resultat(egal).scores, { p1: 17, p2: 17 });
+  assert.deepEqual(tussieMussie.resultat(egal).vainqueurs, ['p1', 'p2']);
+  assert.match(refusTablee({ id: 'tussie-mussie', nom: 'Tussie Mussie' }, table(5)), /de 2 à 4 joueurs/);
+  assert.equal(refusTablee({ id: 'tussie-mussie', nom: 'Tussie Mussie' }, table(2)), null);
+});
+
 // --- Branchement ---
 
-test('Barèmes : les neuf jeux sont branchés, avec leurs bornes, leur rappel et leur sens', () => {
-  assert.deepEqual(BAREMES.map((j) => j.id), ['lama', 'gang-of-four', 'stick-em', 'tumblin-dice', 'crescendo', 'nokosu-dice', 'haggis', 'when-i-dream', 'blueprints']);
+test('Barèmes : les dix jeux sont branchés, avec leurs bornes, leur rappel et leur sens', () => {
+  assert.deepEqual(BAREMES.map((j) => j.id), ['lama', 'gang-of-four', 'stick-em', 'tumblin-dice', 'crescendo', 'nokosu-dice', 'haggis', 'when-i-dream', 'blueprints', 'tussie-mussie']);
   for (const j of BAREMES) {
     assert.equal(moduleDuJeu({ id: j.id }), j);
     assert.equal(rappelDuJeu({ id: j.id }).verifie, true);
     assert.ok(j.rappel.length >= 3);
     assert.deepEqual(departDuJeu({ id: j.id }, 3).detail.donnes, [{ table: {}, mains: {} }]);
   }
-  assert.deepEqual(BAREMES.map((j) => j.sens ?? 'haut'), ['bas', 'bas', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut']);
+  assert.deepEqual(BAREMES.map((j) => j.sens ?? 'haut'), ['bas', 'bas', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut']);
   assert.match(refusTablee({ id: 'haggis', nom: 'Haggis' }, table(4)), /de 2 à 3 joueurs/);
   assert.match(refusTablee({ id: 'when-i-dream', nom: 'When I Dream' }, table(3)), /de 4 à 10 joueurs/);
   assert.match(refusTablee({ id: 'nokosu-dice', nom: 'Nokosu Dice' }, table(5)), /de 3 à 4 joueurs/);

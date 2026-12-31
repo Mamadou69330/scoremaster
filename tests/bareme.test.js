@@ -182,6 +182,78 @@ test('Barème : des cartes facultatives ne sont jamais exigées, et se touchent 
   assert.equal(duel.manque(d, p, nom), null);
 });
 
+// Un jeu-jouet à cartes retournées : trois cartes au plus parmi quatre, chacune face visible (2 points) ou face
+// cachée (1 point). Le champ « faces » porte la liste des cartes retournées.
+const revers = jeuABareme({
+  id: 'revers', nom: 'Revers', joueurs: [2, 4], mot: 'manche', nbManches: 1,
+  champs: () => [
+    { cle: 'cartes', type: 'cartes', rangs: [{ cartes: ['a', 'b', 'c', 'd'].map((valeur) => ({ valeur })) }], fois: 1, total: 3 },
+    { cle: 'cachees', type: 'faces', de: 'cartes', absente: 'Choisis d’abord cette carte.' },
+  ],
+  main: (main) => ({ points: main.cartes.length * 2 - (main.cachees ?? []).length, lignes: [] }),
+});
+
+test('Barème : un champ « faces » retourne une carte choisie, puis la remet à l’endroit', () => {
+  const d = { table: {}, mains: { p1: { cartes: ['c', 'a'] }, p2: { cartes: ['b'] } } };
+  const p = partieDe(revers, 2, [d]);
+  const faces = revers.champsDe(p, d, 'p1')[1];
+  assert.equal(revers.complete(d, p, 'p1'), true, 'des faces ne sont jamais exigées : sans rien toucher, tout est à l’endroit');
+  assert.equal(revers.retourner(p, d, 'p1', faces, 'a'), null);
+  assert.deepEqual(d.mains.p1.cachees, ['a']);
+  assert.equal(revers.retourner(p, d, 'p1', faces, 'c'), null);
+  assert.deepEqual(d.mains.p1.cachees, ['a', 'c']);
+  assert.deepEqual(revers.marque(d, p, nom).points, { p1: 2, p2: 2 });
+  assert.equal(revers.retourner(p, d, 'p1', faces, 'a'), null);
+  assert.deepEqual(d.mains.p1.cachees, ['c'], 'un second toucher la remet à l’endroit');
+  revers.retourner(p, d, 'p1', faces, 'c');
+  assert.equal('cachees' in d.mains.p1, false, 'plus rien de retourné : le champ s’efface');
+});
+
+test('Barème : on ne retourne pas une carte qui n’est pas choisie', () => {
+  const d = { table: {}, mains: { p1: { cartes: ['c'] } } };
+  const p = partieDe(revers, 2, [d]);
+  const faces = revers.champsDe(p, d, 'p1')[1];
+  assert.equal(revers.retourner(p, d, 'p1', faces, 'b'), 'Choisis d’abord cette carte.');
+  assert.equal(revers.retourner(p, d, 'p2', faces, 'c'), 'Choisis d’abord cette carte.', 'chez un autre joueur non plus');
+  assert.equal('cachees' in d.mains.p1, false);
+  assert.equal(d.mains.p2, undefined, 'un refus n’écrit rien');
+});
+
+test('Barème : une carte reprise perd ce que son champ « faces » portait, les autres le gardent', () => {
+  const d = { table: {}, mains: { p1: { cartes: ['c', 'a', 'd'] } } };
+  const p = partieDe(revers, 2, [d]);
+  const [cartes, faces] = revers.champsDe(p, d, 'p1');
+  revers.retourner(p, d, 'p1', faces, 'a');
+  revers.retourner(p, d, 'p1', faces, 'd');
+  revers.toucher(p, d, 'p1', cartes, 'a');
+  assert.deepEqual(d.mains.p1.cartes, ['c', 'd']);
+  assert.deepEqual(d.mains.p1.cachees, ['d'], 'la carte reprise n’est plus retournée, l’autre le reste');
+  revers.toucher(p, d, 'p1', cartes, 'a');
+  assert.deepEqual(d.mains.p1.cachees, ['d'], 'reposée, elle revient à l’endroit');
+  revers.poser(p, d, 'p1', 'cartes', null);
+  assert.deepEqual(d.mains.p1, {}, 'sans carte, plus rien de retourné');
+});
+
+test('Barème : des cartes peuvent dire quand il y en a assez ; d’ici là la main reste à saisir, et le message sait ce qui est posé', () => {
+  const trio = jeuABareme({
+    id: 'trio', nom: 'Trio', joueurs: [2, 4], mot: 'manche', nbManches: 1,
+    champs: () => [{ cle: 'cartes', type: 'cartes', rangs: [{ cartes: ['a', 'b', 'c', 'd'].map((valeur) => ({ valeur })) }], fois: 1, total: 3, assez: (posees) => posees.length >= 2,
+      manque: (qui, posees) => (posees?.length ? `Encore une carte pour ${qui}.` : `Deux cartes au moins pour ${qui}.`) }],
+    main: (main) => ({ points: main.cartes.length, lignes: [] }),
+  });
+  const d = { table: {}, mains: { p2: { cartes: ['b', 'c'] } } };
+  const p = partieDe(trio, 2, [d]);
+  assert.equal(trio.manque(d, p, nom), 'Deux cartes au moins pour Camille.');
+  trio.toucher(p, d, 'p1', trio.champsDe(p, d, 'p1')[0], 'a');
+  assert.equal(trio.complete(d, p, 'p1'), false, 'une seule carte : il en faut deux');
+  assert.equal(trio.complete(d, p, 'p2'), true);
+  assert.equal(trio.apercu(d, p, 'p1', nom), null);
+  assert.equal(trio.manque(d, p, nom), 'Encore une carte pour Camille.');
+  trio.toucher(p, d, 'p1', trio.champsDe(p, d, 'p1')[0], 'd');
+  assert.equal(trio.manque(d, p, nom), null);
+  assert.deepEqual(trio.marque(d, p, nom).points, { p1: 2, p2: 2 });
+});
+
 // --- Ce que le socle des donnes a appris ---
 
 const simple = (plus) => jeuDeDonnes({

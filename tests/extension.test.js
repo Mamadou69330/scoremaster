@@ -1467,14 +1467,6 @@ test('Colossal Arena : paris à 4, 3, 2 et 1, pari secret à 5', () => {
   assert.match(fiche('colossal-arena').alias, /Titan: The Arena/);
 });
 
-test('Tussie Mussie : trois manches, le plus haut total gagne', () => {
-  const f = fiche('tussie-mussie');
-  assert.equal(f.gabarit, 'manches');
-  assert.equal(f.nbManches, 3);
-  assert.equal(f.sens, 'haut');
-  assert.deepEqual(controleFiche(f), []);
-});
-
 test('Blokus Duo : exemple de la règle, +20 pour l’orange, -10 pour le violet', () => {
   assert.equal(somme('blokus-duo', { carres: { a: 0 }, toutes: { a: 1 }, petit: { a: 1 } }, 'a'), 20);
   assert.equal(somme('blokus-duo', { carres: { a: 10 }, toutes: { a: 0 }, petit: { a: 0 } }, 'a'), -10);

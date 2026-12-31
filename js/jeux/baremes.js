@@ -1,7 +1,7 @@
 // Étape 12, famille 6 : les jeux à manches et à barème, décrits pour le socle js/jeux/bareme.js et joués par l'écran
 // js/ecrans/bareme.js. Fonctions pures, testées dans tests/baremes.test.js. Règles relues sur rulespal.com le
 // 30 décembre 2026 (L.A.M.A., Gang of Four, Stick 'Em, Tumblin' Dice, Crescendo, puis Nokosu Dice, Haggis,
-// When I Dream et Blueprints).
+// When I Dream et Blueprints) et le 31 décembre (Tussie Mussie).
 import { jeuABareme } from './bareme.js';
 import { de, idsDe, moins, nombre } from './donnes.js';
 
@@ -573,4 +573,129 @@ export const blueprints = jeuABareme({
   ],
 });
 
-export const BAREMES = [lama, gangOfFour, stickEm, tumblinDice, crescendo, nokosuDice, haggis, whenIDream, blueprints];
+// --- Tussie Mussie ---
+// 2 à 4 joueurs, trois manches. Chacun finit la manche avec quatre fleurs rangées de gauche à droite, au bouquet (face
+// visible) ou en souvenir (face cachée, révélée au décompte). 1 point par cœur, plus l'effet de chaque fleur ; les
+// effets « avant le décompte » (pied-d'alouette, gueule de loup, souci) se jouent sur la table, l'app compte ce qui
+// reste. Le souci fait défausser une autre fleur : il en reste trois, et ses deux voisines se touchent.
+// Noms français : chèvrefeuille, gueule de loup et hyacinthe sont lus (édition Iello), les autres sont de Claude.
+// « coupe » : le nom avec une césure douce, pour les cartes étroites.
+export const FLEURS = [
+  { id: 'camelia', nom: 'Camélia', couleur: 'rouge', coeurs: 1 },
+  { id: 'rose-rouge', nom: 'Rose rouge', couleur: 'rouge', coeurs: 0 },
+  { id: 'tulipe-rouge', nom: 'Tulipe rouge', couleur: 'rouge', coeurs: 0 },
+  { id: 'amaryllis', nom: 'Amaryllis', coupe: 'Ama\u00ADryllis', couleur: 'rouge', coeurs: 0 },
+  { id: 'pivoine', nom: 'Pivoine', couleur: 'rose', coeurs: 1 },
+  { id: 'phlox', nom: 'Phlox', couleur: 'rose', coeurs: 2 },
+  { id: 'rose-rose', nom: 'Rose rose', couleur: 'rose', coeurs: 0 },
+  { id: 'pied-d-alouette', nom: 'Pied-d’alouette', couleur: 'rose', coeurs: 0 },
+  { id: 'myosotis', nom: 'Myosotis', couleur: 'violet', coeurs: 1 },
+  { id: 'hyacinthe', nom: 'Hyacinthe', coupe: 'Hya\u00ADcinthe', couleur: 'violet', coeurs: 0 },
+  { id: 'violette', nom: 'Violette', couleur: 'violet', coeurs: 0 },
+  { id: 'gueule-de-loup', nom: 'Gueule de loup', couleur: 'violet', coeurs: 1 },
+  { id: 'gardenia', nom: 'Gardénia', couleur: 'blanc', coeurs: 0 },
+  { id: 'marguerite', nom: 'Marguerite', coupe: 'Margue\u00ADrite', couleur: 'blanc', coeurs: 0 },
+  { id: 'orchidee', nom: 'Orchidée', couleur: 'blanc', coeurs: 1 },
+  { id: 'chevrefeuille', nom: 'Chèvrefeuille', coupe: 'Chèvre\u00ADfeuille', couleur: 'jaune', coeurs: 1 },
+  { id: 'oeillet', nom: 'Œillet', couleur: 'jaune', coeurs: 0 },
+  { id: 'souci', nom: 'Souci', couleur: 'jaune', coeurs: 2 },
+];
+const COULEURS_DES_FLEURS = ['rouge', 'rose', 'violet', 'blanc', 'jaune'];
+const FLEUR = Object.fromEntries(FLEURS.map((f) => [f.id, f]));
+const coeursDe = (n) => `${n} cœur${n > 1 ? 's' : ''}`;
+
+// Ce que chaque fleur ajoute à ses cœurs : [points, pourquoi]. « e » : le bouquet entier, « i » : sa place dans la rangée.
+const EFFETS_DES_FLEURS = {
+  'rose-rouge': (e) => [e.coeurs, 'un par cœur'],
+  'tulipe-rouge': (e) => [e.deCouleur('rouge'), 'fleurs rouges'],
+  amaryllis: (e) => [e.auBouquet, 'fleurs du bouquet'],
+  pivoine: (e) => [e.auBouquet === 2 ? 2 : 0, 'deux fleurs au bouquet'],
+  'rose-rose': (e) => [e.deCouleur('rose'), 'fleurs roses'],
+  myosotis(e, i) { const n = somme(e.voisines(i).map((c) => c.coeurs)); return [n, `${coeursDe(n)} voisin${n > 1 ? 's' : ''}`]; },
+  hyacinthe: (e) => [e.coeurs === 0 ? 3 : 0, 'aucun cœur'],
+  violette: (e) => [e.deCouleur('violet'), 'fleurs violettes'],
+  gardenia: (e) => [e.enSouvenir, 'souvenirs'],
+  marguerite: (e, i) => [e.cartes.filter((c, j) => j !== i && c.coeurs === 0).length, 'autres fleurs sans cœur'],
+  chevrefeuille(e, i) { const n = e.voisines(i).filter((c) => !c.souvenir).length; return [n, `${n} voisine${n > 1 ? 's' : ''} au bouquet`]; },
+  oeillet: (e) => [e.couleurs, 'couleurs'],
+};
+
+function compterFleursEn(ordre, souvenirs, couleurOrchidee) {
+  const cartes = ordre.map((id) => ({ ...FLEUR[id], couleur: id === 'orchidee' ? couleurOrchidee : FLEUR[id].couleur, souvenir: souvenirs.includes(id) }));
+  const e = {
+    cartes,
+    coeurs: somme(cartes.map((c) => c.coeurs)),
+    auBouquet: cartes.filter((c) => !c.souvenir).length,
+    enSouvenir: cartes.filter((c) => c.souvenir).length,
+    couleurs: new Set(cartes.map((c) => c.couleur)).size,
+    deCouleur: (couleur) => cartes.filter((c) => c.couleur === couleur).length,
+    voisines: (i) => [cartes[i - 1], cartes[i + 1]].filter(Boolean),
+  };
+  const detail = cartes.map((c, i) => {
+    const [plus, pourquoi] = EFFETS_DES_FLEURS[c.id]?.(e, i) ?? [0, ''];
+    return { id: c.id, points: c.coeurs + plus, pourquoi: plus ? pourquoi : '' };
+  });
+  return { points: somme(detail.map((d) => d.points)), cartes: detail };
+}
+
+// Le score d'une rangée de fleurs, de gauche à droite ; « souvenirs » : celles qui sont face cachée. L'orchidée prend
+// la couleur qui rapporte le plus (« orchidee » : cette couleur, ou null si elle reste blanche).
+export function compterFleurs(ordre, souvenirs = []) {
+  let meilleur = { ...compterFleursEn(ordre, souvenirs, 'blanc'), orchidee: null };
+  if (!ordre.includes('orchidee')) return meilleur;
+  for (const couleur of COULEURS_DES_FLEURS.filter((c) => c !== 'blanc')) {
+    const essai = compterFleursEn(ordre, souvenirs, couleur);
+    if (essai.points > meilleur.points) meilleur = { ...essai, orchidee: couleur };
+  }
+  return meilleur;
+}
+
+// Quatre fleurs, ou trois avec le souci. Trois sans lui : le pied-d'alouette a remplacé le souci après sa défausse.
+const assezDeFleurs = (posees) => posees.length === (posees.includes('souci') ? 3 : 4) || (posees.length === 3 && posees.includes('pied-d-alouette'));
+
+export const tussieMussie = jeuABareme({
+  id: 'tussie-mussie', nom: 'Tussie Mussie', joueurs: [2, 4],
+  nbManches: 3,
+  champs: () => [
+    { cle: 'souvenirs', type: 'faces', de: 'fleurs', titre: (qui) => `Fleurs ${de(qui)}`, aide: 'Touche pour retourner', haut: 'bouquet', bas: 'souvenir', places: 4,
+      vide: 'Touche d’abord une fleur, plus bas.', absente: 'Cette fleur n’est pas dans la rangée.' },
+    { cle: 'fleurs', type: 'cartes', titre: 'De gauche à droite', aide: '♥ : un cœur', fois: 1, total: 4, ordonnees: true, assez: assezDeFleurs,
+      trop: 'Quatre fleurs au plus : touche une fleur choisie pour la reprendre.',
+      rangs: COULEURS_DES_FLEURS.map((couleur) => ({ forme: couleur, cartes: FLEURS.filter((f) => f.couleur === couleur)
+        .map((f) => ({ valeur: f.id, face: f.coupe ?? f.nom, nom: `${f.nom}${f.coeurs ? `, ${coeursDe(f.coeurs)}` : ''}`, note: '♥'.repeat(f.coeurs) })) })),
+      manque(qui, posees) {
+        const n = posees?.length ?? 0;
+        if (!n) return `Touche les fleurs ${de(qui)}, de gauche à droite.`;
+        if (posees.includes('souci') && n > 3) return `Avec le Souci, ${qui} ne garde que trois fleurs : reprends la fleur défaussée.`;
+        return `${qui} a ${n} fleur${n > 1 ? 's' : ''} : il en faut ${posees.includes('souci') ? 3 : 4}.`;
+      } },
+  ],
+  main(main) {
+    const compte = compterFleurs(main.fleurs, main.souvenirs ?? []);
+    return {
+      points: compte.points,
+      lignes: compte.cartes.map((c) => {
+        const pourquoi = c.id === 'orchidee' && compte.orchidee ? `comptée en ${compte.orchidee}` : c.pourquoi;
+        return `${FLEUR[c.id].nom} : ${c.points}${pourquoi ? ` (${pourquoi})` : ''}`;
+      }),
+    };
+  },
+  controle(donne, partie, { nom }) {
+    const ids = idsDe(partie);
+    for (const fleur of FLEURS) {
+      const chez = ids.filter((id) => donne.mains[id].fleurs.includes(fleur.id));
+      if (chez.length > 1) return `${fleur.nom} est chez ${nom(chez[0])} et chez ${nom(chez[1])} : chaque fleur n’existe qu’une fois.`;
+    }
+    return null;
+  },
+  court: (donne, partie, nom, marques) => `Meilleur bouquet : ${meilleurs(partie, nom, marques)}`,
+  rappel: [
+    'Trois manches. À la fin de chacune, on révèle ses souvenirs et on joue les effets « avant le décompte » : le Pied-d’alouette (piocher deux fleurs, en échanger une), la Gueule de loup (retourner jusqu’à deux fleurs), le Souci (défausser une autre fleur). Puis touche les fleurs de chacun, de gauche à droite, et retourne ses souvenirs : l’app compte.',
+    '1 point par cœur, au bouquet comme en souvenir. Rose rouge : 1 par cœur. Tulipe rouge, Rose rose, Violette : 1 par fleur de leur couleur, elles comprises. Œillet : 1 par couleur différente. L’Orchidée prend la couleur qui rapporte le plus.',
+    'Amaryllis : 1 par fleur du bouquet. Gardénia : 1 par souvenir. Pivoine : 2 si le bouquet compte exactement deux fleurs. Marguerite : 1 par autre fleur sans cœur. Hyacinthe : 3 si l’on n’a aucun cœur.',
+    'Myosotis : 1 par cœur de ses voisines. Chèvrefeuille : 1 par voisine qui est au bouquet. Avec le Souci il reste trois fleurs, et les deux voisines de la fleur défaussée se touchent.',
+    'Le plus haut total l’emporte. À égalité, on compare les fleurs de la dernière manche : le nom qui vient le premier dans l’alphabet, tel qu’imprimé, gagne ; l’app laisse la victoire partagée.',
+  ],
+});
+
+export const BAREMES = [lama, gangOfFour, stickEm, tumblinDice, crescendo, nokosuDice, haggis, whenIDream, blueprints, tussieMussie];
