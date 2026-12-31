@@ -423,3 +423,89 @@ test('portefeuille par manches : ce qui manque est dit avec sa manche ; l’éga
   assert.deepEqual(jeu.enTete(partie(2, g)), ['p1', 'p2']);
   assert.deepEqual(jeu.resultat(partie(2, g)).vainqueurs, ['p1', 'p2']);
 });
+
+// --- Séance 72 : un partage par titre, une valeur fixe, une ligne exigée, un départage calculé, une fin au seuil ---
+
+// Partage d'essai : le seul plus gros porteur prend toute la valeur ; à égalité, personne ne prend rien et tout reste.
+const toutAuPremier = (valeur, portes) => {
+  const max = Math.max(0, ...portes.map((p) => p.unites));
+  const premiers = portes.filter((p) => p.unites === max && max > 0);
+  return premiers.length === 1 ? { gains: { [premiers[0].id]: valeur }, reste: 0 } : { gains: {}, reste: valeur };
+};
+
+test('portefeuille : un partage par titre remplace la multiplication', () => {
+  const jeu = essai({ parts: { nom: 'part', max: 99 }, partage: toutAuPremier });
+  const d = remplir(jeu, { cours: { a: 9, b: 4 }, p1: { a: 3, b: 2 }, p2: { a: 1, b: 2 }, p3: { argent: 5 } });
+  const p = partie(3, d);
+  assert.deepEqual(jeu.bilan(p, 'a'), { gains: { p1: 9 }, reste: 0 });
+  assert.deepEqual(jeu.bilan(p, 'b'), { gains: {}, reste: 4 });
+  assert.deepEqual([jeu.gain(p, 'p1', 'a'), jeu.gain(p, 'p2', 'a'), jeu.gain(p, 'p1', 'b')], [9, 0, 0]);
+  assert.deepEqual(jeu.totaux(p), { p1: 9, p2: 0, p3: 5 });
+  assert.equal(essai().bilan(p, 'a'), null, 'sans partage : rien à dire');
+  assert.deepEqual(jeu.bilan(partie(3, remplir(jeu, { p1: { a: 3 } })), 'a'), { gains: {}, reste: null }, 'sans valeur commune, pas de partage');
+});
+
+test('portefeuille : une valeur fixe ne se saisit pas, et rien ne manque à la table', () => {
+  const jeu = essai({ cours: { fixe: 1 }, parts: { nom: 'carte', max: 10 } });
+  const d = remplir(jeu, { p1: { a: 3 }, p2: { b: 2, argent: 4 } });
+  const p = partie(2, d);
+  assert.equal(jeu.cours(d, 'a'), 1);
+  assert.deepEqual(jeu.sansCours(p), []);
+  assert.equal(jeu.blocage(p), null);
+  assert.deepEqual(jeu.totaux(p), { p1: 3, p2: 6 });
+});
+
+test('portefeuille : une ligne exigée manque tant qu’un joueur ne l’a pas saisie, zéro compris', () => {
+  const jeu = essai({ lignes: [{ id: 'argent', nom: 'Argent', exige: true, manque: 'l’argent' }], parts: { nom: 'part', max: 99 } });
+  let d = remplir(jeu, { cours: { a: 2 }, p1: { a: 3, argent: 0 }, p2: { a: 1 } });
+  assert.deepEqual(jeu.sansLigne(partie(2, d)), [{ id: 'p2', ligne: jeu.lignes[0] }]);
+  assert.equal(jeu.blocage(partie(2, d)), 'Il manque l’argent d’un joueur.');
+  d = jeu.fixerLigne(d, 'p2', 'argent', 7);
+  assert.deepEqual(jeu.sansLigne(partie(2, d)), []);
+  assert.equal(jeu.blocage(partie(2, d)), null);
+  assert.deepEqual(essai().sansLigne(partie(2, d)), [], 'sans ligne exigée, rien ne manque');
+});
+
+test('portefeuille : un départage calculé, puis une question s’il reste une égalité', () => {
+  const puis = { titre: 'Égalité', question: 'Qui a joué le dernier ?', gagne: 'Gagne', manque: 'Égalité : indique qui a joué le dernier.' };
+  const jeu = essai({ parts: { nom: 'part', max: 99 }, departage: { par: 'calcul', critere: (p, id, j) => j.unites(p.detail, id, 'b'), puis } });
+  const d = remplir(jeu, { cours: { a: 10, b: 10 }, p1: { a: 3, b: 1 }, p2: { a: 1, b: 3 }, p3: { a: 2, b: 2 } });
+  assert.deepEqual(jeu.resultat(partie(3, d)).rangs, { p2: 1, p3: 2, p1: 3 });
+  const e = remplir(jeu, { cours: { a: 10, b: 10 }, p1: { a: 2, b: 2 }, p2: { a: 2, b: 2 }, p3: { a: 3 } });
+  assert.deepEqual(jeu.aDepartager(partie(3, e)), ['p1', 'p2']);
+  assert.equal(jeu.blocage(partie(3, e)), 'Égalité : indique qui a joué le dernier.');
+  assert.deepEqual(jeu.resultat(partie(3, { ...e, departage: 'p2' })).vainqueurs, ['p2']);
+});
+
+const auSeuil = () => portefeuilleParManches({
+  id: 'essai-seuil', nom: 'Essai au seuil', joueurs: [2, 4], seuil: 10,
+  duel: { titre: 'Égalité', question: 'Qui gagne le duel ?', gagne: 'Gagne le duel', manque: 'Égalité : indique qui gagne le duel.' },
+  cours: { nom: 'Prime', max: 99, manque: 'une prime' },
+  titres: [{ id: 'a', court: 'A', nom: 'Alpha' }],
+  parts: { nom: 'point', max: 99 },
+  rappel: ['Rappel.'],
+});
+
+test('portefeuille par manches : avec un seuil, pas de nombre de manches prévu ; il est atteint quand un total y arrive', () => {
+  const jeu = auSeuil();
+  let d = jeu.ecrire(jeu.depart(), 0, feuilleDe(jeu, { cours: { a: 3 }, p1: { a: 2 }, p2: { a: 1 } }));
+  assert.equal(jeu.prevues(partie(2, d)), null);
+  assert.equal(parManches().prevues(partie(3, parManches().depart())), 3, 'sans seuil : autant de manches que de joueurs');
+  assert.equal(jeu.atteint(partie(2, d)), false);
+  d = jeu.ecrire(d, 1, feuilleDe(jeu, { cours: { a: 2 }, p1: { a: 2 }, p2: { a: 3 } }));
+  assert.deepEqual(jeu.totaux(partie(2, d)), { p1: 10, p2: 9 });
+  assert.equal(jeu.atteint(partie(2, d)), true);
+  assert.equal(parManches().atteint(partie(2, d)), false, 'sans seuil, jamais');
+});
+
+test('portefeuille par manches : une question tranche l’égalité finale (un duel)', () => {
+  const jeu = auSeuil();
+  const d = jeu.ecrire(jeu.depart(), 0, feuilleDe(jeu, { cours: { a: 5 }, p1: { a: 2 }, p2: { a: 2 }, p3: { a: 1 } }));
+  assert.equal(jeu.question.question, 'Qui gagne le duel ?');
+  assert.equal(parManches().question, null);
+  assert.deepEqual(jeu.resultat(partie(3, d)).vainqueurs, ['p1', 'p2'], 'sans réponse : victoire partagée');
+  const r = jeu.resultat(partie(3, { ...d, departage: 'p2' }));
+  assert.deepEqual([r.vainqueurs, r.rangs], [['p2'], { p2: 1, p1: 2, p3: 3 }]);
+  assert.deepEqual(jeu.resultat(partie(3, { ...d, departage: 'p3' })).vainqueurs, ['p1', 'p2'], 'une réponse qui ne désigne pas un ex æquo de tête ne compte pas');
+  assert.deepEqual(jeu.resultat(partie(3, { ...d, departage: 'egal' })).vainqueurs, ['p1', 'p2']);
+});

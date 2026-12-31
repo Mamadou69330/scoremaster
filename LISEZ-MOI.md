@@ -388,6 +388,18 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     parts, sans rien marquer ; `rivaux(partie)` le compte). Parcours : `verif/valeurs-communes.py` (arguments `dogs`,
     `reef`, `arkadia`, `cove`, `terres`, `botswana`, `rialto`, `petits` ; il reprend les aides de `verif/portefeuille.py` ;
     tout rejouer prend environ quatre minutes).
+  - Famille 6, les partages (tests : `tests/partages.test.js`, et la fin de `tests/portefeuille.test.js` pour les réglages
+    du socle) : `jeux/partages.js` décrit sur le socle et l'écran des portefeuilles les deux jeux où la valeur d'un titre
+    se partage par une règle à elle (`PARTAGES` : Wyatt Earp, Startups). Le socle a appris pour eux : `partage(valeur,
+    [{ id, unites }])` qui rend `{ gains, reste }` (`bilan(partie, idTitre)` le donne, `gain` y lit la part d'un joueur ;
+    la tuile d'un joueur montre sa part, celle de la table dit ce qui reste par `textes.surTable`) ; `cours.fixe` (pas de
+    valeur commune à saisir : l'écran n'a pas d'onglet de table) ; une ligne `exige: true` (`sansLigne(partie)`) ; le
+    départage `par: 'calcul'` (`critere(partie, id, jeu)`), avec la question en suite ; et, par manches, `seuil` (la
+    partie finit après une manche où un total l'atteint : `prevues(partie)` rend alors null, `atteint(partie)` le dit)
+    et `duel` (la question qui tranche l'égalité finale, sa réponse dans `detail.departage`). Parcours :
+    `verif/partages.py` (arguments `earp`, `startups`, `petits` ; il reprend les aides de `verif/valeurs-communes.py` ;
+    tout rejouer prend environ trois minutes). Après une retouche de `ecrans/portefeuille.js`, rejouer aussi
+    `verif/portefeuille.py` et `verif/valeurs-communes.py`.
   - Famille 6, les manches à barème (tests : `tests/bareme.test.js` pour le socle, `tests/baremes.test.js` pour les jeux) :
     `jeux/bareme.js` est la fabrique `jeuABareme(regle)`, posée sur le socle des donnes (`jeux/donnes.js`) : une manche est
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :

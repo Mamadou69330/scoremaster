@@ -132,6 +132,7 @@ const FICHIERS = [
   'js/jeux/valeurs-communes.js',
   'js/jeux/bareme.js',
   'js/jeux/baremes.js',
+  'js/jeux/partages.js',
   'js/jeux/phase-10.js',
   'js/jeux/les-cites-perdues.js',
   'js/jeux/king-of-tokyo.js',

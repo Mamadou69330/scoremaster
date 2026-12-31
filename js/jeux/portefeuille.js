@@ -14,25 +14,29 @@
 //     joueur saisit (« Figurines de Camille », « Il manque les figurines de Camille ») ;
 //   cours : { nom, min (0 ; négatif : le pavé reçoit une touche de signe), max, manque (« un cours »),
 //     somme (ce que les valeurs de tous les titres doivent faire en tout : toutes sont alors demandées),
-//     facteur(v) facultatif : ce que vaut une unité pour la valeur saisie } ;
+//     facteur(v) facultatif : ce que vaut une unité pour la valeur saisie,
+//     fixe : la valeur de tous les titres quand il n'y en a pas à saisir (l'écran n'a alors pas d'onglet de table) } ;
 //   titres : [{ id, court, nom, couleur, signe }] (compagnies, nations ; signe -1 : un titre compté en moins) ;
 //     ou « variantes » : une option de lancement qui les choisit ;
 //   parts : { nom (« action »), max (au pavé), total (ce qu'un titre compte de parts : plafond contrôlé à la fin) } ;
 //   sortes : [{ id, nom, poids, titres }] quand un titre se détient sous plusieurs formes (action fractionnée :
 //     poids 2 ; jeton de brèche : poids -1) ; « titres » réserve une sorte à quelques titres ;
 //   obligations : [{ id, nom, valeur, credit }] à la place des parts : des jetons en un seul exemplaire par titre ;
-//   lignes : [{ id, nom, fois, par, arrondi, max }] un nombre au pavé (« par: 2 » : 1 point par 2, au plancher, ou
-//     au-dessus avec arrondi « haut »), ou [{ id, nom, jetons: [{ id, nom, valeur }], unique }], ou une carte d'appui
+//   lignes : [{ id, nom, fois, par, arrondi, max, exige, manque }] un nombre au pavé (« par: 2 » : 1 point par 2, au
+//     plancher, ou au-dessus avec arrondi « haut » ; « exige » : chaque joueur doit la saisir, zéro compris), ou [{ id, nom, jetons: [{ id, nom, valeur }], unique }], ou une carte d'appui
 //     [{ id, nom, appui: 2 }] : ses jetons sont les titres, un seul par joueur, qui compte pour deux parts du titre ;
 //     ou la place sur une piste [{ id, nom, ordre: true, manque }] : des jetons « 1er », « 2e »..., un seul par joueur
 //     et un seul joueur par place ;
 //   rangs : { ligne } au lieu de multiplier, chaque titre classe ses porteurs (le plus de parts, puis le mieux placé
 //     sur la piste « ligne ») : le premier prend toute la valeur commune, chacun des suivants la moitié du précédent,
 //     au plancher (les quartiers de Rialto) ; tous doivent alors avoir leur place sur la piste ;
+//   partage(valeur, [{ id, unites }], { titre }) → { gains: { id: n }, reste } : ce qu'un titre rapporte à chacun quand
+//     ce n'est ni une multiplication ni un classement (la prime d'un hors-la-loi, les jetons payés au plus gros
+//     porteur) ; « bilan(partie, idTitre) » le rend, « gain » y lit la part d'un joueur ;
 //   virtuel : { id, nom, court, si(n) } un joueur virtuel qui prend sa place dans les classements sans rien marquer ;
 //   majorite : { seul, partage } prime au plus gros porteur de chaque titre ;
 //   departage : { par: 'ligne', ligne } | { par: 'unites', titre } | { par: 'ordre', ligne } | { par: 'credits' }
-//     | { par: 'question', titre, question, gagne, manque } ; « puis » : la même question, posée quand le premier
+//     | { par: 'calcul', critere(partie, id, jeu) } | { par: 'question', titre, question, gagne, manque } ; « puis » : la même question, posée quand le premier
 //     critère laisse encore une égalité en tête.
 //
 // Détail enregistré : { [option], cours: { prr: 126 }, mains: { p1: { lignes: { argent: 300 }, parts: { parts: { prr: 4 } },
@@ -97,7 +101,7 @@ export function portefeuille(regles) {
     main: (detail, id) => detail?.mains?.[id] ?? {},
 
     // La valeur commune d'un titre, telle qu'elle a été saisie, puis ce que vaut une unité.
-    cours: (detail, idTitre) => (saisi(detail?.cours?.[idTitre]) ? detail.cours[idTitre] : null),
+    cours: (detail, idTitre) => (saisi(coursRegle.fixe) ? coursRegle.fixe : saisi(detail?.cours?.[idTitre]) ? detail.cours[idTitre] : null),
     facteur(detail, idTitre) {
       const v = this.cours(detail, idTitre);
       if (v === null) return 0;
@@ -163,8 +167,20 @@ export function portefeuille(regles) {
       });
       return table;
     },
-    // Ce qu'un titre rapporte à un joueur : sa part du classement, ou ses parts fois la valeur commune.
-    gain(partie, id, idTitre) { return rangs ? this.places(partie, idTitre)[id]?.points ?? 0 : this.valeur(partie.detail, id, idTitre); },
+    // --- Partage par titre (« partage ») ---
+    // Ce que la règle du jeu fait de la valeur commune d'un titre : { gains: { p1: 5 }, reste }. Sans valeur saisie,
+    // rien ne se partage (reste null) ; sans règle de partage, null.
+    bilan(partie, idTitre) {
+      if (!regles.partage) return null;
+      const d = partie.detail;
+      if (this.cours(d, idTitre) === null) return { gains: {}, reste: null };
+      return regles.partage(this.facteur(d, idTitre), idsDe(partie).map((id) => ({ id, unites: this.unites(d, id, idTitre) })), { titre: this.titre(d, idTitre) });
+    },
+    // Ce qu'un titre rapporte à un joueur : sa part du partage ou du classement, ou ses parts fois la valeur commune.
+    gain(partie, id, idTitre) {
+      if (regles.partage) return this.bilan(partie, idTitre).gains[id] ?? 0;
+      return rangs ? this.places(partie, idTitre)[id]?.points ?? 0 : this.valeur(partie.detail, id, idTitre);
+    },
 
     // Prime au plus gros porteur de chaque titre : { a: { ids: ['p1'], prime: 10 } }. Rien pour un titre sans porteur.
     majorites(partie) {
@@ -197,6 +213,8 @@ export function portefeuille(regles) {
         || Object.values(m.jetons ?? {}).some((j) => j?.length > 0);
     },
     sansSaisie(partie) { return idsDe(partie).filter((id) => !this.saisi(partie.detail, id)); },
+    // Les lignes exigées qu'un joueur n'a pas saisies : [{ id, ligne }].
+    sansLigne(partie) { return idsDe(partie).flatMap((id) => lignes.filter((ligne) => ligne.exige && this.nombre(partie.detail, id, ligne.id) === null).map((ligne) => ({ id, ligne }))); },
     detenu(partie, idTitre) {
       const d = partie.detail;
       return idsDe(partie).some((id) => this.unites(d, id, idTitre) > 0 || this.sortesDe(idTitre).some((s) => nb(this.parts(d, id, s.id, idTitre)) !== 0));
@@ -243,6 +261,7 @@ export function portefeuille(regles) {
       if (departage?.par === 'ligne') return nb(this.nombre(partie.detail, id, departage.ligne));
       if (departage?.par === 'unites') return this.unites(partie.detail, id, departage.titre);
       if (departage?.par === 'ordre') return 100 - (this.rang(partie.detail, id) ?? 100);
+      if (departage?.par === 'calcul') return departage.critere(partie, id, this);
       return 0;
     },
     // Joueurs encore à égalité pour la première place, quand la règle demande de les départager par une question.
@@ -261,7 +280,7 @@ export function portefeuille(regles) {
     seconds(partie) {
       const d = partie.detail;
       const ids = idsDe(partie);
-      if (departage?.par === 'ligne' || departage?.par === 'unites' || departage?.par === 'ordre') {
+      if (['ligne', 'unites', 'ordre', 'calcul'].includes(departage?.par)) {
         // Avec une question à la suite, la réponse passe devant ceux qui restaient à égalité.
         const choisi = question && this.aDepartager(partie).includes(d.departage) ? d.departage : null;
         return Object.fromEntries(ids.map((id) => [id, this.critere(partie, id) * 2 + (id === choisi ? 1 : 0)]));
@@ -283,6 +302,8 @@ export function portefeuille(regles) {
     blocage(partie) {
       const manque = this.sansSaisie(partie).length;
       if (manque) return manque > 1 ? `Il manque ${mainRegle.manque} de ${manque} joueurs.` : `Il manque ${mainRegle.manque} d’un joueur.`;
+      const [sansLigne] = this.sansLigne(partie);
+      if (sansLigne) return `Il manque ${sansLigne.ligne.manque ?? sansLigne.ligne.nom} d’un joueur.`;
       const [sansValeur] = this.sansCours(partie);
       if (sansValeur) return `Il manque ${coursRegle.manque} : ${sansValeur.nom}.`;
       if (saisi(coursRegle.somme) && this.sommeCours(partie.detail) !== coursRegle.somme) return `Les valeurs font ${this.sommeCours(partie.detail)} en tout : il en faut ${coursRegle.somme}.`;
@@ -305,8 +326,11 @@ export function portefeuille(regles) {
 }
 
 // Le même portefeuille, manche par manche (Botswana) : une feuille par manche, les totaux s'additionnent.
-// Détail enregistré : { manches: [{ cours, mains }, ...] }. « feuille » est le portefeuille d'une manche : l'écran
-// lui confie la feuille en cours ; ce module-ci tient le compte de la partie. Une feuille vide ne compte pas.
+// Détail enregistré : { manches: [{ cours, mains }, ...], departage }. « feuille » est le portefeuille d'une manche :
+// l'écran lui confie la feuille en cours ; ce module-ci tient le compte de la partie. Une feuille vide ne compte pas.
+// « seuil » : la partie s'arrête après une manche où un total l'atteint, au lieu d'un nombre de manches prévu
+// (Wyatt Earp) ; « duel » : { titre, question, gagne, manque }, la question qui tranche l'égalité finale
+// (« departage » : le joueur désigné, ou « egal »).
 export function portefeuilleParManches(regles) {
   const feuille = portefeuille(regles);
   const jeu = {
@@ -319,11 +343,16 @@ export function portefeuilleParManches(regles) {
     optionsDe: (detail) => feuille.optionsDe(detail?.manches?.[0]),
     manches: true,
     feuille,
+    seuil: saisi(regles.seuil) ? regles.seuil : null,
+    question: regles.duel ?? null,
 
     depart: (options = {}) => ({ manches: [feuille.depart(options)] }),
     feuilles: (detail) => (detail?.manches?.length ? detail.manches : [feuille.depart()]),
     // Autant de manches que de joueurs (on peut convenir d'un autre nombre : l'écran laisse finir avant ou continuer).
     nbManches: (partie) => partie.participants.length,
+    // Le nombre de manches prévu, ou null quand la partie s'arrête à un seuil.
+    prevues(partie) { return this.seuil === null ? this.nbManches(partie) : null; },
+    atteint(partie) { return this.seuil !== null && Math.max(...Object.values(this.totaux(partie))) >= this.seuil; },
     vide: (f) => !Object.values(f?.cours ?? {}).some(saisi) && !Object.keys(f?.mains ?? {}).some((id) => feuille.saisi(f, id)),
     jouees(detail) { return this.feuilles(detail).map((f, m) => m).filter((m) => !this.vide(this.feuilles(detail)[m])); },
     // La partie vue d'une manche, pour le portefeuille de cette manche.
@@ -359,7 +388,10 @@ export function portefeuilleParManches(regles) {
       const manque = this.blocage(partie);
       if (manque) throw new ErreurSocle('scores-manquants', manque);
       const scores = this.totaux(partie);
-      const { rangs, vainqueurs } = classer(partie.participants, scores, 'haut');
+      // La réponse à la question du duel ne compte que si elle désigne un ex æquo de tête.
+      const enTete = this.enTete(partie);
+      const choisi = this.question && enTete.length > 1 && enTete.includes(partie.detail?.departage) ? partie.detail.departage : null;
+      const { rangs, vainqueurs } = classer(partie.participants, scores, 'haut', choisi ? { [choisi]: 1 } : null);
       return { scores, rangs, vainqueurs };
     },
   };

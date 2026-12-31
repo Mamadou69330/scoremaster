@@ -133,7 +133,7 @@ dict(n=699, id='porta-nigra', nom='Porta Nigra', categorie='Expert', mode='cours
      source=RP + 'porta-nigra/rulebook',
      scene='sol:#F2D8B0,#C8A070,#8A6A4A | soleil:#E8B84A@12,12,0.6 | arc:#3A3A44,ciel@29,54,1.5 | colonne:#E8D8C0,#B8A080@55,56,0.9'),
 
-dict(n=700, id='wyatt-earp', nom='Wyatt Earp', categorie='Familial', mode='manches', sens='haut', annee=2001, ecran='sur mesure', joueurs=[2, 4],
+dict(n=700, id='wyatt-earp', nom='Wyatt Earp', categorie='Familial', mode='manches', sens='haut', annee=2001, ecran='fait main', joueurs=[2, 4],
      decompte='Manche par manche : primes des hors-la-loi, en milliers de dollars', picto='etoile', couleur='#A8642E', gabarit='manches', seuil=25,
      theme=th('#3E2416', '#F2C24A', 'alfa-slab', 'etoiles', 'pieces'),
      rappel=['À la fin de chaque manche, saisir ce qu’on a touché, en milliers de dollars. La partie s’arrête après une manche où un joueur a 25 000 dollars ou plus ; le plus riche gagne.',

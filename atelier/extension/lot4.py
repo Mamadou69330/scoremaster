@@ -333,7 +333,7 @@ dict(n=307, id='crystal-palace', nom='Crystal Palace', categorie='Expert', mode=
 
 dict(n=308, id='startups', nom='Startups', categorie='Familial', mode='fin', sens='haut', annee=2017,
      decompte='Jetons Capital à 1 ou 3 points, après paiement des majorités', picto='cartes', couleur='#E0662A', joueurs=[3, 7],
-     ecran='sur mesure', theme=th('#5A2A1A', '#F7C84A', 'bricolage', 'pieces', 'pieces'),
+     ecran='fait main', theme=th('#5A2A1A', '#F7C84A', 'bricolage', 'pieces', 'pieces'),
      lignes=[fois('uns', 'Jetons côté 1', 1), fois('trois', 'Jetons côté 3', 3), L('dettes', 'Dettes (+ ou -)')],
      rappel=['La manche s’arrête quand un joueur pioche la dernière carte. Chacun part avec dix jetons Capital, côté 1.',
              'Entreprise par entreprise, de la 5 à la 10 : qui y a le plus de cartes reçoit, de chaque autre joueur, un jeton par carte que ce joueur y possède, et le retourne côté 3. À égalité en tête, personne ne paie. On ne paie pas avec les jetons côté 3 qu’on vient de recevoir ; ce qui manque se note en dette, en moins pour l’un et en plus pour l’autre.',

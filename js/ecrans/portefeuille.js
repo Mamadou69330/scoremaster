@@ -7,6 +7,9 @@
 // bandeau dit où l'on en est et laisse revenir en arrière, les onglets portent le total de la partie.
 // Rialto classe les joueurs dans chaque quartier (« rangs ») : la tuile d'un quartier dit la place et les points,
 // la tuile « Doge » ouvre les places de la piste, et à deux le joueur virtuel a son onglet, après les joueurs.
+// Wyatt Earp et Startups partagent la valeur d'un titre par une règle à eux (« partage ») : la tuile d'un joueur dit sa
+// part, celle de la table ce qui reste (« surTable »). Startups n'a pas de valeur commune (« cours.fixe ») : pas
+// d'onglet de table. Wyatt Earp finit à un seuil et tranche l'égalité par une question (le duel).
 //
 // Dans la lignée de Dominion (lot D) : des tuiles qu'on touche, puis un nombre au pavé. Le premier onglet est celui
 // de la table (la Bourse, les Puissances, les Stations, le Marché) : la valeur commune de chaque titre s'y saisit une
@@ -60,6 +63,9 @@ export function pageComptagePortefeuille(entier) {
       return correction ? null : depot.enregistrerSaisie(idPartie, tout ?? detail);
     };
     const cotes = () => titres.filter((t) => module.cours(detail, t.id) !== null).length;
+    // Sans valeur commune à saisir, pas d'onglet de table : on commence par le premier joueur.
+    const sansTable = typeof module.coursRegle.fixe === 'number';
+    const ACCUEIL = sansTable ? ids[0] : TABLE;
 
     // Les tuiles d'un onglet, dans l'ordre de l'écran. « groupe » : la grille où la tuile se range.
     function tuilesDe(onglet) {
@@ -80,14 +86,14 @@ export function pageComptagePortefeuille(entier) {
     const premiere = (onglet) => { const tuiles = tuilesDe(onglet); return (tuiles.find((t) => vide(onglet, t)) ?? tuiles[0])?.cle ?? null; };
 
     const sansRien = ids.find((id) => !module.saisi(detail, id));
-    const vue = { onglet: cotes() > 0 && sansRien ? sansRien : TABLE, cle: null };
+    const vue = { onglet: cotes() > 0 && sansRien ? sansRien : ACCUEIL, cle: null };
     vue.cle = premiere(vue.onglet);
     const pave = saisieAuPave();
     let peindre = () => {};
 
     const active = () => tuilesDe(vue.onglet).find((t) => t.cle === vue.cle) ?? null;
     function choisir(onglet, cle = premiere(onglet)) { Object.assign(vue, { onglet, cle }); pave.commencer(); peindre(); }
-    const ordre = [TABLE, ...rivaux];
+    const ordre = sansTable ? rivaux : [TABLE, ...rivaux];
     const ongletSuivant = () => choisir(ordre[(ordre.indexOf(vue.onglet) + 1) % ordre.length]);
     // « Suivant » (touche Entrée) : la tuile d'après, puis l'onglet d'après.
     function suivant() {
@@ -121,8 +127,7 @@ export function pageComptagePortefeuille(entier) {
     }
 
     // Égalité en tête, quand la règle la départage par une question (l'ordre du tour final à Panamax).
-    function demanderDepartage(egaux) {
-      const q = module.question;
+    function demanderDepartage(egaux, q = module.question) {
       return new Promise((resoudre) => {
         let reponse = null;
         const feuille = ouvrirFeuille({
@@ -144,7 +149,9 @@ export function pageComptagePortefeuille(entier) {
       if (!manque) return true;
       const sans = module.sansSaisie(p);
       const [sansCours] = module.sansCours(p);
+      const [sansLigne] = module.sansLigne(p);
       if (sans.length) { dire(sans.length === 1 ? `Il manque ${module.mainRegle.manque} ${de(nom(sans[0]))}.` : manque); choisir(sans[0]); }
+      else if (sansLigne) { dire(`Il manque ${sansLigne.ligne.manque ?? sansLigne.ligne.nom} ${de(nom(sansLigne.id))}.`); choisir(sansLigne.id, `ligne:${sansLigne.ligne.id}`); }
       else if (sansCours) { dire(manque); choisir(TABLE, `cours:${sansCours.id}`); }
       else if (typeof module.coursRegle.somme === 'number' && module.sommeCours(detail) !== module.coursRegle.somme) { dire(manque); choisir(TABLE, vue.onglet === TABLE ? vue.cle : `cours:${titres[0].id}`); }
       else if (module.sansRang(p).length) { dire(manque); choisir(module.sansRang(p)[0], `ligne:${module.regles.rangs.ligne}`); }
@@ -164,7 +171,7 @@ export function pageComptagePortefeuille(entier) {
       tout = entier.ouvrir(entier.ecrire(tout, m, detail));
       m = entier.feuilles(tout).length - 1;
       detail = feuilleDe(m);
-      choisir(TABLE);
+      choisir(ACCUEIL);
       await enregistrer();
     }
     // Égalité en tête à la fin : la règle fait jouer une manche de plus à tous.
@@ -190,16 +197,27 @@ export function pageComptagePortefeuille(entier) {
       const p = { ...depot.partie(idPartie), detail: tout };
       const manque = entier.blocage(p);
       if (manque) { dire(manque); return; }
-      if (!correction && entier.enTete(p).length > 1) {
+      const enTete = entier.enTete(p);
+      if (enTete.length > 1 && entier.question) {
+        // La règle tranche l'égalité hors de l'app (un duel) : on demande qui l'emporte, sauf si c'est déjà dit.
+        if (!enTete.includes(tout.departage) && tout.departage !== 'egal') {
+          const reponse = await demanderDepartage(enTete, entier.question);
+          if (!reponse) return;
+          tout = { ...tout, departage: reponse };
+          await enregistrer();
+        }
+      } else if (!correction && enTete.length > 1) {
         const choix = await proposerManche();
         if (choix === 'jouer') { await nouvelleManche(); return; }
         if (!choix) return;
       }
-      await conclure({ idPartie, detail: tout, resultat: entier.resultat(p), correction });
+      await conclure({ idPartie, detail: tout, resultat: entier.resultat({ ...p, detail: tout }), correction });
     }
     async function finirAvant() {
       const jouees = entier.jouees(entier.ecrire(tout, m, detail)).length;
-      const oui = await confirmer({ titre: 'Finir la partie ici ?', texte: `Après ${jouees} manche${jouees > 1 ? 's' : ''} sur ${entier.nbManches(depart)}.`, action: 'Terminer', danger: false });
+      const prevues = entier.prevues(depart);
+      const texte = prevues === null ? `Après ${jouees} manche${jouees > 1 ? 's' : ''}. La règle : ${textes.seuil}.` : `Après ${jouees} manche${jouees > 1 ? 's' : ''} sur ${prevues}.`;
+      const oui = await confirmer({ titre: 'Finir la partie ici ?', texte, action: 'Terminer', danger: false });
       if (oui) await terminerParManches();
     }
 
@@ -226,7 +244,10 @@ export function pageComptagePortefeuille(entier) {
     function contenu(onglet, t) {
       if (t.type === 'cours') {
         const v = module.cours(detail, t.titre.id);
-        return { nom: t.titre.court, regle: t.titre.nom !== t.titre.court ? t.titre.nom : '', nombre: v, pastille: v !== null && textes.facteur ? textes.facteur(v, module.facteur(detail, t.titre.id)) : null, couleur: t.titre.couleur };
+        // Un partage : dès que quelqu'un détient le titre, sa tuile dit ce qu'il advient de sa valeur (ce qui reste), à
+        // la place du nom long : une pastille de plus ne tient pas à côté d'un nombre à deux chiffres.
+        const sort = v !== null && textes.surTable && module.detenu(partie(), t.titre.id) ? textes.surTable(v, module.bilan(partie(), t.titre.id)) : null;
+        return { nom: t.titre.court, regle: sort ?? (t.titre.nom !== t.titre.court ? t.titre.nom : ''), nombre: v, pastille: v !== null && textes.facteur ? textes.facteur(v, module.facteur(detail, t.titre.id)) : null, couleur: t.titre.couleur };
       }
       if (t.type === 'ligne') {
         const n = module.nombre(detail, onglet, t.ligne.id);
@@ -254,7 +275,8 @@ export function pageComptagePortefeuille(entier) {
       const valeur = (unites ?? 0) * (t.sorte?.poids ?? 1) * module.facteur(detail, t.titre.id) * module.signe(t.titre.id, detail);
       // Un classement par titre : la place du joueur et ce qu'elle lui rapporte (rien pour le joueur virtuel).
       const place = module.regles.rangs && unites ? module.places(partie(), t.titre.id)[onglet] : null;
-      const pastille = !unites ? null : v === null ? '?' : place ? (onglet === fantome ? rangEcrit(place.place) : `${rangEcrit(place.place)} · ${place.points}`) : points(valeur);
+      const pastille = !unites ? null : v === null ? '?' : module.regles.partage ? points(module.gain(partie(), onglet, t.titre.id))
+        : place ? (onglet === fantome ? rangEcrit(place.place) : `${rangEcrit(place.place)} · ${place.points}`) : points(valeur);
       return { nom: t.sorte?.tuile ?? t.titre.court, regle: prix, nombre: unites, pastille, couleur: t.titre.couleur, sansCours: v === null };
     }
 
@@ -329,9 +351,9 @@ export function pageComptagePortefeuille(entier) {
           const texteTotal = (id) => (saisis.includes(id) ? moins(totaux[id]) : '·');
 
           onglets.replaceChildren(
-            h('button', { class: 'lc-onglet pf-table', type: 'button', 'aria-pressed': String(surTable), 'aria-label': `${textes.table} : ${cotes()} sur ${titres.length}`, onclick: () => choisir(TABLE) },
+            ...(sansTable ? [] : [h('button', { class: 'lc-onglet pf-table', type: 'button', 'aria-pressed': String(surTable), 'aria-label': `${textes.table} : ${cotes()} sur ${titres.length}`, onclick: () => choisir(TABLE) },
               h('span', { class: 'lc-qui' }, h('span', { class: 'ell' }, textes.table)),
-              h('span', { class: 'pf-compte num' }, `${cotes()}/${titres.length}`)),
+              h('span', { class: 'pf-compte num' }, `${cotes()}/${titres.length}`))]),
             ...ongletsJoueurs({ participants: depart.participants, choisi: vue.onglet, texte: texteTotal, enTete: (id) => saisis.length > 1 && saisis.includes(id) && totaux[id] === maxi, surChoix: (id) => choisir(id) }),
             ...(fantome ? [h('button', { class: 'lc-onglet pf-virtuel', type: 'button', 'aria-pressed': String(vue.onglet === fantome), 'aria-label': nom(fantome), onclick: () => choisir(fantome) },
               h('span', { class: 'lc-qui' }, h('span', { class: 'ell' }, nomCourt(fantome))),
@@ -348,16 +370,18 @@ export function pageComptagePortefeuille(entier) {
             : tout && module.saisi(detail, vue.onglet) ? `Cette manche : ${moins(module.total(p, vue.onglet))}` : textes.aideMain;
 
           if (tout) {
-            const prevues = entier.nbManches(depart);
+            const prevues = entier.prevues(depart); // null : la partie finit à un seuil
+            const atteint = prevues === null && entier.atteint(entiere());
             const derniere = feuilles.length - 1;
             const fleche = (sens, libelle, k, ok) => h('button', { class: 'pf-fleche', type: 'button', 'aria-label': libelle, disabled: !ok, onclick: () => allerA(k) }, icone(sens, 20, 2.4));
             bandeau.replaceChildren(...[
               fleche('retour', 'Manche précédente', m - 1, m > 0),
-              h('span', { class: 'pf-manche-titre' }, m < prevues ? `Manche ${m + 1} sur ${prevues}` : `Manche ${m + 1}`),
+              h('span', { class: 'pf-manche-titre' }, prevues !== null && m < prevues ? `Manche ${m + 1} sur ${prevues}` : `Manche ${m + 1}`),
               fleche('suite', 'Manche d’après', m + 1, m < derniere),
               // Sur la dernière manche ouverte : finir avant le nombre prévu, ou en jouer une de plus.
-              correction || m < derniere ? null
-                : m + 1 < prevues ? h('button', { class: 'pf-autre', type: 'button', onclick: finirAvant }, 'Finir ici')
+              // Au seuil : on peut finir avant de l'atteindre ; une fois atteint, le bouton du bas termine.
+              correction || m < derniere || atteint ? null
+                : prevues === null || m + 1 < prevues ? h('button', { class: 'pf-autre', type: 'button', onclick: finirAvant }, 'Finir ici')
                   : h('button', { class: 'pf-autre', type: 'button', onclick: nouvelleManche }, 'Une de plus'),
             ].filter(Boolean));
           }
@@ -389,7 +413,8 @@ export function pageComptagePortefeuille(entier) {
           saisie.replaceChildren(t?.type === 'jetons' ? jetonsDe(t) : t?.type === 'cours' && clavierSigne ? clavierSigne : clavierPave);
 
           // Par manches : le bouton mène à la manche d'après tant que le nombre prévu n'est pas atteint.
-          const suite = tout && !correction && (m < feuilles.length - 1 || m + 1 < entier.nbManches(depart));
+          const prevues = tout ? entier.prevues(depart) : null;
+          const suite = tout && !correction && (m < feuilles.length - 1 || (prevues === null ? !entier.atteint(entiere()) : m + 1 < prevues));
           principal.textContent = correction ? 'Enregistrer la correction' : suite ? 'Manche suivante' : 'Terminer la partie';
           surPrincipal = suite ? () => (m < feuilles.length - 1 ? allerA(m + 1) : nouvelleManche()) : terminer;
           principal.classList.toggle('en-attente', module.blocage({ ...p, detail: { ...detail, departage: 'egal' } }) !== null);
@@ -430,7 +455,7 @@ export function detailPortefeuille(entier) {
     const cote = (t) => { const v = module.cours(detail, t.id); return `${t.court} ${moins(v)}${textes.facteur ? ` ${textes.facteur(v, module.facteur(detail, t.id))}` : ''}`; };
 
     return h('div', { class: 'jeu-portefeuille detail-lc detail-pf' },
-      h('div', { class: 'pf-cotes' }, titres.filter((t) => module.cours(detail, t.id) !== null).map((t) => h('span', { class: 'pf-cote num', style: couleur(t.couleur) }, cote(t)))),
+      typeof module.coursRegle.fixe === 'number' ? null : h('div', { class: 'pf-cotes' }, titres.filter((t) => module.cours(detail, t.id) !== null).map((t) => h('span', { class: 'pf-cote num', style: couleur(t.couleur) }, cote(t)))),
       duPremierAuDernier(partie).map((joueur) => {
         const id = joueur.id;
         const lignes = module.lignes.flatMap((l) => {
@@ -451,6 +476,11 @@ export function detailPortefeuille(entier) {
           const v = module.cours(detail, t.id);
           const prixDe = (sorte) => (v === null ? textes.sansPrix.toLowerCase() : textes.prix(v, module.facteur(detail, t.id), t, sorte).toLowerCase());
           const prix = prixDe(null);
+          if (module.regles.partage) {
+            // Un partage : ce que le joueur détient, et sa part (en plus ou en moins).
+            const n = module.unites(detail, id, t.id);
+            return n ? [rang(t.couleur, `${t.court} × ${n}`, points(module.gain(p, id, t.id)))] : [];
+          }
           if (module.regles.rangs) {
             const place = module.places(p, t.id)[id];
             return place ? [rang(t.couleur, `${t.court} × ${module.unites(detail, id, t.id)} · ${rangEcrit(place.place)} ${prix}`, moins(place.points))] : [];
@@ -485,13 +515,17 @@ function detailParManches(entier) {
     const jouees = entier.jouees(partie.detail);
     const feuille = (m) => entier.feuilles(partie.detail)[m];
     const pris = (m, id) => titres.flatMap((t) => { const n = module.unites(feuille(m), id, t.id); return n ? [`${t.court} × ${n}`] : []; }).join(', ');
+    // La question qui a tranché l'égalité finale (le duel de Wyatt Earp), si elle désigne bien un ex æquo de tête.
+    const enTete = entier.question && jouees.length ? entier.enTete(partie) : [];
+    const duel = enTete.length > 1 && enTete.includes(partie.detail?.departage) ? partie.detail.departage : null;
     return h('div', { class: 'jeu-portefeuille detail-lc detail-pf' },
       h('div', { class: 'pf-manches-detail' }, jouees.map((m) => h('p', {}, h('b', {}, `Manche ${m + 1}`),
         titres.filter((t) => module.cours(feuille(m), t.id) !== null).map((t) => ` · ${t.court} ${moins(module.cours(feuille(m), t.id))}`)))),
       duPremierAuDernier(partie).map((joueur) => h('div', { class: `lc-fiche${gagnants.includes(joueur.id) ? ' gagne' : ''}` },
         teteDeJoueur(partie, joueur, entier.total(partie, joueur.id)),
         h('div', { class: 'pf-lignes-detail' }, jouees.map((m) => h('div', {}, h('span', { class: 'pf-puce num' }, String(m + 1)),
-          h('span', { class: 'ell' }, pris(m, joueur.id) || 'Rien'), h('span', { class: 'num' }, moins(entier.totalManche(partie, m, joueur.id)))))))),
+          h('span', { class: 'ell' }, pris(m, joueur.id) || 'Rien'), h('span', { class: 'num' }, moins(entier.totalManche(partie, m, joueur.id)))))),
+        duel === joueur.id ? h('p', { class: 'pied' }, `${entier.question.gagne}.`) : null)),
       h('p', { class: 'aide petit' }, entier.rappel.at(-1)));
   };
 }

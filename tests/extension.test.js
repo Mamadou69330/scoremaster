@@ -419,12 +419,11 @@ test('Whistle Mountain et Yamataï : réserves par 2, 4 ou 5, pénalités', () =
   assert.equal(somme('yamatai', { pieces: { a: 14 }, jetons: { a: 3 }, batiments: { a: 20 }, reserves: { a: 1 }, bateaux: { a: 5 } }, 'a'), 2 + 3 + 20 - 1 - 2);
 });
 
-test('Shakespeare, Cuba, Snowdonia, Orloj, Startups : barèmes de fin de partie', () => {
+test('Shakespeare, Cuba, Snowdonia, Orloj : barèmes de fin de partie', () => {
   assert.equal(somme('shakespeare', { piste: { a: 20 }, objectifs: { a: 4 }, jaunes: { a: 3 }, impayes: { a: 2 } }, 'a'), 23);
   assert.equal(somme('cuba', { piste: { a: 60 }, batiments: { a: 6 } }, 'a'), 72);
   assert.equal(pts('snowdonia', 'train', { a: 1 }), 9);
   assert.equal(somme('orloj', { vitraux: { a: 12 }, or: { a: 3 }, rouages: { a: 2 } }, 'a'), 13);
-  assert.equal(somme('startups', { uns: { a: 4 }, trois: { a: 5 } }, 'a'), 19);
 });
 
 // Clever Cubed a son écran fait à la main depuis la séance 67 : tests/clever-cubed.test.js.
@@ -1875,9 +1874,8 @@ test('Porta Nigra : séries de cartes à 2, 6, 12 et 20, 1 point par 3 sesterces
   assert.equal(somme('porta-nigra', { piste: { a: 60 }, basilique: { a: 18 } }, 'a'), 78);
 });
 
-test('Wyatt Earp et Kaleidos : marqués manche par manche', () => {
+test('Kaleidos : marqué manche par manche', () => {
   const lire = (id) => { const j = fiche(id); return [j.gabarit, j.sens, j.seuil ?? j.nbManches, j.joueurs]; };
-  assert.deepEqual(lire('wyatt-earp'), ['manches', 'haut', 25, [2, 4]]);
   assert.deepEqual(lire('kaleidos'), ['manches', 'haut', 10, [2, 12]]);
   assert.match(fiche('lama').alias, /Lama/);
 });
