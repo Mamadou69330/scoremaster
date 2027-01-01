@@ -55,10 +55,11 @@ import { PORTEFEUILLES } from './portefeuilles.js';
 import { VALEURS_COMMUNES } from './valeurs-communes.js';
 import { BAREMES } from './baremes.js';
 import { PARTAGES } from './partages.js';
+import { SINGULIERS } from './singuliers.js';
 
 const SUR_MESURE = Object.fromEntries([skyjo, chateauCombo, skullKing, wizard, renard, catInTheBox, nonMerci, coloretto, scout, phase10, citesPerdues,
   septMerveilles, ...BOITES_KINGDOMINO, ...BOITES_AVENTURIERS, citadelles, dominion, yams, qwixx, tresFute, ...BOITES_KING, tichu, beloteCoinche, bridge, tarot, rummikub, milleBornes, sushiGo, sushiGoParty, sushiRoll,
-  twilightStruggle, ...BASCULES, rajasOfTheGanges, qwinto, encore, nextStationLondon, chateauxDeBourgogneDes, welcomeToTheMoon, threeSisters, fleetDes, fliptown, paperDungeons, twilightInscription, vraimentTresFute, cleverCubed, ...PORTEFEUILLES, ...VALEURS_COMMUNES, ...BAREMES, ...PARTAGES].map((module) => [module.id, module]));
+  twilightStruggle, ...BASCULES, rajasOfTheGanges, qwinto, encore, nextStationLondon, chateauxDeBourgogneDes, welcomeToTheMoon, threeSisters, fleetDes, fliptown, paperDungeons, twilightInscription, vraimentTresFute, cleverCubed, ...PORTEFEUILLES, ...VALEURS_COMMUNES, ...BAREMES, ...PARTAGES, ...SINGULIERS].map((module) => [module.id, module]));
 
 export const GABARITS = { total, manches, piste, seuil, categories, commun };
 const propre = (table, cle) => (Object.hasOwn(table, cle ?? '') ? table[cle] : null);
@@ -75,11 +76,11 @@ export const optionsDuJeu = (jeu) => propre(SUR_MESURE, jeu?.id)?.options ?? [];
 export const optionsDe = (partie) => propre(SUR_MESURE, partie?.module)?.optionsDe?.(partie.detail) ?? {};
 
 // Module et détail de départ d'une nouvelle partie : un gabarit embarque la règle du jeu dans le détail,
-// un jeu sur mesure reçoit les options choisies au lancement.
+// un jeu sur mesure reçoit les options choisies au lancement, et le nombre de participants (peu s'en servent).
 export function departDuJeu(jeu, nbParticipants, options = {}) {
   const module = moduleDuJeu(jeu);
   const generique = propre(GABARITS, module.id) && module !== total;
-  return { module, detail: generique ? module.depart(regleDuJeu(jeu, nbParticipants)) : module.depart(options) };
+  return { module, detail: generique ? module.depart(regleDuJeu(jeu, nbParticipants)) : module.depart(options, nbParticipants) };
 }
 
 // Message si la partie ne peut pas encore être terminée, sinon null.

@@ -1,7 +1,7 @@
 // Tests du classement de fin de partie et du pavé numérique.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classer, formePodium, rangEcrit, scoreEcrit } from '../js/socle/classement.js';
+import { classer, formePodium, rangEcrit, scoreEcrit, rangAffiche } from '../js/socle/classement.js';
 import { appuyer, valeur } from '../js/socle/pave.js';
 
 const P = (...ids) => ids.map((id) => ({ id }));
@@ -97,4 +97,20 @@ test('score écrit : virgule décimale pour les demi-points (Clash of Cultures, 
   assert.equal(scoreEcrit(42), '42');
   assert.equal(scoreEcrit(37.5), '37,5');
   assert.equal(scoreEcrit(-3), '-3');
+});
+
+test('pavé : cinq chiffres par défaut, davantage quand la saisie le demande (un total dépensé de QE)', () => {
+  assert.equal(appuyer('12345', '6'), '12345', 'cinq chiffres au plus par défaut');
+  assert.equal(appuyer('12345', '6', 15), '123456');
+  assert.equal(appuyer('999999999999999', '9', 15), '999999999999999', 'quinze chiffres au plus');
+  assert.equal(appuyer('-12345', '6', 15), '-123456');
+});
+
+test('classement : le rang ne s’écrit pas quand tout le monde perd à égalité', () => {
+  assert.equal(rangAffiche({ rangs: { a: 1, b: 2 }, vainqueurs: ['a'] }, 'b'), '2e');
+  assert.equal(rangAffiche({ rangs: { a: 1, b: 1 }, vainqueurs: ['a', 'b'] }, 'a'), '1er', 'une égalité entre vainqueurs garde son rang');
+  assert.equal(rangAffiche({ rangs: { a: 1, b: 1, c: 1 }, vainqueurs: [] }, 'a'), '', 'une défaite de tous : pas de « 1er »');
+  assert.equal(rangAffiche({ rangs: { a: 1, b: 2 }, vainqueurs: [] }, 'b'), '2e', 'battus par le jeu, mais classés entre eux');
+  assert.equal(rangAffiche({ rangs: {}, vainqueurs: [] }, 'a'), '');
+  assert.equal(rangAffiche(undefined, 'a'), '');
 });

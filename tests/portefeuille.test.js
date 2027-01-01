@@ -509,3 +509,125 @@ test('portefeuille par manches : une question tranche l’égalité finale (un d
   assert.deepEqual(jeu.resultat(partie(3, { ...d, departage: 'p3' })).vainqueurs, ['p1', 'p2'], 'une réponse qui ne désigne pas un ex æquo de tête ne compte pas');
   assert.deepEqual(jeu.resultat(partie(3, { ...d, departage: 'egal' })).vainqueurs, ['p1', 'p2']);
 });
+
+// --- Étape 12, famille 7 : les formes singulières (QE, Cléopâtre, New Angeles) ---
+
+test('portefeuille : la tablée est gardée au départ quand des titres en dépendent', () => {
+  const jeu = essai({ cours: { fixe: 1 }, titres: [{ id: 'a', court: 'A', nom: 'Alpha' }, { id: 'b', court: 'B', nom: 'Bêta', si: (n) => n === 5 }] });
+  assert.deepEqual(jeu.depart({}, 4), { tablee: 4, cours: {}, mains: {} });
+  assert.deepEqual(jeu.titres(jeu.depart({}, 4)).map((t) => t.id), ['a']);
+  assert.deepEqual(jeu.titres(jeu.depart({}, 5)).map((t) => t.id), ['a', 'b']);
+  assert.deepEqual(essai().depart({}, 4), { cours: {}, mains: {} }, 'sans titre conditionnel, la tablée n’est pas gardée');
+});
+
+test('portefeuille : une ligne à barème compte selon le nombre saisi, et le barème peut dépendre de la tablée', () => {
+  const jeu = essai({ cours: { fixe: 1 }, titres: [{ id: 'a', court: 'A', nom: 'Alpha', si: () => true }],
+    lignes: [{ id: 'nation', nom: 'Nation', bareme: (n) => (n === 5 ? [0, 3, 6, 10] : [0, 1, 3, 6, 10]) }, { id: 'fixe', nom: 'Fixe', bareme: [0, 2, 5] }] });
+  const d4 = remplir(jeu, { p1: { nation: 2, fixe: 1 }, p2: { nation: 4, fixe: 9 } }, jeu.depart({}, 4));
+  assert.equal(jeu.pointsLigne(d4, 'p1', 'nation'), 3);
+  assert.equal(jeu.pointsLigne(d4, 'p2', 'nation'), 10);
+  assert.equal(jeu.pointsLigne(d4, 'p1', 'fixe'), 2);
+  assert.equal(jeu.pointsLigne(d4, 'p2', 'fixe'), 5, 'au-delà du barème : sa dernière valeur');
+  const d5 = remplir(jeu, { p1: { nation: 2 } }, jeu.depart({}, 5));
+  assert.equal(jeu.pointsLigne(d5, 'p1', 'nation'), 6);
+});
+
+test('portefeuille : une ligne muette se saisit sans rien marquer', () => {
+  const jeu = essai({ cours: { fixe: 1 }, lignes: [{ id: 'argent', nom: 'Argent' }, { id: 'amulettes', nom: 'Amulettes', muet: true }] });
+  const d = remplir(jeu, { p1: { argent: 7, amulettes: 4 } });
+  assert.equal(jeu.pointsLigne(d, 'p1', 'amulettes'), 0);
+  assert.equal(jeu.total(partie(2, d), 'p1'), 7);
+  assert.equal(jeu.nombre(d, 'p1', 'amulettes'), 4);
+});
+
+test('portefeuille : un jeton seul et unique, un par joueur et un joueur par jeton', () => {
+  const jeu = essai({ cours: { fixe: 1 }, lignes: [{ id: 'societe', nom: 'Société', seul: true, unique: true, muet: true, jetons: [{ id: 'x', nom: 'X' }, { id: 'y', nom: 'Y' }] }] });
+  let { detail: d } = jeu.basculer(jeu.depart(), IDS, 'p1', 'societe', 'x');
+  assert.deepEqual(jeu.jetons(d, 'p1', 'societe'), ['x']);
+  ({ detail: d } = jeu.basculer(d, IDS, 'p1', 'societe', 'y'));
+  assert.deepEqual(jeu.jetons(d, 'p1', 'societe'), ['y'], 'le nouveau remplace l’ancien');
+  const suite = jeu.basculer(d, IDS, 'p2', 'societe', 'y');
+  assert.equal(suite.repris, 'p1');
+  assert.deepEqual(jeu.jetons(suite.detail, 'p1', 'societe'), []);
+  assert.deepEqual(jeu.jetons(suite.detail, 'p2', 'societe'), ['y']);
+  assert.equal(jeu.pointsLigne(suite.detail, 'p2', 'societe'), 0, 'ligne muette : le jeton ne vaut rien');
+});
+
+test('portefeuille : un jeton exigé manque tant que le joueur n’en a pas pris', () => {
+  const jeu = essai({ cours: { fixe: 1 }, lignes: [{ id: 'argent', nom: 'Argent' }, { id: 'rival', nom: 'Rival', seul: true, exige: true, muet: true, manque: 'la carte Rival', jetons: [{ id: 'x', nom: 'X' }, { id: 'y', nom: 'Y' }] }] });
+  let d = remplir(jeu, { p1: { argent: 3 }, p2: { argent: 4 } });
+  ({ detail: d } = jeu.basculer(d, IDS, 'p1', 'rival', 'x'));
+  assert.deepEqual(jeu.sansLigne(partie(2, d)).map((s) => s.id), ['p2']);
+  assert.equal(jeu.blocage(partie(2, d)), 'Il manque la carte Rival d’un joueur.');
+  ({ detail: d } = jeu.basculer(d, IDS, 'p2', 'rival', 'y'));
+  assert.equal(jeu.blocage(partie(2, d)), null);
+});
+
+test('portefeuille : des primes calculées s’ajoutent au total', () => {
+  const jeu = essai({ cours: { fixe: 1 }, bonus: (p, id, j) => (j.nombre(p.detail, id, 'argent') >= 5 ? [{ nom: 'Riche', points: 6 }] : []) });
+  const d = remplir(jeu, { p1: { argent: 5 }, p2: { argent: 4 } });
+  const p = partie(2, d);
+  assert.deepEqual(jeu.bonus(p, 'p1'), [{ nom: 'Riche', points: 6 }]);
+  assert.deepEqual(jeu.bonus(p, 'p2'), []);
+  assert.deepEqual(jeu.totaux(p), { p1: 11, p2: 4 });
+  assert.deepEqual(essai().bonus(p, 'p1'), [], 'sans règle : aucune prime');
+});
+
+test('portefeuille : un joueur éliminé ne gagne pas, même avec le plus gros total', () => {
+  const jeu = essai({ cours: { fixe: 1 }, hors: (p, j) => ['p1', 'p2', 'p3'].filter((id) => j.nombre(p.detail, id, 'argent') === 9) });
+  const p = partie(3, remplir(jeu, { p1: { argent: 9 }, p2: { argent: 4 }, p3: { argent: 2 } }));
+  assert.deepEqual(jeu.hors(p), ['p1']);
+  assert.deepEqual(jeu.enTete(p), ['p2']);
+  const r = jeu.resultat(p);
+  assert.deepEqual(r.vainqueurs, ['p2']);
+  assert.deepEqual(r.rangs, { p2: 1, p3: 2, p1: 3 });
+  assert.deepEqual(r.scores, { p1: 9, p2: 4, p3: 2 });
+  assert.deepEqual(essai().hors(p), [], 'sans règle : personne n’est éliminé');
+});
+
+test('portefeuille : tous éliminés, personne ne gagne ; les éliminés partagent la dernière place', () => {
+  const jeu = essai({ cours: { fixe: 1 }, hors: () => ['p1', 'p2'] });
+  const r = jeu.resultat(partie(2, remplir(jeu, { p1: { argent: 9 }, p2: { argent: 4 } })));
+  assert.deepEqual(r.vainqueurs, []);
+  assert.deepEqual(r.rangs, { p1: 1, p2: 1 });
+  const trois = essai({ cours: { fixe: 1 }, hors: () => ['p1', 'p2'] }).resultat(partie(3, remplir(jeu, { p1: { argent: 9 }, p2: { argent: 4 }, p3: { argent: 1 } })));
+  assert.deepEqual(trois.rangs, { p3: 1, p1: 2, p2: 2 });
+  assert.deepEqual(trois.vainqueurs, ['p3']);
+});
+
+test('portefeuille : une égalité ne se départage qu’entre joueurs encore en course', () => {
+  const question = { par: 'question', titre: 'Égalité', question: 'Qui ?', gagne: 'Gagne', manque: 'Égalité : indique qui gagne.' };
+  const jeu = essai({ cours: { fixe: 1 }, departage: question, hors: () => ['p1'] });
+  const p = partie(3, remplir(jeu, { p1: { argent: 9 }, p2: { argent: 4 }, p3: { argent: 2 } }));
+  assert.deepEqual(jeu.aDepartager(p), [], 'le total de l’éliminé ne crée pas d’égalité');
+  assert.equal(jeu.blocage(p), null);
+  const egal = partie(3, remplir(jeu, { p1: { argent: 4 }, p2: { argent: 4 }, p3: { argent: 4 } }));
+  assert.deepEqual(jeu.aDepartager(egal), ['p2', 'p3']);
+});
+
+test('portefeuille : des vainqueurs désignés par la règle, plusieurs ou aucun', () => {
+  const jeu = essai({ cours: { fixe: 1 }, gagnants: (p, j) => ['p1', 'p2', 'p3'].filter((id) => j.nombre(p.detail, id, 'argent') >= 5) });
+  const r = jeu.resultat(partie(3, remplir(jeu, { p1: { argent: 5 }, p2: { argent: 9 }, p3: { argent: 2 } })));
+  assert.deepEqual(r.vainqueurs, ['p1', 'p2']);
+  assert.deepEqual(r.rangs, { p1: 1, p2: 1, p3: 3 });
+  assert.deepEqual(jeu.enTete(partie(3, remplir(jeu, { p1: { argent: 5 }, p2: { argent: 9 }, p3: { argent: 2 } }))), ['p1', 'p2']);
+  const aucun = jeu.resultat(partie(2, remplir(jeu, { p1: { argent: 1 }, p2: { argent: 2 } })));
+  assert.deepEqual(aucun.vainqueurs, []);
+  assert.deepEqual(aucun.rangs, { p1: 1, p2: 1 });
+});
+
+test('portefeuille : une valeur commune exigée manque même si personne ne détient le titre', () => {
+  const jeu = essai({ cours: { nom: 'Menace', max: 25, exige: true, manque: 'la menace' }, titres: [{ id: 'menace', court: 'Menace', nom: 'Menace' }], sortes: [] });
+  let d = remplir(jeu, { p1: { argent: 3 }, p2: { argent: 4 } });
+  assert.deepEqual(jeu.sansCours(partie(2, d)).map((t) => t.id), ['menace']);
+  assert.equal(jeu.blocage(partie(2, d)), 'Il manque la menace : Menace.');
+  d = jeu.fixerCours(d, 'menace', 12);
+  assert.equal(jeu.blocage(partie(2, d)), null);
+  assert.deepEqual(jeu.totaux(partie(2, d)), { p1: 3, p2: 4 }, 'sans sorte de parts, un titre ne rapporte rien');
+});
+
+test('portefeuille : un contrôle propre au jeu peut retenir la fin de partie', () => {
+  const jeu = essai({ cours: { fixe: 1 }, controle: (p, j) => (j.nombre(p.detail, 'p1', 'argent') === 13 ? 'Treize porte malheur.' : null) });
+  assert.equal(jeu.blocage(partie(2, remplir(jeu, { p1: { argent: 13 }, p2: { argent: 4 } }))), 'Treize porte malheur.');
+  assert.equal(jeu.blocage(partie(2, remplir(jeu, { p1: { argent: 12 }, p2: { argent: 4 } }))), null);
+});

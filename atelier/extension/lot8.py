@@ -600,7 +600,7 @@ dict(n=672, id='kahuna', nom='Kahuna', categorie='Familial', mode='fin', sens='h
      source=RP + 'kahuna/rulebook',
      scene='halo:#1E8A9A,#4AB4C0 | ile:#F8DC9A,#3E9A4A,#8A5A30@15,30,0.72 | ile:#F8DC9A,#3E9A4A,#8A5A30@50,33,0.72 | ile:#F8DC9A,#3E9A4A,#8A5A30@32,55,0.85 | jeton:blanc,#C8D0D8@21,30,0.42 | jeton:#1A1A22,#5A5A66@42,55,0.45'),
 
-dict(n=671, id='new-angeles', nom='New Angeles', categorie='Expert', mode='fin', sens='haut', annee=2016, ecran='sur mesure',
+dict(n=671, id='new-angeles', nom='New Angeles', categorie='Expert', mode='fin', sens='haut', annee=2016, ecran='fait main',
      decompte='Capital, comparé à celui de son rival secret', picto='immeuble', couleur='#4A5AB8', joueurs=[4, 6],
      theme=th('#16183A', '#5AE0D8', 'orbitron', 'tours', 'vaisseau'),
      lignes=[L('capital', 'Capital')],

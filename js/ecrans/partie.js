@@ -10,7 +10,7 @@ import { appuyer, valeur, versSaisie } from '../socle/pave.js';
 import { formePodium, rangEcrit, scoreEcrit } from '../socle/classement.js';
 import { jourCourt, duree } from '../socle/dates.js';
 import { total } from '../gabarits/total.js';
-import { departDuJeu, optionsDe } from '../jeux/index.js';
+import { departDuJeu, optionsDe, moduleDe } from '../jeux/index.js';
 import { themeDuJeu } from '../jeux/themes.js';
 import { classementEnLignes, participantsClasses } from './lignes.js';
 import { enteteJeu, paveNumerique, clavierDeSaisie, ouvrirMenuJeu } from './commun-jeu.js';
@@ -62,6 +62,7 @@ import { VALEURS_COMMUNES } from '../jeux/valeurs-communes.js';
 import { pageComptageBareme, detailBareme } from './bareme.js';
 import { BAREMES } from '../jeux/baremes.js';
 import { PARTAGES } from '../jeux/partages.js';
+import { SINGULIERS } from '../jeux/singuliers.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
@@ -124,7 +125,7 @@ const SUR_MESURE = {
   'vraiment-tres-fute': { comptage: pageComptageVraimentTresFute, detail: detailVraimentTresFute },
   'clever-cubed': { comptage: pageComptageCleverCubed, detail: detailCleverCubed },
   // Les dix jeux à portefeuille et les jeux à valeur commune : un seul écran, réglé par la description de chaque jeu.
-  ...Object.fromEntries([...PORTEFEUILLES, ...VALEURS_COMMUNES, ...PARTAGES].map((j) => [j.id, { comptage: pageComptagePortefeuille(j), detail: detailPortefeuille(j) }])),
+  ...Object.fromEntries([...PORTEFEUILLES, ...VALEURS_COMMUNES, ...PARTAGES, ...SINGULIERS].map((j) => [j.id, { comptage: pageComptagePortefeuille(j), detail: detailPortefeuille(j) }])),
   // Les manches à barème (famille 6 de l'étape 12) : un seul écran aussi, réglé par les champs de chaque jeu.
   ...Object.fromEntries(BAREMES.map((j) => [j.id, { comptage: pageComptageBareme(j), detail: detailBareme(j) }])),
 };
@@ -236,8 +237,12 @@ function titreFin(partie) {
   if (!gagnants.length) return 'Défaite'; // le jeu a gagné (contre une IA)
   if (gagnants.length === 1) return `${depot.nomParticipant(gagnants[0])} ${gagnants[0].joueurs.length > 1 ? 'gagnent' : 'gagne'}`;
   const noms = gagnants.map((p) => depot.nomParticipant(p));
-  return `Égalité : ${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`;
+  const liste = `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`;
+  // Un jeu où plusieurs joueurs gagnent chacun de leur côté (New Angeles) : ce n'est pas une égalité.
+  return moduleDe(partie).fin?.plusieurs ? `${liste} gagnent` : `Égalité : ${liste}`;
 }
+// La règle en bref, sous le titre : celle du jeu quand le plus gros total ne dit pas tout, sinon le sens du score.
+const phraseFin = (partie) => moduleDe(partie).fin?.phrase ?? phraseSens(partie.sens);
 
 function marche(partie, participant, place) {
   return h('div', { class: `marche m${place}` },
@@ -309,7 +314,7 @@ export function pageFin(idPartie, { fete = false } = {}) {
           h('div', { class: 'fin-tete' },
             h('span', { class: 'surtitre' }, 'Partie terminée'),
             h('h1', {}, titreFin(partie)),
-            h('p', {}, [jourCourt(partie.fin), duree(partie.debut, partie.fin), phraseSens(partie.sens)].join(' · '))),
+            h('p', {}, [jourCourt(partie.fin), duree(partie.debut, partie.fin), phraseFin(partie)].join(' · '))),
           resultat,
           partie.note && h('p', { class: 'note-partie' }, partie.note)),
         h('footer', { class: 'fin-actions' },
@@ -348,7 +353,7 @@ export function pageConsultation(idPartie) {
           h('div', { class: 'fin-tete' },
             h('span', { class: 'surtitre' }, finie ? 'Détail de la partie' : partie.etat === 'abandonnee' ? 'Partie abandonnée' : 'Partie en cours'),
             h('h1', {}, finie ? titreFin(partie) : 'Sans vainqueur'),
-            h('p', {}, [jourCourt(partie.fin ?? partie.debut), partie.fin ? duree(partie.debut, partie.fin) : null, phraseSens(partie.sens)].filter(Boolean).join(' · '))),
+            h('p', {}, [jourCourt(partie.fin ?? partie.debut), partie.fin ? duree(partie.debut, partie.fin) : null, phraseFin(partie)].filter(Boolean).join(' · '))),
           SUR_MESURE[partie.module]
             ? SUR_MESURE[partie.module].detail(partie)
             : [finie && partie.sens === 'commun'

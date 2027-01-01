@@ -3226,3 +3226,11 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
   .jeu-tussie-mussie .bm-cartes { gap: 4px; }
   .jeu-tussie-mussie .bm-carte.mot { font-size: 11.5px; }
 }
+
+/* Formes singulières (QE, Cléopâtre, New Angeles) sur l'écran des portefeuilles : un nombre écrit en lettres ou en
+   abrégé sur sa tuile, l'onglet d'un joueur éliminé, le sort d'un joueur sous ses tuiles. */
+.pf-nombre.pf-ecrit { font-size: 18px; white-space: nowrap; }
+.pf-onglets .lc-onglet.pf-hors .lc-total { text-decoration: line-through; opacity: 0.55; }
+.pf-bilan.pf-sort { color: var(--texte); font-weight: 700; }
+.pf-bilan.pf-sort.pf-perdu { color: var(--second); }
+:root[data-jeu="cleopatre-et-la-societe-des-architectes"] .entete-jeu .titre, :root[data-jeu="cleopatre-et-la-societe-des-architectes"] .entete-jeu .titre.long { font-size: 17px; line-height: 21px; white-space: normal; text-wrap: balance; }

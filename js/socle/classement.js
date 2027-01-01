@@ -35,5 +35,14 @@ export function formePodium({ rangs, ordre }) {
 // L'app ne connaît pas le genre des joueurs : « 1er », « 2e ».
 export const rangEcrit = (rang) => (rang === 1 ? '1er' : `${rang}e`);
 
+// Le rang d'un participant tel que le classement l'écrit. Quand personne ne gagne et que tous partagent la même place
+// (la menace a emporté la ville à New Angeles), on n'écrit pas « 1er » devant chaque perdant.
+export function rangAffiche(resultat, id) {
+  const rang = resultat?.rangs?.[id];
+  if (!rang) return '';
+  const tousEgaux = new Set(Object.values(resultat.rangs)).size === 1;
+  return !resultat.vainqueurs?.length && tousEgaux ? '' : rangEcrit(rang);
+}
+
 // Un score écrit à la française : virgule décimale (des règles comptent des demi-points).
 export const scoreEcrit = (n) => String(n).replace('.', ',');

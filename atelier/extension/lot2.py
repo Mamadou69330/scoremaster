@@ -738,7 +738,7 @@ dict(n=181, id='dinosaur-island-rawr-n-write', nom='Dinosaur Island : Rawr ’n 
 
 dict(n=182, id='qe', nom='QE', categorie='Expert', mode='fin', sens='haut', annee=2019,
      decompte='Compagnies, nationalisation, monopoles, diversification ; le plus gros dépensier éliminé', picto='rouage',
-     couleur='#2A3A4A', joueurs=[3, 5], ecran='sur mesure',
+     couleur='#2A3A4A', joueurs=[3, 5], ecran='fait main',
      theme=dict(fond='#1E2A3A', accent='#E8C24A', police='alfa-slab', motif='pieces', fete='pieces'),
      lignes=[L('compagnies', 'Compagnies'), fois('zero', 'Mises à zéro', 2), bar('nation', 'Nationalisation', [0, 1, 3, 6, 10]),
              L('monopoles', 'Monopoles'), L('diversification', 'Diversification'),

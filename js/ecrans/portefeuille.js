@@ -10,6 +10,9 @@
 // Wyatt Earp et Startups partagent la valeur d'un titre par une règle à eux (« partage ») : la tuile d'un joueur dit sa
 // part, celle de la table ce qui reste (« surTable »). Startups n'a pas de valeur commune (« cours.fixe ») : pas
 // d'onglet de table. Wyatt Earp finit à un seuil et tranche l'égalité par une question (le duel).
+// QE, Cléopâtre et New Angeles (js/jeux/singuliers.js) : des lignes muettes ou à barème, un jeton seul par joueur (sa
+// société, sa carte Rival), des primes calculées et le sort de chacun écrits sous ses tuiles (« bonus », « sort »),
+// l'onglet d'un joueur éliminé barré (« hors »), et des vainqueurs que le plus gros total ne désigne pas (« gagnants »).
 //
 // Dans la lignée de Dominion (lot D) : des tuiles qu'on touche, puis un nombre au pavé. Le premier onglet est celui
 // de la table (la Bourse, les Puissances, les Stations, le Marché) : la valeur commune de chaque titre s'y saisit une
@@ -50,6 +53,7 @@ export function pageComptagePortefeuille(entier) {
     let detail = tout ? feuilleDe(m) : { ...module.depart(), ...copie(depart.detail) };
     detail.cours ??= {};
     detail.mains ??= {};
+    if (module.selonTablee) detail.tablee ??= ids.length; // une partie d'avant ce réglage : la tablée se relit
     const titres = module.titres(detail);
     const partie = () => ({ ...depot.partie(idPartie), detail });
     const entiere = () => ({ ...depot.partie(idPartie), detail: entier.ecrire(tout, m, detail) });
@@ -247,11 +251,12 @@ export function pageComptagePortefeuille(entier) {
         // Un partage : dès que quelqu'un détient le titre, sa tuile dit ce qu'il advient de sa valeur (ce qui reste), à
         // la place du nom long : une pastille de plus ne tient pas à côté d'un nombre à deux chiffres.
         const sort = v !== null && textes.surTable && module.detenu(partie(), t.titre.id) ? textes.surTable(v, module.bilan(partie(), t.titre.id)) : null;
-        return { nom: t.titre.court, regle: sort ?? (t.titre.nom !== t.titre.court ? t.titre.nom : ''), nombre: v, pastille: v !== null && textes.facteur ? textes.facteur(v, module.facteur(detail, t.titre.id)) : null, couleur: t.titre.couleur };
+        return { nom: t.titre.court, regle: sort ?? t.titre.regle ?? (t.titre.nom !== t.titre.court ? t.titre.nom : ''), nombre: v, pastille: v !== null && textes.facteur ? textes.facteur(v, module.facteur(detail, t.titre.id)) : null, couleur: t.titre.couleur };
       }
       if (t.type === 'ligne') {
         const n = module.nombre(detail, onglet, t.ligne.id);
-        return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: n, pastille: n && ((t.ligne.fois ?? 1) !== 1 || t.ligne.par) ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
+        return { nom: t.ligne.nom, regle: t.ligne.regle ?? '', nombre: n, texte: n !== null && t.ligne.ecrit ? t.ligne.ecrit(n) : null,
+          pastille: n && !t.ligne.muet && ((t.ligne.fois ?? 1) !== 1 || t.ligne.par || t.ligne.bareme) ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
       }
       if (t.type === 'jetons' && t.ligne?.ordre) {
         const r = module.rang(detail, onglet);
@@ -261,8 +266,14 @@ export function pageComptagePortefeuille(entier) {
         // Une carte d'appui : le titre soutenu, ce qu'elle compte de parts, et ce qu'elle rapporte.
         const [soutenu] = module.jetons(detail, onglet, t.jetons);
         const titre = soutenu ? module.titre(detail, soutenu) : null;
-        return { nom: t.ligne.nom, regle: titre ? titre.court : t.ligne.regle ?? '', nombre: titre ? t.ligne.appui : null,
-          pastille: titre ? (module.cours(detail, soutenu) === null ? '?' : points(module.appui(detail, onglet, t.ligne.id))) : null, couleur: titre?.couleur };
+        return { nom: t.ligne.nom, regle: titre ? titre.court : t.ligne.regle ?? '', nombre: titre ? t.ligne.appui : null, texte: titre && module.regles.partage ? `+${t.ligne.appui}` : null,
+          pastille: !titre || module.regles.partage ? null : module.cours(detail, soutenu) === null ? '?' : points(module.appui(detail, onglet, t.ligne.id)), couleur: titre?.couleur };
+      }
+      if (t.type === 'jetons' && t.ligne?.seul) {
+        // Un jeton seul (sa société, sa carte Rival) : la tuile l'écrit en grand, par son nom court.
+        const pris = t.ligne.jetons.find((j) => module.jetons(detail, onglet, t.jetons).includes(j.id)) ?? null;
+        return { nom: t.ligne.nom, regle: pris ? pris.nom : t.ligne.regle ?? '', nombre: pris ? 1 : null, texte: pris ? pris.court ?? '✓' : null,
+          pastille: pris && !t.ligne.muet ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
       }
       if (t.type === 'jetons' && t.ligne) {
         const n = module.jetons(detail, onglet, t.jetons).length;
@@ -320,7 +331,7 @@ export function pageComptagePortefeuille(entier) {
           h('span', { class: 'pf-lisere', 'aria-hidden': 'true', style: couleur(c.couleur) }),
           h('span', { class: 'pf-nom' }, c.nom),
           h('span', { class: 'pf-regle' }, c.regle),
-          h('span', { class: 'pf-nombre num' }, c.nombre === null ? '·' : moins(c.nombre)),
+          h('span', { class: `pf-nombre num${c.texte ? ' pf-ecrit' : ''}` }, c.nombre === null ? '·' : c.texte ?? moins(c.nombre)),
           c.pastille === null ? null : h('span', { class: 'pf-points num' }, c.pastille));
         }
 
@@ -333,7 +344,7 @@ export function pageComptagePortefeuille(entier) {
           return h('div', { class: `pf-jetons${appui ? ' pf-appui' : ''}` }, module.jetonsDe(t.jetons, detail, piste ? rivaux.length : undefined).map((j) => {
             const mien = module.jetons(detail, vue.onglet, t.jetons).includes(j.id);
             const chez = mien || appui || !(t.ligne?.unique || piste || module.obligations) ? null : module.porteur(detail, autres, t.jetons, j.id);
-            const sous = chez ? `chez ${nomCourt(chez)}` : piste ? (j.id === 'r1' ? 'le plus haut' : '') : appui ? prixDe(j.id) : textes.sousJeton ? textes.sousJeton(j) : String(j.valeur);
+            const sous = chez ? (t.ligne?.chez ? `${t.ligne.chez} ${de(nomCourt(chez))}` : `chez ${nomCourt(chez)}`) : piste ? (j.id === 'r1' ? 'le plus haut' : '') : appui ? prixDe(j.id) : textes.sousJeton ? textes.sousJeton(j) : String(j.valeur);
             return h('button', { class: `pf-jeton${chez ? ' pris' : ''}`, type: 'button', 'aria-pressed': String(mien), 'aria-label': `${j.long ?? j.nom} : ${sous}`, onclick: () => prendre(j.id) },
               h('span', { class: 'pf-jeton-nom num' }, textes.jeton ? textes.jeton(j) : j.nom),
               h('span', { class: 'pf-jeton-sous' }, sous));
@@ -349,16 +360,22 @@ export function pageComptagePortefeuille(entier) {
           const maxi = saisis.length ? Math.max(...saisis.map((id) => totaux[id])) : null;
           const surTable = vue.onglet === TABLE;
           const texteTotal = (id) => (saisis.includes(id) ? moins(totaux[id]) : '·');
+          // Une règle qui élimine ou désigne ses vainqueurs : elle dit qui mène, et l'onglet d'un éliminé est barré.
+          const singulier = Boolean(module.regles.hors || module.regles.gagnants);
+          const meneurs = singulier ? module.enTete(p) : null;
+          const hors = singulier ? module.hors(p) : [];
+          const mene = (id) => saisis.length > 1 && saisis.includes(id) && (meneurs ? meneurs.includes(id) : totaux[id] === maxi);
 
           onglets.replaceChildren(
             ...(sansTable ? [] : [h('button', { class: 'lc-onglet pf-table', type: 'button', 'aria-pressed': String(surTable), 'aria-label': `${textes.table} : ${cotes()} sur ${titres.length}`, onclick: () => choisir(TABLE) },
               h('span', { class: 'lc-qui' }, h('span', { class: 'ell' }, textes.table)),
               h('span', { class: 'pf-compte num' }, `${cotes()}/${titres.length}`))]),
-            ...ongletsJoueurs({ participants: depart.participants, choisi: vue.onglet, texte: texteTotal, enTete: (id) => saisis.length > 1 && saisis.includes(id) && totaux[id] === maxi, surChoix: (id) => choisir(id) }),
+            ...ongletsJoueurs({ participants: depart.participants, choisi: vue.onglet, texte: texteTotal, enTete: mene, surChoix: (id) => choisir(id) }),
             ...(fantome ? [h('button', { class: 'lc-onglet pf-virtuel', type: 'button', 'aria-pressed': String(vue.onglet === fantome), 'aria-label': nom(fantome), onclick: () => choisir(fantome) },
               h('span', { class: 'lc-qui' }, h('span', { class: 'ell' }, nomCourt(fantome))),
               h('span', { class: 'pf-compte num' }, module.rang(detail, fantome) === null ? '·' : rangEcrit(module.rang(detail, fantome))))] : []));
           for (const o of onglets.querySelectorAll('.lc-total')) o.classList.toggle('pf-long', o.textContent.length > 4);
+          [...onglets.querySelectorAll('.lc-onglet:not(.pf-table):not(.pf-virtuel)')].forEach((o, i) => o.classList.toggle('pf-hors', hors.includes(ids[i])));
           onglets.classList.toggle('serre', ids.length >= 5); // au-delà de cinq onglets, la pastille seule
           onglets.classList.toggle('pf-quatre', ids.length === 4); // à quatre joueurs, la pastille seule sur un écran étroit
 
@@ -367,6 +384,7 @@ export function pageComptagePortefeuille(entier) {
           titre.textContent = surTable ? textes.titreTable : vue.onglet === fantome ? nom(fantome) : `${module.mainRegle.titre} ${de(nom(vue.onglet))}`;
           aide.textContent = surTable ? textes.aideTable : t?.type === 'jetons' ? t.ligne?.titre ?? textes.titreJetons?.(t.titre) ?? textes.aideMain
             : vue.onglet === fantome ? module.regles.virtuel.aide
+            : t?.type === 'ligne' && t.ligne.aide ? t.ligne.aide(module.nombre(detail, vue.onglet, t.ligne.id))
             : tout && module.saisi(detail, vue.onglet) ? `Cette manche : ${moins(module.total(p, vue.onglet))}` : textes.aideMain;
 
           if (tout) {
@@ -401,11 +419,15 @@ export function pageComptagePortefeuille(entier) {
             const groupes = module.obligations ? [{ id: 'parts', nom: nomSorte(null) }] : module.sortes.map((s) => ({ id: s.id, nom: nomSorte(s) }));
             const aDesTitres = tuiles.some((x) => x.titre);
             const majorites = Object.entries(module.majorites(p)).filter(([, m]) => m.ids.includes(vue.onglet));
+            const primes = module.bonus(p, vue.onglet);
+            const sort = module.sort(p, vue.onglet);
             // Jamais de null dans replaceChildren : il s'écrirait en toutes lettres.
             defile.replaceChildren(...[
               grille('lignes', module.regles.colonnesLignes ?? Math.min(nbLignes, 4)),
               ...(aDesTitres ? groupes.filter((g) => tuiles.some((x) => x.groupe === g.id)).flatMap((g) => [h('p', { class: 'pf-intertitre' }, g.nom), grille(g.id, colonnes)])
-                : [h('p', { class: 'pf-vide' }, `Rien à détenir pour l’instant : commence par l’onglet ${textes.table}.`)]),
+                : groupes.length ? [h('p', { class: 'pf-vide' }, `Rien à détenir pour l’instant : commence par l’onglet ${textes.table}.`)] : []),
+              primes.length ? h('p', { class: 'pf-bilan' }, primes.map((b, i) => [i ? ', ' : null, h('b', { class: 'num' }, `${b.nom} ${points(b.points)}`)])) : null,
+              sort ? h('p', { class: `pf-bilan pf-sort${hors.includes(vue.onglet) ? ' pf-perdu' : ''}` }, sort) : null,
               majorites.length ? h('p', { class: 'pf-bilan' }, 'Majorités : ',
                 majorites.map(([idTitre, m], i) => [i ? ', ' : null, h('b', { class: 'num' }, `${titres.find((x) => x.id === idTitre).court} +${m.prime}`)])) : null,
             ].filter(Boolean));
@@ -462,16 +484,23 @@ export function detailPortefeuille(entier) {
           if (l.ordre) { const r = module.rang(detail, id); return r === null ? [] : [rang(null, `${l.nom} : ${rangEcrit(r)} sur la piste`, '')]; }
           if (l.appui) {
             const soutenus = module.jetons(detail, id, l.id).map((t) => module.titre(detail, t)).filter(Boolean);
+            // Un partage : le jeton compte avec son titre, il n'a pas de valeur à lui.
+            if (module.regles.partage) return soutenus.length ? [rang(soutenus[0].couleur, `${l.nom} : ${soutenus.map((t) => t.nom).join(', ')}`, '')] : [];
             return soutenus.length ? [rang(soutenus[0].couleur, `${l.nom} : ${soutenus.map((t) => t.court).join(', ')} × ${l.appui}`, moins(module.appui(detail, id, l.id)))] : [];
           }
           if (l.jetons) {
             const pris = l.jetons.filter((j) => module.jetons(detail, id, l.id).includes(j.id));
+            if (l.muet) return pris.length ? [rang(null, `${l.nom} : ${pris.map((j) => j.nom).join(', ')}`, '')] : [];
             return pris.length ? [rang(null, `${l.titre ?? l.nom} : ${pris.map((j) => j.nom).join(', ')}`, moins(module.pointsLigne(detail, id, l.id)))] : [];
           }
           const n = module.nombre(detail, id, l.id);
           if (!n) return [];
-          return [rang(null, (l.fois ?? 1) !== 1 || l.par ? `${l.nom} × ${n}` : l.nom, moins(module.pointsLigne(detail, id, l.id)))];
+          // Une ligne muette ne marque rien : on écrit ce qui a été saisi (en entier pour un très grand nombre).
+          if (l.muet) return [rang(null, `${l.nom} : ${l.clair ? l.clair(n) : n}`, '')];
+          return [rang(null, (l.fois ?? 1) !== 1 || l.par || l.bareme ? `${l.nom} × ${n}` : l.nom, moins(module.pointsLigne(detail, id, l.id)))];
         });
+        const bonus = module.bonus(p, id).map((b) => rang(null, b.nom, points(b.points)));
+        const sort = module.sort(p, id);
         const parts = titres.flatMap((t) => {
           const v = module.cours(detail, t.id);
           const prixDe = (sorte) => (v === null ? textes.sansPrix.toLowerCase() : textes.prix(v, module.facteur(detail, t.id), t, sorte).toLowerCase());
@@ -498,7 +527,8 @@ export function detailPortefeuille(entier) {
           .map(([idTitre, m]) => rang(titres.find((t) => t.id === idTitre).couleur, `Majorité ${titres.find((t) => t.id === idTitre).court}`, `+${m.prime}`));
         return h('div', { class: `lc-fiche${gagnants.includes(id) ? ' gagne' : ''}` },
           teteDeJoueur(partie, joueur, module.total(p, id)),
-          h('div', { class: 'pf-lignes-detail' }, lignes, parts, primes),
+          h('div', { class: 'pf-lignes-detail' }, lignes, parts, primes, bonus),
+          sort ? h('p', { class: 'pied' }, `${sort}.`) : null,
           departage === id ? h('p', { class: 'pied' }, 'Gagne l’égalité.') : null);
       }),
       virtuelDe(module, p, titres),

@@ -400,6 +400,20 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     `verif/partages.py` (arguments `earp`, `startups`, `petits` ; il reprend les aides de `verif/valeurs-communes.py` ;
     tout rejouer prend environ trois minutes). Après une retouche de `ecrans/portefeuille.js`, rejouer aussi
     `verif/portefeuille.py` et `verif/valeurs-communes.py`.
+  - Famille 7, trois formes singulières (tests : `tests/singuliers.test.js`, et la fin de `tests/portefeuille.test.js`
+    pour les réglages du socle) : `jeux/singuliers.js` décrit sur le socle et l'écran des portefeuilles QE, Cléopâtre et
+    la Société des Architectes et New Angeles. Réglages ajoutés au socle (son en-tête les décrit) : un titre `si(n)`
+    qui n'existe qu'à certaines tablées (le détail garde `tablee`, donné par `depart(options, n)`), une ligne à
+    `bareme` (tableau, ou fonction de la tablée), une ligne `muet` (saisie sans points ; `ecrit`, `clair` et `aide`
+    pour un très grand nombre), un jeton `seul` (et `unique` : un joueur par jeton ; `chez` : ce qu'un jeton pris
+    écrit), `cours.exige`, `sortes: []`, et cinq crochets : `bonus` (primes calculées), `hors` (joueurs éliminés :
+    derniers, jamais vainqueurs), `gagnants` (vainqueurs désignés par la règle, plusieurs ou aucun), `sort` (une
+    phrase sous les tuiles d'un joueur et dans le détail), `controle` (un message qui retient la fin) ; `fin`
+    (`plusieurs`, `phrase`) règle ce que la page de fin écrit. Le pavé accepte plus de cinq chiffres quand le maximum
+    d'une ligne en compte davantage (`appuyer(saisie, touche, chiffresMax)` de `socle/pave.js`), et
+    `rangAffiche` (`socle/classement.js`) n'écrit pas « 1er » quand tous perdent à égalité. Parcours :
+    `verif/singuliers.py` (arguments `qe`, `cleopatre`, `angeles`, `petits` ; il reprend les aides de
+    `verif/valeurs-communes.py` ; tout rejouer prend environ quatre minutes).
   - Famille 6, les manches à barème (tests : `tests/bareme.test.js` pour le socle, `tests/baremes.test.js` pour les jeux) :
     `jeux/bareme.js` est la fabrique `jeuABareme(regle)`, posée sur le socle des donnes (`jeux/donnes.js`) : une manche est
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :

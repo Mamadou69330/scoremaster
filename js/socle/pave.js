@@ -3,14 +3,15 @@
 
 const CHIFFRES_MAX = 5;
 
-export function appuyer(saisie, touche) {
+// « chiffresMax » : le nombre de chiffres permis, quand un jeu en demande plus de cinq (un total dépensé de QE).
+export function appuyer(saisie, touche, chiffresMax = CHIFFRES_MAX) {
   const negatif = saisie.startsWith('-');
   const chiffres = negatif ? saisie.slice(1) : saisie;
   if (touche === '-') return negatif ? chiffres : `-${chiffres}`;
   if (touche === 'effacer') return saisie.slice(0, -1);
   if (!/^[0-9]$/.test(touche)) return saisie;
   if (chiffres === '0') return (negatif ? '-' : '') + touche;
-  if (chiffres.length >= CHIFFRES_MAX) return saisie;
+  if (chiffres.length >= chiffresMax) return saisie;
   return saisie + touche;
 }
 

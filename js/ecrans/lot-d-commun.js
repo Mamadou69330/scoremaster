@@ -31,7 +31,8 @@ export function saisieAuPave() {
     commencer() { saisie = ''; },
     taper(touche, { max = 99, min = -Infinity, signe = false } = {}) {
       if (touche === '-' && !signe) return undefined;
-      const suite = appuyer(saisie, touche);
+      // Un maximum de plus de cinq chiffres (le total dépensé de QE) laisse taper autant de chiffres qu'il en compte.
+      const suite = appuyer(saisie, touche, Number.isFinite(max) ? Math.max(5, String(Math.abs(max)).length) : 5);
       const n = valeur(suite);
       if (n !== null && (Math.abs(n) > max || n < min)) return undefined;
       saisie = suite;

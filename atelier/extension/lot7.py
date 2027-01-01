@@ -750,7 +750,7 @@ dict(n=602, id='blokus-duo', nom='Blokus Duo', categorie='Familial', mode='fin',
      scene='uni:#EDE6F6 | bloc:#FF8A3A,7,9@17,21 | bloc:#6A4AB0,1,9@47,16 | bloc:#6A4AB0,9,9@17,47 | bloc:#FF8A3A,8,9@45,44'),
 
 dict(n=603, id='cleopatre-et-la-societe-des-architectes', nom='Cléopâtre et la Société des Architectes', en='Cleopatra and the Society of Architects', categorie='Initié', mode='fin', sens='haut', annee=2006,
-     decompte='Talents ; le plus corrompu est éliminé', picto='pyramide', couleur='#1E7A8A', joueurs=[3, 5], ecran='sur mesure',
+     decompte='Talents ; le plus corrompu est éliminé', picto='pyramide', couleur='#1E7A8A', joueurs=[3, 5], ecran='fait main',
      theme=th('#0E3A46', '#F8CC5A', 'almendra', 'pyramides', 'soleil'),
      lignes=[fois('talents', 'Talents', 1), fois('marchands', 'Marchands du Nil', 3)],
      rappel=['La partie s’arrête quand cinq des six catégories d’éléments du palais sont entièrement bâties. Chacun défausse alors sa main et reçoit une amulette par carte corrompue.',

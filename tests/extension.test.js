@@ -134,8 +134,6 @@ test('majorités : Millennium Blades partage les places, Amun-Re et Le Parrain l
   assert.equal(pts('amun-re', 'or', { a: 9, b: 9, c: 4 }), 6);
   assert.equal(pts('amun-re', 'or', { a: 9, b: 9, c: 4 }, 'c'), 2);
   assert.equal(pts('le-parrain-l-empire-corleone', 'bleus', { a: 3, b: 3, c: 1 }, 'b'), 5);
-  assert.equal(pts('qe', 'depense', { a: 40, b: 25, c: 25 }, 'b'), 6);
-  assert.equal(pts('qe', 'depense', { a: 40, b: 25, c: 25 }, 'a'), 0);
 });
 
 test('barèmes du lot 2 : Pipeline, Lancaster, Boonlake, IKI, Dinosaur Island, Luthier, Gùgōng', () => {
@@ -1471,10 +1469,6 @@ test('Blokus Duo : exemple de la règle, +20 pour l’orange, -10 pour le violet
   assert.equal(somme('blokus-duo', { carres: { a: 10 }, toutes: { a: 0 }, petit: { a: 0 } }, 'a'), -10);
 });
 
-test('Cléopâtre : talents à 1, marchands du Nil à 3', () => {
-  assert.equal(somme('cleopatre-et-la-societe-des-architectes', { talents: { a: 47 }, marchands: { a: 2 } }, 'a'), 53);
-});
-
 // Séance 51 : début du lot 8, lignes 605 à 627.
 test('It’s a Wonderful Kingdom : exemple de la règle (Simon), 11 + 36 - 8 = 39', () => {
   assert.equal(somme('it-s-a-wonderful-kingdom', { imprimes: { a: 11 }, n1: { a: 9 }, m1: { a: 4 }, calamites: { a: 2 } }, 'a'), 39);
@@ -1759,11 +1753,6 @@ test('Super-Skill Pinball : 4-Cade n’est pas au catalogue', () => {
 });
 
 // Séance 54 : fin du lot 8 (671 à 685), début du lot 9 (687 à 695).
-test('New Angeles : le capital, comparé à celui de son rival', () => {
-  assert.equal(somme('new-angeles', { capital: { a: 14, b: 12 } }, 'a'), 14);
-  assert.deepEqual(fiche('new-angeles').joueurs, [4, 6]);
-});
-
 test('Turn the Tide : autant de manches que de joueurs, au plus haut score', () => {
   const j = fiche('turn-the-tide');
   assert.deepEqual([j.gabarit, j.sens, j.joueurs], ['manches', 'haut', [3, 5]]);

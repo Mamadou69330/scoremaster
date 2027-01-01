@@ -2,7 +2,7 @@
 import { app, jeuDe } from '../contexte.js';
 import { h, icone, vignette, pastilles, nomAffiche } from '../ui.js';
 import { jourCourt } from '../socle/dates.js';
-import { rangEcrit, scoreEcrit } from '../socle/classement.js';
+import { rangAffiche, scoreEcrit } from '../socle/classement.js';
 
 // Participants d'une partie terminée, du premier au dernier (à égalité : ordre de table).
 export function participantsClasses(partie) {
@@ -45,7 +45,7 @@ export function classementEnLignes(partie, scores = partie.resultat?.scores ?? {
   const vainqueurs = partie.resultat?.vainqueurs ?? [];
   const liste = partie.etat === 'terminee' ? participantsClasses(partie) : partie.participants;
   return h('div', { class: 'classement' }, liste.map((p) => h('div', { class: `rang-ligne${vainqueurs.includes(p.id) ? ' gagne' : ''}` },
-    h('span', { class: 'rang num' }, rangs[p.id] ? rangEcrit(rangs[p.id]) : ''),
+    h('span', { class: 'rang num' }, rangAffiche(partie.resultat, p.id)),
     pastilles(p, 36),
     h('span', { class: 'ell nom' }, app.depot.nomParticipant(p)),
     typeof scores[p.id] === 'number' ? h('span', { class: 'score num' }, scoreEcrit(scores[p.id])) : h('span', { class: 'score vide' }, '-'))));
