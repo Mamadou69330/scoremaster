@@ -244,7 +244,7 @@ dict(n=632, id='medina', nom='Medina', alias='Medina (deuxième édition)', cate
      source=RP + 'medina/rulebook',
      scene='dunes:#F8DCA0,#E0A860,#B8743A | dome:ivoire,#3A8A8A,#F2B84A@32,50,1.3 | dome:#F2D8A8,#C8603A,ivoire@11,52,0.8 | dome:#F2D8A8,#7A4A8A,ivoire@54,52,0.8 | soleil:#F2A83A@53,11,0.6'),
 
-dict(n=633, id='liberty-or-death', nom='Liberty or Death', en='Liberty or Death: The American Insurrection', categorie='Expert', mode='fin', sens='haut', annee=2016, ecran='sur mesure',
+dict(n=633, id='liberty-or-death', nom='Liberty or Death', en='Liberty or Death: The American Insurrection', categorie='Expert', mode='fin', sens='haut', annee=2016, ecran='fait main',
      decompte='Marge de chaque faction : deux différences', picto='epees', couleur='#2E4A7A', joueurs=[1, 4],
      theme=th('#1C2A48', '#E8C48A', 'playfair', 'epees', 'artifice'),
      lignes=[L('pour', 'Politique : pour'), L('contre', 'Politique : contre', moins=True), L('pieces', 'Guerre : pour'), L('adverses', 'Guerre : contre', moins=True), L('ecart', 'Correctif 3')],

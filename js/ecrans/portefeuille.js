@@ -13,6 +13,9 @@
 // QE, Cléopâtre et New Angeles (js/jeux/singuliers.js) : des lignes muettes ou à barème, un jeton seul par joueur (sa
 // société, sa carte Rival), des primes calculées et le sort de chacun écrits sous ses tuiles (« bonus », « sort »),
 // l'onglet d'un joueur éliminé barré (« hors »), et des vainqueurs que le plus gros total ne désigne pas (« gagnants »).
+// Fire in the Lake et Liberty or Death (série COIN, même fichier) : les valeurs du plateau dans l'onglet de la table,
+// chacune avec son plafond (« max » du titre), le traité écrit Oui ou Non (« ecrit » du titre) ; sous les tuiles, la
+// marge de chaque faction et qui la mène (« tableau ») ; chaque joueur a une tuile, ses factions, en jetons.
 //
 // Dans la lignée de Dominion (lot D) : des tuiles qu'on touche, puis un nombre au pavé. Le premier onglet est celui
 // de la table (la Bourse, les Puissances, les Stations, le Marché) : la valeur commune de chaque titre s'y saisit une
@@ -110,7 +113,7 @@ export function pageComptagePortefeuille(entier) {
     async function taper(touche) {
       const t = active();
       if (!t || t.type === 'jetons') return;
-      const max = t.type === 'cours' ? module.coursRegle.max : t.type === 'parts' ? module.partsRegle.max : t.ligne.max ?? 99999;
+      const max = t.type === 'cours' ? module.maxCours(detail, t.titre.id) : t.type === 'parts' ? module.partsRegle.max : t.ligne.max ?? 99999;
       const min = t.type === 'cours' ? module.coursRegle.min : 0;
       const n = pave.taper(touche, { max, min, signe: min < 0 });
       if (n === undefined) { if (/^[0-9]$/.test(touche)) dire(min ? `De ${moins(min)} à ${max}.` : `Pas plus de ${max}.`); return; }
@@ -251,7 +254,7 @@ export function pageComptagePortefeuille(entier) {
         // Un partage : dès que quelqu'un détient le titre, sa tuile dit ce qu'il advient de sa valeur (ce qui reste), à
         // la place du nom long : une pastille de plus ne tient pas à côté d'un nombre à deux chiffres.
         const sort = v !== null && textes.surTable && module.detenu(partie(), t.titre.id) ? textes.surTable(v, module.bilan(partie(), t.titre.id)) : null;
-        return { nom: t.titre.court, regle: sort ?? t.titre.regle ?? (t.titre.nom !== t.titre.court ? t.titre.nom : ''), nombre: v, pastille: v !== null && textes.facteur ? textes.facteur(v, module.facteur(detail, t.titre.id)) : null, couleur: t.titre.couleur };
+        return { nom: t.titre.court, regle: sort ?? t.titre.regle ?? (t.titre.nom !== t.titre.court ? t.titre.nom : ''), nombre: v, texte: v !== null && t.titre.ecrit ? t.titre.ecrit(v) : null, pastille: v !== null && textes.facteur ? textes.facteur(v, module.facteur(detail, t.titre.id)) : null, couleur: t.titre.couleur };
       }
       if (t.type === 'ligne') {
         const n = module.nombre(detail, onglet, t.ligne.id);
@@ -274,6 +277,12 @@ export function pageComptagePortefeuille(entier) {
         const pris = t.ligne.jetons.find((j) => module.jetons(detail, onglet, t.jetons).includes(j.id)) ?? null;
         return { nom: t.ligne.nom, regle: pris ? pris.nom : t.ligne.regle ?? '', nombre: pris ? 1 : null, texte: pris ? pris.court ?? '✓' : null,
           pastille: pris && !t.ligne.muet ? points(module.pointsLigne(detail, onglet, t.ligne.id)) : null };
+      }
+      if (t.type === 'jetons' && t.ligne?.muet) {
+        // Des jetons qui ne marquent rien (ses factions) : la tuile les écrit par leur nom court, leur nom entier dessous.
+        const pris = t.ligne.jetons.filter((j) => module.jetons(detail, onglet, t.jetons).includes(j.id));
+        return { nom: t.ligne.nom, regle: pris.length ? pris.map((j) => j.long ?? j.nom).join(', ') : t.ligne.regle ?? '', nombre: pris.length || null,
+          texte: pris.length ? pris.map((j) => j.court ?? j.nom).join(' + ') : null, pastille: null };
       }
       if (t.type === 'jetons' && t.ligne) {
         const n = module.jetons(detail, onglet, t.jetons).length;
@@ -413,7 +422,7 @@ export function pageComptagePortefeuille(entier) {
             return h('div', { class: `pf-tuiles${colonnes >= 6 ? ' pf-etroit' : ''}${nue ? ' pf-sans-regle' : ''}`, style: { '--colonnes': String(colonnes) } }, g.map(tuile));
           };
           const colonnes = module.regles.colonnes ?? 4;
-          if (surTable) defile.replaceChildren(grille('titres', module.regles.colonnesTable ?? colonnes));
+          if (surTable) defile.replaceChildren(...[grille('titres', module.regles.colonnesTable ?? colonnes), ...ligneDeTableau(module, p, nomCourt, 'pf-bilan pf-marge')].filter(Boolean));
           else {
             const nbLignes = module.lignes.length;
             const groupes = module.obligations ? [{ id: 'parts', nom: nomSorte(null) }] : module.sortes.map((s) => ({ id: s.id, nom: nomSorte(s) }));
@@ -461,6 +470,12 @@ export function pageComptagePortefeuille(entier) {
   };
 }
 
+// Ce que la règle tire des valeurs de la table (« tableau ») : une ligne par faction, sa marge, qui la mène, une note.
+function ligneDeTableau(module, partie, nom, classe) {
+  return module.tableau(partie).map((l) => h('p', { class: classe }, h('b', { class: 'num' }, `${l.nom} ${points(l.points)}`),
+    ` · ${l.id ? nom(l.id) : 'sans joueur'}${l.note ? ` · ${l.note}` : ''}`));
+}
+
 // Détail d'une partie passée : les cours de la table, puis le portefeuille de chacun, du premier au dernier.
 export function detailPortefeuille(entier) {
   if (entier.manches) return detailParManches(entier);
@@ -474,10 +489,12 @@ export function detailPortefeuille(entier) {
     const majorites = module.majorites(p);
     const departage = module.aDepartager(p).includes(detail.departage) ? detail.departage : null;
     const rang = (puce, libelle, valeur) => h('div', {}, h('span', { class: 'pf-puce', style: couleur(puce) }), h('span', { class: 'ell' }, libelle), h('span', { class: 'num' }, valeur));
-    const cote = (t) => { const v = module.cours(detail, t.id); return `${t.court} ${moins(v)}${textes.facteur ? ` ${textes.facteur(v, module.facteur(detail, t.id))}` : ''}`; };
+    const marges = ligneDeTableau(module, p, (id) => app.depot.nomParticipant(partie.participants.find((x) => x.id === id)), 'pf-marge');
+    const cote = (t) => { const v = module.cours(detail, t.id); return `${t.court} ${t.ecrit ? t.ecrit(v) : moins(v)}${textes.facteur ? ` ${textes.facteur(v, module.facteur(detail, t.id))}` : ''}`; };
 
     return h('div', { class: 'jeu-portefeuille detail-lc detail-pf' },
       typeof module.coursRegle.fixe === 'number' ? null : h('div', { class: 'pf-cotes' }, titres.filter((t) => module.cours(detail, t.id) !== null).map((t) => h('span', { class: 'pf-cote num', style: couleur(t.couleur) }, cote(t)))),
+      marges.length ? h('div', { class: 'pf-manches-detail' }, marges) : null,
       duPremierAuDernier(partie).map((joueur) => {
         const id = joueur.id;
         const lignes = module.lignes.flatMap((l) => {

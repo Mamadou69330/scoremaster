@@ -1571,14 +1571,6 @@ test('Medina : exemples de la règle, palais orange 9 et brun 12, puits à 4 par
   assert.equal(pts('medina', 'puits', { a: 2 }), 8);
 });
 
-test('Liberty or Death : exemple de la règle, marges de +1, +4, -1 et -4', () => {
-  const marge = (pour, contre, pieces, adverses, ecart) => somme('liberty-or-death', { pour: { a: pour }, contre: { a: contre }, pieces: { a: pieces }, adverses: { a: adverses }, ecart: { a: ecart } }, 'a');
-  assert.equal(marge(24, 27, 16, 12, 0), 1); // Britanniques
-  assert.equal(marge(27, 24, 6, 8, 3), 4); // Patriotes
-  assert.equal(marge(27, 24, 12, 16, 0), -1); // Français
-  assert.equal(marge(24, 27, 8, 6, -3), -4); // Indiens
-});
-
 test('Nanty Narking : agents à 5, bâtiments à leur prix, livres à 1, dette impayée à -15', () => {
   assert.equal(somme('nanty-narking', { agents: { a: 3 }, batiments: { a: 21 }, livres: { a: 10 } }, 'a'), 46);
   assert.equal(pts('nanty-narking', 'dettes', { a: 1 }), -15);

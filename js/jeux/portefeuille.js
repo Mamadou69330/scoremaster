@@ -54,6 +54,10 @@
 //   gagnants(partie, jeu) → [id] : les vainqueurs quand le plus gros total ne suffit pas à le dire (plusieurs, ou aucun) ;
 //   sort(partie, id, jeu) → une phrase sur le sort du joueur (« Éliminé : le plus dépensier »), ou null ;
 //   controle(partie, jeu) → un message qui retient la fin de partie, ou null ;
+//   un titre peut porter « max » (le plafond de sa valeur commune, à la place de cours.max : « maxCours ») et
+//     « ecrit(v) » (ce que sa tuile écrit à la place du nombre : « Oui », « Non ») ;
+//   tableau(partie, jeu) → [{ nom, points, id, note }] : ce que l'onglet de la table écrit sous ses tuiles (la marge
+//     de chaque faction, le joueur qui la mène ou null, une note) ; le détail d'une partie le reprend ;
 //   fin : { plusieurs, phrase } ce que la page de fin écrit : « plusieurs » annonce plusieurs vainqueurs sans parler
 //     d'égalité (« Camille, Inès et Lou gagnent »), « phrase » remplace « le score le plus haut l'emporte ».
 //
@@ -125,6 +129,8 @@ export function portefeuille(regles) {
 
     // La valeur commune d'un titre, telle qu'elle a été saisie, puis ce que vaut une unité.
     cours: (detail, idTitre) => (saisi(coursRegle.fixe) ? coursRegle.fixe : saisi(detail?.cours?.[idTitre]) ? detail.cours[idTitre] : null),
+    // Le plafond de la valeur commune d'un titre : le sien, sinon celui de tous.
+    maxCours(detail, idTitre) { return this.titre(detail, idTitre)?.max ?? coursRegle.max; },
     facteur(detail, idTitre) {
       const v = this.cours(detail, idTitre);
       if (v === null) return 0;
@@ -238,6 +244,8 @@ export function portefeuille(regles) {
     hors(partie) { return regles.hors ? regles.hors(partie, this) : []; },
     gagnants(partie) { return regles.gagnants ? regles.gagnants(partie, this) : null; },
     sort(partie, id) { return regles.sort ? regles.sort(partie, id, this) : null; },
+    // Ce que l'onglet de la table écrit sous ses tuiles : [{ nom, points, id, note }].
+    tableau(partie) { return regles.tableau ? regles.tableau(partie, this) : []; },
     // Ceux qui mènent : les vainqueurs désignés, sinon le plus gros total parmi les joueurs encore en course.
     enTete(partie) {
       const designes = this.gagnants(partie);

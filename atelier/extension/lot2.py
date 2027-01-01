@@ -527,7 +527,7 @@ dict(n=157, id='macao', nom='Macao', categorie='Expert', mode='cours+fin', sens=
 
 dict(n=158, id='fire-in-the-lake', nom='Fire in the Lake', categorie='Expert', mode='fin', sens='haut', annee=2014,
      decompte='Marge de victoire de chaque faction (formule propre)', picto='epees', couleur='#3A4A2A', joueurs=[1, 4],
-     ecran='sur mesure', theme=dict(fond='#2E3A22', accent='#E8B84A', police='grenze', motif='epees', fete='artifice'),
+     ecran='fait main', theme=dict(fond='#2E3A22', accent='#E8B84A', police='grenze', motif='epees', fete='artifice'),
      rappel=['À chaque Coup Round, une faction qui dépasse son seuil gagne aussitôt ; sinon, après le dernier, la plus grande marge l’emporte.',
              'Marges : États-Unis, soutien total + troupes et bases disponibles moins 50 ; ARVN, population contrôlée par le COIN + patronage moins 50 ; NVA, population contrôlée + bases moins 18 ; VC, opposition totale + bases moins 35 (soutien et opposition actifs comptent double).',
              'On saisit la marge de chacun. Égalité : les factions non jouées, puis VC, ARVN, NVA.'],

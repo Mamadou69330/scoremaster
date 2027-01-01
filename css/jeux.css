@@ -3234,3 +3234,9 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
 .pf-bilan.pf-sort { color: var(--texte); font-weight: 700; }
 .pf-bilan.pf-sort.pf-perdu { color: var(--second); }
 :root[data-jeu="cleopatre-et-la-societe-des-architectes"] .entete-jeu .titre, :root[data-jeu="cleopatre-et-la-societe-des-architectes"] .entete-jeu .titre.long { font-size: 17px; line-height: 21px; white-space: normal; text-wrap: balance; }
+/* Fire in the Lake et Liberty or Death : sous les tuiles du plateau, la marge de chaque faction (« pf-marge », une ligne
+   chacune, au format des autres bilans). */
+@media (max-width: 350px) {
+  /* Le titre de Liberty or Death passerait sur le motif de l'en-tête. */
+  :root[data-jeu="liberty-or-death"] .entete-jeu::after { display: none; }
+}

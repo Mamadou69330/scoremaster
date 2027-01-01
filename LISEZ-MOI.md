@@ -414,6 +414,16 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     `rangAffiche` (`socle/classement.js`) n'écrit pas « 1er » quand tous perdent à égalité. Parcours :
     `verif/singuliers.py` (arguments `qe`, `cleopatre`, `angeles`, `petits` ; il reprend les aides de
     `verif/valeurs-communes.py` ; tout rejouer prend environ quatre minutes).
+  - Famille 7, série COIN (tests : `tests/coin.test.js`) : Fire in the Lake et Liberty or Death sont dans le même
+    `jeux/singuliers.js`, bâtis par `jeuCoin(regles)` : les valeurs lues sur le plateau sont les titres de l'onglet de la
+    table (toutes exigées), chaque joueur prend sa ou ses factions en jetons (une ligne `muet`, `unique`, `exige`, sans
+    `seul`), `margesFire` et `margesLiberty` calculent la marge de chaque faction, `bonus` donne au joueur la plus
+    faible des siennes, `gagnants` rend une liste vide quand une faction sans joueur l'emporte, `hors` classe derniers
+    les Français sans traité. Réglages ajoutés au socle : un titre peut porter `max` (`maxCours`) et `ecrit(v)` (« Oui »,
+    « Non ») ; le crochet `tableau(partie, jeu)` rend les lignes que l'onglet de la table écrit sous ses tuiles et que le
+    détail reprend (`ligneDeTableau` de `ecrans/portefeuille.js`, classe `pf-marge`). Parcours : `verif/coin.py`
+    (arguments `fire`, `liberty`, `petits` ; il reprend les aides de `verif/singuliers.py` ; tout rejouer prend environ
+    quatre minutes).
   - Famille 6, les manches à barème (tests : `tests/bareme.test.js` pour le socle, `tests/baremes.test.js` pour les jeux) :
     `jeux/bareme.js` est la fabrique `jeuABareme(regle)`, posée sur le socle des donnes (`jeux/donnes.js`) : une manche est
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :

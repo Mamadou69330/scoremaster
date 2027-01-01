@@ -28,10 +28,12 @@ function jouer(jeu, n, { cours = {}, ...mains }) {
   return { participants: table(n), detail: d };
 }
 
+// Les deux jeux de la série COIN, ajoutés à la liste en séance 74, ont leurs tests dans tests/coin.test.js.
 test('singuliers : les trois jeux ont leur fiche au catalogue et leur module', () => {
-  assert.deepEqual(SINGULIERS.map((j) => j.id), ['qe', 'cleopatre-et-la-societe-des-architectes', 'new-angeles']);
-  assert.deepEqual(SINGULIERS.map((j) => j.joueurs), [[3, 5], [3, 5], [4, 6]]);
-  for (const j of SINGULIERS) {
+  const trois = SINGULIERS.slice(0, 3);
+  assert.deepEqual(trois.map((j) => j.id), ['qe', 'cleopatre-et-la-societe-des-architectes', 'new-angeles']);
+  assert.deepEqual(trois.map((j) => j.joueurs), [[3, 5], [3, 5], [4, 6]]);
+  for (const j of trois) {
     const jeu = fiche(j.id);
     assert.equal(moduleDuJeu(jeu), j, j.id);
     assert.equal(jeu.gabarit, undefined, `${j.id} : la fiche ne garde pas de gabarit`);

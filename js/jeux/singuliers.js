@@ -8,6 +8,9 @@
 // - Cléopâtre et la Société des Architectes : les talents ; le plus corrompu est livré au crocodile.
 // - New Angeles : on ne gagne pas au plus gros capital, mais en dépassant le rival de sa carte secrète ; plusieurs
 //   joueurs gagnent, ou aucun si la menace atteint 25.
+// - Fire in the Lake et Liberty or Death (série COIN) : on tape les valeurs du plateau, chacun prend sa ou ses
+//   factions ; l'app calcule la marge de victoire de chaque faction par sa formule. Une faction sans joueur qui a la
+//   meilleure marge fait perdre tout le monde. Tests : tests/coin.test.js.
 import { portefeuille } from './portefeuille.js';
 
 const somme = (liste) => liste.reduce((s, v) => s + v, 0);
@@ -244,4 +247,182 @@ export const newAngeles = portefeuille({
   ],
 });
 
-export const SINGULIERS = [qe, cleopatre, newAngeles];
+// --- Fire in the Lake et Liberty or Death (série COIN) ---
+// Chaque faction a sa marge de victoire, calculée par sa propre formule à partir des valeurs lues sur le plateau.
+// « valeurs » : { soutien: 30, ... } ; une marge reste null tant qu'une de ses valeurs manque.
+const signe = (n) => (n < 0 ? `−${-n}` : `+${n}`);
+const marge = (valeurs, calcul) => (valeurs.every((x) => typeof x === 'number' && Number.isFinite(x)) ? calcul(...valeurs) : null);
+
+export const margesFire = (v) => ({
+  us: marge([v.soutien, v.dispo], (soutien, dispo) => soutien + dispo - 50),
+  arvn: marge([v.coin, v.patronage], (coin, patronage) => coin + patronage - 50),
+  nva: marge([v.nva, v.basesNva], (controle, bases) => controle + bases - 18),
+  vc: marge([v.opposition, v.basesVc], (opposition, bases) => opposition + bases - 35),
+});
+// La marge des Français attend aussi de savoir si le traité d'alliance est signé : sans lui, ils finissent derniers.
+export const margesLiberty = (v) => ({
+  britanniques: marge([v.soutien, v.opposition, v.pertesBrit, v.pertesReb], (s, o, brit, reb) => s - o + reb - brit),
+  patriotes: marge([v.soutien, v.opposition, v.forts, v.villages], (s, o, forts, villages) => o - s + forts + 3 - villages),
+  francais: marge([v.soutien, v.opposition, v.pertesBrit, v.pertesReb, v.traite], (s, o, brit, reb) => o - s + brit - reb),
+  indiens: marge([v.soutien, v.opposition, v.forts, v.villages], (s, o, forts, villages) => s - o + villages - 3 - forts),
+});
+
+// Un jeu de la série. « regles » : id, nom, titres (les valeurs du plateau), factions [{ id, nom, court, le }] dans
+// l'ordre du plateau, marges(valeurs), egalite (les factions dans l'ordre où elles l'emportent à égalité),
+// derniers(valeurs) (les factions classées dernières quelle que soit leur marge), dernier et noteDernier (comment le
+// dire), « long » d'une faction (son nom entier, sous son jeton), notes(valeurs, marges) → { faction: note } (ce qui se vérifie en cours de partie), textes, rappel.
+function jeuCoin(regles) {
+  const { factions, egalite } = regles;
+  const faction = (id) => factions.find((f) => f.id === id);
+  const priorite = (id) => egalite.length - egalite.indexOf(id);
+  const camp = (partie, id, jeu) => jeu.jetons(partie.detail, id, 'factions');
+  function lecture(partie, jeu) {
+    const v = Object.fromEntries(jeu.titres(partie.detail).map((t) => [t.id, jeu.cours(partie.detail, t.id)]));
+    return { v, m: regles.marges(v), bas: regles.derniers ? regles.derniers(v) : [],
+      porteur: (f) => idsDe(partie).find((id) => camp(partie, id, jeu).includes(f)) ?? null };
+  }
+  // La faction qui compte pour un joueur : la plus faible de ses marges (une faction classée dernière d'office passe
+  // sous toutes les autres) ; à marges égales, celle qui l'emporte à égalité. Null tant qu'une de ses marges manque.
+  function compte(partie, id, jeu) {
+    const { m, bas } = lecture(partie, jeu);
+    const miennes = camp(partie, id, jeu);
+    if (!miennes.length || miennes.some((f) => m[f] === null)) return null;
+    const poids = (f) => (bas.includes(f) ? -Infinity : m[f]);
+    const rangees = [...miennes].sort((a, b) => (poids(a) === poids(b) ? priorite(b) - priorite(a) : poids(a) - poids(b)));
+    return { faction: rangees[0], marge: m[rangees[0]], dernier: bas.includes(rangees[0]), autre: rangees.length > 1 ? rangees.at(-1) : null };
+  }
+  // La faction sans joueur qui l'emporte (à égalité avec un joueur, elle passe devant), ou null.
+  function intrus(partie, jeu) {
+    const { m, bas, porteur } = lecture(partie, jeu);
+    const comptes = idsDe(partie).map((id) => compte(partie, id, jeu));
+    if (comptes.some((c) => c === null) || Object.values(m).some((x) => x === null)) return null;
+    const libres = factions.filter((f) => porteur(f.id) === null && !bas.includes(f.id));
+    if (!libres.length) return null;
+    const meilleure = libres.reduce((a, b) => (m[b.id] > m[a.id] || (m[b.id] === m[a.id] && priorite(b.id) > priorite(a.id)) ? b : a));
+    const joueurs = Math.max(-Infinity, ...comptes.filter((c) => !c.dernier).map((c) => c.marge));
+    return m[meilleure.id] >= joueurs ? meilleure : null;
+  }
+
+  return portefeuille({
+    id: regles.id, nom: regles.nom, joueurs: [1, 4],
+    cours: { nom: 'Valeur', max: 99, exige: true, manque: 'une valeur du plateau' },
+    sortes: [],
+    titres: regles.titres,
+    main: { titre: 'Faction', manque: 'la faction' },
+    colonnesLignes: 1,
+    colonnesTable: 4,
+    lignes: [
+      { id: 'factions', nom: 'Factions', regle: 'Une, ou deux', unique: true, exige: true, muet: true, manque: 'la faction', titre: 'Sa faction, ou ses deux',
+        jetons: factions.map((f) => ({ id: f.id, nom: f.nom, court: f.court, long: f.long ?? f.nom })) },
+    ],
+    bonus(partie, id, jeu) { const c = compte(partie, id, jeu); return c ? [{ nom: `Marge : ${faction(c.faction).nom}`, points: c.marge }] : []; },
+    hors: (partie, jeu) => idsDe(partie).filter((id) => compte(partie, id, jeu)?.dernier),
+    gagnants: (partie, jeu) => (intrus(partie, jeu) ? [] : null),
+    sort(partie, id, jeu) {
+      const c = compte(partie, id, jeu);
+      if (!c) return null;
+      if (c.dernier) return regles.dernier;
+      const devant = intrus(partie, jeu);
+      if (devant) return `Battu par ${devant.le} (sans joueur)`;
+      return c.autre ? `Compte la plus faible (${faction(c.autre).nom} ${signe(lecture(partie, jeu).m[c.autre])})` : null;
+    },
+    tableau(partie, jeu) {
+      const { v, m, bas, porteur } = lecture(partie, jeu);
+      const notes = regles.notes(v, m);
+      return factions.filter((f) => m[f.id] !== null)
+        .map((f) => ({ nom: f.nom, points: m[f.id], id: porteur(f.id), note: bas.includes(f.id) ? regles.noteDernier : notes[f.id] ?? null }));
+    },
+    fin: { phrase: 'la plus grande marge l’emporte' },
+    // Égalité de marges : l'ordre de la règle.
+    departage: { par: 'calcul', critere: (partie, id, jeu) => { const c = compte(partie, id, jeu); return c ? priorite(c.faction) : 0; } },
+    textes: { table: 'Plateau', titreTable: 'Valeurs du plateau', aideTable: regles.aideTable, aideMain: 'Touche sa faction',
+      sansPrix: '', prix: () => '', jeton: (j) => j.court, sousJeton: (j) => j.long },
+    rappel: regles.rappel,
+  });
+}
+
+// Couleurs des factions, prises de mémoire (non vérifiées). Noms courts des valeurs : neuf caractères au plus, ligne de
+// règle de douze au plus, pour tenir sur quatre colonnes à 320 points.
+const VERT_US = '#7E9A52';
+const JAUNE_ARVN = '#E8C24A';
+const ROUGE_NVA = '#C8453A';
+const BLEU_VC = '#4A9BD9';
+export const fireInTheLake = jeuCoin({
+  id: 'fire-in-the-lake', nom: 'Fire in the Lake',
+  titres: [
+    { id: 'soutien', court: 'Soutien', nom: 'Soutien total', regle: 'Total', couleur: VERT_US },
+    { id: 'dispo', court: 'Dispo. US', nom: 'Troupes et bases américaines disponibles', regle: 'Avec bases', couleur: VERT_US },
+    { id: 'coin', court: 'COIN', nom: 'Population contrôlée par le COIN', regle: 'Population', couleur: JAUNE_ARVN },
+    { id: 'patronage', court: 'Patronage', nom: 'Patronage', regle: 'De 0 à 75', couleur: JAUNE_ARVN, max: 75 },
+    { id: 'nva', court: 'NVA', nom: 'Population contrôlée par la NVA', regle: 'Population', couleur: ROUGE_NVA },
+    { id: 'basesNva', court: 'Bases NVA', nom: 'Bases NVA sur la carte', regle: 'Sur carte', couleur: ROUGE_NVA, max: 20 },
+    { id: 'opposition', court: 'Oppos.', nom: 'Opposition totale', regle: 'Totale', couleur: BLEU_VC },
+    { id: 'basesVc', court: 'Bases VC', nom: 'Bases VC sur la carte', regle: 'Sur carte', couleur: BLEU_VC, max: 20 },
+  ],
+  factions: [
+    { id: 'us', nom: 'États-Unis', court: 'US', le: 'les États-Unis' },
+    { id: 'arvn', nom: 'ARVN', court: 'ARVN', long: 'Sud-Vietnam', le: 'l’ARVN' },
+    { id: 'nva', nom: 'NVA', court: 'NVA', long: 'Nord-Vietnam', le: 'la NVA' },
+    { id: 'vc', nom: 'VC', court: 'VC', long: 'Viêt-cong', le: 'le VC' },
+  ],
+  marges: margesFire,
+  egalite: ['vc', 'arvn', 'nva', 'us'],
+  // À chaque Coup Round, une marge au-dessus de zéro arrête la partie.
+  notes: (v, m) => Object.fromEntries(Object.entries(m).map(([f, n]) => [f, n > 0 ? 'seuil dépassé' : null])),
+  aideTable: 'Lues sur la carte',
+  rappel: [
+    'Dans l’onglet Plateau, tape les huit valeurs lues sur la carte ; puis touche, pour chaque joueur, la faction qu’il mène (deux s’il en mène deux). L’app calcule la marge de victoire de chaque faction.',
+    'États-Unis : soutien total + troupes et bases américaines disponibles − 50. ARVN : population contrôlée par le COIN + patronage − 50. NVA : population contrôlée par la NVA + bases NVA sur la carte − 18. VC : opposition totale + bases VC sur la carte − 35. Le soutien et l’opposition actifs comptent double : c’est déjà fait dans les totaux de la piste.',
+    'Pendant la partie, à chaque Coup Round : si une marge dépasse zéro, la partie s’arrête (l’onglet Plateau écrit « seuil dépassé »). Sinon, après le dernier Coup Round, on compare les marges telles qu’elles sont, même négatives.',
+    'La plus grande marge l’emporte. Qui mène deux factions ne compte que la plus faible de ses deux marges. Égalité : une faction sans joueur d’abord, puis le VC, l’ARVN, la NVA. Si une faction sans joueur l’emporte, tous les joueurs perdent.',
+  ],
+});
+
+const ROUGE_BRIT = '#C8453A';
+const BLEU_PATRIOTE = '#4F7FC8';
+const BLANC_FRANCAIS = '#ECE6D6';
+const OCRE_INDIEN = '#B88A54';
+// Condition de victoire d'un hiver : un écart politique de plus de 10, et une condition de guerre.
+const HIVER = 10;
+export const libertyOrDeath = jeuCoin({
+  id: 'liberty-or-death', nom: 'Liberty or Death',
+  titres: [
+    { id: 'soutien', court: 'Soutien', nom: 'Soutien total', regle: 'Total', couleur: ROUGE_BRIT },
+    { id: 'opposition', court: 'Oppos.', nom: 'Opposition totale', regle: 'Totale', couleur: BLEU_PATRIOTE },
+    { id: 'pertesBrit', court: 'CBC', nom: 'Pertes britanniques cumulées', regle: 'Pertes brit.', couleur: ROUGE_BRIT },
+    { id: 'pertesReb', court: 'CRC', nom: 'Pertes rebelles cumulées', regle: 'Pertes reb.', couleur: BLEU_PATRIOTE },
+    { id: 'forts', court: 'Forts', nom: 'Forts patriotes', regle: 'Patriotes', couleur: BLEU_PATRIOTE, max: 30 },
+    { id: 'villages', court: 'Villages', nom: 'Villages indiens', regle: 'Indiens', couleur: OCRE_INDIEN, max: 30 },
+    { id: 'traite', court: 'Traité', nom: 'Traité d’alliance', regle: '1 = signé', couleur: BLANC_FRANCAIS, max: 1, ecrit: (v) => (v ? 'Oui' : 'Non') },
+  ],
+  factions: [
+    { id: 'britanniques', nom: 'Britanniques', court: 'BRI', le: 'les Britanniques' },
+    { id: 'patriotes', nom: 'Patriotes', court: 'PAT', le: 'les Patriotes' },
+    { id: 'francais', nom: 'Français', court: 'FRA', le: 'les Français' },
+    { id: 'indiens', nom: 'Indiens', court: 'IND', le: 'les Indiens' },
+  ],
+  marges: margesLiberty,
+  egalite: ['patriotes', 'britanniques', 'francais', 'indiens'],
+  derniers: (v) => (v.traite === 0 ? ['francais'] : []),
+  dernier: 'Dernier : traité d’alliance non signé',
+  noteDernier: 'sans traité : derniers',
+  notes(v) {
+    const pour = v.soutien - v.opposition;
+    const oui = (ok) => (ok ? 'conditions remplies' : null);
+    return {
+      britanniques: oui(pour > HIVER && v.pertesReb > v.pertesBrit),
+      patriotes: oui(-pour > HIVER && v.forts + 3 > v.villages),
+      francais: oui(v.traite === 1 && -pour > HIVER && v.pertesBrit > v.pertesReb),
+      indiens: oui(pour > HIVER && v.villages - 3 > v.forts),
+    };
+  },
+  aideTable: 'Lues sur la carte',
+  rappel: [
+    'Dans l’onglet Plateau, tape les sept valeurs lues sur la carte (traité d’alliance : 1 s’il est signé, 0 sinon) ; puis touche, pour chaque joueur, la faction qu’il mène (deux s’il en mène deux). L’app calcule la marge de victoire de chaque faction.',
+    'Britanniques : soutien − opposition + pertes rebelles (CRC) − pertes britanniques (CBC). Patriotes : opposition − soutien + forts patriotes + 3 − villages. Français : opposition − soutien + pertes britanniques − pertes rebelles. Indiens : soutien − opposition + villages − 3 − forts patriotes.',
+    'Pendant la partie, à chaque hiver : une faction gagne si l’écart politique en sa faveur dépasse 10 et si sa condition de guerre est remplie (l’onglet Plateau écrit « conditions remplies ») ; les Français ne le peuvent qu’une fois le traité signé. Sinon, au dernier hiver, on compare les marges, même négatives.',
+    'La plus grande marge l’emporte. Sans traité d’alliance, les Français finissent derniers. Qui mène deux factions ne compte que la plus faible de ses deux marges. Égalité : une faction sans joueur d’abord, puis les Patriotes, les Britanniques, les Français, les Indiens. Si une faction sans joueur l’emporte, tous les joueurs perdent.',
+  ],
+});
+
+export const SINGULIERS = [qe, cleopatre, newAngeles, fireInTheLake, libertyOrDeath];
