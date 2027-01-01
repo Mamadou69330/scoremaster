@@ -2,6 +2,8 @@
 // js/ecrans/bareme.js. Fonctions pures, testées dans tests/baremes.test.js. Règles relues sur rulespal.com le
 // 30 décembre 2026 (L.A.M.A., Gang of Four, Stick 'Em, Tumblin' Dice, Crescendo, puis Nokosu Dice, Haggis,
 // When I Dream et Blueprints) et le 31 décembre (Tussie Mussie).
+// Colosseum (étape 12, famille 7, règle relue le 1er janvier 2027) est décrit ici aussi ; ses tests sont dans
+// tests/colosseum.test.js.
 import { jeuABareme } from './bareme.js';
 import { de, idsDe, moins, nombre } from './donnes.js';
 
@@ -698,4 +700,122 @@ export const tussieMussie = jeuABareme({
   ],
 });
 
-export const BAREMES = [lama, gangOfFour, stickEm, tumblinDice, crescendo, nokosuDice, haggis, whenIDream, blueprints, tussieMussie];
+// --- Colosseum ---
+// 3 à 5 joueurs, cinq tours (les « manches » de l'app). À chaque tour, chacun donne au plus un spectacle : le nombre de spectateurs du programme
+// (déjà réduit s'il manque des éléments), plus ce qui attire la foule. Le score d'un joueur n'est pas une somme : c'est
+// son meilleur spectacle (« cumul: max »). À la fin de chaque tour sauf le dernier, celui dont le meilleur spectacle
+// depuis le début est le plus grand reçoit un podium, qui ajoute 3 à ses spectacles suivants : l'app le donne seule ;
+// à égalité il va au plus riche, et les ex æquo ont une coche au tour suivant.
+const TOURS_COLOSSEUM = 5;
+const PROGRAMME_MAX = 200;
+const PODIUM = 3;
+const JETONS_COLOSSEUM = [
+  { valeur: 'ancien', face: 'Ancien', nom: 'Ancien programme, déjà joué', note: '+5', points: 5, fois: 4, tropDeFois: 'Quatre anciens programmes au plus.' },
+  { valeur: 'abonne', face: 'Abonné', nom: 'Abonnement', note: '+5', points: 5, fois: 10, tropDeFois: 'Dix abonnements au plus.' },
+  { valeur: 'vedette', face: 'Vedette', nom: 'Récompense de vedette, son élément en scène', note: '+4', points: 4, fois: 7, tropDeFois: 'Sept récompenses de vedette au plus.' },
+  { valeur: 'medaille', face: 'Médaille', nom: 'Médaille de l’Empereur rendue', note: '+3', points: 3, fois: 9, tropDeFois: 'Neuf médailles au plus.' },
+  { valeur: 'empereur', face: 'Empereur', nom: 'L’Empereur dans son arène', note: '+7', points: 7, fois: 1 },
+  { valeur: 'consul', face: 'Consul', nom: 'Un Consul dans son arène', note: '+5', points: 5, fois: 2, tropDeFois: 'Deux Consuls au plus.' },
+  { valeur: 'senateur', face: 'Sénateur', nom: 'Un Sénateur dans son arène', note: '+3', points: 3, fois: 3, tropDeFois: 'Trois Sénateurs au plus.' },
+];
+const NOBLES_COLOSSEUM = [['consul', 2, 'Consuls'], ['senateur', 3, 'Sénateurs']];
+const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+// Les spectateurs d'un spectacle : { points, lignes }. « atouts » : les jetons touchés ; « podiums » : ceux que le
+// joueur a déjà gagnés.
+export function spectateursColosseum(programme, atouts = [], podiums = 0) {
+  if (!programme) return { points: 0, lignes: ['Pas de spectacle à cette manche'] };
+  const gain = (jeton) => atouts.filter((a) => a === jeton).length * JETONS_COLOSSEUM.find((j) => j.valeur === jeton).points;
+  const groupe = (parts) => { const dits = parts.filter(([, n]) => n > 0).map(([mot, n]) => `${mot} +${n}`); return dits.length ? majuscule(dits.join(', ')) : null; };
+  const lignes = [
+    groupe([['anciens', gain('ancien')], ['abonnés', gain('abonne')], ['vedettes', gain('vedette')]]),
+    groupe([['Empereur', gain('empereur')], ['Consuls', gain('consul')], ['Sénateurs', gain('senateur')]]),
+    groupe([['podiums', PODIUM * podiums], ['médailles', gain('medaille')]]),
+  ].filter(Boolean);
+  return { points: programme + somme(JETONS_COLOSSEUM.map((j) => gain(j.valeur))) + PODIUM * podiums, lignes: [`Programme : ${programme}`, ...lignes] };
+}
+
+// Ce qui ne tient pas debout dans un tour complet : les nobles n'existent qu'en un, deux et trois exemplaires, et un
+// podium disputé à égalité (« egaux ») se coche chez un seul joueur. « tour » : le numéro du tour qui a fini à égalité.
+function souciColosseum(donne, ids, egaux, tour, nom = (id) => id) {
+  const jetons = (id) => donne.mains?.[id]?.atouts ?? [];
+  const chez = (liste) => enumerer(liste.map((id) => `chez ${nom(id)}`));
+  const empereurs = ids.filter((id) => jetons(id).includes('empereur'));
+  if (empereurs.length > 1) return `Il n’y a qu’un Empereur : il est compté ${chez(empereurs)}.`;
+  for (const [jeton, max, mot] of NOBLES_COLOSSEUM) {
+    const n = somme(ids.map((id) => jetons(id).filter((a) => a === jeton).length));
+    if (n > max) return `Il n’y a que ${max} ${mot} : ${n} sont comptés.`;
+  }
+  if (egaux.length > 1) {
+    const coches = egaux.filter((id) => donne.mains?.[id]?.podium);
+    if (!coches.length) return `Égalité à la manche ${tour} : coche le podium chez le plus riche, ${egaux.map(nom).join(' ou ')}.`;
+    if (coches.length > 1) return `Un seul podium pour la manche ${tour} : il est coché ${chez(coches)}.`;
+  }
+  return null;
+}
+
+// La partie déroulée tour après tour, sans passer par le module (qui s'en sert pour compter) : pour chaque tour,
+// { egaux (les ex æquo du tour d'avant, qui se disputent son podium), podiums (ceux de chacun avant ce tour),
+// points, meilleur (le meilleur spectacle de chacun, ce tour compris), meneurs (ceux qui mènent après ce tour) }.
+// Un tour incomplet, ou qui ne tient pas debout, ne marque rien.
+function derouleColosseum(partie, donnes = partie.detail?.donnes ?? []) {
+  const ids = idsDe(partie);
+  const meilleur = Object.fromEntries(ids.map((id) => [id, 0]));
+  const podiums = Object.fromEntries(ids.map((id) => [id, 0]));
+  let meneurs = [];
+  return donnes.map((donne, m) => {
+    const mains = donne.mains ?? {};
+    const egaux = meneurs.length > 1 ? meneurs : [];
+    if (meneurs.length === 1) podiums[meneurs[0]] += 1;
+    else for (const id of egaux) if (mains[id]?.podium) podiums[id] += 1;
+    const avant = { ...podiums };
+    const complet = ids.every((id) => Number.isInteger(mains[id]?.programme) && mains[id].programme >= 0 && mains[id].programme <= PROGRAMME_MAX);
+    const valable = complet && !souciColosseum(donne, ids, egaux, m);
+    const points = Object.fromEntries(ids.map((id) => [id, valable ? spectateursColosseum(mains[id].programme, mains[id].atouts ?? [], avant[id]).points : 0]));
+    for (const id of ids) meilleur[id] = Math.max(meilleur[id], points[id]);
+    const max = Math.max(...ids.map((id) => meilleur[id]));
+    meneurs = ids.filter((id) => meilleur[id] === max);
+    return { tour: m, egaux, podiums: avant, points, meilleur: { ...meilleur }, meneurs };
+  });
+}
+// L'état d'un tour ; un tour qui n'est pas encore rangé dans la partie vient après tous les autres.
+function etatColosseum(partie, donne) {
+  const donnes = partie.detail?.donnes ?? [];
+  const m = donnes.indexOf(donne);
+  return m >= 0 ? derouleColosseum(partie)[m] : derouleColosseum(partie, [...donnes, donne]).at(-1);
+}
+
+export const colosseum = jeuABareme({
+  id: 'colosseum', nom: 'Colosseum', joueurs: [3, 5],
+  nbManches: TOURS_COLOSSEUM,
+  cumul: 'max',
+  fin: { phrase: 'le meilleur spectacle l’emporte' },
+  libelleTotal: 'Meilleur',
+  champs: () => [
+    { cle: 'programme', type: 'pave', titre: (qui) => `Programme ${de(qui)}`, precision: '0 sans spectacle', max: PROGRAMME_MAX,
+      manque: (qui) => `Il manque le programme ${de(qui)}.` },
+    { cle: 'atouts', type: 'cartes', facultatif: true, titre: 'Ce qui attire la foule', aide: 'Un toucher par jeton', fois: 10, colonnes: 4,
+      rangs: [{ cartes: JETONS_COLOSSEUM.slice(0, 4) }, { cartes: JETONS_COLOSSEUM.slice(4) }] },
+    { cle: 'podium', type: 'coche', titre: 'Podium à l’égalité', precision: 'Le plus riche le reçoit',
+      si: (main, donne, id, partie) => etatColosseum(partie, donne).egaux.includes(id) },
+  ],
+  main: (main, { id, donne, partie }) => spectateursColosseum(main.programme, main.atouts ?? [], etatColosseum(partie, donne).podiums[id] ?? 0),
+  controle(donne, partie, { nom }) {
+    const etat = etatColosseum(partie, donne);
+    return souciColosseum(donne, idsDe(partie), etat.egaux, etat.tour, nom);
+  },
+  // Le résumé d'un tour : à qui va son podium ; au dernier tour, le meilleur spectacle de la partie.
+  court(donne, partie, nom) {
+    const etat = etatColosseum(partie, donne);
+    if (etat.tour >= TOURS_COLOSSEUM - 1) return `Meilleur spectacle : ${enumerer(etat.meneurs.map(nom))} (${etat.meilleur[etat.meneurs[0]]})`;
+    return etat.meneurs.length > 1 ? `Podium : ${etat.meneurs.map(nom).join(' ou ')}, au plus riche` : `Podium : ${nom(etat.meneurs[0])}`;
+  },
+  rappel: [
+    'Cinq tours de jeu, que l’app appelle des manches. À chaque tour, pour chaque joueur : tape le nombre de spectateurs du programme qu’il joue, déjà réduit s’il lui manque des éléments (0 s’il ne donne pas de spectacle), puis touche ce qui attire la foule, un toucher par jeton.',
+    'Chaque ancien programme déjà joué et chaque abonnement : 5. Chaque récompense de vedette dont l’élément est en scène : 4. Dans son arène : l’Empereur 7, un Consul 5, un Sénateur 3. Chaque médaille de l’Empereur rendue : 3.',
+    'Podiums : à la fin de chaque tour sauf le dernier, le joueur dont le meilleur spectacle depuis le début est le plus grand reçoit un podium, qui ajoute 3 à chacun de ses spectacles suivants. L’app le donne seule ; à égalité il va au plus riche, et l’app demande chez qui à la manche suivante.',
+    'Le score n’est pas une somme : seul compte le meilleur spectacle de chacun, et le plus grand gagne. Égalité : le plus riche, puis le plus de récompenses de vedette ; l’app partage la victoire.',
+  ],
+});
+
+export const BAREMES = [lama, gangOfFour, stickEm, tumblinDice, crescendo, nokosuDice, haggis, whenIDream, blueprints, tussieMussie, colosseum];

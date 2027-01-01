@@ -116,10 +116,12 @@ export const pageComptageBareme = (module) => function pageComptage(idPartie, { 
         titre.textContent = texte(champ.titre, nom(qui));
         for (const t of toutes) {
           const n = posees.filter((v) => v === t.carte.valeur).length;
-          if (fois === 1) t.bouton.setAttribute('aria-pressed', String(n > 0)); else ecrireCompteur(t.compte, n ? `×${n}` : '');
+          // Une carte qui n'existe qu'en un exemplaire s'allume ; les autres portent leur compte (« fois » de la carte, ou du champ).
+          const sien = module.foisDe(champ, t.carte.valeur);
+          if (sien === 1) t.bouton.setAttribute('aria-pressed', String(n > 0)); else ecrireCompteur(t.compte, n ? `×${n}` : '');
           // « ordonnees » : l'ordre où on les a touchées compte, chaque carte choisie porte son numéro.
           if (fois === 1 && champ.ordonnees) ecrireCompteur(t.compte, n ? String(posees.indexOf(t.carte.valeur) + 1) : '');
-          t.bouton.setAttribute('aria-label', `${t.carte.nom ?? t.carte.face}${n ? (fois === 1 ? ', touché' : `, déjà ${n}`) : ''}`);
+          t.bouton.setAttribute('aria-label', `${t.carte.nom ?? t.carte.face}${n ? (sien === 1 ? ', touché' : `, déjà ${n}`) : ''}`);
         }
         rien?.setAttribute('aria-pressed', String(Array.isArray(main()[champ.cle]) && !posees.length));
       },

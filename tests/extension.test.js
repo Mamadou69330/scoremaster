@@ -227,11 +227,10 @@ test('First Class et Golem : deux nombres multipliés ; exemple de la règle de 
 // Rialto), depuis la séance 69 : leurs exemples chiffrés sont dans tests/valeurs-communes.test.js.
 
 // Three Sisters a son écran fait à la main depuis la séance 62 : ses barèmes (cire, miel, framboises) sont dans tests/three-sisters.test.js.
-test('AquaSphere, Mountain King, Colosseum : barèmes et valeurs', () => {
+// Colosseum a son écran fait à la main depuis la séance 74 : l'exemple de sa règle (70 spectateurs) est dans tests/colosseum.test.js.
+test('AquaSphere, Mountain King : barèmes et valeurs', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((n) => pts('aquasphere', 'lettres', { a: n })), [0, 1, 3, 6, 10, 15, 21]);
   assert.equal(somme('in-the-hall-of-the-mountain-king', { s2: { a: 1 }, s6: { a: 2 }, s10: { a: 2 } }, 'a'), 34);
-  // Exemple de la règle de Colosseum : le Circus Maximus auquel il manque deux éléments attire 24 spectateurs.
-  assert.equal(somme('colosseum', { programme: { a: 24 }, abonnes: { a: 1 }, anciens: { a: 3 }, vedettes: { a: 2 }, empereur: { a: 1 }, consuls: { a: 1 }, senateurs: { a: 2 } }, 'a'), 70);
 });
 
 test('Nexus Ops se joue au seuil de 12 ; Time’s Up! répond au titre Title Recall!', () => {

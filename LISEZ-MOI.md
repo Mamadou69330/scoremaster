@@ -424,6 +424,14 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     détail reprend (`ligneDeTableau` de `ecrans/portefeuille.js`, classe `pf-marge`). Parcours : `verif/coin.py`
     (arguments `fire`, `liberty`, `petits` ; il reprend les aides de `verif/singuliers.py` ; tout rejouer prend environ
     quatre minutes).
+  - Famille 7, Colosseum (tests : `tests/colosseum.test.js`) : décrit dans `jeux/baremes.js` pour le socle des manches à
+    barème. Le total d'un joueur est sa meilleure manche (`cumul: 'max'` du socle des donnes, `libelleTotal` pour le bas
+    du détail) ; un nombre au pavé (le programme) et sept jetons à toucher, chacun avec son maximum (`fois` et
+    `tropDeFois` d'une carte, lus par `foisDe` : à 1, la carte s'allume et se reprend d'un second toucher). Les podiums
+    sont donnés par l'app : `derouleColosseum(partie)` déroule la partie tour après tour sans passer par le module
+    (qui s'en sert pour compter : un appel à `totaux` depuis `main`, `si`, `controle` ou `court` tournerait en rond) ;
+    à égalité, une coche chez les ex æquo à la manche suivante. Parcours : `verif/colosseum.py` (arguments `partie`,
+    `petits` ; il reprend les aides de `verif/baremes.py` ; trois minutes).
   - Famille 6, les manches à barème (tests : `tests/bareme.test.js` pour le socle, `tests/baremes.test.js` pour les jeux) :
     `jeux/bareme.js` est la fabrique `jeuABareme(regle)`, posée sur le socle des donnes (`jeux/donnes.js`) : une manche est
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :

@@ -30,6 +30,8 @@
 //                exigées (des prix que l'on a, ou pas), « assez(posées) » : vrai quand le compte y est (d'ici là la
 //                main reste à saisir) ; une carte peut porter une « note » (écrite dessous), un rang une « forme »
 //                (classe bm-forme-<forme>), et « ordonnees » numérote les cartes dans l'ordre où on les touche ;
+//                une carte peut aussi avoir son propre maximum (« fois » de la carte, lu par « foisDe » ; à 1, un
+//                second toucher la reprend) et son propre refus (« tropDeFois ») ;
 //   « coche »  : oui ou non, jamais exigé ; « pas » : un petit nombre au pas à pas, 0 par défaut, jamais exigé ;
 //   « faces »  : les cartes choisies dans le champ « de » (sa clé), rangées dans l'ordre où elles ont été touchées,
 //                chacune à l'endroit ou retournée ; le champ porte la liste des cartes retournées, jamais exigée
@@ -97,16 +99,19 @@ export function jeuABareme(regle) {
     },
 
     // Touche une carte d'un champ « cartes ». Rend un message si elle est refusée, sinon null.
+    // Combien de fois une carte peut être posée : son propre maximum, sinon celui du champ.
+    foisDe: (champ, valeur) => cartesDe(champ).find((c) => c.valeur === valeur)?.fois ?? champ.fois ?? 1,
+
     toucher(partie, donne, id, champ, valeur) {
       const posees = [...(mainDe(donne, id)[champ.cle] ?? [])];
-      const fois = champ.fois ?? 1;
+      const fois = this.foisDe(champ, valeur);
       const deja = posees.filter((v) => v === valeur).length;
       if (fois === 1 && deja) {
         const reste = posees.filter((v) => v !== valeur);
         this.poser(partie, donne, id, champ.cle, reste.length ? reste : null);
         return null;
       }
-      if (deja >= fois) return champ.tropDeFois ?? `Pas plus de ${fois} fois la même.`;
+      if (deja >= fois) return cartesDe(champ).find((c) => c.valeur === valeur)?.tropDeFois ?? champ.tropDeFois ?? `Pas plus de ${fois} fois la même.`;
       if (Number.isInteger(champ.total) && posees.length >= champ.total) return champ.trop ?? `Pas plus de ${champ.total} en tout.`;
       this.poser(partie, donne, id, champ.cle, [...posees, valeur]);
       return null;

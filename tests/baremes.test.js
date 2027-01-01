@@ -656,15 +656,16 @@ test('Tussie Mussie : trois manches, de 2 à 4 joueurs, le plus haut total gagne
 
 // --- Branchement ---
 
+// Colosseum, onzième jeu de la liste depuis la séance 74, a ses tests dans tests/colosseum.test.js.
 test('Barèmes : les dix jeux sont branchés, avec leurs bornes, leur rappel et leur sens', () => {
-  assert.deepEqual(BAREMES.map((j) => j.id), ['lama', 'gang-of-four', 'stick-em', 'tumblin-dice', 'crescendo', 'nokosu-dice', 'haggis', 'when-i-dream', 'blueprints', 'tussie-mussie']);
+  assert.deepEqual(BAREMES.slice(0, 10).map((j) => j.id), ['lama', 'gang-of-four', 'stick-em', 'tumblin-dice', 'crescendo', 'nokosu-dice', 'haggis', 'when-i-dream', 'blueprints', 'tussie-mussie']);
   for (const j of BAREMES) {
     assert.equal(moduleDuJeu({ id: j.id }), j);
     assert.equal(rappelDuJeu({ id: j.id }).verifie, true);
     assert.ok(j.rappel.length >= 3);
     assert.deepEqual(departDuJeu({ id: j.id }, 3).detail.donnes, [{ table: {}, mains: {} }]);
   }
-  assert.deepEqual(BAREMES.map((j) => j.sens ?? 'haut'), ['bas', 'bas', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut']);
+  assert.deepEqual(BAREMES.map((j) => j.sens ?? 'haut'), ['bas', 'bas', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut', 'haut']);
   assert.match(refusTablee({ id: 'haggis', nom: 'Haggis' }, table(4)), /de 2 à 3 joueurs/);
   assert.match(refusTablee({ id: 'when-i-dream', nom: 'When I Dream' }, table(3)), /de 4 à 10 joueurs/);
   assert.match(refusTablee({ id: 'nokosu-dice', nom: 'Nokosu Dice' }, table(5)), /de 3 à 4 joueurs/);

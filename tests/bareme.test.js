@@ -286,3 +286,41 @@ test('Donnes : le nombre de manches peut dépendre de la partie', () => {
   assert.equal(fixe.manches({ participants: table(2), detail: { donnes: [d] } }), 3);
   assert.equal(simple({}).manches({ participants: table(2), detail: { donnes: [d] } }), null, 'sans nombre de manches : null');
 });
+
+// --- Séance 74 (Colosseum) : une carte avec son propre maximum, et la meilleure manche au lieu de la somme. ---
+
+const pioche = jeuABareme({
+  id: 'pioche', nom: 'Pioche', joueurs: [2, 4], nbManches: 1,
+  champs: () => [{ cle: 'jetons', type: 'cartes', facultatif: true, fois: 5,
+    rangs: [{ cartes: [{ valeur: 'roi', fois: 1 }, { valeur: 'duc', fois: 2, tropDeFois: 'Deux ducs au plus.' }, { valeur: 'pion' }] }] }],
+  main: (main) => ({ points: (main.jetons ?? []).length, lignes: [] }),
+});
+
+test('Barème : une carte peut avoir son propre maximum ; celle qui n’existe qu’en un exemplaire se reprend d’un second toucher', () => {
+  const p = partieDe(pioche, 2, []);
+  const d = pioche.nouvelleDonne();
+  const [champ] = pioche.tousLesChamps(p);
+  assert.equal(pioche.foisDe(champ, 'roi'), 1);
+  assert.equal(pioche.foisDe(champ, 'duc'), 2);
+  assert.equal(pioche.foisDe(champ, 'pion'), 5, 'sans maximum propre, celui du champ');
+  assert.equal(pioche.toucher(p, d, 'p1', champ, 'duc'), null);
+  assert.equal(pioche.toucher(p, d, 'p1', champ, 'duc'), null);
+  assert.equal(pioche.toucher(p, d, 'p1', champ, 'duc'), 'Deux ducs au plus.');
+  assert.equal(pioche.toucher(p, d, 'p1', champ, 'roi'), null);
+  assert.deepEqual(d.mains.p1.jetons, ['duc', 'duc', 'roi']);
+  assert.equal(pioche.toucher(p, d, 'p1', champ, 'roi'), null, 'un seul roi : le toucher de nouveau le reprend');
+  assert.deepEqual(d.mains.p1.jetons, ['duc', 'duc']);
+  for (let i = 0; i < 5; i += 1) assert.equal(pioche.toucher(p, d, 'p1', champ, 'pion'), null);
+  assert.equal(pioche.toucher(p, d, 'p1', champ, 'pion'), 'Pas plus de 5 fois la même.');
+});
+
+test('Donnes : « cumul: max » garde la meilleure manche de chacun au lieu de les additionner', () => {
+  const meilleur = simple({ cumul: 'max', nbManches: 3 });
+  const p = { participants: table(2), detail: { donnes: [{ points: { p1: 12, p2: 30 } }, { points: { p1: 25, p2: 8 } }, { points: { p1: 20, p2: 29 } }] } };
+  assert.deepEqual(meilleur.totaux(p), { p1: 25, p2: 30 });
+  assert.deepEqual(meilleur.totaux(p, 1), { p1: 12, p2: 30 });
+  assert.deepEqual(meilleur.totaux(p, 2), { p1: 25, p2: 30 });
+  assert.deepEqual(meilleur.scores(p), { p1: 25, p2: 30 });
+  assert.deepEqual(meilleur.resultat(p).vainqueurs, ['p2']);
+  assert.deepEqual(simple({ nbManches: 3 }).totaux(p), { p1: 57, p2: 67 }, 'sans « cumul », les manches s’additionnent comme avant');
+});

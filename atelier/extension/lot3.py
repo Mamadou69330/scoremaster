@@ -358,7 +358,7 @@ dict(n=229, id='medici', nom='Medici', categorie='Initié', mode='manches', sens
      scene='plat:#7A2436,#561A28 | sac:#C89A50,or,bois@18,52,1.15 | tonneau:bois,brun@43,52,1.1 | pile@31,57,0.9 | bol:#3A6FA0,#E8732A@54,57,0.8'),
 
 dict(n=230, id='colosseum', nom='Colosseum', categorie='Initié', mode='fin', sens='haut', annee=2007,
-     decompte='Spectateurs de son meilleur spectacle', picto='colonnes', couleur='#B5682A', joueurs=[3, 5], ecran='sur mesure',
+     decompte='Spectateurs de son meilleur spectacle', picto='colonnes', couleur='#B5682A', joueurs=[3, 5], ecran='fait main',
      theme=th('#6A2E1A', '#F2C97A', 'playfair', 'couronne', 'liesse'),
      lignes=[L('programme', 'Programme joué'), fois('abonnes', 'Abonnements', 5), fois('anciens', 'Spectacles passés', 5),
              fois('vedettes', 'Vedettes en scène', 4), case('empereur', 'Empereur présent', 7), fois('consuls', 'Consuls', 5),

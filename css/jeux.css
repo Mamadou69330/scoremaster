@@ -3227,6 +3227,15 @@ dd.ft-titre { font-family: var(--texte-police); font-size: 12px; font-weight: 60
   .jeu-tussie-mussie .bm-carte.mot { font-size: 11.5px; }
 }
 
+/* Colosseum (manches à barème) : le pavé, puis sept jetons sur deux rangs. Des jetons un peu moins hauts, et
+   « Retirer le dernier » à la place restée libre au bout du second rang : le détail du calcul reste à l'écran. */
+.jeu-colosseum .bm-champ { position: relative; }
+.jeu-colosseum .bm-carte { height: 46px; }
+.jeu-colosseum .bm-outils { position: absolute; right: 0; bottom: 0; width: calc((100% - 18px) / 4); margin: 0; }
+.jeu-colosseum .bm-retirer { height: 46px; padding: 0 4px; font-size: 11.5px; line-height: 13px; text-align: center; }
+/* Le compte d'un jeton loge au coin bas, à côté de sa valeur : en haut, il recouvrait le nom sur un petit écran. */
+.jeu-colosseum .bm-carte .lf-compte { top: auto; right: 3px; bottom: 3px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: var(--bm-encre); color: #FFFFFF; font-size: 10.5px; }
+
 /* Formes singulières (QE, Cléopâtre, New Angeles) sur l'écran des portefeuilles : un nombre écrit en lettres ou en
    abrégé sur sa tuile, l'onglet d'un joueur éliminé, le sort d'un joueur sous ses tuiles. */
 .pf-nombre.pf-ecrit { font-size: 18px; white-space: nowrap; }

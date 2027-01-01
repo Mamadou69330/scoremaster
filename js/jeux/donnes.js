@@ -9,7 +9,8 @@
 //   reglage(options) → réglages rangés dans le détail, seuil(detail) → points à atteindre, ou null,
 //   nbManches (partie en un nombre fixe de manches : un nombre, ou une fonction de la partie quand il dépend de la
 //   tablée ou d'une prolongation), sens (« bas » quand le plus petit total gagne ; « haut » par défaut),
-//   final(partie) → points comptés à la fin seulement,
+//   cumul (« max » : le total d'un participant est sa meilleure manche, pas leur somme : Colosseum),
+//   final(partie) → points comptés à la fin seulement, libelleTotal (« Total » par défaut, au bas du détail d'une partie),
 //   departage(partie) → { id: n } pour départager une égalité, refuse(participants) → message si la tablée ne convient pas,
 //   nouvelleDonne(), vide(donne), manque(donne, partie) → message ou null,
 //   marque(donne, partie, nom) → { points: { id: n }, titre, lignes, court } (« nom » rend le nom d'un participant ou d'un joueur),
@@ -50,7 +51,8 @@ export function jeuDeDonnes(regle) {
     // Totaux après les n premières donnes (toutes par défaut).
     totaux(partie, n = Infinity) {
       const totaux = Object.fromEntries(idsDe(partie).map((id) => [id, 0]));
-      for (const donne of this.jouees(partie).slice(0, n)) for (const [id, v] of Object.entries(this.points(donne, partie))) totaux[id] += v;
+      const ajouter = regle.cumul === 'max' ? Math.max : (total, v) => total + v;
+      for (const donne of this.jouees(partie).slice(0, n)) for (const [id, v] of Object.entries(this.points(donne, partie))) totaux[id] = ajouter(totaux[id], v);
       return totaux;
     },
 

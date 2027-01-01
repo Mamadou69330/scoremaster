@@ -335,6 +335,6 @@ export function detailDeDonnes(partie, regles, { classe, signes = false, totauxS
     })),
     fin ? h('div', { class: 'le-detail-donne' }, h('p', { class: 'le-detail-court' }, regles.libelleFinal ?? 'Comptés à la fin'),
       h('div', { class: 'fs-rang' }, h('span', {}), ids.map((id) => h('span', { class: `fs-case num le-detail-points${(fin[id] ?? 0) < 0 ? ' moins' : ''}` }, signe(fin[id] ?? 0))))) : null,
-    h('div', { class: 'fs-rang fs-totaux' }, h('span', { class: 'fs-libelle' }, 'Total'), ids.map((id) => h('span', { class: `num fs-total${gagnants.includes(id) ? ' gagne' : ''}` }, totauxSignes ? signe(sommes[id]) : moins(sommes[id])))),
+    h('div', { class: 'fs-rang fs-totaux' }, h('span', { class: 'fs-libelle' }, regles.libelleTotal ?? 'Total'), ids.map((id) => h('span', { class: `num fs-total${gagnants.includes(id) ? ' gagne' : ''}` }, totauxSignes ? signe(sommes[id]) : moins(sommes[id])))),
     Object.keys(rangs).length ? h('div', { class: 'fs-rang fs-places' }, h('span', {}), ids.map((id) => h('span', {}, rangEcrit(rangs[id])))) : null);
 }
