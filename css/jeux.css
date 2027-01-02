@@ -68,7 +68,11 @@
 :root[data-jeu] .ecran-fin .entete-jeu { position: relative; }
 /* Motif du jeu, discret, en haut à droite de l'en-tête (js/jeux/motifs.js) : derrière le bouton du menu, sans gêner le titre. */
 :root[data-jeu] .entete-jeu { position: relative; isolation: isolate; }
-:root[data-jeu] .entete-jeu::after { content: ''; position: absolute; z-index: -1; top: calc(var(--haut) + 2px); right: 0; width: 112px; height: 52px; background: var(--motif-jeu, none) no-repeat right top / contain; pointer-events: none; }
+:root[data-jeu] .entete-jeu::after { content: ''; position: absolute; z-index: -1; top: calc(var(--haut) + 2px); right: 0; width: 112px; height: 52px; background: var(--motif-jeu, none) no-repeat right top / contain; pointer-events: none;
+  /* « --motif-cache » : là où le titre vient sur le motif, il s'efface (js/ecrans/entete.js). */
+  -webkit-mask-image: linear-gradient(to right, transparent var(--motif-cache, 0px), #000 calc(var(--motif-cache, 0px) + 10px)); mask-image: linear-gradient(to right, transparent var(--motif-cache, 0px), #000 calc(var(--motif-cache, 0px) + 10px)); }
+/* Un titre trop long pour sa ligne en prend deux, plus petites. */
+:root[data-jeu] .entete-jeu .titre.titre.deux-lignes { font-size: 17px; line-height: 21px; white-space: normal; text-wrap: balance; }
 :root[data-jeu="skyjo"] { --rayon-cadre: 12px; --rayon-touche: 10px; --rayon-bouton: 14px; --decor: #20254F; }
 :root[data-jeu="chateau-combo"] { --rayon-cadre: 8px; --rayon-touche: 8px; --rayon-bouton: 10px; }
 :root[data-jeu] .pave button { border-radius: var(--rayon-touche, 14px); }
@@ -3296,8 +3300,6 @@ button.kn-etat:active { filter: brightness(1.15); }
 .kn-tout:disabled { opacity: 0.4; }
 .jeu-1960 .barre-action .bouton-contour { flex-basis: 38%; padding: 0 6px; white-space: nowrap; }
 .detail-kn .kn-carte { height: 336px; }
-/* Le titre, long, passerait sur le motif de l'en-tête. */
-:root[data-jeu="1960"] .entete-jeu::after { display: none; }
 @media (max-height: 700px) {
   .kn-corps { gap: 7px; }
   .kn-camp { height: 70px; padding-top: 6px; padding-bottom: 6px; }
@@ -3305,7 +3307,6 @@ button.kn-etat:active { filter: brightness(1.15); }
   .kn-total { font-size: 23px; line-height: 26px; }
 }
 @media (max-width: 359px) {
-  :root[data-jeu="1960"] .entete-jeu .titre, :root[data-jeu="1960"] .entete-jeu .titre.long { font-size: 16px; line-height: 20px; white-space: normal; text-wrap: balance; }
   .kn-corps { padding: 4px 6px 0; }
   .kn-camps { padding: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 62px; gap: 4px; }
   .kn-camp { padding-left: 8px; padding-right: 8px; }
@@ -3318,4 +3319,9 @@ button.kn-etat:active { filter: brightness(1.15); }
   .kn-ge { font-size: 12px; }
   .kn-tout { padding: 0 12px; font-size: 13px; }
   .kn-dit { font-size: 12.5px; line-height: 16px; }
+}
+
+/* Petits écrans (moins de 360 points) : les boutons du bas s'écrivent plus petit, pour tenir sur une ligne. */
+@media (max-width: 359px) {
+  :root[data-jeu] .barre-action .grand { padding: 0 6px; font-size: 14.5px; }
 }

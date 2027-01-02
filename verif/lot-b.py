@@ -276,7 +276,7 @@ def yams(p):
     nav, ctx, page = lancer(p)
     joueurs(page, TOUS)
     noms = TOUS[:4]
-    nouvelle_partie(page, 'yam', noms, '.jeu-yams')
+    nouvelle_partie(page, ('yam', 'yam-s-yahtzee'), noms, '.jeu-yams')
     police(page, 'Playfair Display'); insets(page); titre_tient(page)
     assert page.locator('.entete-jeu .titre').inner_text() == 'Yam’s' and page.locator('.ym-rang').count() == 13
     assert onglet_choisi(page) == 'Camille' and 'Touche une case' in page.locator('.ym-invite').inner_text()
@@ -304,7 +304,7 @@ def yams(p):
     jeton_ym(page, 18).click(); assert totaux(page, '.lc-total')[3] == 129 and case_ym(page, 'Six').locator('.ym-case').inner_text() == ''
     # Terminer trop tôt : l'app dit ce qui manque
     page.get_by_role('button', name='Terminer la partie').click(); message(page, 'Il reste 43 cases à remplir')
-    reprendre(page, 'yam', '.jeu-yams'); insets(page)
+    reprendre(page, ('yam', 'yam-s-yahtzee'), '.jeu-yams'); insets(page)
     assert totaux(page, '.lc-total') == [0, 0, 0, 129]
     # On finit la partie : Yanis atteint 63 tout juste en haut (bonus), Camille fait un sans-faute, Hugo barre tout
     feuilles = {
@@ -337,7 +337,7 @@ def yams(p):
     page.get_by_role('button', name='Fermer').click()
 
     # Variante Plus et Moins, à deux : 15 cases ; un Plus qui ne dépasse pas le Moins annule les deux lignes
-    nouvelle_partie(page, 'yam', noms[2:], '.jeu-yams', avant=lambda: option(page, 'Plus et Moins', 'Avec'))
+    nouvelle_partie(page, ('yam', 'yam-s-yahtzee'), noms[2:], '.jeu-yams', avant=lambda: option(page, 'Plus et Moins', 'Avec'))
     insets(page)
     assert page.locator('.ym-rang').count() == 15 and 'Tour 1 sur 15' in page.locator('.ld-consigne').inner_text()
     onglet(page, 'Yanis'); ecrire_ym(page, {**MAQUETTE_YM, 'Moins': 11})
@@ -365,7 +365,7 @@ def yams(p):
     # Petit écran, huit joueurs, la variante : la feuille défile au besoin, la saisie et les boutons restent à l'écran
     nav, ctx, page = lancer(p, 375, 667)
     joueurs(page, TOUS)
-    nouvelle_partie(page, 'yam', TOUS, '.jeu-yams', avant=lambda: option(page, 'Plus et Moins', 'Avec'))
+    nouvelle_partie(page, ('yam', 'yam-s-yahtzee'), TOUS, '.jeu-yams', avant=lambda: option(page, 'Plus et Moins', 'Avec'))
     assert page.locator('.lc-onglet').count() == 8
     case_ym(page, 'Brelan').click()
     tient(page, 375, 667, ['.lc-onglets', '.ym-saisie', '.barre-action'])

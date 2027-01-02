@@ -16,6 +16,7 @@ import { rendreOngletHistorique, filtrerHistorique } from './ecrans/historique.j
 import { rendreOngletReglages, sauvegardeEnRetard } from './ecrans/reglages.js';
 import { pageJeu } from './ecrans/jeu.js';
 import { pageOutil } from './ecrans/outils.js';
+import { ajusterEntete } from './ecrans/entete.js';
 
 const OUTILS = [
   { id: 'tirage', nom: 'Tirage au sort', picto: 'tirage' },
@@ -408,7 +409,7 @@ function surPage(page) {
   el.index.hidden = ouverte || etat.onglet !== 'jeux' || etat.requete.trim() !== '';
   el.onglets.hidden = ouverte && !page.onglets;
   document.body.classList.toggle('sans-onglets', el.onglets.hidden);
-  if (!ouverte) rendreOnglet(etat.onglet);
+  if (!ouverte) rendreOnglet(etat.onglet); else ajusterEntete();
 }
 nav.brancher(surPage);
 brancherGesteRetour();
@@ -556,6 +557,7 @@ async function demarrer() {
 // Changement de largeur d'écran : les noms sont remesurés.
 let largeurConnue = window.innerWidth;
 window.addEventListener('resize', () => {
+  ajusterEntete();
   if (window.innerWidth === largeurConnue) return;
   largeurConnue = window.innerWidth;
   largeurDesNoms.clear();

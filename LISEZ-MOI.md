@@ -438,6 +438,11 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     carte, la barre montre la course à 269. Les camps des joueurs viennent de `deuxCamps(gauche, droite)`, sorti de
     `jeux/bascule.js`. Parcours : `verif/1960.py` (arguments `partie`, `egalite`, `petits` ; une minute ; il reprend les
     aides de `verif/lot-d.py`).
+- Étape 13 (revue d'ensemble) : `socle/entete.js` (`motifCache`, tests : `tests/entete.test.js`) et `ecrans/entete.js`
+  (`ajusterEntete`, appelé par `app.js` après chaque page) : un titre trop long pour sa ligne en prend deux (classe
+  `deux-lignes`), le motif de l'en-tête s'efface là où le titre vient (`--motif-cache`). `verif/revue.py` ouvre tous les jeux
+  du catalogue, à la plus grande et à la plus petite tablée, aux trois tailles, et relève ce qui déborde (huit minutes ;
+  `python3 verif/revue.py 320x568 skyjo` pour un jeu, avec capture).
   - Famille 6, les manches à barème (tests : `tests/bareme.test.js` pour le socle, `tests/baremes.test.js` pour les jeux) :
     `jeux/bareme.js` est la fabrique `jeuABareme(regle)`, posée sur le socle des donnes (`jeux/donnes.js`) : une manche est
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :
