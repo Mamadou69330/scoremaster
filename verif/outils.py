@@ -158,7 +158,7 @@ with sync_playwright() as p:
     cap(page, 'o16-tirage-equipes')
     page.get_by_role('button', name='Jouer avec ces équipes').click(); cap(page, 'o17-choix-jeu-liste')
     # Time's Up! : un jeu par équipes à compteur générique (le Tichu, sur mesure, demande deux équipes de deux)
-    page.fill('.corps-page .champ', 'time'); page.locator('#page .liste .ligne', has_text='Time').first.click(); page.wait_for_selector('.table-ligne')
+    page.fill('.corps-page .champ', 'time’s up'); page.locator('#page .liste .ligne', has_text='Time’s Up').first.click(); page.wait_for_selector('.table-ligne')
     assert '3 équipes' in page.locator('.lancement').inner_text()
     lignes = page.evaluate("[...document.querySelectorAll('.table-ligne')].map(l => [l.querySelector('.nom').innerText, l.querySelector('.puce-equipe').innerText])")
     for nom, eq in lignes:
