@@ -432,6 +432,12 @@ Les autres gardent le compteur d'essai (un total par joueur, saisi à la fin) : 
     (qui s'en sert pour compter : un appel à `totaux` depuis `main`, `si`, `controle` ou `court` tournerait en rond) ;
     à égalité, une coche chez les ex æquo à la manche suivante. Parcours : `verif/colosseum.py` (arguments `partie`,
     `petits` ; il reprend les aides de `verif/baremes.py` ; trois minutes).
+  - Famille 7, 1960 : Kennedy contre Nixon (tests : `tests/1960.test.js`) : `jeux/1960.js` (`ETATS` : code, nom, grands
+    électeurs et case de la carte en carreaux ; `attribuer`, `resteA`, `voix`, `aTrancher`, `issue`) et son écran
+    `ecrans/1960.js` (préfixe `kn-`) : les deux candidats et « Personne » servent de crayons, on touche les États sur la
+    carte, la barre montre la course à 269. Les camps des joueurs viennent de `deuxCamps(gauche, droite)`, sorti de
+    `jeux/bascule.js`. Parcours : `verif/1960.py` (arguments `partie`, `egalite`, `petits` ; une minute ; il reprend les
+    aides de `verif/lot-d.py`).
   - Famille 6, les manches à barème (tests : `tests/bareme.test.js` pour le socle, `tests/baremes.test.js` pour les jeux) :
     `jeux/bareme.js` est la fabrique `jeuABareme(regle)`, posée sur le socle des donnes (`jeux/donnes.js`) : une manche est
     `{ table: { cle: valeur }, mains: { p1: { cle: valeur } } }` et chaque jeu décrit ses champs (son en-tête les détaille) :

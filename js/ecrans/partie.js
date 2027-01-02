@@ -63,6 +63,7 @@ import { pageComptageBareme, detailBareme } from './bareme.js';
 import { BAREMES } from '../jeux/baremes.js';
 import { PARTAGES } from '../jeux/partages.js';
 import { SINGULIERS } from '../jeux/singuliers.js';
+import { pageComptage1960, detail1960 } from './1960.js';
 
 const themeDe = (idJeu) => themeDuJeu(jeuDe(idJeu));
 
@@ -112,6 +113,7 @@ const SUR_MESURE = {
   tarot: { comptage: pageComptageTarot, detail: detailTarot },
   'twilight-struggle': { comptage: pageComptageTwilight, detail: detailTwilight },
   ...Object.fromEntries(['paths-of-glory', 'combat-commander', 'imperial-struggle', '1989-l-aube-de-la-liberte', '13-days', 'wilderness-war', 'no-retreat'].map((id) => [id, { comptage: pageComptageTwilight, detail: detailTwilight }])),
+  1960: { comptage: pageComptage1960, detail: detail1960 },
   'rajas-of-the-ganges': { comptage: pageComptageRajas, detail: detailRajas },
   qwinto: { comptage: pageComptageQwinto, detail: detailQwinto },
   encore: { comptage: pageComptageEncore, detail: detailEncore },

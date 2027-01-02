@@ -657,7 +657,7 @@ dict(n=70, id='shackleton-base', nom='Shackleton Base', en='Shackleton Base: A J
 
 dict(n=72, id='1960', nom='1960 : Kennedy contre Nixon', en='1960: The Making of the President', categorie='Expert',
      mode='fin', sens='haut', annee=2007, decompte='Grands électeurs des États remportés', picto='etoile', couleur='#2A3A6A',
-     joueurs=[2, 2], ecran='sur mesure',
+     joueurs=[2, 2], ecran='fait main',
      theme=dict(fond='#22305A', accent='#F2C14E', police='playfair', motif='etoiles', fete='confettis'),
      rappel=['Le jour de l’élection, chaque État va au candidat qui y a le plus de soutien ; ses grands électeurs s’ajoutent à son total.',
              'Il y en a 537 en tout : 269 suffisent pour gagner.',

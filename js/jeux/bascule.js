@@ -24,6 +24,27 @@ import { classer } from '../socle/classement.js';
 
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
+// Qui tient quel camp, dans un jeu à deux camps (repris par js/jeux/1960.js). Sans camps enregistrés, le premier
+// participant tient le camp de gauche.
+export const deuxCamps = (gauche, droite) => ({
+  // { gauche: id, droite: id }, sous les noms des camps du jeu.
+  camps(partie) {
+    const ids = partie.participants.map((p) => p.id);
+    const c = partie.detail?.camps;
+    if (c && ids.includes(c[gauche]) && ids.includes(c[droite]) && c[gauche] !== c[droite]) return { [gauche]: c[gauche], [droite]: c[droite] };
+    return { [gauche]: ids[0], [droite]: ids[1] };
+  },
+  campDe(partie, idJoueur) {
+    const c = this.camps(partie);
+    return c[gauche] === idJoueur ? gauche : c[droite] === idJoueur ? droite : null;
+  },
+  // Les joueurs changent de camp ; ce que chaque camp a marqué reste au camp.
+  echanger(detail, partie) {
+    const c = this.camps({ ...partie, detail });
+    return { ...detail, camps: { [gauche]: c[droite], [droite]: c[gauche] } };
+  },
+});
+
 export function bascule({ id, nom, ordre, camps, amplitude, pas, centre = null, victoire = null, immediat = false, ouverte = false,
   auMarqueur = null, variantes = null, departage = null, egalite = null, fins = [], verdicts = false, poser = false,
   options = [], reglage = () => ({}), optionsDe = () => ({}), couleurs = null, mots = {}, rappel }) {
@@ -46,22 +67,7 @@ export function bascule({ id, nom, ordre, camps, amplitude, pas, centre = null, 
     depart: (choix = {}) => ({ coups: [], ...reglage(choix) }),
     optionsDe,
 
-    // Qui tient quel camp : { gauche: id, droite: id }, sous les noms des camps du jeu.
-    camps(partie) {
-      const ids = partie.participants.map((p) => p.id);
-      const c = partie.detail?.camps;
-      if (c && ids.includes(c[gauche]) && ids.includes(c[droite]) && c[gauche] !== c[droite]) return { [gauche]: c[gauche], [droite]: c[droite] };
-      return { [gauche]: ids[0], [droite]: ids[1] };
-    },
-    campDe(partie, idJoueur) {
-      const c = this.camps(partie);
-      return c[gauche] === idJoueur ? gauche : c[droite] === idJoueur ? droite : null;
-    },
-    // Les joueurs changent de camp ; le marqueur reste où il est.
-    echanger(detail, partie) {
-      const c = this.camps({ ...partie, detail });
-      return { ...detail, camps: { [gauche]: c[droite], [droite]: c[gauche] } };
-    },
+    ...deuxCamps(gauche, droite),
 
     // Position du marqueur après tous les coups, arrêtée au bout de la piste si elle n'est pas ouverte.
     position(detail) {
